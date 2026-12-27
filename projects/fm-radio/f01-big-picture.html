@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works: from the air to your ear • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#f1-chain g.st{cursor:pointer}
+#f1-chain g.st rect{fill:#fff;stroke:#9caeb7;stroke-width:2}
+#f1-chain g.st.ctl rect{fill:#fff;stroke:#df8537;stroke-width:2}
+#f1-chain g.st:hover rect{stroke:#00796b;stroke-width:3}
+#f1-chain g.st.on rect{fill:#e7f5f1;stroke:#00796b;stroke-width:4}
+#f1-chain g.st.ctl.on rect{fill:#fff3e4;stroke:#bb4c13;stroke-width:4}
+#f1-chain g.st:focus-visible rect{stroke:#193649;stroke-width:5}
+#f1-chain g.st:focus{outline:none}
+</style>
+</head>
+<body data-lesson="f1">
+<main>
+<h1>How it works: from the air to your ear</h1>
+
+<p class="hook">Right now, in the room where you are sitting, dozens of radio stations are playing at the same time. Music, news, sport and talk shows are all passing through the walls, the furniture and you. You hear none of it. What would it take to pull out exactly one station and turn it into sound?</p>
+
+<div class="goals"><ul>
+<li>follow one station from the air to the speaker, naming every part it passes through</li>
+<li>say what form the signal is in at each step: radio wave, tiny current, numbers, voltage or sound</li>
+<li>tell the <b>signal path</b> apart from the <b>control path</b>, and say what the ESP32 really does</li>
+<li>list three ways this radio differs from the walkie-talkie project</li>
+</ul></div>
+
+<div class="warn"><p><b>An honest note before you start.</b> This radio has been designed on paper. The sketch has not been compiled yet and nobody has built and tested this exact circuit. Every part is used the way its maker describes, but you may be the first person to find out how well it works. That makes you a tester, not just a builder. We never promise how many stations you will find or how good they will sound.</p></div>
+
+<h2>1 · A radio is a picker and a translator</h2>
+<p>Think of a huge hall where a hundred people are all talking at once. A friend at the far end is reading you a story. To hear the story you need two things. First you must <b>pick</b> your friend’s voice out of the crowd. Then the sound must get to your ear.</p>
+<p>Broadcast stations fill the air the same way. In <a href="../../learn/t01-broadcast-bands.html">Broadcast radio: the AM and FM bands</a> you learned that each station is given its own frequency, such as 99.1 MHz on the FM band or 1010 kHz on the AM band. All of their waves arrive at your antenna together, on top of each other.</p>
+<p>So a receiver has two jobs:</p>
+<ol>
+<li><b>Pick one station.</b> Keep the one frequency you asked for and throw the rest away.</li>
+<li><b>Translate it.</b> The sound is hidden in the wave as changes in its strength (AM) or its frequency (FM), as you saw in <a href="../../learn/r04-modulation.html">Modulation</a>. The receiver has to get the sound back out and make it strong enough to move a speaker.</li>
+</ol>
+<p>The hall analogy breaks down in one way. In a hall the voices are all the same kind of sound, so they are hard to separate. Radio stations are neatly sorted by frequency, so a circuit can separate them almost perfectly.</p>
+<p>This radio <b>only receives</b>. It never sends a radio wave of its own. Listening to broadcast stations is allowed everywhere and needs no licence.</p>
+
+<div class="q">
+<p>Quick check. Ten FM stations are on the air in your town. How many of their waves are arriving at your antenna wire?</p>
+<ul class="choices">
+<li data-say="The antenna cannot choose. It is only a piece of wire. Choosing happens later, inside the chip.">Only the one the radio is tuned to</li>
+<li data-ok>All ten at once, mixed together</li>
+<li data-say="Waves do not wait in line. They all pass the wire at the same time.">One at a time, taking turns</li>
+</ul>
+<p class="why">An antenna is just a conductor. Every passing wave pushes the electrons in it, so the antenna current is a mixture of every station. Picking one out is the radio chip’s job.</p>
+</div>
+
+<h2>2 · Follow the signal, then follow the commands</h2>
+<p>There are two separate journeys inside this radio. The <b>signal path</b> carries the station itself: wave in, sound out. The <b>control path</b> carries your wishes: “go up one channel”, “louder”, “show me the frequency”. Click or tap each box in order. Green boxes are the signal path. Orange boxes are the control path.</p>
+
+<section class="lab"><small class="tag">Explore · two paths through the radio</small>
+<svg id="f1-chain" viewBox="0 0 720 445" width="720" role="group" aria-label="The signal path from radio waves through the antenna, the radio chip, the capacitor, the amplifier and the speaker, and below it the control path from the buttons through the ESP32 and the I2C bus to the radio chip and the screen">
+<text x="10" y="20" font-size="15" font-weight="bold" fill="#00564d">SIGNAL PATH</text>
+<rect x="8" y="108" width="704" height="112" rx="14" fill="#f4faf8" stroke="#00796b" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="700" y="128" font-size="15" text-anchor="end" fill="#00564d">inside the Si4732 radio chip</text>
+<g stroke="#00a27e" stroke-width="4" fill="none" stroke-linecap="round">
+<path d="M144 60h24"/><path d="M235 90v10H82v38"/>
+<path d="M144 173h10M280 173h10M416 173h10M552 173h10"/>
+<path d="M626 206v42"/><path d="M564 283h-10M428 283h-10"/>
+<path d="M286 268q-14 15 0 30M274 258q-24 25 0 50" stroke-width="3"/>
+</g>
+<text x="140" y="288" font-size="15" text-anchor="middle" fill="#173a43">sound to your ear</text>
+<path d="M8 338H712" stroke="#9caeb7" stroke-dasharray="6 6" stroke-width="2"/>
+<text x="10" y="358" font-size="15" font-weight="bold" fill="#bb4c13">CONTROL PATH</text>
+<g stroke="#df8537" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="3 9">
+<path d="M428 401h-10M292 401h-10M156 401h-10"/><path d="M218 368V222"/>
+</g>
+<text x="226" y="330" font-size="15" fill="#bb4c13">commands</text>
+<g font-size="15" text-anchor="middle" fill="#173a43">
+<g class="st" data-i="0" tabindex="0" role="button"><rect x="20" y="30" width="124" height="60" rx="10"/><text x="82" y="56" font-weight="bold">1 Radio waves</text><text x="82" y="76">many stations</text></g>
+<g class="st" data-i="1" tabindex="0" role="button"><rect x="170" y="30" width="130" height="60" rx="10"/><text x="235" y="56" font-weight="bold">2 Antenna</text><text x="235" y="76">wire or coil</text></g>
+<g class="st" data-i="2" tabindex="0" role="button"><rect x="20" y="140" width="124" height="66" rx="10"/><text x="82" y="168" font-weight="bold">3 Boost</text><text x="82" y="190">amplify</text></g>
+<g class="st" data-i="3" tabindex="0" role="button"><rect x="156" y="140" width="124" height="66" rx="10"/><text x="218" y="168" font-weight="bold">4 Mix down</text><text x="218" y="190">shift frequency</text></g>
+<g class="st" data-i="4" tabindex="0" role="button"><rect x="292" y="140" width="124" height="66" rx="10"/><text x="354" y="168" font-weight="bold">5 Digitize</text><text x="354" y="190">into numbers</text></g>
+<g class="st" data-i="5" tabindex="0" role="button"><rect x="428" y="140" width="124" height="66" rx="10"/><text x="490" y="168" font-weight="bold">6 DSP</text><text x="490" y="190">pick + decode</text></g>
+<g class="st" data-i="6" tabindex="0" role="button"><rect x="564" y="140" width="124" height="66" rx="10"/><text x="626" y="168" font-weight="bold">7 DAC</text><text x="626" y="190">back to voltage</text></g>
+<g class="st" data-i="7" tabindex="0" role="button"><rect x="564" y="250" width="124" height="66" rx="10"/><text x="626" y="278" font-weight="bold">8 Capacitor</text><text x="626" y="300">4.7 µF</text></g>
+<g class="st" data-i="8" tabindex="0" role="button"><rect x="428" y="250" width="124" height="66" rx="10"/><text x="490" y="278" font-weight="bold">9 Amplifier</text><text x="490" y="300">PAM8403</text></g>
+<g class="st" data-i="9" tabindex="0" role="button"><rect x="292" y="250" width="124" height="66" rx="10"/><text x="354" y="278" font-weight="bold">10 Speaker</text><text x="354" y="300">4 Ω, 3 W</text></g>
+<g class="st ctl" data-i="10" tabindex="0" role="button"><rect x="428" y="368" width="124" height="66" rx="10"/><text x="490" y="396" font-weight="bold">A Buttons</text><text x="490" y="418">four of them</text></g>
+<g class="st ctl" data-i="11" tabindex="0" role="button"><rect x="292" y="368" width="124" height="66" rx="10"/><text x="354" y="396" font-weight="bold">B ESP32</text><text x="354" y="418">runs the sketch</text></g>
+<g class="st ctl" data-i="12" tabindex="0" role="button"><rect x="156" y="368" width="124" height="66" rx="10"/><text x="218" y="396" font-weight="bold">C I²C bus</text><text x="218" y="418">two wires</text></g>
+<g class="st ctl" data-i="13" tabindex="0" role="button"><rect x="20" y="368" width="124" height="66" rx="10"/><text x="82" y="396" font-weight="bold">D Screen</text><text x="82" y="418">128 × 64 dots</text></g>
+</g>
+</svg>
+<p><b id="f1-title"></b> <span class="level" id="f1-form"></span></p>
+<p id="f1-text"></p>
+<p><small id="f1-unit"></small></p>
+<button type="button" id="f1-prev" class="ghost">← Back</button><button type="button" id="f1-next">Next step →</button>
+</section>
+
+<p>Steps 3 to 7 all happen inside one chip smaller than your little fingernail. In <a href="../../learn/t04-receiver-chips.html">Inside a receiver</a> you saw that older radios needed a whole board of coils, capacitors and transistors for those jobs. The picture above is simplified. Inside the real chip some of these jobs overlap, but the order is right.</p>
+
+<div class="q" data-text="dac|d a c|a dac|the dac|digital to analog converter|digital-to-analog converter">
+<p>Quick check. Inside the chip the station’s sound exists for a moment as a list of numbers. Which stage turns those numbers back into a smoothly changing voltage? (the short name)</p>
+<p class="hint">You met it in the analog audio lesson. Its name has three letters.</p>
+<p class="why">The DAC, short for digital-to-analog converter. It is built into the Si4732, so what leaves the chip’s LOUT pin is an ordinary analog audio voltage. See <a href="../../learn/t06-analog-audio.html">Analog audio: DACs, line level and volume</a>.</p>
+</div>
+
+<h2>3 · One station, six forms</h2>
+<p>Like the walkie-talkie, this radio keeps the message the same and changes its <b>form</b>. Follow one second of a song.</p>
+<div class="scroll"><table>
+<tr><th>Where</th><th>Form of the signal</th><th>What is actually changing</th></tr>
+<tr><td>Between the station’s tower and your antenna</td><td>Radio wave</td><td>Electric and magnetic fields, wobbling about 100 million times a second on FM or about 1 million times a second on AM</td></tr>
+<tr><td>In the antenna wire or coil</td><td>Tiny electric current</td><td>Electrons pushed back and forth by the wave. The voltage is only millionths of a volt.</td></tr>
+<tr><td>In the middle of the radio chip</td><td>Numbers</td><td>Rapid measurements of the signal, worked on with arithmetic</td></tr>
+<tr><td>From the chip’s LOUT pin to the amplifier</td><td>Small analog voltage</td><td>A voltage that copies the sound wave. It is far too weak to move a speaker.</td></tr>
+<tr><td>In the speaker wires</td><td>Strong current</td><td>The same shape, with enough power to push a cone</td></tr>
+<tr><td>Between the speaker and your ear</td><td>Sound</td><td>Air pressure, wobbling hundreds or thousands of times a second</td></tr>
+</table></div>
+<p>The short version: <b>radio wave → tiny current → numbers → small voltage → strong current → sound</b>.</p>
+
+<div class="example">
+<p><b>How long does the radio wave take to reach you from a tower 30 km away?</b></p>
+<ol>
+<li>Radio waves travel at the speed of light, 300,000,000 meters per second (<a href="../../learn/r02-frequency-wavelength.html">Frequency, wavelength and the speed of light</a>).</li>
+<li>Change the distance to meters: 30 km = 30,000 m.</li>
+<li>Time = distance ÷ speed = 30,000 ÷ 300,000,000 = 0.0001 s.</li>
+<li>That is one ten-thousandth of a second, or 0.1 milliseconds. The trip through the air is the fastest part of the whole chain.</li>
+</ol>
+</div>
+
+<h3>Two antennas for two very different wavelengths</h3>
+<p>In <a href="../../learn/r03-antennas.html">Antennas</a> you learned that an antenna works best when its size is related to the wavelength. FM and AM waves are wildly different sizes, so the radio has one antenna for each.</p>
+<ul>
+<li><b>FM</b>, near 100 MHz, has a wavelength of about 3 m. A quarter of that is 75 cm, so the FM antenna is simply a 75 cm piece of wire.</li>
+<li><b>AM</b>, near 1,000 kHz, has a wavelength of about 300 m. A quarter of that would be a 75 m wire, which does not fit on a desk. Instead the radio uses a <b>ferrite loopstick</b>: a coil of thin wire wound on a dark rod of ferrite, a material that gathers the wave’s magnetic field. The coil is the inductor from <a href="../../learn/t02-inductors-resonance.html">Inductors and resonance</a>. Together with a capacitor inside the chip it forms a tuned circuit.</li>
+</ul>
+
+<div class="q" data-answer="75" data-unit="cm">
+<p>Quick check. A station broadcasts at 100 MHz. Its wavelength is 300,000,000 ÷ 100,000,000 = 3 m. How long is a quarter-wave antenna for it, in centimeters?</p>
+<p class="hint">Divide the wavelength by 4, then change meters to centimeters.</p>
+<p class="why">3 m ÷ 4 = 0.75 m = 75 cm. That is where the length of the FM antenna wire comes from.</p>
+</div>
+
+<h2>4 · The ESP32 is the remote control</h2>
+<p>Here is the idea that surprises most people. The ESP32 is the most powerful chip on the board, yet <b>the station never passes through it</b>. Not the radio wave, not the numbers, not the audio. Follow the green lines in the drawing. They go from the antennas to the radio chip, then to the amplifier, then to the speaker. They never touch the ESP32.</p>
+
+<figure>
+<svg viewBox="0 0 700 380" width="700" role="img" aria-label="Block diagram of the radio. Green signal lines run from the two antennas into the Si4732 radio chip, through a capacitor into the PAM8403 amplifier and on to the speaker. Orange control lines run from four buttons to the ESP32 and from the ESP32 over the I2C bus to the radio chip and the OLED screen. USB power feeds the ESP32 board.">
+<g fill="#fff" stroke="#193649" stroke-width="3">
+<rect x="250" y="30" width="170" height="90" rx="10" fill="#e7f5f1"/>
+<rect x="520" y="30" width="160" height="90" rx="10"/>
+<rect x="520" y="170" width="160" height="60" rx="10"/>
+<rect x="250" y="230" width="170" height="100" rx="10" fill="#fff3e4"/>
+<rect x="20" y="250" width="150" height="60" rx="10"/>
+<rect x="520" y="280" width="160" height="70" rx="10"/>
+<rect x="455" y="55" width="30" height="40" rx="5" fill="#ffc36a"/>
+</g>
+<g stroke="#00a27e" stroke-width="4" fill="none">
+<path d="M120 45H250"/><path d="M120 100H250"/><path d="M420 75h35M485 75h35"/><path d="M600 120v50"/>
+<path d="M60 20v50M45 20l15 18 15 -18" stroke="#193649" stroke-width="3"/><path d="M60 45h60"/>
+</g>
+<g fill="none" stroke="#193649" stroke-width="3"><rect x="30" y="92" width="90" height="16" rx="8" fill="#9caeb7"/><path d="M50 92v16M60 92v16M70 92v16M80 92v16M90 92v16M100 92v16" stroke="#bb4c13" stroke-width="2"/></g>
+<g stroke="#df8537" stroke-width="4" fill="none" stroke-dasharray="3 8" stroke-linecap="round">
+<path d="M170 280h80"/><path d="M335 230V120"/><path d="M420 305h100"/>
+</g>
+<path d="M335 330v32" stroke="#193649" stroke-width="4"/>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="335" y="66" font-weight="bold">Si4732</text><text x="335" y="88">radio chip</text><text x="335" y="108" font-size="15">3.3 V</text>
+<text x="600" y="66" font-weight="bold">PAM8403</text><text x="600" y="88">amplifier</text><text x="600" y="108" font-size="15">5 V</text>
+<text x="600" y="206" font-weight="bold">Speaker</text>
+<text x="335" y="268" font-weight="bold">ESP32 board</text><text x="335" y="290">runs the sketch</text><text x="335" y="312" font-size="15">5 V in, makes 3.3 V</text>
+<text x="95" y="276" font-weight="bold">4 buttons</text><text x="95" y="298" font-size="15">tune, band, vol</text>
+<text x="600" y="310" font-weight="bold">OLED screen</text><text x="600" y="332" font-size="15">3.3 V</text>
+<text x="335" y="377" font-size="15">USB power, 5 V</text>
+<text x="165" y="36" font-size="15">FM wire, 75 cm</text><text x="175" y="130" font-size="15">AM loopstick</text>
+<text x="470" y="46" font-size="15">4.7 µF</text>
+<text x="390" y="180" font-size="15" fill="#bb4c13">I²C</text><text x="470" y="296" font-size="15" fill="#bb4c13">I²C</text>
+</g>
+</svg>
+<figcaption>Green solid lines carry the station (the signal path). Orange dotted lines carry commands and readings (the control path). The I²C bus is one pair of wires shared by the radio chip and the screen. Power and ground wires to each part are left out to keep the drawing clear.</figcaption>
+</figure>
+
+<p>So what is the ESP32 for? It is the radio’s <b>remote control and display driver</b>.</p>
+<ul>
+<li>It watches four <b>buttons</b>: tune up, tune down, band and volume. Each is a pull-up input, exactly as in <a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors</a>.</li>
+<li>It sends short <b>commands</b> to the radio chip, such as “tune to 99.1 MHz” or “set the volume to 35”. They travel over the two-wire <b>I²C bus</b> from <a href="../../learn/t05-i2c.html">I²C: two wires, many chips</a>.</li>
+<li>It asks the radio chip <b>questions</b> over the same two wires: “What frequency are you on? How strong is the signal?” The chip answers with a few bytes.</li>
+<li>It draws the answers on the <b>screen</b>, which is a second chip on the same bus with its own address.</li>
+</ul>
+<p>Think of a TV and its remote. The remote tells the TV which channel to show. The picture never goes through the remote. If you took the remote away, the TV would carry on showing the same channel. This radio is the same: once the chip is tuned, it keeps playing even if the ESP32 does nothing at all.</p>
+<p>One more surprise. The ESP32 has a Wi-Fi and Bluetooth radio of its own, the one that carries voices in the walkie-talkie project. In this project <b>that radio is never switched on</b>. The sketch does not use it. All the receiving is done by the Si4732.</p>
+
+<div class="q">
+<p>Quick check. While a song is playing, the ESP32 crashes and stops running its sketch. The power stays on. What would you expect to happen?</p>
+<ul class="choices">
+<li data-say="The audio does not pass through the ESP32, so it does not need the sketch to keep flowing.">The music stops at once, because the ESP32 carries the audio</li>
+<li data-ok>The music probably carries on, but the buttons and the screen stop responding</li>
+<li data-say="The ESP32 never chooses the station moment by moment. The radio chip stays where it was last told to go.">The radio jumps to a different station</li>
+</ul>
+<p class="why">The signal path does not include the ESP32. The radio chip keeps receiving the last frequency it was given. Only the control path is broken, so you can no longer change anything or see fresh readings.</p>
+</div>
+
+<h2>5 · How is this different from the walkie-talkie?</h2>
+<p>If you built, or read about, the <a href="../walkie-talkie/index.html">walkie-talkie project</a>, three differences stand out.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Walkie-talkie</th><th>FM/AM radio</th></tr>
+<tr><td>Direction</td><td>Sends and receives, taking turns</td><td><b>Receives only.</b> It never transmits.</td></tr>
+<tr><td>Which radio does the work</td><td>The one inside the ESP32, at 2.4 GHz</td><td>The separate Si4732 chip, near 100 MHz (FM) and 1 MHz (AM)</td></tr>
+<tr><td>How audio reaches the amplifier</td><td>As <b>numbers</b>, over I²S, from the ESP32 to a digital amplifier</td><td>As an <b>analog voltage</b>, straight from the radio chip, through a capacitor, to an analog amplifier</td></tr>
+<tr><td>What the ESP32’s wires carry</td><td>Sound data: 16,000 samples every second (<a href="../../learn/d05-clocks-i2s.html">I²S</a>)</td><td>Commands and readings: a few bytes now and then (<a href="../../learn/t05-i2c.html">I²C</a>)</td></tr>
+<tr><td>Who made the signal</td><td>Your own voice</td><td>A broadcast station, perhaps many kilometers away</td></tr>
+</table></div>
+<p>Notice the two bus names. They look alike and are easy to mix up. <b>I²S</b> is a fast stream built for sound. <b>I²C</b> is a slow, polite conversation built for control: one chip asks, another answers.</p>
+
+<h2>6 · What happens next</h2>
+<ol class="steps">
+<li><b>Plan and collect the parts.</b> <a href="f02-parts-tools.html">Plan, parts and tools</a> explains every part and what to check before buying.</li>
+<li><b>Read the sketch before you build.</b> Two tours, <a href="f03-tour-setup.html">starting up</a> and <a href="f04-tour-loop.html">buttons, tuning and the screen</a>, go through the program line by line.</li>
+<li><b>Wire, upload and test.</b> One step at a time, with a meter check before power goes on.</li>
+<li><b>Experiment.</b> Survey the band, try different antennas, and compare day with night on AM.</li>
+</ol>
+<p>Keep your notebook open. Because this design is untested, your notes about what worked and what did not are real engineering records.</p>
+
+<dl class="vocab">
+<dt>Receiver</dt><dd>A device that picks one radio signal out of the air and turns it back into its message. It does not send anything.</dd>
+<dt>Signal path</dt><dd>The route the message itself takes through a device. Here: antenna, radio chip, capacitor, amplifier, speaker.</dd>
+<dt>Control path</dt><dd>The route commands and readings take. Here: buttons, ESP32, I²C bus, radio chip and screen.</dd>
+<dt>Loopstick</dt><dd>A coil of wire on a ferrite rod, used as a small antenna for the long waves of the AM band.</dd>
+<dt>Si4732</dt><dd>The radio receiver chip in this project. It amplifies, mixes, digitizes and demodulates the signal and puts out analog audio.</dd>
+<dt>OLED</dt><dd>A small screen made of tiny dots that each give off their own light. This one has 128 × 64 dots.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These check that both paths are clear in your head. Use paper for the sums.</p>
+<section class="practice">
+
+<div class="q"><p>Which part picks one station out of all the stations arriving at the antenna? <span class="level">warm-up</span></p>
+<ul class="choices"><li data-say="The ESP32 only tells the radio chip which frequency you want. It does not handle the radio signal.">The ESP32</li><li data-ok>The Si4732 radio chip</li><li data-say="The amplifier only makes the finished audio stronger.">The PAM8403 amplifier</li></ul>
+<p class="why">All the receiving, including picking the station, happens inside the Si4732.</p></div>
+
+<div class="q"><p>Which of these is on the <em>control</em> path, not the signal path? <span class="level">warm-up</span></p>
+<ul class="choices"><li data-say="The capacitor sits between the radio chip and the amplifier, right in the audio signal.">The 4.7 µF capacitor</li><li data-say="The speaker is the last step of the signal path.">The speaker</li><li data-ok>The BAND button</li></ul>
+<p class="why">Buttons carry your wishes to the ESP32. They never carry the station.</p></div>
+
+<div class="q" data-text="i2c|i²c|iic|i 2 c|i2c bus|i²c bus|the i2c bus"><p>What is the name of the two-wire bus that carries commands from the ESP32 to the radio chip and the screen? <span class="level">warm-up</span></p>
+<p class="hint">Its two wires are called SDA and SCL.</p>
+<p class="why">I²C (you can type it as I2C). One data wire, SDA, and one clock wire, SCL, are shared by both chips. Each chip has its own address.</p></div>
+
+<div class="q"><p>Put the signal path in the right order.</p>
+<ul class="choices"><li data-say="The amplifier comes after the radio chip. It needs audio, and there is no audio until the chip has demodulated the station.">antenna → amplifier → radio chip → speaker</li><li data-ok>antenna → radio chip → capacitor → amplifier → speaker</li><li data-say="The ESP32 is not on the signal path at all.">antenna → ESP32 → radio chip → speaker</li></ul>
+<p class="why">The chip produces a small audio voltage. The capacitor passes the wobbling part to the amplifier, and the amplifier drives the speaker.</p></div>
+
+<div class="q"><p>The screen goes blank because its wire came loose, but the music keeps playing. Which statement fits best?</p>
+<ul class="choices"><li data-ok>Only part of the control path is broken. The signal path is fine.</li><li data-say="If the signal path were broken you would hear nothing.">The signal path is broken</li><li data-say="The radio chip is clearly still working, because you can hear the station.">The radio chip has stopped</li></ul>
+<p class="why">The screen only shows readings. Sound does not depend on it. Working out which path a fault is on is the first step of troubleshooting.</p></div>
+
+<div class="q" data-answer="3" data-unit="m" data-tol="0.02"><p>An FM station broadcasts at 100 MHz, which is 100,000,000 Hz. What is its wavelength in meters? Use wavelength = 300,000,000 ÷ frequency.</p>
+<p class="hint">Cancel the zeros: 300 ÷ 100.</p>
+<p class="why">300,000,000 ÷ 100,000,000 = 3 m.</p></div>
+
+<div class="q" data-answer="300" data-unit="m"><p>An AM station broadcasts at 1,000 kHz, which is 1,000,000 Hz. What is its wavelength in meters?</p>
+<p class="hint">300,000,000 ÷ 1,000,000. Cancel six zeros from each number.</p>
+<p class="why">300,000,000 ÷ 1,000,000 = 300 m. That is a hundred times longer than the FM wave, which is why AM uses a loopstick coil and not a quarter-wave wire.</p></div>
+
+<div class="q" data-answer="0.2" data-unit="ms" data-tol="0.005"><p>A radio wave travels 300 km in one millisecond. A station’s tower is 60 km away. How many milliseconds does its wave take to reach you?</p>
+<p class="hint">60 km is what fraction of 300 km?</p>
+<p class="why">60 ÷ 300 = 0.2 ms. Two ten-thousandths of a second.</p></div>
+
+<div class="q"><p>A friend says: “The ESP32 has a radio in it, so the ESP32 must be receiving the FM stations.” What is the best reply? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="The ESP32’s radio works at 2.4 GHz. It cannot tune to 100 MHz or to the AM band.">True. The Si4732 only makes the sound louder.</li><li data-ok>The ESP32’s radio is built for 2.4 GHz Wi-Fi and Bluetooth and is not even switched on here. The Si4732 does all the receiving.</li><li data-say="The ESP32 does have a radio. It is just not used in this project.">The ESP32 has no radio at all.</li></ul>
+<p class="why">FM broadcasts are near 100 MHz and AM near 1 MHz. The ESP32’s radio works about 24 times higher than FM, at 2,400 MHz, and speaks a completely different language. In this project the ESP32 is only the controller.</p></div>
+
+<div class="q" data-answer="101"><p>The sketch lets you tune FM from 87.9 MHz to 107.9 MHz in steps of 0.2 MHz. How many different FM frequencies can it stop on, counting both ends? <span class="level stretch">stretch</span></p>
+<p class="hint">First find how many steps fit between the two ends. Then remember that a fence with 100 gaps has one more post than gaps.</p>
+<p class="why">107.9 − 87.9 = 20 MHz. 20 ÷ 0.2 = 100 steps. Counting the starting frequency too, that is 100 + 1 = 101 frequencies.</p></div>
+
+<div class="q"><p>Why does audio leave the radio chip as an analog voltage, when the walkie-talkie sends audio to its amplifier as numbers? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="Both can sound good. The reason is about which parts are built into the chips.">Because analog always sounds better</li><li data-ok>Because the Si4732 has a DAC built in, so the simplest design feeds its analog output to an analog amplifier</li><li data-say="The ESP32 is not on the audio path in this radio, so its abilities do not matter here.">Because the ESP32 cannot handle numbers fast enough</li></ul>
+<p class="why">The chip already converts its numbers to a voltage with its own DAC. An analog amplifier such as the PAM8403 can use that directly, with only a capacitor in between. No audio data has to pass through the ESP32.</p></div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen. Start a fresh page titled “FM/AM radio project”.</p>
+<ol>
+<li><b>Draw both paths from memory.</b> Close this page. Draw the signal path as a row of boxes from “radio waves” to “sound”, and write the form of the signal under each arrow. Below it draw the control path. Then open the page and correct your drawing in a different color.</li>
+<li><b>Radio hunt.</b> Find a radio at home: a kitchen radio, a clock radio, a car radio or the radio in a phone. List every control it has (buttons, knobs, a dial). Next to each, write what you think it tells the receiver to do. Does it have an antenna you can see? Is it a rod, a wire or hidden?</li>
+<li><b>Station list.</b> With an adult, tune that radio across the FM band and write down the frequency of every station you can hear clearly. Keep the list. You will compare it with your own radio’s results later.</li>
+<li><b>Explain the remote control.</b> Tell a family member why the ESP32 in this radio is “like a TV remote”. Then ask them: “If the remote breaks, does the TV picture stop?” Write down what they said and whether your explanation worked.</li>
+<li><b>Wavelength table.</b> Work out the wavelength of these three stations: 90 MHz, 600 kHz and 1,500 kHz. Show each division.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Signal: radio waves → antenna (tiny current) → radio chip (numbers inside, small analog voltage out) → capacitor → amplifier (strong current) → speaker → sound. Control: buttons → ESP32 → I²C bus → radio chip and screen.</p>
+<p><b>2.</b> Typical answers: a tuning knob or buttons choose the frequency, a band switch chooses AM or FM, a volume knob sets how much the audio is amplified. FM radios usually have a rod or wire antenna. AM radios hide a loopstick inside the case.</p>
+<p><b>3.</b> Any honest list is right. In the Americas FM stations sit on odd tenths, such as 99.1 or 101.5. In most other places any tenth can be used.</p>
+<p><b>4.</b> A good explanation says that the remote (ESP32) only sends commands, the picture (audio) never passes through it, and the TV (radio chip) carries on by itself.</p>
+<p><b>5.</b> 90 MHz: 300,000,000 ÷ 90,000,000 = 3.33 m. 600 kHz: 300,000,000 ÷ 600,000 = 500 m. 1,500 kHz: 300,000,000 ÷ 1,500,000 = 200 m.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A receiver has two jobs: <b>pick</b> one station out of the mixture at the antenna, then <b>translate</b> it back into sound.</li>
+<li>The <b>signal path</b> is antenna → Si4732 radio chip → 4.7 µF capacitor → PAM8403 amplifier → speaker.</li>
+<li>Inside the chip the signal is boosted, mixed down, turned into numbers, picked and demodulated with arithmetic (DSP), then turned back into a voltage by a DAC.</li>
+<li>The <b>control path</b> is buttons → ESP32 → I²C → radio chip and screen. The ESP32 is a remote control. The station never passes through it, and its own Wi-Fi radio is not used.</li>
+<li>FM uses a 75 cm wire antenna. AM uses a ferrite loopstick coil, because its waves are hundreds of meters long.</li>
+<li>Unlike the walkie-talkie, this radio only receives, and its audio is analog all the way from the chip to the speaker.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, i = 0, L = '../../learn/';
+  function a(file, text) { return '<a href="' + L + file + '">' + text + '</a>'; }
+  var S = [
+    ['1 · Radio waves', 'signal path · radio waves', 'Every station in range sends out its own wave at its own frequency. The waves spread out from the towers at the speed of light and pass through your room all at once, one on top of another.', a('r01-invisible-waves.html', 'Invisible waves') + ' and ' + a('t01-broadcast-bands.html', 'Broadcast radio: the AM and FM bands')],
+    ['2 · The antenna', 'signal path · radio waves → tiny current', 'The passing waves push the electrons in the antenna back and forth. For FM the antenna is a 75 cm wire. For AM it is a loopstick, a coil on a ferrite rod. Either way the result is a very weak current that is a mixture of every station.', a('r03-antennas.html', 'Antennas') + ' and ' + a('t02-inductors-resonance.html', 'Inductors and resonance')],
+    ['3 · Boost', 'signal path · tiny current → larger signal', 'The first stage inside the radio chip is an amplifier made for very weak, very fast signals. It makes the whole mixture bigger so the next stages can work on it. On AM the chip also tunes the loopstick with a capacitor of its own, so the coil responds best near the frequency you asked for.', a('p05-amplifiers.html', 'Amplifiers') + ' and ' + a('t02-inductors-resonance.html', 'Inductors and resonance')],
+    ['4 · Mix down', 'signal path · high frequency → low frequency', 'The chip multiplies the signal by a wave it makes itself. This shifts the station you want down to a much lower frequency, where it is far easier to handle. Change the chip’s own wave and a different station lands in the right place. This is how tuning really works.', a('t04-receiver-chips.html', 'Inside a receiver: mixing, the superhet and radio chips')],
+    ['5 · Digitize', 'signal path · voltage → numbers', 'A fast converter measures the shifted signal again and again and writes each measurement as a number. From here on, the radio signal is a stream of numbers inside the chip.', a('t04-receiver-chips.html', 'Inside a receiver') + ' and ' + a('d01-bits-binary.html', 'Bits and counting in binary')],
+    ['6 · DSP: pick and decode', 'signal path · numbers → sound numbers', 'DSP means digital signal processing: doing maths on the numbers. First the maths filters out everything except your station. Then it demodulates: for AM it follows the changing strength of the wave, for FM it follows the changing frequency. What comes out is the sound, still as numbers.', a('t03-demodulation.html', 'Demodulation: getting the sound back out')],
+    ['7 · DAC', 'signal path · numbers → small voltage', 'A digital-to-analog converter inside the chip turns the sound numbers into a smoothly changing voltage on the LOUT pin. This also sets the volume: the chip scales the numbers before converting them. The voltage is small, far too weak for a speaker.', a('t06-analog-audio.html', 'Analog audio: DACs, line level and volume')],
+    ['8 · The coupling capacitor', 'signal path · small voltage', 'The audio from the chip wobbles around a steady level that is not zero volts. The 4.7 µF capacitor blocks that steady level and lets the wobble through, so the amplifier receives only the sound.', a('t06-analog-audio.html', 'Analog audio') + ' and ' + a('e08-capacitors.html', 'Capacitors')],
+    ['9 · The amplifier', 'signal path · small voltage → strong current', 'The PAM8403 copies the shape of the audio voltage but with far more power, taken from the 5 V supply. The signal only steers the power. It does not provide it.', a('p05-amplifiers.html', 'Amplifiers: making a signal stronger')],
+    ['10 · The speaker', 'signal path · current → sound', 'The amplified current flows through the speaker’s coil, which sits next to a magnet. The coil and cone move back and forth, pushing the air. The air carries the sound to your ear.', a('s05-speakers.html', 'Speakers: electricity into sound')],
+    ['A · The buttons', 'control path · finger → LOW or HIGH', 'Four push buttons: tune up, tune down, band and volume. Each one joins an ESP32 pin to ground when pressed, so the pin reads LOW. A tap on a tuning button means one step. A long press means search.', a('p01-buttons-pullups.html', 'Buttons, HIGH and LOW, and pull-up resistors')],
+    ['B · The ESP32', 'control path · decisions', 'The ESP32 runs the sketch. About fifty times a second it checks the buttons and decides what you asked for. It never touches the radio signal or the audio. Its own Wi-Fi radio stays off.', a('p04-chips-esp32.html', 'Chips and the ESP32') + ' and ' + a('c01-what-is-a-program.html', 'What is a program?')],
+    ['C · The I²C bus', 'control path · bytes on two wires', 'The ESP32 sends commands as bytes over two shared wires, SDA for data and SCL for the clock. Each chip on the bus has an address, so the radio chip and the screen can share the same wires. Arrows go both ways: the ESP32 also reads the frequency and signal strength back from the radio chip.', a('t05-i2c.html', 'I²C: two wires, many chips')],
+    ['D · The screen', 'control path · bytes → picture', 'The ESP32 works out a picture of 128 × 64 dots showing the band, volume, frequency and signal strength, then sends it to the OLED screen over I²C. The screen only shows what it is sent. It knows nothing about radio.', a('t05-i2c.html', 'I²C: two wires, many chips') + ' and ' + a('c05-libraries-objects.html', 'Libraries and objects')]
+  ];
+  var boxes = [].slice.call(document.querySelectorAll('#f1-chain g.st'));
+  function show(n) {
+    i = Math.max(0, Math.min(S.length - 1, n));
+    boxes.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+    $('f1-title').textContent = S[i][0];
+    $('f1-form').textContent = S[i][1];
+    $('f1-text').textContent = S[i][2];
+    $('f1-unit').innerHTML = 'You learned how in ' + S[i][3] + '.';
+    $('f1-prev').disabled = i === 0; $('f1-next').disabled = i === S.length - 1;
+  }
+  boxes.forEach(function (b, k) {
+    b.onclick = function () { show(k); };
+    b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(k); } };
+  });
+  $('f1-prev').onclick = function () { show(i - 1); };
+  $('f1-next').onclick = function () { show(i + 1); };
+  show(0);
+})();
+</script>
+</body>
+</html>

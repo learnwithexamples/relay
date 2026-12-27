@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Channels: sharing the air • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+#ch-mine,#ch-other{cursor:grab;touch-action:none}
+#ch-nums text{cursor:pointer}
+</style>
+</head>
+<body data-lesson="r5">
+<main>
+<h1>Channels: sharing the air</h1>
+
+<p class="hook">Right now the air in your home is probably carrying your family’s Wi-Fi, a neighbor’s Wi-Fi, a pair of Bluetooth headphones and maybe a baby monitor. All of them use radio waves near 2.4 GHz, all at the same time, all through the same air. So how will your walkie-talkie pick out its own packets from that crowd?</p>
+
+<div class="goals"><ul>
+<li>explain what a band and a channel are</li>
+<li>work out the center frequency of any 2.4 GHz Wi-Fi channel</li>
+<li>decide whether two channels overlap, and say why 1, 6 and 11 are favorites</li>
+<li>explain why both handsets must use the same channel</li>
+<li>name common sources of interference and describe “listen before talk”</li>
+</ul></div>
+
+<h2>1 · Bands and channels</h2>
+<p>Think of a wide road. If everyone drove wherever they liked, there would be crashes all day. So the road is painted with lanes, and each car keeps to one.</p>
+<p>Radio has the same problem and the same answer. All radio users share one electromagnetic spectrum. Governments divide it into slices and set rules for each. A slice set aside for a kind of use is called a <b>band</b>. The FM radio band runs from 88 to 108 MHz. Your walkie-talkie uses the <b>2.4 GHz band</b>, which runs from 2,400 MHz to 2,483.5 MHz.</p>
+<p>The 2.4 GHz band is special. In most countries anyone may use it without a license, as long as their device is low-power. That is why Wi-Fi, Bluetooth and your walkie-talkie all live there. It is a free road, so it is a busy one.</p>
+<p>A band is then divided into numbered lanes called <b>channels</b>. Each channel has an agreed middle frequency, its <b>center frequency</b>, and an agreed width. The width of a slice of frequencies is called its <b>bandwidth</b>.</p>
+<p>Why does a channel need any width? At the end of <a href="r04-modulation.html">the last lesson</a> you saw that a modulated wave is never one pure frequency. Changing the carrier quickly smears it out over nearby frequencies. A Wi-Fi signal like yours is smeared across about <b>20 MHz</b>.</p>
+<p>The road picture breaks down in one way. Cars in different lanes are in different places. Radio signals on different channels are all in the <em>same</em> place, passing through each other and through you. Only their frequencies keep them apart. A receiver picks one out the way your ear can follow one instrument in a band.</p>
+
+<h2>2 · Finding a channel’s frequency</h2>
+<p>The Wi-Fi channels in the 2.4 GHz band are numbered from 1 upward. Channel 1 is centered on 2,412 MHz. Each channel after it is 5 MHz higher.</p>
+<div class="scroll"><table>
+<tr><th>Channel</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr>
+<tr><th>Center (MHz)</th><td>2,412</td><td>2,417</td><td>2,422</td><td>2,427</td><td>2,432</td><td>2,437</td><td>2,442</td><td>2,447</td><td>2,452</td><td>2,457</td><td>2,462</td><td>2,467</td><td>2,472</td></tr>
+</table></div>
+<p>You do not need to remember the table. In words: start at 2,407 and add 5 for every channel number.</p>
+<span class="math">center frequency in MHz = 2,407 + 5 × channel number</span>
+<p>The United States and Canada allow channels 1 to 11. Most other countries allow 1 to 13.</p>
+
+<div class="example">
+<p><b>What is the center frequency of channel 6?</b></p>
+<ol>
+<li>Write the rule: center = 2,407 + 5 × channel number.</li>
+<li>Do the multiplication first: 5 × 6 = 30.</li>
+<li>Add: 2,407 + 30 = 2,437 MHz.</li>
+<li>Check against the table: channel 6 is 2,437. It agrees. In GHz that is 2.437 GHz.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="2422" data-unit="MHz">
+<p>Quick check. Without looking at the table, work out the center frequency of channel 3.</p>
+<p class="hint">2,407 + 5 × 3. Multiply first.</p>
+<p class="why">5 × 3 = 15. Then 2,407 + 15 = 2,422 MHz.</p>
+</div>
+
+<h2>3 · Wide lanes, narrow spacing</h2>
+<p>Here is the odd thing about these channels. The centers are only 5 MHz apart, but each signal is about 20 MHz wide. A 20 MHz signal reaches 10 MHz below its center and 10 MHz above.</p>
+<span class="math">bottom edge = center − 10 MHz &nbsp;&nbsp;&nbsp; top edge = center + 10 MHz</span>
+<p>So channel 1 covers 2,402 to 2,422 MHz. Channel 2 covers 2,407 to 2,427 MHz. Those two share most of their frequencies. They <b>overlap</b>. It is like painting lane lines much closer together than the width of a truck.</p>
+
+<div class="example">
+<p><b>Do channels 1 and 4 overlap? By how much?</b></p>
+<ol>
+<li>Channel 1: center 2,412, so it covers 2,402 to 2,422 MHz.</li>
+<li>Channel 4: center 2,407 + 20 = 2,427, so it covers 2,417 to 2,437 MHz.</li>
+<li>Channel 4 starts at 2,417, before channel 1 ends at 2,422. So yes, they overlap.</li>
+<li>The shared part runs from 2,417 to 2,422. That is 2,422 − 2,417 = 5 MHz.</li>
+</ol>
+</div>
+
+<p>Explore the whole band. Drag the two colored shapes, or use the sliders, and watch the overlap.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · 2.4 GHz channel map</small>
+<svg id="ch-map" viewBox="0 0 600 250" width="600" role="img" aria-label="The 2.4 gigahertz band from 2,400 to 2,484 megahertz with thirteen channel centers marked. Two 20 megahertz wide signals can be moved along it.">
+<g id="ch-ghost" fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 5"></g>
+<g id="ch-bt" stroke="#5b3f8c" stroke-width="2" opacity=".55"></g>
+<path id="ch-oven" d="" fill="#bb4c13" fill-opacity=".18" stroke="#bb4c13" stroke-width="2" stroke-dasharray="3 4"/>
+<path id="ch-other" d="" fill="#df8537" fill-opacity=".55" stroke="#bb4c13" stroke-width="3" stroke-linejoin="round"/>
+<path id="ch-mine" d="" fill="#00a27e" fill-opacity=".55" stroke="#00564d" stroke-width="3" stroke-linejoin="round"/>
+<rect id="ch-lap" x="0" y="84" width="0" height="96" fill="#193649" fill-opacity=".45"/>
+<path d="M20 180H580" stroke="#193649" stroke-width="4"/>
+<g id="ch-nums" font-size="16" font-weight="bold" fill="#173a43" text-anchor="middle"></g>
+<path d="M20 208v8M153.3 208v8M286.7 208v8M420 208v8M553.3 208v8" stroke="#3d5a66" stroke-width="2"/>
+<g font-size="15" fill="#3d5a66" text-anchor="middle"><text x="34" y="234">2,400</text><text x="153" y="234">2,420</text><text x="287" y="234">2,440</text><text x="420" y="234">2,460</text><text x="540" y="234">2,480 MHz</text></g>
+<text id="ch-toplabel" x="300" y="20" font-size="16" font-weight="bold" fill="#173a43" text-anchor="middle"></text>
+<text id="ch-extra" x="300" y="42" font-size="15" fill="#3d5a66" text-anchor="middle"></text>
+</svg>
+<label><span style="color:#00564d;font-weight:700">Your radios</span> on channel <input id="ch-a" type="range" min="1" max="13" step="1" value="1"> <output id="ch-ao"></output></label>
+<label><span style="color:#bb4c13;font-weight:700">Another network</span> on channel <input id="ch-b" type="range" min="1" max="13" step="1" value="3"> <output id="ch-bo"></output></label><br>
+<label><input type="checkbox" id="ch-g"> Outline channels 1, 6 and 11</label>
+<label><input type="checkbox" id="ch-btc"> Show Bluetooth</label>
+<label><input type="checkbox" id="ch-ovc"> Show a microwave oven</label>
+<p id="ch-r1" class="readout"></p>
+<p id="ch-r2" class="readout"></p>
+<p id="ch-r3"></p>
+<p><small>Real signals do not have perfectly sharp edges. A little energy always leaks past the 20 MHz shown here. The microwave oven shape is only a rough sketch. Every oven is different.</small></p>
+</section>
+
+<p>Try to answer these with the map:</p>
+<ul>
+<li>Put your radios on channel 1. What is the lowest channel the other network can use with no overlap at all? With a clear gap?</li>
+<li>How many networks can you fit into channels 1 to 11 so that every pair has a clear gap between them?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>Next to channel 1, channel 5 only just touches (it starts at 2,422, exactly where channel 1 ends). Because real edges leak, that is not good enough. Channel 6 leaves a 5 MHz gap. From channel 6 the next clear one is channel 11. So only <b>three</b> networks fit without overlap: on channels <b>1, 6 and 11</b>. That is why most Wi-Fi routers use one of those three.</p>
+<p>There is a quick rule: two 20 MHz channels overlap by 20 − 5 × (the difference between their numbers) MHz. If that comes out as zero or less, they do not overlap.</p></details>
+
+<figure>
+<svg viewBox="0 0 600 170" width="600" role="img" aria-label="The three channels that do not overlap in the 2.4 gigahertz band: channel 1, channel 6 and channel 11, with gaps between them">
+<path d="M33 120l17 -70h100l17 70zM200 120l17 -70h100l17 70zM367 120l17 -70h100l17 70z" fill="#e7f5f1" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M20 120H580" stroke="#193649" stroke-width="4"/>
+<path d="M167 132v10h33v-10M334 132v10h33v-10" fill="none" stroke="#bb4c13" stroke-width="2"/>
+<g font-size="17" font-weight="bold" fill="#00564d" text-anchor="middle"><text x="100" y="80">Channel 1</text><text x="267" y="80">Channel 6</text><text x="434" y="80">Channel 11</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="100" y="103">2,402 to 2,422</text><text x="267" y="103">2,427 to 2,447</text><text x="434" y="103">2,452 to 2,472</text><text x="183" y="160" fill="#bb4c13">5 MHz gap</text><text x="351" y="160" fill="#bb4c13">5 MHz gap</text><text x="100" y="36" fill="#bb4c13" font-weight="bold">your walkie-talkie</text></g>
+<path d="M100 42v6" stroke="#bb4c13" stroke-width="3"/>
+</svg>
+<figcaption>The three channels that keep clear of each other. Your walkie-talkie’s sketch uses channel 1.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. Your neighbor’s Wi-Fi is on channel 6. Which of these channels would overlap with it?</p>
+<ul class="choices">
+<li data-say="Channel 1 ends at 2,422 MHz and channel 6 starts at 2,427 MHz. There is a gap.">Channel 1</li>
+<li data-ok>Channel 8</li>
+<li data-say="Channel 11 starts at 2,452 MHz and channel 6 ends at 2,447 MHz. There is a gap.">Channel 11</li>
+</ul>
+<p class="why">Channel 8 is only 2 channels away, so its center is 10 MHz from channel 6’s. Two 20 MHz signals whose centers are 10 MHz apart share 10 MHz.</p>
+</div>
+
+<h2>4 · Both radios must be on the same channel</h2>
+<p>A receiver does not listen to the whole band at once. It <b>tunes</b> to one channel: it lets through the 20 MHz slice around that channel’s center and throws away everything else. That is how it ignores the crowd.</p>
+<p>It also means the sender and the receiver have to agree. If handset A transmits on channel 1 and handset B is tuned to channel 6, then B is throwing away exactly the frequencies A is using. A can transmit all day. B will hear nothing.</p>
+<p>What if they are only one channel apart? B’s slice then overlaps most of A’s signal, so B does pick up energy. But it is off-center, and part is cut off. Wi-Fi receivers generally cannot decode that. To B it is just noise.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · radio link</small>
+<svg viewBox="0 0 600 180" width="600" role="img" aria-label="Two handsets. A is the sender and B is the receiver. Waves travel from A toward B.">
+<rect x="20" y="30" width="200" height="120" rx="12" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<rect x="380" y="30" width="200" height="120" rx="12" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<g id="ch-arcs" fill="none" stroke="#00a27e" stroke-width="4" stroke-linecap="round" opacity=".25"><path d="M245 70q16 20 0 40"/><path d="M270 58q28 32 0 64"/><path d="M295 46q40 44 0 88"/><path d="M320 34q52 56 0 112"/></g>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text x="120" y="58" font-weight="bold">A · sender</text><text x="120" y="96" font-size="19">“Meet at noon”</text><text id="ch-la" x="120" y="132"></text><text x="480" y="58" font-weight="bold">B · receiver</text><text id="ch-heard" x="480" y="96" font-size="19" font-weight="bold" fill="#00564d">Listening…</text><text id="ch-lb" x="480" y="132"></text></g>
+<text id="ch-ln" x="300" y="174" font-size="15" fill="#bb4c13" text-anchor="middle"></text>
+</svg>
+<label>A’s channel <select id="ch-sa"></select></label>
+<label>B’s channel <select id="ch-sb"></select></label>
+<label>Busy neighbor Wi-Fi <select id="ch-sn"><option value="0">None</option></select></label>
+<label><input type="checkbox" id="ch-busy"> B is also holding its talk button</label><br>
+<button type="button" id="ch-send">Send from A →</button> <button type="button" id="ch-reset" class="ghost">Reset</button>
+<p id="ch-why" class="readout" aria-live="polite"></p>
+<p><small>This is a simple model, not a measurement. We erase one word to stand for lost packets. A real packet holds only 7.5 ms of sound, so a real loss sounds like a click or a short gap inside a word.</small></p>
+</section>
+
+<p>Before you press Send each time, <em>predict</em> what B will hear. Then test it. Try at least these:</p>
+<ul>
+<li>A on 1, B on 6.</li>
+<li>A on 1, B on 2.</li>
+<li>Both on 1, with a busy neighbor on channel 3. Then move the neighbor to channel 6.</li>
+<li>Both on 1, no neighbor, but B is holding its talk button.</li>
+</ul>
+
+<h2>5 · Interference, and listening before you talk</h2>
+<p>Even with both handsets on the same channel, they do not have it to themselves. Any unwanted radio energy that lands in your channel is called <b>interference</b>. If it arrives during one of your packets, the receiver may not be able to read that packet, and it is lost. Common sources in a home:</p>
+<ul>
+<li><b>Other Wi-Fi.</b> Your own router and your neighbors’. Usually the biggest source.</li>
+<li><b>Bluetooth.</b> It uses the same band in a different way. It hops between 79 narrow channels, each 1 MHz wide, many hundreds of times each second. Each hop only lands in your channel now and then, and only for an instant.</li>
+<li><b>Microwave ovens.</b> They cook with waves near 2,450 MHz. The metal box keeps nearly all of that inside, but an oven uses around 1,000 watts and your radio sends about 0.1 watt. Even a tiny leak can be louder than your handset.</li>
+<li><b>Other gadgets.</b> Baby monitors, some cordless phones, wireless game controllers and toy drones.</li>
+</ul>
+<p>How do all those Wi-Fi devices share a channel without constant collisions? They follow a rule of good manners, built into every Wi-Fi chip: <b>listen before talk</b>.</p>
+<ol>
+<li>Before sending a packet, the radio listens to the channel for a moment.</li>
+<li>If the channel is quiet, it sends.</li>
+<li>If the channel is busy, it waits until the other signal stops, then waits a little longer for a <em>random</em> short time, and tries again.</li>
+</ol>
+<p>The random wait matters. If two radios are both waiting for a third to finish, and both started the instant it stopped, they would collide every time. With random waits, one of them almost always goes first, and the other hears it and holds back.</p>
+<p>It is the same thing polite people do in a conversation. It works best when everyone can hear everyone else clearly, which means being on the <em>same</em> channel. Two networks on partly overlapping channels hear each other only as noise, so they are worse at taking turns. That is another reason to stick to 1, 6 or 11.</p>
+
+<div class="q">
+<p>Quick check. Why does a Wi-Fi radio wait a <em>random</em> time after the channel goes quiet?</p>
+<ul class="choices">
+<li data-say="The wait is very short and uses almost no energy either way.">To save battery</li>
+<li data-ok>So that two waiting radios are unlikely to start at the same moment</li>
+<li data-say="The speed of the wave has nothing to do with it.">To give the radio wave time to arrive</li>
+</ul>
+<p class="why">If every waiting radio started at the same instant, their packets would collide every time. Random waits spread them out.</p>
+</div>
+
+<div class="relay">
+<p>One line in your sketch chooses the channel:</p>
+<pre><code><span class="hl">esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);</span></code></pre>
+<ul>
+<li>The <b>1</b> is the channel number. So your carrier is centered on 2,407 + 5 × 1 = 2,412 MHz, and your signal covers about 2,402 to 2,422 MHz.</li>
+<li><b>WIFI_SECOND_CHAN_NONE</b> tells the chip to use one normal 20 MHz channel, not a double-width one.</li>
+<li>Both handsets run the <em>same</em> sketch, so they land on the same channel without any setting up. If you ever change the channel in one, you must change it in the other.</li>
+<li>The ESP32 does listen-before-talk for you. If your home Wi-Fi is busy on channel 1, some of your packets may be delayed or lost, and you may hear clicks or gaps. That is a clue about the air, not a fault in your wiring.</li>
+<li>A channel is not private. Any device tuned to channel 1 nearby can receive your packets. You will look at that in <a href="r08-taking-turns.html">a later lesson</a>.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Band</dt><dd>A slice of the spectrum set aside for a kind of use, like the 2.4 GHz band (2,400 to 2,483.5 MHz).</dd>
+<dt>Channel</dt><dd>A numbered slice of a band with an agreed center frequency and width.</dd>
+<dt>Center frequency</dt><dd>The frequency in the middle of a channel.</dd>
+<dt>Bandwidth</dt><dd>The width of a slice of frequencies, in hertz. Your signal’s bandwidth is about 20 MHz.</dd>
+<dt>Overlap</dt><dd>When two channels share some of the same frequencies.</dd>
+<dt>Tune</dt><dd>To set a receiver to let through one channel and reject the rest.</dd>
+<dt>Interference</dt><dd>Unwanted radio energy that lands in your channel and can spoil your packets.</dd>
+<dt>Listen before talk</dt><dd>The rule that a radio checks the channel is quiet before sending, and waits a random time if it is busy.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. Remember the two rules: center = 2,407 + 5 × channel number, and a 20 MHz signal reaches 10 MHz either side of its center.</p>
+<section class="practice">
+
+<div class="q" data-answer="2437" data-unit="MHz">
+<p>What is the center frequency of channel 6? <span class="level">warm-up</span></p>
+<p class="hint">2,407 + 5 × 6.</p>
+<p class="why">5 × 6 = 30. 2,407 + 30 = 2,437 MHz.</p>
+</div>
+
+<div class="q" data-answer="2462" data-unit="MHz">
+<p>What is the center frequency of channel 11? <span class="level">warm-up</span></p>
+<p class="hint">2,407 + 5 × 11.</p>
+<p class="why">5 × 11 = 55. 2,407 + 55 = 2,462 MHz.</p>
+</div>
+
+<div class="q">
+<p>Handset A is on channel 1. Handset B is on channel 6. B hears nothing. What should you try first? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The radio wave carries numbers. A louder voice does not put it on a different channel.">Speak louder</li>
+<li data-say="Your walkie-talkies never use a router.">Find a Wi-Fi router</li>
+<li data-ok>Put both handsets on the same channel</li>
+</ul>
+<p class="why">B only lets through the frequencies of its own channel. A’s signal is somewhere else in the band, so B rejects it.</p>
+</div>
+
+<div class="q" data-answer="2402" data-unit="MHz">
+<p>Your walkie-talkie’s signal is centered on 2,412 MHz and is 20 MHz wide. What is its bottom edge?</p>
+<p class="hint">Half of the 20 MHz lies below the center.</p>
+<p class="why">2,412 − 10 = 2,402 MHz. The top edge is 2,412 + 10 = 2,422 MHz.</p>
+</div>
+
+<div class="q" data-answer="2482" data-unit="MHz">
+<p>What is the top edge of channel 13?</p>
+<p class="hint">Find the center first: 2,407 + 5 × 13. Then add half the width.</p>
+<p class="why">Center = 2,407 + 65 = 2,472 MHz. Top edge = 2,472 + 10 = 2,482 MHz. That just fits inside the band, which ends at 2,483.5 MHz.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="MHz">
+<p>How many MHz do channels 1 and 3 share?</p>
+<p class="hint">Channel 1 covers 2,402 to 2,422. Work out what channel 3 covers, then find the part they both include.</p>
+<p class="why">Channel 3 is centered on 2,422, so it covers 2,412 to 2,432. The shared part is 2,412 to 2,422, which is 10 MHz. The quick rule agrees: 20 − 5 × 2 = 10.</p>
+</div>
+
+<div class="q">
+<p>Three families in one building want Wi-Fi networks that do not overlap. Which set of channels should they choose?</p>
+<ul class="choices">
+<li data-say="These are only 10 MHz apart, so each one overlaps the next by 10 MHz.">1, 3 and 5</li>
+<li data-ok>1, 6 and 11</li>
+<li data-say="These are only 10 MHz apart, so each one overlaps the next by 10 MHz.">2, 4 and 6</li>
+</ul>
+<p class="why">Channels 5 apart have centers 25 MHz apart. Each signal is 20 MHz wide, so there is a 5 MHz gap between them.</p>
+</div>
+
+<div class="q" data-answer="9">
+<p>A Wi-Fi scanner shows a network centered on 2,452 MHz. Which channel number is that?</p>
+<p class="hint">Work backward. Take away 2,407, then divide by 5.</p>
+<p class="why">2,452 − 2,407 = 45. Then 45 ÷ 5 = 9. It is channel 9.</p>
+</div>
+
+<div class="q">
+<p>Your walkie-talkies work well most of the day. But the sound breaks up for a few minutes whenever someone in the kitchen is heating food. What is the most likely cause?</p>
+<ul class="choices">
+<li data-say="The handsets each have their own power bank. The kitchen does not share their power.">The kitchen is using too much electricity</li>
+<li data-ok>A microwave oven is leaking a little energy near 2,450 MHz, which interferes with the 2.4 GHz band</li>
+<li data-say="Heat in another room does not change the channel a radio is set to.">The heat is changing the radios’ channel</li>
+</ul>
+<p class="why">Microwave ovens work in the same band as your radios. A tiny leak from a 1,000-watt oven can drown out a 0.1-watt handset. Move away from the kitchen and test again.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="MHz">
+<p>How wide is the empty gap between the top edge of channel 6 and the bottom edge of channel 11? <span class="level stretch">stretch</span></p>
+<p class="hint">Find both centers, then the top edge of 6 and the bottom edge of 11. Subtract.</p>
+<p class="why">Channel 6: center 2,437, top edge 2,447. Channel 11: center 2,462, bottom edge 2,452. Gap = 2,452 − 2,447 = 5 MHz.</p>
+</div>
+
+<div class="q" data-answer="2480" data-unit="MHz">
+<p>Bluetooth has 79 channels, each 1 MHz apart. The first is centered on 2,402 MHz. What is the center of the last one? <span class="level stretch">stretch</span></p>
+<p class="hint">From the first channel to the 79th there are 78 steps of 1 MHz, not 79.</p>
+<p class="why">2,402 + 78 × 1 = 2,480 MHz. Counting steps, not posts, is an easy thing to get wrong.</p>
+</div>
+
+<div class="q">
+<p>Your building already has busy networks on channel 1 and channel 11. You are allowed to move your walkie-talkies to any channel from 1 to 11. Which is the best choice? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Channel 3 overlaps channel 1 by 10 MHz. You would get its interference without being able to take turns with it properly.">Channel 3</li>
+<li data-ok>Channel 6</li>
+<li data-say="Channel 9 overlaps channel 11 by 10 MHz.">Channel 9</li>
+</ul>
+<p class="why">Channel 6 covers 2,427 to 2,447 MHz. Channel 1 ends at 2,422 and channel 11 starts at 2,452, so channel 6 has a 5 MHz gap on each side.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Channel table.</b> Copy the table and fill it in. Then list every pair of channels in the table that overlap, and by how many MHz.
+<div class="scroll"><table>
+<tr><th>Channel</th><th>Center</th><th>Bottom edge</th><th>Top edge</th></tr>
+<tr><td>1</td><td>? MHz</td><td>?</td><td>?</td></tr>
+<tr><td>4</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>6</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>9</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>11</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Draw the band.</b> Draw a number line from 2,400 to 2,485 MHz, using 2 mm for each MHz. Draw channels 1, 6 and 11 as flat-topped shapes 20 MHz wide. In another color add channel 3, and shade where it overlaps its neighbors. Label your walkie-talkie’s channel.</li>
+<li><b>Survey the air (with a parent).</b> On a phone or computer, open the list of Wi-Fi networks you can see from home. Count them. If a parent can open the router’s settings page or a Wi-Fi scanner app, write down which channel each 2.4 GHz network uses and make a tally. Which of 1, 6 and 11 is the least crowded where you live?</li>
+<li><b>The talking game.</b> You need four people. Two pairs stand at opposite ends of a room and each pair tries to hold a conversation across it at the same time. That is two networks on one channel with no rules. Then add the rule: listen first, and if someone is talking, wait until they stop, count silently to a number you pick at random from 1 to 5, and then speak. Write down what changed.</li>
+<li><b>Explain it.</b> Tell a family member why most Wi-Fi routers use channel 1, 6 or 11. Draw them a picture.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Channel 1: 2,412, edges 2,402 and 2,422. Channel 4: 2,427, edges 2,417 and 2,437. Channel 6: 2,437, edges 2,427 and 2,447. Channel 9: 2,452, edges 2,442 and 2,462. Channel 11: 2,462, edges 2,452 and 2,472. Overlaps: 1 and 4 share 5 MHz. 4 and 6 share 10 MHz. 6 and 9 share 5 MHz. 9 and 11 share 10 MHz. Channels 4 and 9 are 25 MHz apart, so they do not overlap, and neither do 1 and 6, or 6 and 11.</p>
+<p><b>2.</b> Your line should be 17 cm long. Each channel shape is 4 cm wide. Channels 1, 6 and 11 have 1 cm gaps between them. Channel 3 (2,412 to 2,432) overlaps channel 1 by 10 MHz (2 cm) and channel 6 by 5 MHz (1 cm). Your walkie-talkie is on channel 1.</p>
+<p><b>3.</b> Answers depend on where you live. In an apartment building you may see twenty or more networks. Most 2.4 GHz networks will be on 1, 6 or 11. Some networks you see will be on the 5 GHz band, which is a different road altogether.</p>
+<p><b>4.</b> Without rules, both pairs talk over each other and have to repeat themselves. With listen-before-talk, everything gets through the first time, but each pair spends some of its time waiting. That is the trade: a shared channel works, but everyone gets a smaller share of the time.</p>
+<p><b>5.</b> A good answer: the channels are only 5 MHz apart but each signal is 20 MHz wide, so neighbors overlap. Channels 1, 6 and 11 are 25 MHz apart, which leaves a gap.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>band</b> is a slice of the spectrum. A <b>channel</b> is a numbered slice of a band.</li>
+<li>2.4 GHz Wi-Fi channels: <b>center = 2,407 + 5 × channel number</b> MHz. Channel 1 is 2,412 MHz.</li>
+<li>Each signal is about <b>20 MHz</b> wide but channels are only 5 MHz apart, so nearby channels overlap. Channels <b>1, 6 and 11</b> do not.</li>
+<li>A receiver hears only the channel it is tuned to. Both handsets must use the same one. Yours use channel 1.</li>
+<li><b>Interference</b> from other Wi-Fi, Bluetooth and microwave ovens can destroy packets.</li>
+<li>Wi-Fi radios <b>listen before they talk</b>, and wait a random time when the channel is busy.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, NS = 'http://www.w3.org/2000/svg', PX = 560 / 84;
+  function X(f) { return 20 + (f - 2400) * PX; }
+  function center(c) { return 2407 + 5 * c; }
+  function hump(lo, hi, top) {
+    return 'M' + X(lo).toFixed(1) + ' 180L' + X(lo + 2.5).toFixed(1) + ' ' + top + 'H' + X(hi - 2.5).toFixed(1) + 'L' + X(hi).toFixed(1) + ' 180Z';
+  }
+  function mk(tag, attrs, parent) { var e = document.createElementNS(NS, tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+  // ---------- lab 1: channel map ----------
+  var c, i;
+  for (c = 1; c <= 13; c++) {
+    (function (c) {
+      var t = mk('text', { x: X(center(c)).toFixed(1), y: 200 }, $('ch-nums'));
+      t.textContent = c;
+      t.onclick = function () { $('ch-a').value = c; map(); };
+    })(c);
+  }
+  [1, 6, 11].forEach(function (c) { mk('path', { d: hump(center(c) - 10, center(c) + 10, 52) }, $('ch-ghost')); });
+  for (i = 0; i < 79; i++) mk('path', { d: 'M' + X(2402 + i).toFixed(1) + ' 164v14' }, $('ch-bt'));
+  $('ch-oven').setAttribute('d', 'M' + X(2428).toFixed(1) + ' 180C' + X(2441).toFixed(1) + ' 180 ' + X(2444).toFixed(1) + ' 74 ' + X(2453).toFixed(1) + ' 74S' + X(2465).toFixed(1) + ' 180 ' + X(2478).toFixed(1) + ' 180Z');
+  function map() {
+    var a = Number($('ch-a').value), b = Number($('ch-b').value), fa = center(a), fb = center(b), d = Math.abs(a - b), lap = 20 - 5 * d;
+    $('ch-ao').textContent = a; $('ch-bo').textContent = b;
+    $('ch-mine').setAttribute('d', hump(fa - 10, fa + 10, 64));
+    $('ch-other').setAttribute('d', hump(fb - 10, fb + 10, 84));
+    if (lap > 0) {
+      var lo = Math.max(fa, fb) - 10;
+      $('ch-lap').setAttribute('x', X(lo).toFixed(1)); $('ch-lap').setAttribute('width', (lap * PX).toFixed(1));
+    } else $('ch-lap').setAttribute('width', 0);
+    $('ch-ghost').style.display = $('ch-g').checked ? '' : 'none';
+    $('ch-bt').style.display = $('ch-btc').checked ? '' : 'none';
+    $('ch-oven').style.display = $('ch-ovc').checked ? '' : 'none';
+    $('ch-toplabel').textContent = lap > 0 ? (d === 0 ? 'Same channel: all 20 MHz shared' : 'Overlap: ' + lap + ' MHz') : lap === 0 ? 'Edges just touch' : 'Clear gap of ' + (-lap) + ' MHz';
+    var ex = [];
+    if ($('ch-btc').checked) ex.push('Purple: Bluetooth’s 79 narrow channels');
+    if ($('ch-ovc').checked) ex.push('Red dots: microwave oven leak');
+    $('ch-extra').textContent = ex.join(' · ');
+    $('ch-r1').textContent = 'Your radios, channel ' + a + ': center = 2,407 + 5 × ' + a + ' = ' + fmt(fa, 0) + ' MHz. Covers ' + fmt(fa - 10, 0) + ' to ' + fmt(fa + 10, 0) + ' MHz.';
+    $('ch-r2').textContent = 'Other network, channel ' + b + ': center = ' + fmt(fb, 0) + ' MHz. Covers ' + fmt(fb - 10, 0) + ' to ' + fmt(fb + 10, 0) + ' MHz.';
+    $('ch-r3').textContent = d === 0 ? 'Both use the same channel. They can hear each other clearly, so they can take turns, but each gets only a share of the air time.'
+      : lap > 0 ? 'The channels are ' + d + ' apart, so the centers are ' + (5 * d) + ' MHz apart. Overlap = 20 − ' + (5 * d) + ' = ' + lap + ' MHz. Each network hears the other as noise in part of its channel.'
+      : lap === 0 ? 'The centers are exactly 20 MHz apart. On paper the edges only touch, but real signals leak past their edges, so expect some interference.'
+      : 'The centers are ' + (5 * d) + ' MHz apart, which leaves a ' + (-lap) + ' MHz gap between the two signals. These two networks leave each other alone.';
+  }
+  ['ch-a', 'ch-b'].forEach(function (id) { $(id).oninput = map; });
+  ['ch-g', 'ch-btc', 'ch-ovc'].forEach(function (id) { $(id).onchange = map; });
+  function drag(shape, slider) {
+    var on = false, svg = $('ch-map');
+    function move(e) {
+      var m = svg.getScreenCTM(); if (!m) return;
+      var x = (e.clientX - m.e) / m.a, ch = Math.round((2400 + (x - 20) / PX - 2407) / 5);
+      ch = Math.max(1, Math.min(13, ch));
+      if (String(ch) !== slider.value) { slider.value = ch; map(); }
+    }
+    shape.addEventListener('pointerdown', function (e) { on = true; if (shape.setPointerCapture) shape.setPointerCapture(e.pointerId); e.preventDefault(); });
+    shape.addEventListener('pointermove', function (e) { if (on) move(e); });
+    shape.addEventListener('pointerup', function () { on = false; });
+    shape.addEventListener('pointercancel', function () { on = false; });
+  }
+  drag($('ch-mine'), $('ch-a')); drag($('ch-other'), $('ch-b'));
+  map();
+
+  // ---------- lab 2: radio link ----------
+  ['ch-sa', 'ch-sb', 'ch-sn'].forEach(function (id) {
+    for (var c = 1; c <= 13; c++) { var o = document.createElement('option'); o.value = c; o.textContent = (id === 'ch-sn' ? 'On channel ' : '') + c; $(id).appendChild(o); }
+  });
+  function v(id) { return Number($(id).value); }
+  function fresh() {
+    $('ch-la').textContent = 'channel ' + v('ch-sa') + ' · ' + fmt(center(v('ch-sa')), 0) + ' MHz';
+    $('ch-lb').textContent = 'channel ' + v('ch-sb') + ' · ' + fmt(center(v('ch-sb')), 0) + ' MHz';
+    $('ch-ln').textContent = v('ch-sn') ? 'Busy neighbor Wi-Fi on channel ' + v('ch-sn') : '';
+    $('ch-heard').textContent = 'Listening…';
+    $('ch-arcs').setAttribute('opacity', '.25');
+    $('ch-why').textContent = 'Predict what B will hear, then press Send.';
+  }
+  function send() {
+    var a = v('ch-sa'), b = v('ch-sb'), n = v('ch-sn'), d = Math.abs(a - b), dn = Math.abs(a - n), r;
+    if ($('ch-busy').checked) r = ['(talking)', 'B is transmitting, so it is not listening. Its sketch ignores incoming packets while the talk button is held. Release B’s button.'];
+    else if (d >= 4) r = ['Silence', 'Different channels. B is tuned to ' + fmt(center(b) - 10, 0) + ' to ' + fmt(center(b) + 10, 0) + ' MHz. A’s signal is at ' + fmt(center(a) - 10, 0) + ' to ' + fmt(center(a) + 10, 0) + ' MHz. B rejects all of it. Match the channels.'];
+    else if (d > 0) r = ['Silence', 'Different channels, ' + d + ' apart. B’s slice overlaps A’s by ' + (20 - 5 * d) + ' MHz, so B picks up some energy, but it is off-center and cut short. B cannot decode it. Match the channels exactly.'];
+    else if (n && dn === 0) r = ['Meet at noon', 'All three words arrived. The neighbor is on the same channel, so your radios and theirs could hear each other and take turns. Some packets waited a moment. With a very busy neighbor, some would be lost.'];
+    else if (n && dn < 4) r = ['Meet … noon', 'A chunk went missing. The neighbor’s channel overlaps yours by ' + (20 - 5 * dn) + ' MHz. Its signal landed on some of your packets as noise. Move the neighbor (or your radios) at least 5 channels away.'];
+    else r = ['Meet at noon', 'All three words arrived. Both handsets are on channel ' + a + (n ? ', and the neighbor on channel ' + n + ' is far enough away not to matter.' : ' and the channel is quiet.')];
+    $('ch-heard').textContent = r[0] === 'Silence' || r[0] === '(talking)' ? r[0] : '“' + r[0] + '”';
+    $('ch-arcs').setAttribute('opacity', '1');
+    $('ch-why').textContent = r[1];
+  }
+  $('ch-send').onclick = send;
+  $('ch-reset').onclick = function () { $('ch-sa').value = 1; $('ch-sb').value = 1; $('ch-sn').value = 0; $('ch-busy').checked = false; fresh(); };
+  ['ch-sa', 'ch-sb', 'ch-sn', 'ch-busy'].forEach(function (id) { $(id).onchange = fresh; });
+  fresh();
+})();
+</script>
+</body>
+</html>

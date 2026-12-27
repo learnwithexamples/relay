@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch tour 1: finding the chips and starting up • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.f3-mon{background:#103b42;color:#e7f5f1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;padding:.8em 1em;border-radius:8px;min-height:6.5em;white-space:pre-wrap;overflow-wrap:anywhere;margin:.6em 0}
+#f3-stages{list-style:none;padding:0;margin:.6em 0}
+#f3-stages li{padding:.25em .6em;border-left:5px solid #9caeb7;margin:.2em 0;font-size:.95rem}
+#f3-stages li.ok{border-color:#00a27e}
+#f3-stages li.stop{border-color:#bb4c13;background:#fff3e4;font-weight:bold}
+#f3-stages li.skip{color:#9caeb7}
+#f3-stages code{font-size:.9em}
+</style>
+</head>
+<body data-lesson="f3">
+<main>
+<h1>Sketch tour 1: finding the chips and starting up</h1>
+
+<p class="hook">You plug in the USB cable. In less than a second the radio has to find two chips it has never met, on two shared wires, without knowing for certain what address one of them uses. If a wire is loose it must tell you so, in words. How does a program with no eyes find out what is connected to it?</p>
+
+<div class="goals"><ul>
+<li>read the top of <code>Tuner.ino</code> and say what every line is for</li>
+<li>convert the numbers in the band table into real frequencies, and back</li>
+<li>explain how the sketch finds the screen and the radio chip on the I²C bus</li>
+<li>predict what the Serial Monitor prints when a chip is missing</li>
+<li>follow <code>useBand()</code> as it hands the band limits to the radio chip</li>
+</ul></div>
+
+<p>The radio’s program is one file, <code>Tuner.ino</code>, about 150 lines long. It is in <a href="Firmware.zip">Firmware.zip</a>. This tour covers the top of the file, <code>setup()</code> and the helper <code>useBand()</code>. <a href="f04-tour-loop.html">Tour 2</a> covers the buttons, tuning and the screen.</p>
+
+<div class="warn"><p><b>Honest status.</b> This sketch was written carefully from the libraries’ documentation, but it has not been compiled or run on real hardware yet. The tour explains what each line is meant to do. When you build the radio you will find out whether it does.</p></div>
+
+<figure>
+<svg viewBox="0 0 640 300" width="640" role="img" aria-label="A map of the file Tuner.ino from top to bottom: includes, constants, the band table, the key boxes, the objects and variables, the helper functions, setup and loop. The first five and setup with useBand are covered in this tour.">
+<g stroke="#193649" stroke-width="2.5">
+<rect x="20" y="10" width="330" height="30" rx="6" fill="#e7f5f1"/><rect x="20" y="44" width="330" height="30" rx="6" fill="#e7f5f1"/><rect x="20" y="78" width="330" height="30" rx="6" fill="#e7f5f1"/><rect x="20" y="112" width="330" height="30" rx="6" fill="#e7f5f1"/><rect x="20" y="146" width="330" height="30" rx="6" fill="#e7f5f1"/>
+<rect x="20" y="180" width="330" height="44" rx="6" fill="#fff3e4"/><rect x="20" y="228" width="330" height="30" rx="6" fill="#e7f5f1"/><rect x="20" y="262" width="330" height="30" rx="6" fill="#fff3e4"/>
+</g>
+<g font-size="15" fill="#173a43">
+<text x="32" y="30">#include lines: the libraries</text><text x="32" y="64">constants: pins, hold time, volume</text><text x="32" y="98">struct Band and the bands table</text><text x="32" y="132">struct Key and the four keys</text><text x="32" y="166">objects radio, screen; variables</text>
+<text x="32" y="199">check(), useBand(), show(), step(),</text><text x="32" y="217">seek(), nextBand(), louder()</text><text x="32" y="248">setup(): runs once</text><text x="32" y="282">loop(): runs forever</text>
+<text x="380" y="98" fill="#00564d" font-weight="bold">This tour</text><text x="380" y="120">mint boxes,</text><text x="380" y="140">plus useBand()</text>
+<text x="380" y="226" fill="#bb4c13" font-weight="bold">Tour 2</text><text x="380" y="248">peach boxes</text>
+</g>
+<path d="M360 14v160M360 232v24" stroke="#00796b" stroke-width="4"/><path d="M366 184v36M366 266v24" stroke="#df8537" stroke-width="4"/>
+</svg>
+<figcaption>The file from top to bottom. The compiler reads it in this order, which is why things are defined before they are used.</figcaption>
+</figure>
+
+<h2>1 · The libraries</h2>
+<pre><code><span class="c">// Tuner • FM/AM radio. Classic ESP32 + Si4732 radio chip + small OLED screen.</span>
+<span class="c">// Libraries (Arduino Library Manager): "PU2CLR SI4735", "Adafruit SSD1306", "Adafruit GFX Library".</span>
+<span class="c">// It only receives. It never transmits.</span>
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;SI4735.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;</code></pre>
+<p>The first three lines are comments for humans. The compiler skips them.</p>
+<p>Each <code>#include</code> line brings in a <b>library</b>: code that somebody else wrote and tested, which you use by calling its functions. You met this idea in <a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>.</p>
+<div class="scroll"><table>
+<tr><th>Line</th><th>What it brings in</th><th>Where it comes from</th></tr>
+<tr><td><code>Arduino.h</code></td><td>The basics: <code>pinMode</code>, <code>digitalRead</code>, <code>delay</code>, <code>millis</code>, <code>Serial</code></td><td>Comes with the ESP32 board package</td></tr>
+<tr><td><code>Wire.h</code></td><td>The I²C bus. Arduino calls its I²C library “Wire”.</td><td>Comes with the ESP32 board package</td></tr>
+<tr><td><code>SI4735.h</code></td><td>Every command the radio chip understands, wrapped as easy functions such as <code>setVolume</code></td><td>You install “PU2CLR SI4735”, written by Ricardo Lima Caratti</td></tr>
+<tr><td><code>Adafruit_GFX.h</code></td><td>Drawing: text, sizes, rectangles</td><td>You install “Adafruit GFX Library”</td></tr>
+<tr><td><code>Adafruit_SSD1306.h</code></td><td>How to send a drawing to an SSD1306 screen</td><td>You install “Adafruit SSD1306”</td></tr>
+</table></div>
+<p>Why does the file say SI47<b>35</b> when your chip is an Si47<b>32</b>? The Si4732 belongs to a family of chips that share the same commands. One library serves the whole family and is named after an older member.</p>
+<p>Without the radio library you would have to send the chip raw bytes yourself. For example, tuning means sending a command byte followed by the frequency split into two bytes, then waiting for the chip to say it is done. The library hides that behind one line.</p>
+
+<h2>2 · The constants</h2>
+<pre><code>constexpr int PIN_SDA = 21, PIN_SCL = 22, PIN_RESET = 27;
+constexpr int PIN_UP = 32, PIN_DOWN = 33, PIN_BAND = 25, PIN_VOL = 26;
+constexpr uint32_t HOLD_MS = 600;       <span class="c">// hold a tuning button this long to search</span>
+constexpr uint8_t VOL_MAX = 63, VOL_STEP = 7;</code></pre>
+<p><code>constexpr</code> makes a named value that can never change while the program runs (<a href="../../learn/c02-variables.html">Variables, types and constants</a>). One line can define several constants of the same type, separated by commas.</p>
+<ul>
+<li><b>Lines 1 and 2</b> are the wiring list in code. They say which ESP32 pin each wire goes to: SDA on 21, SCL on 22, the radio chip’s reset wire on 27, and the four buttons on 32, 33, 25 and 26. If the wiring and these numbers disagree, the radio cannot work.</li>
+<li><b><code>HOLD_MS = 600</code></b> is a time in milliseconds. Hold a tuning button for 600 ms, a bit over half a second, and the radio searches for the next station. It is a <code>uint32_t</code> because it will be compared with <code>millis()</code>, which is also a <code>uint32_t</code>.</li>
+<li><b><code>VOL_MAX = 63</code></b> is the loudest setting the radio chip accepts. Its volume is a 6-bit number, and 6 bits give 2⁶ = 64 values, 0 to 63 (<a href="../../learn/d01-bits-binary.html">Bits and counting in binary</a>). <b><code>VOL_STEP = 7</code></b> is how much one press of VOL adds.</li>
+</ul>
+
+<div class="q" data-answer="9"><p>Quick check. The volume starts somewhere on the list 7, 14, 21 … and goes up in sevens to 63. How many different settings are on that list?</p>
+<p class="hint">Divide the biggest value by the step.</p>
+<p class="why">63 ÷ 7 = 9. The settings are 7, 14, 21, 28, 35, 42, 49, 56 and 63.</p></div>
+
+<h2>3 · The band table</h2>
+<pre><code>struct Band {
+  const char* name;
+  uint16_t low, high, now, step;        <span class="c">// FM counts in units of 10 kHz, AM in kHz</span>
+};
+Band bands[2] = {
+  {"FM", 8790, 10790, 9910, 20},        <span class="c">// 87.9 to 107.9 MHz in 0.2 MHz steps (Americas)</span>
+  {"AM", 530, 1700, 1010, 10}           <span class="c">// 530 to 1700 kHz in 10 kHz steps (Americas)</span>
+};
+<span class="c">// Europe, Africa, Asia: use {"FM", 8750, 10800, 9910, 10} and {"AM", 531, 1602, 999, 9}</span></code></pre>
+<p>A <code>struct</code> is a labeled box with several compartments (<a href="../../learn/c04-functions-arrays.html">Functions, arrays and structs</a>). A <code>Band</code> box holds everything the radio needs to know about one band:</p>
+<ul>
+<li><code>name</code> is a short piece of text, “FM” or “AM”. The type <code>const char*</code> is how C++ refers to fixed text.</li>
+<li><code>low</code> and <code>high</code> are the bottom and top of the band.</li>
+<li><code>now</code> is the frequency the band is tuned to. It changes as you tune.</li>
+<li><code>step</code> is the gap between one channel and the next.</li>
+</ul>
+<p>Then <code>bands[2]</code> makes an <b>array</b> of two of these boxes. <code>bands[0]</code> is FM and <code>bands[1]</code> is AM. Remember that array indexes start at 0.</p>
+
+<h3>The units trick</h3>
+<p>Here is the part that trips people up. The number 9910 does not look like any radio frequency. That is because <b>FM frequencies are counted in units of 10 kHz</b>.</p>
+<span class="math">9910 × 10 kHz = 99,100 kHz = 99.1 MHz</span>
+<p>A quick way to do it: for FM, divide the stored number by 100 to get megahertz. So 9910 ÷ 100 = 99.10 MHz. AM is simpler: the stored number <em>is</em> the frequency in kilohertz, so 1010 means 1010 kHz.</p>
+<p>Why the odd unit? Two reasons. First, it is the unit the radio chip itself expects in its tuning command. Second, a <code>uint16_t</code> can only hold numbers up to 65,535 (<a href="../../learn/d02-bytes-numbers.html">Bytes, big numbers and negative numbers</a>). The top of the FM band is 107,900 kHz, which is too big. Counted in tens of kilohertz it is 10,790, which fits easily.</p>
+<p>The step works the same way. On FM, 20 means 20 × 10 kHz = 200 kHz = 0.2 MHz. On AM, 10 means 10 kHz.</p>
+
+<div class="example">
+<p><b>What frequency does the FM band start on, and where does it end?</b></p>
+<ol>
+<li>Read the FM row: low = 8790, high = 10790.</li>
+<li>Low: 8790 ÷ 100 = 87.9 MHz.</li>
+<li>High: 10790 ÷ 100 = 107.9 MHz.</li>
+<li>Check against the comment on that line: “87.9 to 107.9 MHz”. It agrees.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Converter · band table numbers</small>
+<label>Band <select id="f3-band"><option value="0">FM (units of 10 kHz)</option><option value="1">AM (units of 1 kHz)</option></select></label>
+<label>Number stored in the sketch <input type="number" id="f3-num" value="9910" min="0" max="65535" step="1" aria-label="Number stored in the sketch"></label>
+<p id="f3-conv" class="readout"></p>
+<p id="f3-fit"></p>
+<label>Or go backward. Frequency you want <input type="number" id="f3-real" value="101.3" min="0" step="0.1" aria-label="Frequency you want"> <output id="f3-realunit"></output></label>
+<p id="f3-back" class="readout"></p>
+<p><small>The limits and steps used for checking are the Americas rows of the table, the ones the sketch uses unless you change them.</small></p>
+</section>
+
+<h3>The Europe line</h3>
+<p>Countries do not all space their stations the same way (<a href="../../learn/t01-broadcast-bands.html">Broadcast radio: the AM and FM bands</a>). In North and South America, FM stations sit 0.2 MHz apart on odd tenths (99.1, 99.3, 99.5) and AM stations sit 10 kHz apart. In Europe, Africa and Asia, FM stations can be on any tenth (step 0.1 MHz) and AM stations sit 9 kHz apart.</p>
+<p>The last comment line gives the two rows to use there. If you live in one of those regions, you will swap them in before uploading. For now, notice that the same four numbers describe either system: low, high, start and step.</p>
+
+<div class="q" data-answer="87.5" data-unit="MHz" data-tol="0.01"><p>Quick check. In the Europe FM row, <code>low</code> is 8750. What frequency is that in MHz?</p>
+<p class="hint">For FM, divide the stored number by 100.</p>
+<p class="why">8750 ÷ 100 = 87.5 MHz. Or the long way: 8750 × 10 kHz = 87,500 kHz = 87.5 MHz.</p></div>
+
+<h2>4 · Keys, objects and variables</h2>
+<pre><code>struct Key {
+  int pin;
+  bool down;
+  bool held;
+  uint32_t since;
+};
+Key keyUp = {PIN_UP}, keyDown = {PIN_DOWN}, keyBand = {PIN_BAND}, keyVol = {PIN_VOL};</code></pre>
+<p>Each button gets its own <code>Key</code> box, which remembers four things: which <code>pin</code> it is on, whether it was <code>down</code> the last time we looked, whether this press has already counted as a long <code>held</code> press, and the time <code>since</code> when it has been down.</p>
+<p>The last line makes four boxes. <code>{PIN_UP}</code> fills in only the first compartment, <code>pin</code>. When you give fewer values than compartments, C++ fills the rest with zero, so <code>down</code> and <code>held</code> start as <code>false</code> and <code>since</code> starts as 0. You will watch these boxes change in Tour 2.</p>
+
+<pre><code>SI4735 radio;
+Adafruit_SSD1306 screen(128, 64, &amp;Wire, -1);
+bool hasScreen = false;
+int band = 0;                           <span class="c">// 0 = FM, 1 = AM</span>
+uint8_t volume = 35;
+uint32_t lastReport = 0;</code></pre>
+<p>The first two lines create <b>objects</b>. An object is a box that comes with its own functions, called methods (<a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>).</p>
+<ul>
+<li><code>SI4735 radio;</code> makes an object of type <code>SI4735</code> and names it <code>radio</code>. From now on, <code>radio.something()</code> means “radio chip, do something”.</li>
+<li><code>Adafruit_SSD1306 screen(128, 64, &amp;Wire, -1);</code> makes the screen object. The four values in brackets describe your screen: 128 dots wide, 64 dots high, connected to the I²C bus called <code>Wire</code>, and with no separate reset pin (that is what −1 means here). The <code>&amp;</code> in front of <code>Wire</code> means “here is where to find it”: the screen object is told where the bus object lives so the two can work together.</li>
+</ul>
+<p>Then four ordinary variables hold the radio’s state: whether a screen was found, which band is in use (0 picks <code>bands[0]</code>, FM), the volume (it starts at 35, a middle value) and the time of the last report.</p>
+<p>The next thing in the file is the function <code>check()</code>. It belongs with the buttons, so we leave it for <a href="f04-tour-loop.html">Tour 2</a> and jump to <code>setup()</code>.</p>
+
+<h2>5 · setup(): wake up and find the chips</h2>
+<p><code>setup()</code> runs once, when power arrives or when you press the EN button (<a href="../../learn/c01-what-is-a-program.html">What is a program?</a>). Here is its first half.</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_UP, INPUT_PULLUP);
+  pinMode(PIN_DOWN, INPUT_PULLUP);
+  pinMode(PIN_BAND, INPUT_PULLUP);
+  pinMode(PIN_VOL, INPUT_PULLUP);
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.beginTransmission(0x3C);           // knock on the screen's address
+  hasScreen = Wire.endTransmission() == 0 // 0 means a chip answered
+              &amp;&amp; screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  if (!hasScreen) Serial.println("No screen found at address 0x3C. Carrying on without it.");</code></pre>
+<ol class="steps">
+<li><b><code>Serial.begin(115200);</code></b> opens the line to the computer at 115,200 bits per second. The Serial Monitor must be set to the same speed, or you will see nonsense characters.</li>
+<li><b>Four <code>pinMode(…, INPUT_PULLUP)</code> lines</b> make the button pins inputs and switch on the pull-up resistor inside the ESP32 for each. A released button reads HIGH. A pressed button connects the pin to ground and reads LOW (<a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors</a>).</li>
+<li><b><code>Wire.begin(PIN_SDA, PIN_SCL);</code></b> starts the I²C bus with data on pin 21 and clock on pin 22. From this moment the ESP32 is the controller of the bus and can call any chip by its address (<a href="../../learn/t05-i2c.html">I²C: two wires, many chips</a>).</li>
+<li><b><code>Wire.beginTransmission(0x3C);</code></b> and <b><code>Wire.endTransmission()</code></b> knock on the door at address 0x3C. The ESP32 sends the address and listens for the acknowledge, the little “I am here” signal from the I²C lesson. <code>endTransmission()</code> hands back <code>0</code> if a chip answered, and another number if nobody did. We need this knock because the screen library’s <code>begin()</code> does not check whether a screen is really there.</li>
+<li><b><code>&amp;&amp; screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);</code></b> prepares the screen. The first value tells the screen to make the higher voltage its dots need from the 3.3 V supply by itself. The <code>&amp;&amp;</code> (AND) means <code>hasScreen</code> is <code>true</code> only if the knock was answered <em>and</em> <code>begin</code> succeeded. If nobody answered the knock, C++ does not even run <code>begin</code>: once the left side of an AND is false, the whole answer must be false.</li>
+<li><b><code>if (!hasScreen) …</code></b> If the answer was <code>false</code>, print a message and carry on. The radio is still useful without a screen, because everything is also printed on the Serial Monitor. Later, the drawing code is skipped whenever <code>hasScreen</code> is <code>false</code>.</li>
+</ol>
+
+<div class="try"><p><b>Something to test when you build.</b> Unplug the screen’s SDA wire (with the USB cable unplugged first), then power up. The Serial Monitor should say “No screen found at address 0x3C” and the radio should still play. This has not been tested on real hardware yet, so it is a good first experiment.</p></div>
+
+<figure>
+<svg viewBox="0 0 640 220" width="640" role="img" aria-label="The I2C bus. The ESP32 is the controller on pins 21 and 22. Two wires, SDA and SCL, run to the radio chip, which answers at address 0x11 or 0x63, and to the screen, which answers at address 0x3C.">
+<g fill="#fff" stroke="#193649" stroke-width="3"><rect x="20" y="60" width="150" height="100" rx="10" fill="#e7f5f1"/><rect x="330" y="130" width="130" height="76" rx="10"/><rect x="490" y="130" width="130" height="76" rx="10"/></g>
+<g fill="none" stroke-width="4"><path d="M170 85H600" stroke="#df8537"/><path d="M170 110H600" stroke="#00796b"/>
+<path d="M375 85v45M535 85v45" stroke="#df8537"/><path d="M415 110v20M575 110v20" stroke="#00796b"/></g>
+<g fill="#df8537"><circle cx="375" cy="85" r="5"/><circle cx="535" cy="85" r="5"/></g><g fill="#00796b"><circle cx="415" cy="110" r="5"/><circle cx="575" cy="110" r="5"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="95" y="100" font-weight="bold">ESP32</text><text x="95" y="122" font-size="15">controller</text><text x="95" y="142" font-size="15">pins 21, 22</text>
+<text x="395" y="160" font-weight="bold">Radio chip</text><text x="395" y="184" font-size="15">0x11 or 0x63</text>
+<text x="555" y="160" font-weight="bold">Screen</text><text x="555" y="184" font-size="15">0x3C</text>
+<text x="250" y="76" font-size="15" fill="#bb4c13">SDA (data), pin 21</text><text x="250" y="132" font-size="15" fill="#00564d">SCL (clock), pin 22</text>
+<text x="330" y="30" font-size="15">Both chips hear every message. Only the one whose address is called answers.</text>
+</g>
+</svg>
+<figcaption>Two wires, two chips, three possible addresses. Power, ground and the pull-up resistors are not shown.</figcaption>
+</figure>
+
+<h3>Finding the radio chip</h3>
+<pre><code>  int16_t address = radio.getDeviceI2CAddress(PIN_RESET);
+  if (address == 0) {
+    Serial.println("No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.");
+    if (hasScreen) {
+      screen.clearDisplay(); screen.setTextColor(SSD1306_WHITE); screen.setCursor(0, 0);
+      screen.println("Radio chip not found"); screen.display();
+    }
+    while (true) delay(1000);
+  }
+  Serial.printf("Radio chip found at I2C address 0x%02X\n", address);</code></pre>
+<p>The radio chip has a pin called SEN that sets its I²C address. If the module ties SEN to ground, the chip answers at <b>0x11</b>. If the module ties it to 3.3 V, the chip answers at <b>0x63</b>. Sellers do it both ways and rarely say which. So the sketch does not guess. It asks.</p>
+<p><code>radio.getDeviceI2CAddress(PIN_RESET)</code> does three things. It pulses the chip’s reset wire on pin 27 to wake it. It calls address 0x11 and listens for an acknowledge, the little “I am here” signal you met in the I²C lesson. If nobody answers, it tries 0x63. It hands back the address that answered, or <b>0</b> if neither did. The library remembers the address for every later command.</p>
+<p>If the answer is 0, the radio cannot work at all, so the sketch:</p>
+<ol>
+<li>prints a message that names the five wires worth checking,</li>
+<li>writes “Radio chip not found” on the screen, if there is one,</li>
+<li>stops for good with <code>while (true) delay(1000);</code>. The condition <code>true</code> is always true, so this loop never ends. The program sits there, waiting one second at a time, forever. <code>loop()</code> never starts.</li>
+</ol>
+<p>Stopping is deliberate. Sending tuning commands to a chip that is not there would only fill the monitor with confusing errors. After you fix the wiring, press EN or replug the cable, and <code>setup()</code> runs again from the top.</p>
+<p>If a chip did answer, <code>Serial.printf</code> prints its address. The code <code>%02X</code> means “put the number here in hexadecimal, at least two digits, capital letters”. The <code>\n</code> ends the line. So you see <code>0x11</code> or <code>0x63</code> (<a href="../../learn/d02-bytes-numbers.html">hexadecimal</a> was in Bytes, big numbers and negative numbers).</p>
+
+<div class="example">
+<p><b>What are 0x11, 0x63 and 0x3C in ordinary decimal numbers?</b></p>
+<ol>
+<li>In hex, the left digit counts sixteens and the right digit counts ones. A is 10, B is 11, C is 12.</li>
+<li>0x11 = 1 × 16 + 1 = 17.</li>
+<li>0x63 = 6 × 16 + 3 = 99.</li>
+<li>0x3C = 3 × 16 + 12 = 60.</li>
+</ol>
+</div>
+
+<pre><code>  radio.setup(PIN_RESET, POWER_UP_FM);
+  delay(300);
+  useBand();
+  Serial.println("READY - keys: u d = step, U D = search, b = band, v = volume");
+  show();
+}</code></pre>
+<ul>
+<li><b><code>radio.setup(PIN_RESET, POWER_UP_FM);</code></b> resets the chip once more and sends its power-up command, asking it to start as an FM receiver. Until this command, the chip is asleep and its receiver is off.</li>
+<li><b><code>delay(300);</code></b> waits 0.3 s so the chip’s clock crystal can settle.</li>
+<li><b><code>useBand();</code></b> sends the band limits, the frequency and the volume. It is described in the next section.</li>
+<li><b>The READY line</b> tells you the radio started, and reminds you which letters you can type in the Serial Monitor.</li>
+<li><b><code>show();</code></b> prints the first status line and draws the screen. Tour 2 opens it up.</li>
+</ul>
+<p>Now try every way the start-up can go.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · start-up simulator</small>
+<label><input type="checkbox" id="f3-chip" checked> Radio chip connected and powered</label>
+<label>The module ties the SEN pin <select id="f3-sen"><option value="17">low (to GND)</option><option value="99">high (to 3.3 V)</option></select></label>
+<label><input type="checkbox" id="f3-scr" checked> Screen connected</label>
+<label><input type="checkbox" id="f3-false"> Screen plugged in but broken (it does not answer)</label>
+<p><b>Serial Monitor, 115200 baud</b></p>
+<div class="f3-mon" id="f3-mon" role="log" aria-live="polite"></div>
+<p><b>Where setup() gets to</b></p>
+<ol id="f3-stages"></ol>
+<p id="f3-screen" class="readout"></p>
+<p id="f3-note"></p>
+<p><small>The rssi and snr numbers in the status line are made up. Real ones depend on your antenna and your stations.</small></p>
+</section>
+
+<div class="q"><p>Quick check. The Serial Monitor shows only the line “No Si473x radio chip answered…”. You press the TUNE UP button. What happens?</p>
+<ul class="choices">
+<li data-say="Buttons are read inside loop(), and loop() never started.">The radio tries to tune up and prints an error</li>
+<li data-ok>Nothing. The program is stuck in <code>while (true)</code> and never reaches <code>loop()</code></li>
+<li data-say="Only the EN button or a power cycle restarts the program.">The program restarts</li>
+</ul>
+<p class="why">The endless loop inside <code>setup()</code> is the last thing that runs. Buttons are checked in <code>loop()</code>, which is never reached. Fix the wiring, then press EN.</p></div>
+
+<h2>6 · useBand(): telling the chip about a band</h2>
+<pre><code>void useBand() {
+  Band &amp;b = bands[band];
+  if (band == 0) {
+    radio.setFM(b.low, b.high, b.now, b.step);
+    radio.setSeekFmLimits(b.low, b.high);
+    radio.setSeekFmSpacing(b.step);
+  } else {
+    radio.setAM(b.low, b.high, b.now, b.step);
+    radio.setSeekAmLimits(b.low, b.high);
+    radio.setSeekAmSpacing(b.step);
+  }
+  delay(100);
+  radio.setVolume(volume);
+}</code></pre>
+<p>This helper is called at start-up and again every time you press BAND.</p>
+<ul>
+<li><b><code>Band &amp;b = bands[band];</code></b> makes <code>b</code> a <b>reference</b>: a second name for the row of the table that is in use. It is not a copy. With <code>band</code> equal to 0, <code>b.low</code> is exactly <code>bands[0].low</code>. The short name keeps the next lines readable.</li>
+<li><b><code>if (band == 0)</code></b> chooses the FM commands or the AM commands. The chip is a different kind of receiver in each mode, so the library has separate methods.</li>
+<li><b><code>radio.setFM(b.low, b.high, b.now, b.step);</code></b> switches the chip to FM, tells it the bottom and top of the band and the step size, and tunes it to <code>b.now</code>. With the table as written, that is <code>setFM(8790, 10790, 9910, 20)</code>: “FM from 87.9 to 107.9 MHz, start at 99.1 MHz, step 0.2 MHz”.</li>
+<li><b><code>setSeekFmLimits</code> and <code>setSeekFmSpacing</code></b> give the chip the same limits and spacing for its automatic station search, so a search stays inside the band and only stops on real channels.</li>
+<li><b>The <code>else</code> branch</b> does the same three things for AM.</li>
+<li><b><code>delay(100);</code></b> gives the chip a tenth of a second to settle on the new band.</li>
+<li><b><code>radio.setVolume(volume);</code></b> sets the loudness, 35 at start-up. Switching bands makes the chip start afresh, so the sketch sends the volume again each time.</li>
+</ul>
+
+<div class="example">
+<p><b>The radio starts. Which numbers go to the chip, and what do they mean?</b></p>
+<ol>
+<li><code>band</code> is 0, so <code>b</code> is the FM row: low 8790, high 10790, now 9910, step 20.</li>
+<li><code>band == 0</code> is true, so the FM branch runs: <code>radio.setFM(8790, 10790, 9910, 20)</code>.</li>
+<li>In real units: band 87.9 to 107.9 MHz, tuned to 99.1 MHz, step 0.2 MHz.</li>
+<li>After the pause, <code>radio.setVolume(35)</code>. The chip’s scale runs from 0 to 63, so 35 is a little above halfway.</li>
+</ol>
+</div>
+
+<dl class="vocab">
+<dt>Band table</dt><dd>The array <code>bands</code> in the sketch. Each row holds a band’s name, limits, current frequency and step.</dd>
+<dt>10 kHz unit</dt><dd>The unit the sketch and the chip use for FM frequencies. 9910 units = 99.1 MHz.</dd>
+<dt>Halt</dt><dd>To stop a program on purpose, here with a loop that never ends, because carrying on would be pointless.</dd>
+<dt>Format code</dt><dd>A marker such as <code>%02X</code> inside the text given to <code>printf</code>. It says where a value goes and how to write it.</dd>
+<dt>SEN pin</dt><dd>A pin on the radio chip that chooses which of its two I²C addresses it answers to.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Keep the code on this page in view while you answer. Use paper for the conversions.</p>
+<section class="practice">
+
+<div class="q" data-answer="21"><p>Which ESP32 pin number does the sketch use for the I²C data wire, SDA? <span class="level">warm-up</span></p>
+<p class="hint">Look at the first <code>constexpr</code> line.</p>
+<p class="why"><code>PIN_SDA = 21</code>. The clock, <code>PIN_SCL</code>, is 22.</p></div>
+
+<div class="q"><p>Which <code>#include</code> gives the sketch the commands for the radio chip? <span class="level">warm-up</span></p>
+<ul class="choices"><li data-say="Wire.h is the I²C bus itself. The radio library uses it, but it knows nothing about radio.">Wire.h</li><li data-ok>SI4735.h</li><li data-say="That one drives the screen.">Adafruit_SSD1306.h</li></ul>
+<p class="why"><code>SI4735.h</code> comes from the “PU2CLR SI4735” library and provides the <code>SI4735</code> type that the object <code>radio</code> is made from.</p></div>
+
+<div class="q" data-answer="101.3" data-unit="MHz" data-tol="0.01"><p>On FM, <code>b.now</code> holds 10130. What frequency is that? <span class="level">warm-up</span></p>
+<p class="hint">FM is stored in units of 10 kHz. Divide by 100 to get MHz.</p>
+<p class="why">10130 ÷ 100 = 101.3 MHz.</p></div>
+
+<div class="q" data-answer="9570"><p>You want the FM band to start on 95.7 MHz. What number goes in the <code>now</code> position of the FM row?</p>
+<p class="hint">Go backward: multiply the MHz by 100.</p>
+<p class="why">95.7 × 100 = 9570. Check: 9570 × 10 kHz = 95,700 kHz = 95.7 MHz.</p></div>
+
+<div class="q" data-answer="200" data-unit="kHz"><p>The FM row has <code>step</code> = 20. How big is one FM step in kilohertz?</p>
+<p class="hint">Each unit is 10 kHz.</p>
+<p class="why">20 × 10 kHz = 200 kHz, which is 0.2 MHz.</p></div>
+
+<div class="q" data-answer="117"><p>The AM row goes from 530 to 1700 in steps of 10. Starting at 530, how many times must you step up to reach 1700?</p>
+<p class="hint">Find the distance, then divide by the step.</p>
+<p class="why">1700 − 530 = 1170. 1170 ÷ 10 = 117 steps.</p></div>
+
+<div class="q" data-answer="60"><p>The screen’s address is 0x3C. What is that in decimal?</p>
+<p class="hint">3 sixteens, plus C. C stands for 12.</p>
+<p class="why">3 × 16 + 12 = 48 + 12 = 60.</p></div>
+
+<div class="q" data-text="0x63|63|0x63."><p>A module ties SEN to 3.3 V and everything is wired correctly. Complete the line the Serial Monitor prints: “Radio chip found at I2C address …”</p>
+<p class="hint">SEN low gives 0x11. What does SEN high give?</p>
+<p class="why">0x63. The library tries 0x11 first, gets no answer, tries 0x63 and gets an acknowledge.</p></div>
+
+<div class="q"><p>Someone swaps two numbers by mistake and writes <code>constexpr int PIN_SDA = 22, PIN_SCL = 21</code>, but wires the board correctly. What will the Serial Monitor most likely show?</p>
+<ul class="choices"><li data-say="With data and clock swapped, no chip can understand the bus, so no address is acknowledged.">“Radio chip found at I2C address 0x11”</li><li data-ok>“No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.”</li><li data-say="Serial uses the USB connection, not the I²C pins, so messages still get through.">Nothing at all</li></ul>
+<p class="why">The ESP32 would send the clock on the data wire and the data on the clock wire. Neither chip can answer, so <code>getDeviceI2CAddress</code> returns 0 and the sketch halts. The message even tells you to check SDA and SCL.</p></div>
+
+<div class="q"><p>Why does the sketch store FM frequencies in units of 10 kHz and not in plain kHz? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="Both are whole numbers. Speed is not the issue.">Because whole numbers are faster than kHz</li><li data-ok>Because 107,900 does not fit in a <code>uint16_t</code>, which stops at 65,535, and because the chip’s tuning command uses this unit</li><li data-say="FM stations are spaced 100 or 200 kHz apart, not 10 kHz.">Because FM stations are exactly 10 kHz apart</li></ul>
+<p class="why">A 16-bit unsigned number has 2¹⁶ = 65,536 values, 0 to 65,535. The top of the FM band in kHz is 107,900, which is too big. In units of 10 kHz it is 10,790.</p></div>
+
+<div class="q" data-answer="206"><p>With the Europe FM row, the band runs from 8750 to 10800 in steps of 10. How many different frequencies can the radio stop on, counting both ends? <span class="level stretch">stretch</span></p>
+<p class="hint">Count the steps first: distance ÷ step. Then add one for the starting frequency.</p>
+<p class="why">10800 − 8750 = 2050. 2050 ÷ 10 = 205 steps. 205 + 1 = 206 frequencies, from 87.5 to 108.0 MHz.</p></div>
+
+<div class="q"><p>A friend changes the AM row to <code>{"AM", 530, 1700, 1015, 10}</code>. Why is 1015 a poor starting frequency? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="1015 is between 530 and 1700, so it is inside the band.">It is outside the band</li><li data-ok>It is not on a channel: from 530 in steps of 10 you reach 1010 and 1020 but never 1015</li><li data-say="A uint16_t holds numbers up to 65,535, so 1015 fits easily.">It is too big for a <code>uint16_t</code></li></ul>
+<p class="why">(1015 − 530) ÷ 10 = 48.5, which is not a whole number of steps. The radio would start halfway between two channels, and every step after that would also land between channels.</p></div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Print the sketch, or copy the top 40 lines by hand. Writing code out slowly is one of the best ways to really read it.</p>
+<ol>
+<li><b>Translate the table.</b> Copy both rows of <code>bands</code> into your notebook. Under every number write what it means in real units (MHz for FM, kHz for AM). Then do the same for the two Europe rows.</li>
+<li><b>Your own region.</b> Find out, with an adult, how far apart FM stations are where you live and whether AM stations use 9 kHz or 10 kHz spacing. Write down which pair of rows your radio should use, and the frequency of a station you would like it to start on, converted to the sketch’s units.</li>
+<li><b>Hex practice.</b> Convert 0x11, 0x63 and 0x3C to decimal without looking at the page. Then convert the decimal number 104 to hex.</li>
+<li><b>Flowchart.</b> Draw <code>setup()</code> as a flowchart: boxes for actions, diamonds for the two questions (“screen ready?” and “radio chip answered?”), and arrows. Mark clearly where the program can get stuck forever.</li>
+<li><b>Annotate.</b> On your printed sketch, write the wire each pin constant belongs to next to its number (for example “27 → radio module RST”).</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> FM: 87.9 MHz, 107.9 MHz, 99.1 MHz, step 0.2 MHz. AM: 530 kHz, 1700 kHz, 1010 kHz, step 10 kHz. Europe FM: 87.5 MHz, 108.0 MHz, 99.1 MHz, step 0.1 MHz. Europe AM: 531 kHz, 1602 kHz, 999 kHz, step 9 kHz.</p>
+<p><b>2.</b> Americas: 0.2 MHz and 10 kHz, the rows already in the table. Europe, Africa and Asia: 0.1 MHz and 9 kHz, the rows in the comment. Your start frequency: MHz × 100 for FM, plain kHz for AM. For AM, check it sits on a channel.</p>
+<p><b>3.</b> 17, 99 and 60. For 104: 104 ÷ 16 = 6 remainder 8, so 0x68.</p>
+<p><b>4.</b> Serial → pull-ups → Wire.begin → screen.begin → (not ready? print message, carry on) → ask for radio address → (0? print message, show it on the screen, loop forever) → print address → radio.setup → wait → useBand → READY → show → loop().</p>
+<p><b>5.</b> 21 SDA, 22 SCL, 27 RST, 32 TUNE UP button, 33 TUNE DOWN button, 25 BAND button, 26 VOL button.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Five <code>#include</code> lines bring in the basics, the I²C bus, the radio chip library and two screen libraries.</li>
+<li>The band table holds low, high, now and step for each band. <b>FM is in units of 10 kHz</b> (divide by 100 for MHz). <b>AM is in kHz.</b></li>
+<li><code>radio</code> and <code>screen</code> are objects. You control the chips by calling their methods.</li>
+<li><code>setup()</code> starts Serial, the button pull-ups and the I²C bus, prepares the screen at 0x3C, then asks which address the radio chip answers at: 0x11 or 0x63.</li>
+<li>If no radio chip answers, the sketch prints which wires to check and halts in <code>while (true)</code>. <code>loop()</code> never runs.</li>
+<li><code>useBand()</code> sends the band limits, starting frequency, search spacing and volume to the chip, at start-up and on every band change.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+  var T = [{ name: 'FM', low: 8790, high: 10790, step: 20 }, { name: 'AM', low: 530, high: 1700, step: 10 }];
+
+  // ----- converter -----
+  function conv() {
+    var fm = $('f3-band').value === '0', t = T[fm ? 0 : 1], n = Math.round(Number($('f3-num').value));
+    if (!isFinite(n) || n < 0 || $('f3-num').value === '') { $('f3-conv').textContent = 'Type a whole number.'; $('f3-fit').textContent = ''; }
+    else {
+      $('f3-conv').textContent = fm
+        ? n + ' × 10 kHz = ' + fmt(n * 10, 0) + ' kHz = ' + (n / 100).toFixed(2) + ' MHz   (shortcut: ' + n + ' ÷ 100)'
+        : n + ' kHz = ' + (n / 1000).toFixed(3) + ' MHz   (AM numbers are already in kHz)';
+      var msg;
+      if (n > 65535) msg = 'Too big: a uint16_t stops at 65,535.';
+      else if (n < t.low || n > t.high) msg = 'Outside the ' + t.name + ' band in the table (' + t.low + ' to ' + t.high + ').';
+      else if ((n - t.low) % t.step !== 0) msg = 'Inside the band, but not on a channel: (' + n + ' − ' + t.low + ') ÷ ' + t.step + ' = ' + fmt((n - t.low) / t.step, 2) + ', not a whole number of steps.';
+      else msg = 'Inside the band and on a channel: ' + fmt((n - t.low) / t.step, 0) + ' steps above the bottom of the band.';
+      $('f3-fit').textContent = msg;
+    }
+    $('f3-realunit').textContent = fm ? 'MHz' : 'kHz';
+    var r = Number($('f3-real').value);
+    if (!isFinite(r) || r <= 0) { $('f3-back').textContent = 'Type a frequency.'; return; }
+    $('f3-back').textContent = fm
+      ? fmt(r, 2) + ' MHz × 100 = ' + Math.round(r * 100) + '   ← the number to put in the FM row'
+      : fmt(r, 0) + ' kHz → ' + Math.round(r) + '   ← AM needs no conversion';
+  }
+  $('f3-band').onchange = function () {
+    var fm = $('f3-band').value === '0';
+    $('f3-num').value = fm ? 9910 : 1010; $('f3-real').value = fm ? 101.3 : 780; $('f3-real').step = fm ? 0.1 : 1;
+    conv();
+  };
+  $('f3-num').oninput = $('f3-real').oninput = conv;
+  conv();
+
+  // ----- start-up simulator -----
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function boot() {
+    var chip = $('f3-chip').checked, scr = $('f3-scr').checked, fail = $('f3-false').checked;
+    var addr = Number($('f3-sen').value), hasScreen = scr && !fail, out = [], st = [], note = [];
+    $('f3-sen').disabled = !chip;
+    function stage(code, text, cls) { st.push('<li class="' + (cls || 'ok') + '"><code>' + esc(code) + '</code> ' + text + '</li>'); }
+    stage('Serial.begin(115200);', 'The line to the computer is open.');
+    stage('pinMode(…, INPUT_PULLUP);', 'Four button pins now read HIGH until pressed.');
+    stage('Wire.begin(21, 22);', 'The I²C bus is running.');
+    stage('Wire.beginTransmission(0x3C); … endTransmission()', hasScreen ? 'The screen acknowledged, so begin() runs.' : 'Nobody acknowledged at 0x3C, so begin() is skipped.');
+    stage('hasScreen = …', 'hasScreen is now ' + hasScreen + '.');
+    if (!hasScreen) { out.push('No screen found at address 0x3C. Carrying on without it.'); note.push('Because hasScreen is false, every later piece of drawing code is skipped. The radio still works from the buttons and the Serial Monitor.'); }
+    if (!chip) {
+      stage('radio.getDeviceI2CAddress(27);', 'Called 0x11: no answer. Called 0x63: no answer. Returns 0.');
+      out.push('No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.');
+      stage('while (true) delay(1000);', 'STOPS HERE. This loop never ends.', 'stop');
+      stage('radio.setup(27, POWER_UP_FM);', 'never reached', 'skip');
+      stage('useBand();', 'never reached', 'skip');
+      stage('show();', 'never reached', 'skip');
+      stage('loop()', 'never starts, so the buttons do nothing', 'skip');
+      $('f3-screen').textContent = 'Screen shows: ' + (hasScreen && scr ? '“Radio chip not found”' : hasScreen ? 'nothing (it is unplugged)' : 'nothing (hasScreen is false, so the sketch does not draw)');
+      note.push('To recover: unplug, fix the wiring, plug in again or press EN.');
+    } else {
+      var hex = '0x' + addr.toString(16).toUpperCase();
+      stage('radio.getDeviceI2CAddress(27);', addr === 17 ? 'Called 0x11: acknowledged. Returns 0x11 (17).' : 'Called 0x11: no answer. Called 0x63: acknowledged. Returns 0x63 (99).');
+      out.push('Radio chip found at I2C address ' + hex);
+      stage('radio.setup(27, POWER_UP_FM);', 'The chip powers up as an FM receiver.');
+      stage('useBand();', 'Sends setFM(8790, 10790, 9910, 20), the seek limits and spacing, then setVolume(35).');
+      out.push('READY - keys: u d = step, U D = search, b = band, v = volume');
+      stage('show();', 'Prints the first status line' + (hasScreen ? ' and draws the screen.' : '. Drawing is skipped.'));
+      out.push('FM 99.1 MHz rssi=31 snr=12 volume=35');
+      stage('loop()', 'starts, and runs about 50 times a second from now on');
+      $('f3-screen').textContent = 'Screen shows: ' + (hasScreen && scr ? 'FM, vol 35, 99.1 MHz, signal 31, snr 12 and a bar' : hasScreen ? 'nothing (it is unplugged)' : 'nothing (hasScreen is false, so the sketch does not draw)');
+    }
+    $('f3-mon').textContent = out.join('\n');
+    $('f3-stages').innerHTML = st.join('');
+    $('f3-note').textContent = note.join(' ');
+  }
+  ['f3-chip', 'f3-scr', 'f3-false', 'f3-sen'].forEach(function (i) { $(i).onchange = boot; });
+  boot();
+})();
+</script>
+</body>
+</html>

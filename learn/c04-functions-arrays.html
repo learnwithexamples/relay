@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functions, arrays and structs • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.c4-ok{color:#00564d;font-weight:700}
+.c4-bad{color:#bb4c13;font-weight:700}
+#c4-bars rect{cursor:pointer}
+</style>
+</head>
+<body data-lesson="c4">
+<main>
+<h1>Functions, arrays and structs</h1>
+
+<p class="hook">One packet holds 120 sound samples. Does the sketch really have 120 separate variables called <code>sample1</code>, <code>sample2</code>, <code>sample3</code>…? And the code that plays a packet is needed in two different places. Is it written out twice? No, and no. Programmers have three tools for keeping big programs small.</p>
+
+<div class="goals"><ul>
+<li>read a function’s first line and say what goes in and what comes out</li>
+<li>use an array and its index, counting from 0</li>
+<li>describe the <code>Frame</code> struct and add up its size in bytes</li>
+<li>explain what <code>sizeof</code> and <code>static_assert</code> check</li>
+<li>work out where sample number <code>i</code> lands in the stereo array, using <code>2*i</code></li>
+</ul></div>
+
+<h2>1 · Functions: name a job once, use it many times</h2>
+<p>A vending machine does one job. You put something in (coins and a choice), it works out of sight, and something comes out (a drink). You do not need to know what happens inside. You only need to know what to put in and what you get back.</p>
+<p>A <b>function</b> is a named block of code that works the same way. You have already used several: <code>setup()</code>, <code>loop()</code>, <code>delay(1000)</code>, <code>digitalRead(BOOT_KEY)</code>. Now you will see how one is made. This small function is not in the sketch. We made it up to show the parts.</p>
+<pre><code>int louder(int v) {
+  return v * GAIN_MIC;
+}</code></pre>
+<figure>
+<svg viewBox="0 0 640 170" width="640" role="img" aria-label="A function drawn as a machine. The number 150 goes in as v. The box labeled louder multiplies it by GAIN_MIC. The number 1200 comes out.">
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M120 85H196M184 75l12 10-12 10"/><path d="M444 85H520M508 75l12 10-12 10"/></g>
+<rect x="200" y="30" width="240" height="110" rx="14" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<g fill="#fff3e4" stroke="#df8537" stroke-width="3"><rect x="24" y="58" width="92" height="54" rx="8"/><rect x="524" y="58" width="100" height="54" rx="8"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="320" y="64" font-family="ui-monospace,Menlo,monospace" font-weight="bold" font-size="20">louder</text>
+<text x="320" y="96" font-family="ui-monospace,Menlo,monospace">v * GAIN_MIC</text><text x="320" y="122" font-size="15">150 × 8</text>
+<text x="70" y="92" font-family="ui-monospace,Menlo,monospace" font-weight="bold" font-size="22">150</text>
+<text x="574" y="92" font-family="ui-monospace,Menlo,monospace" font-weight="bold" font-size="22">1200</text>
+<text x="70" y="40" font-size="15">goes in as v</text><text x="574" y="40" font-size="15">comes back</text>
+<text x="70" y="140" font-size="15">parameter</text><text x="574" y="140" font-size="15">return value</text></g>
+</svg>
+<figcaption>What happens when the program runs <code>louder(150)</code>.</figcaption>
+</figure>
+<p>Read the first line from left to right:</p>
+<ul>
+<li><code>int</code> is the <b>return type</b>: the type of the value the function hands back.</li>
+<li><code>louder</code> is its name.</li>
+<li><code>(int v)</code> is its <b>parameter</b>: a variable that receives the value you put in. A function can have several parameters, separated by commas, or none.</li>
+<li>The braces hold the body. <code>return</code> means “stop here and hand this value back”.</li>
+</ul>
+<p>Writing those three lines is called <b>defining</b> the function. Nothing runs yet. To run it, you <b>call</b> it: write its name with a value in the parentheses.</p>
+<pre><code>int big = louder(150);    <span class="c">// big is now 1200</span>
+int huge = louder(big);   <span class="c">// huge is now 9600</span></code></pre>
+<p>When the chip reaches a call, it jumps into the function, runs the body, and comes back with the answer. Then it carries on where it left off.</p>
+<p>Some functions do a job but have nothing to hand back. Their return type is <code>void</code>, which means “nothing”. That is why you see <code>void setup()</code> and <code>void loop()</code>. In a <code>void</code> function, a plain <code>return;</code> just means “leave now”.</p>
+
+<h3>The functions in the sketch</h3>
+<div class="scroll"><table>
+<tr><th>First line in Relay.ino</th><th>Its job</th><th>Called</th></tr>
+<tr><td><code>void setup()</code></td><td>Get everything ready.</td><td>Once, by Arduino.</td></tr>
+<tr><td><code>void loop()</code></td><td>Read the microphone, then send or play.</td><td>Forever, by Arduino.</td></tr>
+<tr><td><code>void audio(i2s_port_t port,bool input)</code></td><td>Set up one I²S sound connection.</td><td>Twice in <code>setup()</code>: once for the microphone, once for the amplifier.</td></tr>
+<tr><td><code>void play(const Frame &amp;f)</code></td><td>Send one packet’s samples to the amplifier.</td><td>From two places in <code>loop()</code>.</td></tr>
+<tr><td><code>void onVoice(…)</code></td><td>Deal with a packet that just arrived.</td><td>By the radio software, whenever a packet comes in.</td></tr>
+</table></div>
+<p>Look at <code>audio</code>. The microphone and the amplifier need almost the same setup, so the sketch writes it once and calls it twice with different values:</p>
+<pre><code>audio(I2S_NUM_0,true);    <span class="c">// input is true: set up the microphone</span>
+audio(I2S_NUM_1,false);   <span class="c">// input is false: set up the amplifier</span></code></pre>
+<p>Arduino also supplies ready-made functions. The sketch uses these three on every sample:</p>
+<div class="scroll"><table>
+<tr><th>Call</th><th>Gives back</th><th>Example</th></tr>
+<tr><td><code>abs(v)</code></td><td>the size of <code>v</code> without its minus sign</td><td><code>abs(-300)</code> is 300</td></tr>
+<tr><td><code>max(a,b)</code></td><td>whichever of the two is bigger</td><td><code>max(900,1500)</code> is 1500</td></tr>
+<tr><td><code>constrain(v,low,high)</code></td><td><code>v</code>, but pushed back to <code>low</code> or <code>high</code> if it is outside them</td><td><code>constrain(40000,-32767,32767)</code> is 32767</td></tr>
+</table></div>
+<p>A call can sit inside another call. The inside one is worked out first. In <code>max(peak,abs(v))</code> the chip finds <code>abs(v)</code>, then hands that answer to <code>max</code>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · three function calls on every sample</small>
+<pre><code>int v = m * GAIN_MIC;
+peak = max(peak, abs(v));
+sample = constrain(v, -32767, 32767);</code></pre>
+<svg viewBox="0 0 660 130" width="660" role="img" aria-label="A number line from minus 40,000 to 40,000 with limits at plus and minus 32,767. One marker shows v and another shows the stored sample.">
+<rect x="84.2" y="34" width="491.6" height="50" fill="#e7f5f1"/>
+<path d="M30 59H630" stroke="#193649" stroke-width="3"/>
+<path d="M84.2 28V90M575.8 28V90" stroke="#bb4c13" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M330 50V68" stroke="#193649" stroke-width="3"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="84" y="110">−32,767</text><text x="576" y="110">32,767</text><text x="330" y="110">0</text><text x="330" y="126">what fits in an int16_t sample</text></g>
+<circle id="c4-mv" cx="330" cy="46" r="9" fill="#df8537"/>
+<path id="c4-ms" d="M330 62l-9 16h18z" fill="#00796b"/>
+<g font-size="15" font-weight="bold"><text id="c4-tv" x="330" y="24" text-anchor="middle" fill="#bb4c13"></text></g>
+</svg>
+<label>Microphone reading <code>m</code> <input id="c4-m" type="range" min="-5000" max="5000" step="50" value="1500"> <output id="c4-mo"></output></label>
+<button type="button" id="c4-pk" class="ghost">peak = 0;</button>
+<p class="readout" id="c4-f1"></p><p class="readout" id="c4-f2"></p><p class="readout" id="c4-f3"></p>
+<p><small>The orange dot is <code>v</code>. The green triangle is the value that gets stored. Slide slowly past the dashed limits and watch them come apart. <code>peak</code> remembers the biggest size seen since it was last set to 0.</small></p>
+</section>
+
+<div class="q" data-answer="800">
+<p>Quick check. Using the made-up function <code>louder</code> above, with <code>GAIN_MIC</code> equal to 8, what value does <code>louder(100)</code> give back?</p>
+<p class="hint">Inside the function, <code>v</code> is 100. What does <code>v * GAIN_MIC</code> come to?</p>
+<p class="why">100 × 8 = 800.</p>
+</div>
+
+<h2>2 · Arrays: a row of numbered boxes</h2>
+<p>An egg carton holds a dozen eggs in one container. You do not give each egg its own name. You say “the third egg in the carton”.</p>
+<p>An <b>array</b> is a row of variables that all have the same type and share one name. Each box in the row is called an <b>element</b>. You pick one with a number in square brackets, called the <b>index</b>. This line, from inside the sketch’s packet, makes 120 boxes at once:</p>
+<pre><code>int16_t sample[N];    <span class="c">// N is 120: boxes sample[0] to sample[119]</span></code></pre>
+<p>Here is the part everyone trips over: <b>the first index is 0, not 1</b>. The index says how many boxes to <em>skip</em> from the start of the row. To reach the first box you skip none, so it is <code>sample[0]</code>. An array of 120 boxes therefore ends at <code>sample[119]</code>.</p>
+<p>You use an element exactly like any other variable:</p>
+<pre><code>f.sample[0] = 1200;         <span class="c">// store 1200 in the first box</span>
+int v = f.sample[119];      <span class="c">// copy the value in the last box</span></code></pre>
+<p>(The <code>f.</code> in front is explained in section 3.)</p>
+<p>The index can be a variable. That makes arrays and <code>for</code> loops perfect partners: let <code>i</code> count from 0 to 119 and use <code>sample[i]</code> in the body, and one line of code visits all 120 boxes. This real line fills a packet with the test beep you traced in <a href="c03-decisions-loops.html">the last lesson</a>:</p>
+<pre><code>for(int i=0;i&lt;N;i++) f.sample[i]=(i%20&lt;10)?1200:-1200;</code></pre>
+
+<section class="lab"><small class="tag">Virtual experiment · explore sample[i]</small>
+<label>What is in the array <select id="c4-fill"><option value="0">the test beep (square wave)</option><option value="1">a voice-like wave</option><option value="2">all zeros, as after Frame f={};</option></select></label>
+<svg viewBox="0 0 660 220" width="660" role="img" aria-label="Bar chart of the 120 samples in the array, with the chosen index highlighted">
+<rect x="620" y="18" width="30" height="172" fill="#fbe5dc"/>
+<path d="M20 102H650" stroke="#9caeb7" stroke-width="2"/>
+<g id="c4-bars"></g>
+<path id="c4-arrow" d="M0 196l-7 12h14z" fill="#bb4c13"/>
+<g font-size="15" fill="#173a43"><text x="20" y="216">[0]</text><text x="618" y="216" text-anchor="end">[119]</text><text x="656" y="12" text-anchor="end" fill="#bb4c13">off the end</text></g>
+</svg>
+<label>Index <code>i</code> <input id="c4-i" type="range" min="0" max="123" value="0"> <output id="c4-io"></output></label>
+<button type="button" id="c4-im" class="ghost">i − 1</button><button type="button" id="c4-ip" class="ghost">i + 1</button><button type="button" id="c4-first" class="ghost">First box</button><button type="button" id="c4-last" class="ghost">Last box</button>
+<p class="readout" id="c4-a1"></p><p id="c4-a2"></p>
+<p><small>Each bar is one element. Bars above the line are positive samples, bars below are negative. You can also click a bar. Push the slider past 119 to see what happens.</small></p>
+</section>
+
+<div class="warn"><p><b>C++ does not check your index.</b> If code writes to <code>sample[120]</code>, the compiler does not complain and the chip does not stop. It writes into whatever memory comes next, which belongs to something else. The result can be a crash, or a strange bug that shows up much later. This is why loops over an array use <code>i&lt;N</code> and never <code>i&lt;=N</code>.</p></div>
+
+<p>An array can be given its starting values in braces. This real line is the broadcast address from <a href="r07-packets-espnow.html">Packets, addresses and ESP-NOW</a>: six bytes that are all 255, which is FF in hexadecimal.</p>
+<pre><code>const uint8_t everyone[6]={255,255,255,255,255,255};</code></pre>
+<p>The word <code>const</code> is a promise that these values will never be changed.</p>
+
+<div class="q" data-answer="5">
+<p>Quick check. What is the largest index you may safely use with <code>everyone</code>?</p>
+<p class="hint">There are 6 boxes and the first is number 0.</p>
+<p class="why">The six boxes are <code>everyone[0]</code> to <code>everyone[5]</code>. The largest safe index is always one less than the number of boxes.</p>
+</div>
+
+<h2>3 · Structs: one labeled box with compartments</h2>
+<p>An array groups things of the <em>same</em> type. But a packet is a mixture: a group tag, a sequence number and a row of samples. A lunchbox with compartments is a better picture: one box you carry around, with a labeled space for each kind of thing.</p>
+<p>In C++ that is a <b>struct</b> (short for “structure”). Its compartments are called <b>members</b>. Here is the most important struct in the walkie-talkie. You met its layout in <a href="r07-packets-espnow.html">Unit 5</a>, and now you can read the code.</p>
+<pre><code>struct Frame {
+  uint32_t group;
+  uint32_t seq;
+  int16_t sample[N];
+};</code></pre>
+<p>This does not make a variable. It defines a new <em>type</em> called <code>Frame</code>, like a blueprint. To make an actual box from the blueprint, you declare a variable of that type. To reach a compartment, write the variable’s name, a dot, and the member’s name.</p>
+<pre><code>Frame f={};              <span class="c">// make one Frame called f, with every byte set to 0</span>
+f.group=GROUP;           <span class="c">// fill in the group tag</span>
+f.seq=++sent;            <span class="c">// fill in the sequence number</span>
+f.sample[i]=1200;        <span class="c">// fill in sample number i</span></code></pre>
+<p>So <code>f.sample[i]</code> reads as: “in the frame <code>f</code>, go to the member <code>sample</code>, then to its element number <code>i</code>”.</p>
+
+<h3>How big is a Frame?</h3>
+<p><code>sizeof(thing)</code> gives the number of bytes a type or a variable takes up in memory. From <a href="c02-variables.html">lesson 2</a> you know the size of each member, so you can add them up yourself.</p>
+<span class="math">4 + 4 + (120 × 2) = 4 + 4 + 240 = 248 bytes</span>
+<p>That number matters, because ESP-NOW can carry at most 250 bytes in one packet. So the sketch asks the compiler to check it:</p>
+<pre><code>static_assert(sizeof(Frame)==248,"Packet does not fit");</code></pre>
+<p><code>static_assert</code> is a test that runs while the sketch is being <em>compiled</em>, not on the chip. If the condition is false, the compiler stops and shows the message. A mistake is caught at your desk, before it ever reaches the radio.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · the Frame, byte by byte</small>
+<svg viewBox="0 0 660 200" width="660" role="img" aria-label="The three members of a Frame drawn as boxes with their sizes, above a bar showing the total size against the 250 byte limit">
+<g stroke-width="3"><rect x="10" y="10" width="120" height="96" rx="8" fill="#fff3e4" stroke="#df8537"/><rect x="140" y="10" width="120" height="96" rx="8" fill="#ffe7b8" stroke="#bb4c13"/><rect x="270" y="10" width="380" height="96" rx="8" fill="#e7f5f1" stroke="#00796b"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<g font-family="ui-monospace,Menlo,monospace" font-weight="bold" font-size="17"><text x="70" y="34">group</text><text x="200" y="34">seq</text><text id="c4-sn" x="460" y="34"></text></g>
+<text x="70" y="56">uint32_t</text><text x="200" y="56">uint32_t</text><text id="c4-st" x="460" y="56"></text>
+<text x="70" y="78" font-weight="bold">4 bytes</text><text x="200" y="78" font-weight="bold">4 bytes</text><text id="c4-sb" x="460" y="78" font-weight="bold"></text>
+<text x="70" y="98">bytes 0–3</text><text x="200" y="98">bytes 4–7</text><text id="c4-sr" x="460" y="98"></text>
+</g>
+<rect x="10" y="134" width="640" height="26" fill="#f3f6f7" stroke="#9caeb7" stroke-width="1.5"/>
+<rect x="10" y="134" width="9.2" height="26" fill="#df8537"/><rect x="19.2" y="134" width="9.2" height="26" fill="#bb4c13"/>
+<rect id="c4-bs" x="28.4" y="134" width="10" height="26" fill="#00a27e"/><rect id="c4-bp" x="0" y="134" width="0" height="26" fill="#9caeb7"/>
+<path d="M585 124V170" stroke="#193649" stroke-width="3" stroke-dasharray="5 4"/>
+<g font-size="15" fill="#173a43"><text x="585" y="188" text-anchor="middle">250-byte limit</text><text x="10" y="188">0</text><text id="c4-bt" x="200" y="188"></text></g>
+</svg>
+<label><code>N</code> (samples in a packet) <input id="c4-n" type="range" min="100" max="130" value="120"> <output id="c4-no"></output></label>
+<button type="button" id="c4-n120" class="ghost">Back to N = 120</button>
+<p class="readout" id="c4-s1"></p>
+<p id="c4-s2"></p><p id="c4-s3"></p><p id="c4-s4"></p>
+<p><small>The bottom bar is drawn to scale. Each sample is 2 bytes, so each step of <code>N</code> adds 2 bytes.</small></p>
+</section>
+
+<p>Two things the experiment shows:</p>
+<ul>
+<li>The <code>static_assert</code> demands <em>exactly</em> 248. Change <code>N</code> to anything but 120 and the sketch will not compile until you also update that number. It is a tripwire: it forces whoever changes <code>N</code> to stop and think about the packet size.</li>
+<li>With an odd <code>N</code> the size is 2 bytes bigger than your sum. The compiler likes the size of this struct to be a multiple of 4, because its biggest members are 4 bytes wide. So it adds 2 unused <b>padding</b> bytes at the end. That is why <code>N</code> = 121 gives 252 bytes, not 250, and no longer fits.</li>
+</ul>
+
+<div class="q" data-answer="248" data-unit="bytes">
+<p>Quick check. Add it up yourself, without looking back: a 4-byte group tag, a 4-byte sequence number and 120 samples of 2 bytes each. How many bytes?</p>
+<p class="hint">Work out the samples first: 120 × 2. Then add the two 4s.</p>
+<p class="why">120 × 2 = 240. Then 4 + 4 + 240 = 248 bytes.</p>
+</div>
+
+<h2>4 · Two arrays in step: the stereo trick</h2>
+<p>In <a href="d05-clocks-i2s.html">Bits on a wire: clocks, data and I²S</a> you learned that I²S always carries two slots, left then right, over and over. The amplifier chip expects both. But a <code>Frame</code> holds only one stream of 120 samples.</p>
+<p>So <code>play()</code> builds a second array that is twice as long, and writes every sample into it twice: once for the left slot and once for the right. Left and right take turns along the array. That zip-like pattern is called <b>interleaving</b>.</p>
+<pre><code>void play(const Frame &amp;f) {
+  int16_t stereo[2*N];
+  for(int i=0;i&lt;N;i++) stereo[2*i]=stereo[2*i+1]=f.sample[i]/DIV_SPEAKER;
+  <span class="c">// then the stereo array is sent to the amplifier</span>
+}</code></pre>
+<p>Take the busy line one piece at a time:</p>
+<ul>
+<li><code>int16_t stereo[2*N];</code> makes an array of 2 × 120 = 240 boxes. Nothing has been stored in them yet, so they hold leftover junk.</li>
+<li><code>f.sample[i]/DIV_SPEAKER</code> is sample number <code>i</code>, divided by 4 to make it quieter (integer division).</li>
+<li><code>stereo[2*i]</code> is the left slot for sample <code>i</code>. <code>stereo[2*i+1]</code> is the box right after it, the right slot.</li>
+<li>Two <code>=</code> signs in a row work from right to left: the value is stored in <code>stereo[2*i+1]</code>, and then the same value is stored in <code>stereo[2*i]</code>.</li>
+</ul>
+<p>Why <code>2*i</code>? Each sample uses up two boxes. So before sample <code>i</code> there are <code>i</code> earlier samples, and they have filled 2 × <code>i</code> boxes. The next free box is number <code>2*i</code>. Even indexes are left, odd indexes are right.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · run the interleave loop</small>
+<svg viewBox="0 0 660 250" width="660" role="img" aria-label="A window of six boxes from the sample array above twelve boxes of the stereo array, with arrows from the current sample to its left and right stereo boxes">
+<g font-size="15" fill="#173a43"><text x="18" y="18">f.sample (one box per sample)</text><text x="18" y="148">stereo (left, right, left, right…)</text></g>
+<g id="c4-top"></g><g id="c4-bot"></g>
+<g id="c4-arr" stroke="#bb4c13" stroke-width="3.5" fill="none"></g>
+</svg>
+<label>Loop counter <code>i</code> <input id="c4-si" type="range" min="0" max="119" value="0"> <output id="c4-sio"></output></label>
+<button type="button" id="c4-snext">Run one more pass (i++)</button>
+<button type="button" id="c4-sback" class="ghost">Back to i = 0</button>
+<p class="readout" id="c4-z1"></p><p id="c4-z2"></p>
+<p><small>Boxes showing “?” have not been written yet in this run of the loop. The window slides along as <code>i</code> grows. The sample values are a made-up voice-like wave.</small></p>
+</section>
+
+<p>The same trick runs in reverse on the microphone side. The microphone’s numbers arrive interleaved in an array called <code>raw</code>, and the microphone only fills the left slots. So the sketch reads <code>raw[2*i]</code> and skips the odd boxes. You will follow that line in the walkie-talkie project’s sketch tour.</p>
+<p><small>One detail in the first line of <code>play</code>: the <code>&amp;</code> in <code>const Frame &amp;f</code> means “use the caller’s own Frame instead of making a 248-byte copy”, and <code>const</code> promises that <code>play</code> will not change it.</small></p>
+
+<div class="relay">
+<p>Follow one packet through the three ideas of this lesson.</p>
+<ul>
+<li><b>A struct.</b> In the talking handset, <code>loop()</code> fills in a <code>Frame</code>: <code>group</code>, <code>seq</code> and 120 samples. Those exact 248 bytes are what the radio broadcasts. The struct <em>is</em> the packet.</li>
+<li><b>An array.</b> In the listening handset, the 120 elements of <code>f.sample</code> are 7.5 milliseconds of someone’s voice, one number every 1/16,000 of a second.</li>
+<li><b>A function.</b> <code>play(f)</code> divides each sample by 4, copies it into the left and right slots of a 240-element array, and hands those 480 bytes to the amplifier chip.</li>
+</ul>
+<p>The test beep calls the same function: <code>for(int k=0;k&lt;20;k++) play(f);</code> plays one beep-filled Frame 20 times. That is 20 × 7.5 ms = 150 ms of sound.</p>
+</div>
+
+<dl class="vocab">
+<dt>Function</dt><dd>A named block of code that does one job. You define it once and call it whenever you need it.</dd>
+<dt>Call</dt><dd>To run a function by writing its name followed by parentheses.</dd>
+<dt>Parameter</dt><dd>A variable in a function’s first line that receives a value from the caller.</dd>
+<dt>Return value</dt><dd>The value a function hands back to the code that called it.</dd>
+<dt>void</dt><dd>The return type of a function that hands nothing back.</dd>
+<dt>Array</dt><dd>A row of boxes of the same type sharing one name.</dd>
+<dt>Element</dt><dd>One box in an array.</dd>
+<dt>Index</dt><dd>The number in square brackets that picks an element. The first index is 0.</dd>
+<dt>Struct</dt><dd>A new type made by grouping several named members, which may have different types.</dd>
+<dt>Member</dt><dd>One named compartment of a struct, reached with a dot, as in f.seq.</dd>
+<dt>sizeof</dt><dd>Gives the number of bytes that a type or variable takes up.</dd>
+<dt>static_assert</dt><dd>A check done by the compiler. If it is false, the sketch will not compile.</dd>
+<dt>Padding</dt><dd>Unused bytes the compiler adds to a struct to keep its size a tidy multiple.</dd>
+<dt>Interleaving</dt><dd>Storing two streams in one array by taking turns: left, right, left, right.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Sketch the boxes on paper and number them from 0. For functions, write the value of each parameter before you work through the body.</p>
+<section class="practice">
+
+<div class="q" data-answer="119">
+<p><code>int16_t sample[N];</code> with <code>N</code> equal to 120. What is the index of the last element? <span class="level">warm-up</span></p>
+<p class="hint">The first index is 0, so the last is one less than the number of boxes.</p>
+<p class="why">120 boxes numbered from 0 end at 119.</p>
+</div>
+
+<div class="q" data-answer="2000">
+<p>What value is in <code>x</code> now? <code>GAIN_MIC</code> is 8. <span class="level">warm-up</span></p>
+<pre><code>int louder(int v) {
+  return v * GAIN_MIC;
+}
+
+int x = louder(250);</code></pre>
+<p class="hint">Inside the function <code>v</code> is 250.</p>
+<p class="why">250 × 8 = 2,000. The function returns 2000 and it is stored in <code>x</code>.</p>
+</div>
+
+<div class="q" data-answer="1500">
+<p>What value is in <code>peak</code> now? <span class="level">warm-up</span></p>
+<pre><code>int peak = 900;
+int v = -1500;
+peak = max(peak, abs(v));</code></pre>
+<p class="hint">Do the inside call first: what is <code>abs(-1500)</code>? Then take the bigger of the two numbers.</p>
+<p class="why"><code>abs(-1500)</code> is 1500. <code>max(900, 1500)</code> is 1500. So <code>peak</code> becomes 1500.</p>
+</div>
+
+<div class="q" data-answer="208" data-unit="bytes">
+<p>Suppose <code>N</code> were changed to 100. Add up the size of a <code>Frame</code>: two <code>uint32_t</code> members and 100 <code>int16_t</code> samples.</p>
+<p class="hint">4 + 4 + (100 × 2).</p>
+<p class="why">4 + 4 + 200 = 208 bytes. That is a multiple of 4, so no padding is added. The <code>static_assert</code> would stop the compile, because 208 is not 248.</p>
+</div>
+
+<div class="q" data-answer="74">
+<p>In <code>play()</code>, which index of <code>stereo</code> is the <em>left</em> slot for <code>f.sample[37]</code>?</p>
+<p class="hint">The left slot is <code>stereo[2*i]</code>.</p>
+<p class="why">2 × 37 = 74. The right slot is the next box, <code>stereo[75]</code>.</p>
+</div>
+
+<div class="q" data-answer="-32767">
+<p>The microphone value times the gain comes to −41,000. What does <code>constrain(-41000,-32767,32767)</code> give back?</p>
+<p class="hint">Is −41,000 inside the allowed range? If not, which end is it beyond?</p>
+<p class="why">−41,000 is below the lower limit, so <code>constrain</code> returns the lower limit, −32767. The sample is clipped instead of overflowing.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. What is wrong with this loop that is meant to set every sample to zero?</p>
+<pre><code>for(int i=0;i&lt;=N;i++) f.sample[i]=0;</code></pre>
+<ul class="choices">
+<li data-say="Starting at 0 is right. The first element is sample[0].">It should start at <code>i=1</code></li>
+<li data-ok>On its last pass it writes to <code>f.sample[120]</code>, which does not exist</li>
+<li data-say="A zero fits in every integer type.">0 does not fit in an <code>int16_t</code></li>
+</ul>
+<p class="why"><code>i&lt;=N</code> lets <code>i</code> reach 120. The array ends at 119, so the extra pass writes past the end of the Frame into memory that belongs to something else. The fix is <code>i&lt;N</code>.</p>
+</div>
+
+<div class="q" data-answer="480" data-unit="bytes">
+<p><code>int16_t stereo[2*N];</code> with <code>N</code> equal to 120. What does <code>sizeof stereo</code> give?</p>
+<p class="hint">How many elements? How many bytes is each <code>int16_t</code>?</p>
+<p class="why">2 × 120 = 240 elements. Each is 2 bytes. 240 × 2 = 480 bytes.</p>
+</div>
+
+<div class="q" data-answer="50">
+<p>Working backward: the value in <code>stereo[101]</code> came from which index of <code>f.sample</code>?</p>
+<p class="hint">101 is odd, so it is a right slot, <code>2*i+1</code>. Take away the 1, then halve.</p>
+<p class="why">101 − 1 = 100, and 100 ÷ 2 = 50. So <code>stereo[100]</code> and <code>stereo[101]</code> both hold <code>f.sample[50]/4</code>.</p>
+</div>
+
+<div class="q" data-answer="960" data-unit="bytes">
+<p>The microphone’s numbers are read into <code>int32_t raw[2*N];</code>. How many bytes is that array? <span class="level stretch">stretch</span></p>
+<p class="hint">An <code>int32_t</code> is 32 bits. How many bytes is that? How many elements are there?</p>
+<p class="why">240 elements × 4 bytes each = 960 bytes. The sketch asks the microphone for exactly <code>sizeof raw</code> bytes on each pass of <code>loop()</code>.</p>
+</div>
+
+<div class="q" data-answer="28">
+<p>Inside a <code>Frame</code>, bytes are numbered from 0. <code>group</code> uses bytes 0 to 3 and <code>seq</code> uses bytes 4 to 7. At which byte number does <code>sample[10]</code> begin? <span class="level stretch">stretch</span></p>
+<p class="hint">Skip the 8 bytes of the two tags. Then skip 10 earlier samples of 2 bytes each.</p>
+<p class="why">8 + (10 × 2) = 28. <code>sample[10]</code> lives in bytes 28 and 29. It is the same “how many to skip” idea as an index, counted in bytes.</p>
+</div>
+
+<div class="q" data-answer="-1">
+<p>Predict the value. <code>f.sample[3]</code> holds −7 and <code>DIV_SPEAKER</code> is 4. What value does <code>play()</code> store in <code>stereo[6]</code>? <span class="level stretch">stretch</span></p>
+<p class="hint">Integer division drops whatever comes after the decimal point. It does not round down to the next lower number.</p>
+<p class="why">−7 ÷ 4 = −1.75. Dropping the .75 leaves −1. And 2 × 3 = 6, so <code>stereo[6]</code> is indeed the left slot for sample 3.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Notebook time. Squared (graph) paper is useful for the first task.</p>
+<ol>
+<li><b>Draw a Frame to scale.</b> On squared paper, let one square stand for 4 bytes. Draw the whole <code>Frame</code> as a strip of squares, a few rows if you need them. Color <code>group</code>, <code>seq</code> and <code>sample</code> differently and label each with its type and its byte numbers. How many squares did you need? Mark where the 250-byte limit would fall.</li>
+<li><b>Egg-carton array.</b> Take an empty egg carton or an ice-cube tray. Write the indexes on paper slips, starting from 0, and put one in each hole. Hide a coin under one slip. Tell a family member only “it is in <code>tray[7]</code>” and see whether they count from 0. Then ask them for the element just past the last index. What should a careful program do with that request?</li>
+<li><b>Write two functions on paper.</b> (a) Write a function <code>quieter</code> that takes an <code>int</code> called <code>v</code> and returns <code>v</code> divided by <code>DIV_SPEAKER</code>. Then write a statement that stores <code>quieter(1000)</code> in a variable, and say what value it holds. (b) Write a function <code>tooLoud</code> that takes an <code>int</code> and returns a <code>bool</code>: true when the value is greater than 32767.</li>
+<li><b>Interleave by hand.</b> Pretend <code>N</code> is 4 and <code>f.sample</code> holds 400, −800, 1203 and −7. Draw the 8 boxes of <code>stereo</code>, write the index above each, and fill in the values that <code>play()</code> would store (with <code>DIV_SPEAKER</code> equal to 4).</li>
+<li><b>Explain it.</b> Tell a family member why programmers count from 0. Use the idea of “how many boxes to skip”. Write down whether they were convinced.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 248 ÷ 4 = 62 squares: 1 for <code>group</code> (bytes 0–3), 1 for <code>seq</code> (bytes 4–7) and 60 for <code>sample</code> (bytes 8–247). The 250-byte limit falls half a square after the end.</p>
+<p><b>2.</b> <code>tray[7]</code> is the eighth hole. A 12-hole carton has indexes 0 to 11, so <code>tray[12]</code> does not exist. A careful program never asks for it. It checks that the index is less than the number of elements first.</p>
+<p><b>3.</b> One good answer:</p>
+<pre><code>int quieter(int v) {
+  return v / DIV_SPEAKER;
+}
+
+bool tooLoud(int v) {
+  return v > 32767;
+}
+
+int soft = quieter(1000);   <span class="c">// soft holds 250</span></code></pre>
+<p><b>4.</b> Indexes 0 to 7 hold: 100, 100, −200, −200, 300, 300, −1, −1. (1203 ÷ 4 = 300.75 becomes 300. −7 ÷ 4 = −1.75 becomes −1.)</p>
+<p><b>5.</b> A good explanation: the index is the number of boxes to skip from the start of the row. To reach the first box you skip zero boxes.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>function</b> is defined once and called by name. Parameters carry values in. <code>return</code> hands a value back. <code>void</code> means nothing comes back.</li>
+<li>An <b>array</b> is a row of same-type boxes. Indexes start at 0, so <code>sample[N]</code> has elements 0 to N − 1. C++ does not stop you from going past the end.</li>
+<li>A <b>struct</b> groups named members into a new type. <code>Frame</code> has <code>group</code>, <code>seq</code> and <code>sample[N]</code>, reached with a dot: <code>f.seq</code>.</li>
+<li><code>sizeof(Frame)</code> is 4 + 4 + 240 = 248 bytes, and <code>static_assert</code> makes the compiler check it.</li>
+<li>In <code>play()</code>, sample <code>i</code> is copied to <code>stereo[2*i]</code> (left) and <code>stereo[2*i+1]</code> (right).</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  function n(x) { return Relay.fmt(x, 0).replace('-', '−'); }
+  function svg(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function voice(i) { return Math.round(5200 * Math.sin(i * 0.19) + 2300 * Math.sin(i * 0.53 + 1) + 900 * Math.sin(i * 1.31)); }
+
+  // ----- lab 1: abs, max, constrain -----
+  var peak = 0;
+  function fn() {
+    var m = Number($('c4-m').value), v = m * 8, a = Math.abs(v), old = peak, s = Math.max(-32767, Math.min(32767, v));
+    peak = Math.max(peak, a);
+    var x = function (val) { return 330 + val * 0.0075; };
+    $('c4-mo').textContent = n(m);
+    $('c4-mv').setAttribute('cx', x(v)); $('c4-tv').setAttribute('x', Math.max(60, Math.min(600, x(v)))); $('c4-tv').textContent = 'v = ' + n(v);
+    $('c4-ms').setAttribute('transform', 'translate(' + (x(s) - 330) + ' 0)');
+    $('c4-f1').textContent = 'v = ' + n(m) + ' × 8 = ' + n(v);
+    $('c4-f2').textContent = 'abs(' + n(v) + ') = ' + n(a) + ', so peak = max(' + n(old) + ', ' + n(a) + ') = ' + n(peak);
+    $('c4-f3').textContent = 'sample = constrain(' + n(v) + ', −32767, 32767) = ' + n(s) + (s !== v ? '   ← clipped! ' + n(v) + ' does not fit in an int16_t.' : '');
+  }
+  $('c4-m').oninput = fn;
+  $('c4-pk').onclick = function () { peak = 0; fn(); };
+  fn();
+
+  // ----- lab 2: array explorer -----
+  var data = [];
+  function fill() {
+    var mode = Number($('c4-fill').value), big = 1, g = $('c4-bars');
+    data = [];
+    for (var i = 0; i < 120; i++) { data.push(mode === 0 ? (i % 20 < 10 ? 1200 : -1200) : mode === 1 ? voice(i) : 0); big = Math.max(big, Math.abs(data[i])); }
+    g.innerHTML = '';
+    data.forEach(function (v, i) {
+      var h = Math.max(2, Math.abs(v) / big * 80);
+      var r = svg('rect', { x: 20 + i * 5, y: v >= 0 ? 102 - h : 102, width: 4, height: h, fill: '#00a27e', 'data-i': i });
+      g.appendChild(r);
+    });
+    pick();
+  }
+  function pick() {
+    var i = Number($('c4-i').value), bars = $('c4-bars').children;
+    for (var k = 0; k < bars.length; k++) bars[k].setAttribute('fill', k === i ? '#bb4c13' : '#00a27e');
+    $('c4-arrow').setAttribute('transform', 'translate(' + (i < 120 ? 22 + i * 5 : 623.75 + 7.5 * (i - 120)) + ' 0)');
+    $('c4-io').textContent = i;
+    if (i < 120) {
+      $('c4-a1').textContent = 'f.sample[' + i + '] = ' + n(data[i]);
+      $('c4-a2').innerHTML = 'Skip ' + i + ' box' + (i === 1 ? '' : 'es') + ' from the start. Counting the everyday way, this is box number ' + (i + 1) + ' of 120. In the packet it lives in bytes ' + (8 + 2 * i) + ' and ' + (9 + 2 * i) + ', because 8 + 2 × ' + i + ' = ' + (8 + 2 * i) + '.' + (i === 119 ? ' <b>This is the last element.</b>' : i === 0 ? ' <b>This is the first element.</b>' : '');
+    } else {
+      $('c4-a1').textContent = 'f.sample[' + i + '] does not exist!';
+      $('c4-a2').innerHTML = '<span class="c4-bad">Off the end.</span> The last element is f.sample[119]. C++ would not stop this. It would read or overwrite whatever happens to come next in memory, ' + (2 * (i - 120)) + ' to ' + (2 * (i - 120) + 1) + ' bytes past the end of the Frame.';
+    }
+  }
+  function setI(v) { $('c4-i').value = Math.max(0, Math.min(123, v)); pick(); }
+  $('c4-i').oninput = pick;
+  $('c4-fill').onchange = fill;
+  $('c4-im').onclick = function () { setI(Number($('c4-i').value) - 1); };
+  $('c4-ip').onclick = function () { setI(Number($('c4-i').value) + 1); };
+  $('c4-first').onclick = function () { setI(0); };
+  $('c4-last').onclick = function () { setI(119); };
+  $('c4-bars').onclick = function (e) { var t = e.target; if (t && t.getAttribute('data-i') != null) setI(Number(t.getAttribute('data-i'))); };
+  fill();
+
+  // ----- lab 3: Frame layout -----
+  function frame() {
+    var N = Number($('c4-n').value), raw = 8 + 2 * N, size = Math.ceil(raw / 4) * 4, pad = size - raw, sc = 2.3;
+    $('c4-no').textContent = N;
+    $('c4-sn').textContent = 'sample[' + N + ']';
+    $('c4-st').textContent = N + ' × int16_t';
+    $('c4-sb').textContent = N + ' × 2 = ' + 2 * N + ' bytes';
+    $('c4-sr').textContent = 'bytes 8–' + (raw - 1);
+    $('c4-bs').setAttribute('width', 2 * N * sc);
+    $('c4-bp').setAttribute('x', 10 + raw * sc); $('c4-bp').setAttribute('width', pad * sc);
+    $('c4-bt').textContent = 'total: ' + size + ' bytes';
+    $('c4-s1').textContent = 'sizeof(Frame) = 4 + 4 + ' + N + ' × 2 = ' + raw + (pad ? ' + ' + pad + ' padding = ' + size : '') + ' bytes';
+    $('c4-s2').innerHTML = size === 248 ? '<span class="c4-ok">static_assert passes:</span> ' + size + ' == 248 is true. The sketch compiles.'
+      : '<span class="c4-bad">static_assert fails:</span> ' + size + ' == 248 is false. The compiler stops and prints “Packet does not fit”.';
+    $('c4-s3').innerHTML = size <= 250 ? '<span class="c4-ok">Fits in ESP-NOW:</span> ' + size + ' is not more than 250.' + (size === 248 ? ' There are 2 bytes to spare.' : '')
+      : '<span class="c4-bad">Too big for ESP-NOW:</span> ' + size + ' is more than 250, so the radio would refuse to send it.';
+    $('c4-s4').textContent = 'One packet would carry ' + N + ' ÷ 16,000 s = ' + Relay.fmt(N / 16, 4) + ' ms of sound.';
+  }
+  $('c4-n').oninput = frame;
+  $('c4-n120').onclick = function () { $('c4-n').value = 120; frame(); };
+  frame();
+
+  // ----- lab 4: interleave -----
+  function zip() {
+    var i = Number($('c4-si').value), w = Math.max(0, Math.min(114, i - 2)), top = $('c4-top'), bot = $('c4-bot'), arr = $('c4-arr');
+    top.innerHTML = bot.innerHTML = arr.innerHTML = '';
+    $('c4-sio').textContent = i;
+    for (var k = 0; k < 6; k++) {
+      var si = w + k, x = 18 + k * 104, cur = si === i;
+      top.appendChild(svg('rect', { x: x, y: 44, width: 100, height: 44, rx: 6, fill: cur ? '#ffc36a' : '#e7f5f1', stroke: cur ? '#bb4c13' : '#00796b', 'stroke-width': 3 }));
+      top.appendChild(svg('text', { x: x + 50, y: 38, 'text-anchor': 'middle', 'font-size': 15, fill: '#173a43', 'font-family': 'ui-monospace,Menlo,monospace' }, '[' + si + ']'));
+      top.appendChild(svg('text', { x: x + 50, y: 73, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold', fill: '#193649', 'font-family': 'ui-monospace,Menlo,monospace' }, n(voice(si))));
+      for (var c = 0; c < 2; c++) {
+        var ti = 2 * si + c, bx = 18 + (2 * k + c) * 52, done = si <= i;
+        bot.appendChild(svg('rect', { x: bx, y: 174, width: 48, height: 40, rx: 5, fill: cur ? '#ffc36a' : done ? (c ? '#fff3e4' : '#e7f5f1') : '#f3f6f7', stroke: cur ? '#bb4c13' : c ? '#df8537' : '#00796b', 'stroke-width': 2.5 }));
+        bot.appendChild(svg('text', { x: bx + 24, y: 168, 'text-anchor': 'middle', 'font-size': 15, fill: '#173a43', 'font-family': 'ui-monospace,Menlo,monospace' }, '[' + ti + ']'));
+        bot.appendChild(svg('text', { x: bx + 24, y: 200, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#193649', 'font-family': 'ui-monospace,Menlo,monospace' }, done ? n(Math.trunc(voice(si) / 4)) : '?'));
+        bot.appendChild(svg('text', { x: bx + 24, y: 234, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: c ? '#bb4c13' : '#00564d' }, c ? 'R' : 'L'));
+        if (cur) arr.appendChild(svg('path', { d: 'M' + (x + 50) + ' 90L' + (bx + 24) + ' 150' }));
+      }
+    }
+    var v = voice(i), q = Math.trunc(v / 4);
+    $('c4-z1').textContent = 'i = ' + i + ':  stereo[' + 2 * i + '] = stereo[' + (2 * i + 1) + '] = f.sample[' + i + '] / 4 = ' + n(v) + ' / 4 = ' + n(q);
+    $('c4-z2').textContent = 'Left index: 2 × ' + i + ' = ' + 2 * i + '. Right index: 2 × ' + i + ' + 1 = ' + (2 * i + 1) + '. So far ' + (i + 1) + ' of 120 samples have been copied, filling ' + 2 * (i + 1) + ' of the 240 stereo boxes.' + (i === 119 ? ' The loop is finished: stereo[239] was the last box.' : '');
+    $('c4-snext').disabled = i >= 119;
+  }
+  $('c4-si').oninput = zip;
+  $('c4-snext').onclick = function () { $('c4-si').value = Number($('c4-si').value) + 1; zip(); };
+  $('c4-sback').onclick = function () { $('c4-si').value = 0; zip(); };
+  zip();
+})();
+</script>
+</body>
+</html>

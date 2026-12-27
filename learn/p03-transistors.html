@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semiconductors: diodes and transistors • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+@keyframes scrun{to{stroke-dashoffset:-38}}
+.sc-flow{animation:scrun 1s linear infinite}
+#lg-table tr.on td{background:#d5f0e6;font-weight:700}
+</style>
+</head>
+<body data-lesson="p3">
+<main>
+<h1>Semiconductors: diodes and transistors</h1>
+
+<p class="hook">The switch in <a href="p01-buttons-pullups.html">the button lesson</a> needed a finger to work it. The black chip on your ESP32 board holds millions of switches, each far too small to see, and no finger ever touches them. They flip each other. What kind of switch can be flipped by electricity itself?</p>
+
+<div class="goals"><ul>
+<li>explain what a semiconductor is and why silicon is so useful</li>
+<li>predict whether a diode will let current through, and calculate the current when it does</li>
+<li>choose a resistor for an LED</li>
+<li>describe a transistor as a switch and as an amplifier, and use its gain in a calculation</li>
+<li>build AND and OR out of two switches and fill in their truth tables</li>
+</ul></div>
+
+<h2>1 · Neither conductor nor insulator</h2>
+<p>In <a href="e01-charge.html">Unit 1</a> you sorted materials into two piles. Conductors, like copper, have plenty of free electrons that can drift along. Insulators, like plastic, hold on to all of theirs.</p>
+<p>A few materials sit in between. The most important is <b>silicon</b>, an element found in ordinary sand. In a crystal of pure silicon, almost every electron is busy holding the atoms together. Very few are free to move, so pure silicon conducts poorly. A material like this is called a <b>semiconductor</b>. “Semi” means “half”.</p>
+<p>A poor conductor does not sound useful. The magic is that you can <em>change</em> how silicon conducts by mixing in a tiny number of other atoms, about one for every million silicon atoms. This is called <b>doping</b>. There are two recipes.</p>
+<ul>
+<li><b>N-type</b> silicon: the added atoms each bring one spare electron. Those extra electrons are free to move. “N” is for negative, because electrons carry negative charge.</li>
+<li><b>P-type</b> silicon: the added atoms each have one electron too few. That leaves a gap called a <b>hole</b>. A neighboring electron can hop into the hole, which leaves a new hole behind it. The hole seems to move the opposite way, as if it were a positive charge. “P” is for positive.</li>
+</ul>
+<p>On its own, each type is just a so-so conductor. The interesting things happen where the two types touch.</p>
+
+<h2>2 · The diode: a one-way street</h2>
+<p>Join a piece of p-type silicon to a piece of n-type and you get a <b>diode</b>. A diode lets current through in one direction and blocks it in the other. Think of the valve on a bicycle tire. Air goes in when you pump, but it cannot come back out.</p>
+<p>Here is the short version of why. Right at the join, the spare electrons from the n side fill the holes on the p side. That leaves a thin layer with nothing free to move, which acts as a barrier.</p>
+<ul>
+<li>Connect + to the p side and − to the n side. The voltage pushes electrons and holes toward the join and squeezes the barrier away. Current flows. This is the <b>forward</b> direction.</li>
+<li>Connect the battery the other way. The voltage pulls electrons and holes away from the join. The barrier gets wider. No current flows. This is the <b>reverse</b> direction.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 560 210" width="560" role="img" aria-label="The diode symbol with anode and cathode labeled, a real diode with a stripe at the cathode end, and an LED with a long anode leg">
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M30 70H100M150 70H220M150 45V95"/><path d="M100 45V95L150 70Z" fill="#e7f5f1"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="62" y="55">anode</text><text x="190" y="55">cathode</text><text x="125" y="125">current can flow this way →</text><text x="125" y="22" font-weight="bold">Symbol</text></g>
+<g stroke="#193649" stroke-width="4"><path d="M300 70H340M420 70H460"/><rect x="340" y="52" width="80" height="36" rx="6" fill="#193649"/></g>
+<rect x="400" y="52" width="10" height="36" fill="#fff"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="380" y="22" font-weight="bold">Real diode</text><text x="405" y="112">stripe = cathode</text></g>
+<g stroke="#193649" stroke-width="4"><path d="M500 110V195M525 110V175"/><path d="M490 110V75a22 22 0 0 1 44 0V110Z" fill="#ffc36a"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="512" y="22" font-weight="bold">LED</text><text x="420" y="170">long leg = anode</text></g>
+</svg>
+<figcaption>The triangle in the symbol is an arrow. It points the way conventional current is allowed to flow: in at the <b>anode</b>, out at the <b>cathode</b>. On a real diode a stripe marks the cathode end.</figcaption>
+</figure>
+
+<p>The valve picture is not perfect. A diode charges a small toll. A silicon diode does not start to conduct until there is about <b>0.7 V</b> across it in the forward direction, and it keeps about 0.7 V for itself while current flows. The rest of the supply voltage is left for the other parts in the loop.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · one-way street</small>
+<svg viewBox="0 0 600 260" width="600" role="img" aria-label="A battery, a diode and a resistor in one loop">
+<circle id="dd-glow" cx="240" cy="56" r="44" fill="#ffc36a" opacity="0"/>
+<g stroke="#193649" fill="none" stroke-width="5"><path d="M85 119V56H215M265 56H475V95l-10 6 20 10 -20 10 20 10 -20 10 20 10 -10 6V202H85V143M265 34V78"/><path d="M215 34V78L265 56Z" fill="#e7f5f1"/><path id="dd-bat" d="M55 119H115M70 143H100"/></g>
+<path id="dd-flow" class="sc-flow" stroke="#00a27e" stroke-dasharray="2 17" stroke-width="7" stroke-linecap="round" fill="none" d="M85 119V56H475V95l-10 6 20 10 -20 10 20 10 -20 10 20 10 -10 6V202H85V143"/>
+<g font-size="18" fill="#173a43"><text id="dd-plus" x="125" y="120">+</text><text id="dd-minus" x="125" y="149">−</text><text x="24" y="233">Battery</text><text id="dd-name" x="240" y="104" text-anchor="middle">diode</text><text x="370" y="133">220 Ω</text><text id="dd-reading" x="255" y="165" text-anchor="middle" font-size="32" font-weight="bold"></text></g>
+</svg>
+<label>Battery voltage <input id="dd-v" type="range" min="0" max="5" step="0.1" value="3"> <output id="dd-vo"></output></label>
+<label>Part <select id="dd-part"><option value="0.7">Silicon diode (needs about 0.7 V)</option><option value="1.8">Red LED (needs about 1.8 V)</option></select></label><br>
+<button type="button" id="dd-flip">Turn the battery around</button>
+<p id="dd-say" class="readout"></p>
+<p><small>A simplification: a real diode turns on gradually near its forward voltage. Here it is drawn as a sharp step.</small></p>
+</section>
+
+<p>Things to try. Turn the battery around. Then go back to forward and lower the voltage slowly until the current stops. At what voltage does that happen?</p>
+
+<div class="example">
+<p><b>A 5 V supply is connected through a silicon diode (forward) and a 430 Ω resistor. What current flows?</b></p>
+<ol>
+<li>The diode keeps about 0.7 V. What is left for the resistor? 5 − 0.7 = 4.3 V.</li>
+<li>Use Ohm’s law on the resistor: I = V ÷ R = 4.3 ÷ 430 = 0.01 A.</li>
+<li>Change to milliamps: 0.01 × 1,000 = 10 mA.</li>
+<li>If the diode were turned around, the answer would be 0 mA.</li>
+</ol>
+</div>
+
+<div class="q">
+<p>Quick check. A diode’s cathode (the striped end) is connected toward the + side of a battery, and its anode toward the − side. Does current flow?</p>
+<ul class="choices">
+<li data-say="For forward current, the anode must be on the + side. Here it is the other way around.">Yes, easily</li>
+<li data-ok>No, the diode blocks it</li>
+<li data-say="A diode does not make a short circuit in reverse. It blocks.">Yes, and it causes a short circuit</li>
+</ul>
+<p class="why">Current can only go in at the anode and out at the cathode. With + on the cathode the diode is in reverse and blocks.</p>
+</div>
+
+<h2>3 · LEDs: diodes that glow</h2>
+<p>An <b>LED</b> is a <b>light-emitting diode</b>. It is a diode made from special semiconductor materials, so that when current flows forward, the join gives off light. It follows the diode rules: current one way only, and a toll. The toll is bigger than for a plain silicon diode: about 1.8 V for red and about 3 V for blue or white.</p>
+<p>An LED has almost no resistance of its own once it is on, so it must <em>always</em> have a resistor in series to set the current. Without one, far too much current flows and the LED burns out in an instant.</p>
+
+<div class="example">
+<p><b>You want a red LED (1.8 V) to carry 10 mA from a 3.3 V pin. What resistor do you need?</b></p>
+<ol>
+<li>Voltage left for the resistor: 3.3 − 1.8 = 1.5 V.</li>
+<li>The formula needs amps: 10 mA = 0.01 A.</li>
+<li>R = V ÷ I = 1.5 ÷ 0.01 = 150 Ω.</li>
+</ol>
+<p>Choose “Red LED” in the experiment above and check: at 3.3 V with its 220 Ω resistor you should see about 6.8 mA. That is less than 10 mA, because 220 Ω is more than 150 Ω.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="mA">
+<p>Quick check. A 5 V supply feeds an LED that keeps 2 V, through a 300 Ω resistor. What current flows, in milliamps?</p>
+<p class="hint">First subtract the LED’s voltage from 5 V. Then use I = V ÷ R on what is left.</p>
+<p class="why">5 − 2 = 3 V across the resistor. I = 3 ÷ 300 = 0.01 A = 10 mA.</p>
+</div>
+
+<h2>4 · The transistor: a switch worked by electricity</h2>
+<p>Make a sandwich with three layers of doped silicon, n-p-n, and attach a wire to each layer. You have a <b>transistor</b>. It was invented in 1947 and it changed the world. The three wires have names:</p>
+<ul>
+<li>the <b>collector</b>, where the big current comes in,</li>
+<li>the <b>emitter</b>, where it leaves,</li>
+<li>the <b>base</b>, the thin middle layer, which is the control.</li>
+</ul>
+<p>Think of a big water pipe with a tap in it. A small twist of your hand on the tap controls a large flow of water. Your hand does not supply the water. It only controls it. In a transistor, a <em>small</em> current into the base controls a <em>large</em> current from collector to emitter. The large current comes from the power supply, not from the base.</p>
+<p>How much larger? That number is the transistor’s <b>gain</b>. A common value is about 100.</p>
+<span class="math">collector current = gain × base current</span>
+<p>This rule works up to a limit. The collector current can never be more than the supply and the rest of the circuit allow. Once the transistor reaches that limit, it is as “on” as it can be, and more base current changes nothing.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · small current controls big current</small>
+<svg viewBox="0 0 620 300" width="620" role="img" aria-label="A transistor with a small base current controlling a large current through a lamp">
+<circle id="tr-lamp" cx="400" cy="80" r="24" fill="#ffc36a" fill-opacity="0"/>
+<g stroke="#193649" stroke-width="4" fill="none" stroke-linecap="round">
+<path d="M330 30H470M400 30V56M400 104V135M383 63L417 97M417 63L383 97"/>
+<circle cx="400" cy="80" r="24"/>
+<circle cx="385" cy="165" r="40"/>
+<path d="M370 141V189" stroke-width="7"/>
+<path d="M370 155L400 135M370 175L400 195V250M370 250H430M380 259H420M390 268H410"/>
+<path d="M130 165H170l6 -10 10 20 10 -20 10 20 10 -20 10 20 6 -10H370"/>
+<rect x="30" y="138" width="100" height="54" rx="8" fill="#e7f5f1" stroke="#00796b"/>
+</g>
+<path d="M400 195l-15 -3 9 -12z" fill="#193649"/>
+<path id="tr-bflow" class="sc-flow" d="M130 165H370L400 195V250" fill="none" stroke="#00a27e" stroke-width="3" stroke-dasharray="2 17" stroke-linecap="round"/>
+<path id="tr-cflow" class="sc-flow" d="M400 30V135L372 160L400 195V250" fill="none" stroke="#00a27e" stroke-width="6" stroke-dasharray="2 17" stroke-linecap="round"/>
+<g font-size="17" fill="#173a43">
+<text x="480" y="36">5 V supply</text><text x="80" y="171" text-anchor="middle">control</text>
+<text x="322" y="156" font-weight="bold">B</text><text x="426" y="130" font-weight="bold">C</text><text x="426" y="212" font-weight="bold">E</text>
+<text x="440" y="272">GND</text>
+<text id="tr-ib" x="215" y="135" text-anchor="middle" font-weight="bold" fill="#00564d"></text>
+<text id="tr-ic" x="440" y="86" font-weight="bold" fill="#00564d"></text>
+</g>
+</svg>
+<label>Base current <input id="tr-i" type="range" min="0" max="1.5" step="0.05" value="0"> <output id="tr-io"></output></label>
+<p id="tr-say" class="readout"></p>
+<p><small>This transistor has a gain of 100. The lamp and the 5 V supply allow at most 100 mA. B, C and E are the base, collector and emitter.</small></p>
+</section>
+
+<p>Slide the base current up slowly. You will find three zones, and each one is useful.</p>
+<div class="scroll"><table>
+<tr><th>Base current</th><th>Transistor</th><th>Used for</th></tr>
+<tr><td>Zero</td><td><b>Off.</b> No collector current. Like an open switch.</td><td>Digital: a 0</td></tr>
+<tr><td>Small</td><td><b>Partly on.</b> Collector current = gain × base current.</td><td>Amplifying: a big copy of a small signal</td></tr>
+<tr><td>Large enough</td><td><b>Fully on.</b> The current is as big as the circuit allows. Like a closed switch.</td><td>Digital: a 1</td></tr>
+</table></div>
+<p>In the middle zone, wiggle the base current a little and the lamp current wiggles in step, 100 times bigger. That is the heart of every <b>amplifier</b>: a small signal controls a large flow of power from the supply. You will build on this in <a href="p05-amplifiers.html">the amplifiers lesson</a>.</p>
+
+<div class="example">
+<p><b>A transistor has a gain of 100. The base current is 0.3 mA. The circuit allows at most 100 mA. What is the collector current?</b></p>
+<ol>
+<li>Collector current = gain × base current = 100 × 0.3 = 30 mA.</li>
+<li>Check the limit: 30 mA is less than 100 mA, so the answer stands. The transistor is partly on.</li>
+<li>What if the base current were 3 mA? 100 × 3 = 300 mA, but the circuit only allows 100 mA. The answer would be 100 mA, fully on.</li>
+</ol>
+</div>
+
+<p>Two honest notes. First, the path from base to emitter is itself a p-n join, so it behaves like a diode. The base needs about 0.7 V before any base current flows. Second, the kind of transistor described here is called a bipolar transistor. Most transistors inside chips are a different kind, called a <b>MOSFET</b>. A MOSFET is controlled by the <em>voltage</em> on its control wire (called the gate), and takes almost no current to hold on or off. The big idea is the same for both: a small electrical signal controls a much larger current.</p>
+
+<div class="q" data-answer="50" data-unit="mA">
+<p>Quick check. A transistor has a gain of 200. Its base current is 0.25 mA. The circuit allows up to 500 mA. What is the collector current?</p>
+<p class="hint">Collector current = gain × base current. Then check it is under the limit.</p>
+<p class="why">200 × 0.25 = 50 mA. That is under the 500 mA limit, so the answer is 50 mA.</p>
+</div>
+
+<h2>5 · From switches to thinking</h2>
+<p>A switch that is worked by electricity can be worked by <em>another switch</em>. Connect the output of one transistor to the control of the next, and they can make simple decisions. All of a computer’s “thinking” is built out of a few tiny decision circuits. Here are the two most basic, made with ordinary switches so you can see them.</p>
+<ul>
+<li>Two switches <b>in series</b>, one after the other: current flows only if switch A <b>AND</b> switch B are closed.</li>
+<li>Two switches <b>in parallel</b>, side by side: current flows if switch A <b>OR</b> switch B is closed (or both).</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · logic from two switches</small>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="A battery, two switches and a lamp, wired either in series or in parallel">
+<circle id="lg-lamp" cx="530" cy="135" r="24" fill="#fff"/>
+<g stroke="#193649" stroke-width="5" fill="none" stroke-linecap="round">
+<path d="M70 128V70M530 70V111M530 159V205H70V146M45 128H95M57 146H83M513 118L547 152M547 118L513 152"/>
+<circle cx="530" cy="135" r="24"/>
+<g id="lg-ser"><path d="M70 70H180M240 70H340M400 70H530"/><path id="lg-sa" d=""/><path id="lg-sb" d=""/><circle cx="180" cy="70" r="4" fill="#193649"/><circle cx="240" cy="70" r="4" fill="#193649"/><circle cx="340" cy="70" r="4" fill="#193649"/><circle cx="400" cy="70" r="4" fill="#193649"/></g>
+<g id="lg-par"><path d="M70 70H200M200 45V105M200 45H260M320 45H380M200 105H260M320 105H380M380 45V105M380 70H530"/><path id="lg-pa" d=""/><path id="lg-pb" d=""/><circle cx="260" cy="45" r="4" fill="#193649"/><circle cx="320" cy="45" r="4" fill="#193649"/><circle cx="260" cy="105" r="4" fill="#193649"/><circle cx="320" cy="105" r="4" fill="#193649"/></g>
+</g>
+<g font-size="18" fill="#173a43" font-weight="bold"><text x="104" y="124">+</text>
+<g id="lg-serl"><text x="204" y="102">A</text><text x="364" y="102">B</text></g>
+<g id="lg-parl"><text x="228" y="38">A</text><text x="228" y="132">B</text></g>
+<text id="lg-out" x="530" y="230" text-anchor="middle"></text></g>
+</svg>
+<label>Wiring <select id="lg-mode"><option value="and">In series (AND)</option><option value="or">In parallel (OR)</option></select></label>
+<button type="button" id="lg-a"></button>
+<button type="button" id="lg-b"></button>
+<p id="lg-say" class="readout"></p>
+<div class="scroll"><table id="lg-table">
+<tr><th>Switch A</th><th>Switch B</th><th>Lamp</th></tr>
+<tr><td>open</td><td>open</td><td></td></tr>
+<tr><td>open</td><td>closed</td><td></td></tr>
+<tr><td>closed</td><td>open</td><td></td></tr>
+<tr><td>closed</td><td>closed</td><td></td></tr>
+</table></div>
+<p><small>The highlighted row is the one you have set. A table that lists every possible input with its output is called a truth table.</small></p>
+</section>
+
+<p>Circuits that do this with transistors are called <b>logic gates</b>. Besides AND and OR there is <b>NOT</b>, which simply flips its input: on becomes off, and off becomes on. With enough AND, OR and NOT gates you can add numbers, compare them, remember them, and follow the steps of a program.</p>
+<p>“Enough” is a big number. A chip is a single flake of silicon with all its transistors made at once, side by side, and joined by wires too fine to see. The parts of the transistors in your ESP32 are about 40 nanometers across. You could line up more than a thousand of them across the width of one hair. The ESP32 holds millions of transistors. The main chip in a new phone holds more than ten billion.</p>
+
+<div class="relay">
+<p>You cannot see a single transistor in your handset, but nearly everything it does is done by them.</p>
+<ul>
+<li><b>The ESP32</b> is millions of transistor switches. They make up the logic that runs your program, the memory that holds it and the radio that sends your voice.</li>
+<li><b>The talk decision is an OR.</b> The program has this line. You will learn to read it in <a href="c03-decisions-loops.html">Unit 6</a>, but you can already spot the logic. The <code>!</code> means NOT and the <code>||</code> means OR.
+<pre><code>bool down = !digitalRead(BOOT_KEY) || !digitalRead(EXTRA_KEY);</code></pre>
+In words: the button is “down” if the BOOT pin is NOT high, OR the extra pin is NOT high. Remember from the button lesson that pressed reads LOW. Two buttons, either one works, exactly like two switches in parallel.</li>
+<li><b>The amplifier chip</b> (MAX98357A) ends in a set of large transistors used as switches. They turn the speaker current fully on and fully off hundreds of thousands of times a second. Fully on and fully off are the two zones where a transistor wastes the least power as heat, which is one reason the little board stays cool.</li>
+<li><b>The microphone</b> (INMP441) has its own tiny amplifier made of transistors, right next to the sound hole.</li>
+<li><b>The small light</b> on most ESP32 boards is an LED with its own resistor, already soldered on.</li>
+</ul>
+</div>
+
+<div class="try">
+<p><b>See an invisible LED.</b> A TV remote sends its signals with an LED that shines <em>infrared</em> light, a color your eyes cannot see. Many phone cameras can see it. Point the front end of a remote at a phone camera (try the selfie camera if the main one shows nothing). Hold down any button on the remote and watch the phone screen. You should see a pale purple light flickering. That flicker is a stream of on-off signals: the remote is sending numbers with light.</p>
+</div>
+
+<dl class="vocab">
+<dt>Semiconductor</dt><dd>A material, such as silicon, that conducts less well than a metal but whose conduction can be controlled.</dd>
+<dt>Silicon</dt><dd>The element, found in sand, that most chips are made from.</dd>
+<dt>Doping</dt><dd>Adding a tiny number of other atoms to silicon to change how it conducts.</dd>
+<dt>N-type and P-type</dt><dd>Doped silicon with spare electrons (N) or with missing electrons called holes (P).</dd>
+<dt>Diode</dt><dd>A part that lets current flow in one direction only.</dd>
+<dt>Anode and cathode</dt><dd>The two ends of a diode. Current goes in at the anode and out at the cathode.</dd>
+<dt>Forward and reverse</dt><dd>The direction in which a diode conducts, and the direction in which it blocks.</dd>
+<dt>LED</dt><dd>Light-emitting diode. A diode that glows when current flows forward through it.</dd>
+<dt>Transistor</dt><dd>A part in which a small electrical signal controls a much larger current.</dd>
+<dt>Base, collector, emitter</dt><dd>The three connections of a transistor: the control, the way in and the way out for the big current.</dd>
+<dt>MOSFET</dt><dd>The kind of transistor used inside most chips. A voltage on its control wire, the gate, turns it on or off.</dd>
+<dt>Gain</dt><dd>How many times bigger the controlled current is than the controlling current.</dd>
+<dt>Amplifier</dt><dd>A circuit that makes a bigger copy of a small signal, using power from a supply.</dd>
+<dt>Logic gate</dt><dd>A small circuit of transistors that makes a simple decision such as AND, OR or NOT.</dd>
+<dt>Truth table</dt><dd>A table listing every possible input of a logic circuit with its output.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. For diode and LED questions, always find the voltage left for the resistor first.</p>
+<section class="practice">
+
+<div class="q">
+<p>A diode is connected in the reverse direction in a loop with a battery and a resistor. How much current flows? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Almost none</li>
+<li data-say="A diode does not conduct half as well in reverse. It blocks.">Half as much as in the forward direction</li>
+<li data-say="The direction matters a great deal for a diode. That is its whole purpose.">The same as in the forward direction</li>
+</ul>
+<p class="why">In reverse the barrier at the join gets wider and the diode blocks. In this course we treat the reverse current as zero.</p>
+</div>
+
+<div class="q" data-text="LED|an LED|light emitting diode|light-emitting diode|a light emitting diode|LEDs">
+<p>What is the short name for a diode that gives off light? <span class="level">warm-up</span></p>
+<p class="hint">Three letters. They stand for “light-emitting diode”.</p>
+<p class="why">An LED, a light-emitting diode.</p>
+</div>
+
+<div class="q">
+<p>Which wire of a transistor is the control? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The collector is where the big current comes in.">The collector</li>
+<li data-ok>The base</li>
+<li data-say="The emitter is where the current leaves.">The emitter</li>
+</ul>
+<p class="why">A small current into the base controls the large current from collector to emitter.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="mA">
+<p>A transistor has a gain of 100 and a base current of 0.2 mA. The circuit allows up to 300 mA. What is the collector current?</p>
+<p class="hint">Collector current = gain × base current.</p>
+<p class="why">100 × 0.2 = 20 mA, well under the limit.</p>
+</div>
+
+<div class="q" data-answer="150" data-unit="Ω">
+<p>An LED keeps 2 V and should carry 20 mA. The supply is 5 V. What resistor is needed?</p>
+<p class="hint">Voltage left for the resistor is 5 − 2. Change 20 mA to amps. Then R = V ÷ I.</p>
+<p class="why">5 − 2 = 3 V. 20 mA = 0.02 A. R = 3 ÷ 0.02 = 150 Ω.</p>
+</div>
+
+<div class="q">
+<p>A transistor has a gain of 100. Its base current is 5 mA. The lamp and supply allow at most 100 mA. What is the collector current?</p>
+<ul class="choices">
+<li data-say="100 × 5 = 500, but check the limit. The circuit cannot supply that much.">500 mA</li>
+<li data-ok>100 mA</li>
+<li data-say="The base current is not the collector current. The collector current is the big one.">5 mA</li>
+</ul>
+<p class="why">Gain × base current would be 500 mA, but the circuit only allows 100 mA. The transistor is fully on, acting as a closed switch.</p>
+</div>
+
+<div class="q" data-answer="3">
+<p>Two switches are wired in parallel with a lamp (OR). There are four possible ways to set the two switches. In how many of them is the lamp on?</p>
+<p class="hint">List them: open-open, open-closed, closed-open, closed-closed.</p>
+<p class="why">The lamp is on for open-closed, closed-open and closed-closed. That is 3. It is off only when both are open.</p>
+</div>
+
+<div class="q">
+<p>The walkie-talkie treats its two talk buttons as an OR. The BOOT button is not pressed. The extra button on GPIO32 is pressed. What does the handset do?</p>
+<ul class="choices">
+<li data-ok>It talks</li>
+<li data-say="That would be AND: both buttons needed. The program uses OR.">It keeps listening, because both must be pressed</li>
+<li data-say="The program has a clear rule for every combination. Nothing is left to chance.">It is unpredictable</li>
+</ul>
+<p class="why">OR means either one is enough. One button pressed gives “down”, so the handset talks.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Ravi connects a red LED straight across the 5 V and GND pins with no resistor. What happens?</p>
+<ul class="choices">
+<li data-say="An LED has no way to limit its own current.">It glows normally</li>
+<li data-ok>Far too much current flows and the LED is destroyed</li>
+<li data-say="5 V is more than the 1.8 V a red LED needs, so it would conduct, and far too well.">Nothing, because 5 V is too little</li>
+</ul>
+<p class="why">Once it is on, an LED has almost no resistance. With nothing to limit the current it overheats and burns out. An LED always needs a series resistor.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="mA">
+<p>A blue LED keeps 3.0 V. It is fed from a 3.3 V pin through a 100 Ω resistor. What current flows, in milliamps? <span class="level stretch">stretch</span></p>
+<p class="hint">Only 3.3 − 3.0 volts is left for the resistor.</p>
+<p class="why">3.3 − 3.0 = 0.3 V. I = 0.3 ÷ 100 = 0.003 A = 3 mA. A blue LED on 3.3 V has very little voltage to spare.</p>
+</div>
+
+<div class="q" data-answer="7">
+<p>Three switches A, B and C are wired in parallel with a lamp. Each can be open or closed, so there are 2 × 2 × 2 = 8 ways to set them. In how many of the 8 is the lamp on? <span class="level stretch">stretch</span></p>
+<p class="hint">It is quicker to count the ways the lamp is <em>off</em>, then subtract from 8.</p>
+<p class="why">In parallel, the lamp is off only when all three are open. That is 1 way. So it is on in 8 − 1 = 7 ways.</p>
+</div>
+
+<div class="q" data-answer="2600" data-unit="Ω">
+<p>You want a 3.3 V pin to switch a transistor fully on. The transistor has a gain of 100 and the lamp needs 100 mA, so the base needs 1 mA. The base keeps 0.7 V, like a diode. What resistor between the pin and the base gives exactly 1 mA? <span class="level stretch">stretch</span></p>
+<p class="hint">It is the LED resistor problem again. Voltage across the resistor is 3.3 − 0.7. Change 1 mA to amps.</p>
+<p class="why">3.3 − 0.7 = 2.6 V across the resistor. 1 mA = 0.001 A. R = 2.6 ÷ 0.001 = 2,600 Ω. Notice what happened: 1 mA from the pin is controlling 100 mA through the lamp.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Truth tables.</b> Draw the truth table for two switches in series (AND) and for two switches in parallel (OR), from memory. Then try a harder one with three switches: A and B in series, with C in parallel across both of them. That circuit is “(A AND B) OR C”. It has 8 rows. In how many is the lamp on?</li>
+<li><b>LED resistors.</b> Work out the resistor for each row. Show each step.
+<div class="scroll"><table>
+<tr><th>Supply</th><th>LED keeps</th><th>Current wanted</th><th>Resistor</th></tr>
+<tr><td>5 V</td><td>2 V</td><td>10 mA</td><td>? Ω</td></tr>
+<tr><td>3.3 V</td><td>1.8 V</td><td>5 mA</td><td>? Ω</td></tr>
+<tr><td>9 V</td><td>2 V</td><td>20 mA</td><td>? Ω</td></tr>
+<tr><td>5 V</td><td>3 V</td><td>20 mA</td><td>? Ω</td></tr>
+</table></div></li>
+<li><b>LED hunt.</b> Walk around your home and count every LED you can find that is lit right now: standby lights, chargers, the router, clocks, appliances. Write down the room, the device and the color. Which color is most common? Do not open anything up.</li>
+<li><b>One-way things.</b> A diode is a one-way part. Find or think of four one-way things in everyday life (a bike tire valve is one). For each, write what is allowed through and what is blocked.</li>
+<li><b>Explain it.</b> Tell a family member how a transistor is like a tap on a water pipe. Then tell them one way the picture is not quite right. Write down what you said.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> AND: the lamp is on only for closed-closed (1 row of 4). OR: on for every row except open-open (3 rows of 4). For (A AND B) OR C: the lamp is on in all 4 rows where C is closed, plus the one row where C is open but A and B are both closed. That is 5 rows of 8.</p>
+<p><b>2.</b> Row 1: 5 − 2 = 3 V, 3 ÷ 0.01 = 300 Ω. Row 2: 3.3 − 1.8 = 1.5 V, 1.5 ÷ 0.005 = 300 Ω. Row 3: 9 − 2 = 7 V, 7 ÷ 0.02 = 350 Ω. Row 4: 5 − 3 = 2 V, 2 ÷ 0.02 = 100 Ω.</p>
+<p><b>3.</b> Most homes have a surprising number, often 20 or more. Red, green, blue and white are the usual colors. Every one has a resistor or a control chip limiting its current.</p>
+<p><b>4.</b> Examples: a tire valve (air in, not out), a turnstile (people one way), a cat flap set to “in only”, a one-way street, a fishing net funnel, the valves in your heart (blood one way).</p>
+<p><b>5.</b> A good answer: a small effort on the tap controls a big flow that comes from somewhere else, the water main. In a transistor a small base current controls a big collector current that comes from the power supply. Where the picture breaks: a transistor has no moving parts, the control is itself a small current, and it can switch millions of times a second.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Silicon</b> is a semiconductor. Doping it makes n-type and p-type, and the joins between them do the useful work.</li>
+<li>A <b>diode</b> conducts one way only, and keeps about 0.7 V while it does. An <b>LED</b> is a diode that glows, and always needs a series resistor.</li>
+<li>For a diode or LED in a loop: voltage left for the resistor = supply − diode voltage. Then use Ohm’s law.</li>
+<li>A <b>transistor</b> lets a small signal control a large current from the supply. Collector current = gain × base current, up to the circuit’s limit.</li>
+<li>Off and fully on make a <b>switch</b>. The zone in between makes an <b>amplifier</b>.</li>
+<li>Switches in series make <b>AND</b>. Switches in parallel make <b>OR</b>. Chips build everything from millions of such switches.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- lab 1: diode ----------
+  var flipped = false;
+  function drawDiode() {
+    var v = Number($('dd-v').value), vf = Number($('dd-part').value), led = vf > 1;
+    var on = !flipped && v > vf, ma = on ? 1000 * (v - vf) / 220 : 0;
+    $('dd-vo').textContent = v.toFixed(1) + ' V';
+    $('dd-bat').setAttribute('d', flipped ? 'M70 119H100M55 143H115' : 'M55 119H115M70 143H100');
+    $('dd-plus').textContent = flipped ? '−' : '+';
+    $('dd-minus').textContent = flipped ? '+' : '−';
+    $('dd-name').textContent = led ? 'red LED' : 'diode';
+    $('dd-flow').style.display = on ? '' : 'none';
+    $('dd-glow').setAttribute('opacity', led ? Math.min(0.9, ma / 12).toFixed(2) : 0);
+    $('dd-reading').textContent = ma.toFixed(1) + ' mA';
+    var t;
+    if (flipped) t = 'Reverse: the battery’s + is on the cathode side. The ' + (led ? 'LED' : 'diode') + ' blocks, so 0 mA flows, whatever the voltage.';
+    else if (!on) t = 'Forward, but ' + v.toFixed(1) + ' V is not enough to open this ' + (led ? 'LED' : 'diode') + '. It needs about ' + vf + ' V. No current yet.';
+    else t = 'Forward: the ' + (led ? 'LED' : 'diode') + ' keeps ' + vf + ' V. Left for the resistor: ' + v.toFixed(1) + ' − ' + vf + ' = ' + fmt(v - vf, 1) + ' V. I = ' + fmt(v - vf, 1) + ' ÷ 220 = ' + fmt((v - vf) / 220, 4) + ' A = ' + ma.toFixed(1) + ' mA.' + (led ? ' The LED glows.' : '');
+    $('dd-say').textContent = t;
+  }
+  $('dd-v').oninput = $('dd-part').onchange = drawDiode;
+  $('dd-flip').onclick = function () { flipped = !flipped; drawDiode(); };
+  drawDiode();
+
+  // ---------- lab 2: transistor ----------
+  function drawTr() {
+    var ib = Number($('tr-i').value), want = 100 * ib, ic = Math.min(want, 100);
+    $('tr-io').textContent = ib.toFixed(2) + ' mA';
+    $('tr-ib').textContent = 'base: ' + ib.toFixed(2) + ' mA';
+    $('tr-ic').textContent = 'lamp: ' + fmt(ic, 0) + ' mA';
+    $('tr-lamp').setAttribute('fill-opacity', (ic / 100).toFixed(2));
+    $('tr-bflow').style.display = ib > 0 ? '' : 'none';
+    $('tr-cflow').style.display = ic > 0 ? '' : 'none';
+    $('tr-cflow').setAttribute('stroke-width', (4 + 8 * ic / 100).toFixed(1));
+    $('tr-say').textContent = ib === 0
+      ? 'Base current is zero, so the transistor is OFF, like an open switch. No current through the lamp.'
+      : want < 100
+        ? 'Collector current = 100 × ' + ib.toFixed(2) + ' mA = ' + fmt(ic, 0) + ' mA. Partly on: the big current follows the small one, 100 times larger. This is the amplifying zone.'
+        : want === 100
+          ? 'Collector current = 100 × 1.00 mA = 100 mA. That is all the lamp and supply allow. The transistor is fully ON, like a closed switch.'
+          : '100 × ' + ib.toFixed(2) + ' mA would be ' + fmt(want, 0) + ' mA, but the lamp and supply allow only 100 mA. Fully ON, like a closed switch. Extra base current changes nothing.';
+  }
+  $('tr-i').oninput = drawTr;
+  drawTr();
+
+  // ---------- lab 3: logic ----------
+  var A = false, B = false;
+  function lever(x1, x2, y, closed) { return 'M' + x1 + ' ' + y + (closed ? 'H' + x2 : 'L' + (x2 - 8) + ' ' + (y - 24)); }
+  function drawLogic() {
+    var and = $('lg-mode').value === 'and', out = and ? (A && B) : (A || B);
+    $('lg-ser').style.display = $('lg-serl').style.display = and ? '' : 'none';
+    $('lg-par').style.display = $('lg-parl').style.display = and ? 'none' : '';
+    $('lg-sa').setAttribute('d', lever(180, 240, 70, A)); $('lg-sb').setAttribute('d', lever(340, 400, 70, B));
+    $('lg-pa').setAttribute('d', lever(260, 320, 45, A)); $('lg-pb').setAttribute('d', lever(260, 320, 105, B));
+    $('lg-a').textContent = 'Switch A: ' + (A ? 'closed' : 'open');
+    $('lg-b').textContent = 'Switch B: ' + (B ? 'closed' : 'open');
+    $('lg-lamp').setAttribute('fill', out ? '#ffc36a' : '#fff');
+    $('lg-out').textContent = out ? 'ON' : 'off';
+    var rows = $('lg-table').rows, i;
+    for (i = 1; i <= 4; i++) {
+      var a = i > 2, b = i % 2 === 0;
+      rows[i].cells[2].textContent = (and ? (a && b) : (a || b)) ? 'ON' : 'off';
+      rows[i].className = (a === A && b === B) ? 'on' : '';
+    }
+    $('lg-say').textContent = and
+      ? 'Series: the current must pass through A and then B. Lamp is ' + (out ? 'ON because both are closed.' : 'off because at least one gap is open.')
+      : 'Parallel: the current can take the A branch or the B branch. Lamp is ' + (out ? 'ON because at least one branch is closed.' : 'off because both branches are open.');
+  }
+  $('lg-a').onclick = function () { A = !A; drawLogic(); };
+  $('lg-b').onclick = function () { B = !B; drawLogic(); };
+  $('lg-mode').onchange = drawLogic;
+  drawLogic();
+})();
+</script>
+</body>
+</html>

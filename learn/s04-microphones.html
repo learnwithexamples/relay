@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microphones: sound into electricity • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s4">
+<main>
+<h1>Microphones: sound into electricity</h1>
+
+<p class="hook">Your walkie-talkie’s microphone is a metal box smaller than a grain of rice, with a hole you could block with a pin. Inside is a moving part too small to see. How can something that tiny feel your voice and turn it into numbers?</p>
+
+<div class="goals"><ul>
+<li>explain what a diaphragm does in any microphone</li>
+<li>describe how a moving plate changes capacitance, and how that becomes a changing voltage</li>
+<li>name the three jobs done inside the INMP441 microphone before a number comes out</li>
+<li>predict when a loud sound will clip, using the sketch’s gain of 8</li>
+<li>look after the sound hole so the microphone keeps working</li>
+</ul></div>
+
+<h2>1 · A microphone is an artificial eardrum</h2>
+<p>In <a href="s01-what-is-sound.html">lesson 1 of this unit</a> you learned that sound is a pattern of squeezed and stretched air that travels outward. You also met your eardrum, a thin skin that the air pushes in and out.</p>
+<p>Hold a sheet of paper loosely in front of your mouth and hum loudly. You can feel the paper buzz. The air is pushing it back and forth, exactly in step with your voice.</p>
+<p>Every microphone starts the same way. It has a <b>diaphragm</b>: a thin, light, springy sheet that moves when the air pushes on it. When squeezed air (a compression) arrives, the push on the front is stronger, so the diaphragm bends one way. When stretched air (a rarefaction) arrives, the push is weaker, and it springs back the other way.</p>
+<p>So the diaphragm copies the sound wave as movement. The rest of the microphone has one job: turn that tiny movement into electricity. A part that changes one kind of signal into another kind is called a <b>transducer</b>. A microphone is a transducer from sound to electricity.</p>
+<p>There are several ways to do the second step. One kind, the <i>dynamic</i> microphone used on stages, glues a coil to the diaphragm and lets it move near a magnet. You saw in <a href="p02-electromagnets.html">the magnets lesson</a> that a coil moving near a magnet makes a voltage. Your walkie-talkie uses a different trick, one that can be made far smaller. It uses a capacitor.</p>
+
+<div class="q">
+<p>Quick check. A compression (squeezed air) reaches a diaphragm. What happens?</p>
+<ul class="choices">
+<li data-say="Air does push on it. A diaphragm is made thin and light so that even a tiny push moves it.">Nothing, the air goes around it</li>
+<li data-ok>The stronger push bends the diaphragm away from the sound</li>
+<li data-say="The diaphragm does not make electricity by itself. It only moves. Another part turns the movement into electricity.">The diaphragm makes a spark</li>
+</ul>
+<p class="why">Squeezed air pushes harder than normal air, so the diaphragm bends. When the stretched part of the wave arrives, it springs back the other way. It copies the wave.</p>
+</div>
+
+<h2>2 · A capacitor that listens</h2>
+<p>In <a href="e08-capacitors.html">the capacitors lesson</a> you met a capacitor: two metal plates facing each other, storing charge. Its <b>capacitance</b> says how much charge it holds for each volt.</p>
+<p>Here is a fact about capacitors we now need. <b>The closer the plates, the bigger the capacitance. The further apart, the smaller.</b> Halve the gap and the capacitance doubles. Double the gap and it halves.</p>
+
+<figure>
+<svg viewBox="0 0 600 200" width="600" role="img" aria-label="Two capacitors. On the left the plates are close together and the capacitance is big. On the right the plates are far apart and the capacitance is small.">
+<g stroke="#193649" stroke-width="7" stroke-linecap="round"><path d="M70 70H230M70 100H230M370 50H530M370 120H530"/></g>
+<g stroke="#00796b" stroke-width="3" fill="none"><path d="M250 70V100M244 76l6-6 6 6M244 94l6 6 6-6M550 50V120M544 56l6-6 6 6M544 114l6 6 6-6"/></g>
+<g font-size="18" fill="#173a43" text-anchor="middle"><text x="150" y="40">Plates close together</text><text x="450" y="30">Plates far apart</text>
+<text x="150" y="150" font-weight="bold" fill="#00564d">Small gap</text><text x="150" y="176">Big capacitance</text>
+<text x="450" y="160" font-weight="bold" fill="#00564d">Big gap</text><text x="450" y="186">Small capacitance</text></g>
+</svg>
+<figcaption>Same plates, different gap. Capacitance goes up when the gap goes down.</figcaption>
+</figure>
+
+<p>Now make one of the plates the diaphragm. Make the other plate stiff, and call it the <b>backplate</b>. When sound moves the diaphragm, the gap changes. So the capacitance changes, in step with the sound.</p>
+<p>One more step turns that into a voltage. The microphone puts a fixed amount of charge on the plates and does not let it leak away. For any capacitor:</p>
+<span class="math">voltage = charge ÷ capacitance</span>
+<p>The charge on top stays the same. So when the capacitance gets smaller, the voltage gets bigger. When the capacitance gets bigger, the voltage gets smaller. <b>The voltage across the plates now wobbles in step with the sound.</b> Sound has become an electrical signal.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · inside a MEMS microphone</small>
+<svg viewBox="0 0 640 345" width="640" role="img" aria-label="Cross-section of a tiny microphone. Air pressure coming up through a hole in the circuit board bends a diaphragm above a stiff backplate, which changes the gap, the capacitance, the voltage and the number that comes out.">
+<path d="M70 255V75H410V255" fill="#fff" stroke="#9caeb7" stroke-width="7" stroke-linejoin="round"/>
+<g fill="#00796b"><rect x="40" y="255" width="110" height="26"/><rect x="190" y="255" width="250" height="26"/></g>
+<g fill="#9caeb7"><rect x="100" y="150" width="30" height="105"/><rect x="210" y="150" width="30" height="105"/></g>
+<path d="M130 215H210" stroke="#193649" stroke-width="7" stroke-dasharray="11 6"/>
+<path id="mic-gapline" d="M170 210V180" stroke="#df8537" stroke-width="3"/>
+<path id="mic-dia" d="M130 175Q170 175 210 175" fill="none" stroke="#00a27e" stroke-width="6" stroke-linecap="round"/>
+<rect x="300" y="95" width="95" height="55" rx="5" fill="#103b42"/>
+<path d="M240 165C265 165 270 135 300 135" fill="none" stroke="#df8537" stroke-width="3"/>
+<path id="mic-arrow" d="" fill="none" stroke="#00796b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-size="16" fill="#173a43">
+<text x="170" y="103" text-anchor="middle">Diaphragm</text>
+<text x="248" y="221">Backplate</text>
+<text x="248" y="241">(stiff, with holes)</text>
+<text x="347" y="128" text-anchor="middle" fill="#fff">Chip</text>
+<text x="240" y="64" text-anchor="middle">Metal can</text>
+<text x="315" y="302" text-anchor="middle">Circuit board</text>
+<text id="mic-air" x="196" y="330">Normal air</text>
+</g>
+<g font-size="16" fill="#173a43">
+<text x="450" y="92">Gap</text><text x="450" y="152">Capacitance</text><text x="450" y="212">Plate voltage</text><text x="450" y="272">Number out</text>
+</g>
+<g font-size="21" font-weight="bold" fill="#00564d">
+<text id="mic-g" x="450" y="117"></text><text id="mic-c" x="450" y="177"></text><text id="mic-v" x="450" y="237"></text><text id="mic-n" x="450" y="299" font-size="25"></text>
+</g>
+<text id="mic-clip" x="450" y="324" font-size="17" font-weight="bold" fill="#bb4c13"></text>
+</svg>
+<label>Air pressure at the hole <input id="mic-p" type="range" min="-150" max="150" step="5" value="0"> <output id="mic-po"></output></label>
+<br><button type="button" id="mic-run">Send a sound wave</button>
+<label>Wave loudness <input id="mic-a" type="range" min="10" max="150" step="5" value="50"> <output id="mic-ao"></output></label>
+<svg viewBox="0 0 640 150" width="640" role="img" aria-label="A scrolling graph. The grey line is the air pressure. The green line is the number coming out of the microphone, which goes flat at the microphone's limit.">
+<path d="M0 75H640" stroke="#9caeb7" stroke-width="2"/>
+<path d="M0 35H640M0 115H640" stroke="#bb4c13" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline id="mic-tp" fill="none" stroke="#9caeb7" stroke-width="3" points=""/>
+<polyline id="mic-tn" fill="none" stroke="#00a27e" stroke-width="4" points=""/>
+<g font-size="15" fill="#173a43"><text x="6" y="29">biggest number the mic can make</text><text x="6" y="134">most negative number</text><text x="634" y="145" text-anchor="end">grey: air pressure · green: number out</text></g>
+</svg>
+<p id="mic-say" class="readout"></p>
+<p><small>Sound comes up through the hole in the circuit board and through the holes in the backplate. In this drawing, squeezed air pushes the diaphragm up, away from the backplate. Other microphones arrange the plates differently, but the idea is the same. <b>The movement here is hugely exaggerated.</b> In a real microphone, normal speech changes the gap by far less than one part in a thousand, and the voltage changes by only thousandths of a volt.</small></p>
+</section>
+
+<p>Move the pressure slider slowly and watch the four readings. Then press <b>Send a sound wave</b>. Try a loudness above 100%.</p>
+
+<div class="example">
+<p><b>The lab’s microphone holds a fixed charge of 10 units. At rest its capacitance is 1 pF, so the plate voltage is 10 ÷ 1 = 10 V. A compression widens the gap and the capacitance drops to 0.8 pF. What is the voltage now?</b></p>
+<ol>
+<li>Write the rule: voltage = charge ÷ capacitance.</li>
+<li>The charge has not changed. It is still 10 units.</li>
+<li>Put the numbers in: 10 ÷ 0.8 = 12.5 V.</li>
+<li>Check it is sensible: smaller capacitance, same charge, so the voltage should rise. It rose from 10 V to 12.5 V.</li>
+</ol>
+<p>Set the lab to +50%. Does it agree? (A <b>picofarad</b>, pF, is a millionth of a millionth of a farad. These capacitors are tiny.)</p>
+</div>
+
+<div class="q">
+<p>Quick check. In the lab, stretched air (negative pressure) lets the diaphragm sink <em>toward</em> the backplate. The charge stays fixed. What happens?</p>
+<ul class="choices">
+<li data-say="A smaller gap gives a BIGGER capacitance. Then divide the same charge by a bigger number.">Capacitance falls, voltage rises</li>
+<li data-ok>Capacitance rises, voltage falls</li>
+<li data-say="The gap changed, so the capacitance must change too.">Nothing changes</li>
+</ul>
+<p class="why">Smaller gap, bigger capacitance. Voltage = charge ÷ capacitance, and dividing the same charge by a bigger number gives a smaller voltage.</p>
+</div>
+
+<h2>3 · MEMS: a machine carved into a chip</h2>
+<p>The microphone in your kit is a <b>MEMS</b> microphone. MEMS stands for <i>micro-electro-mechanical system</i>. It means a machine with moving parts that is carved out of silicon, using the same methods that make computer chips (you met silicon in <a href="p03-transistors.html">the semiconductors lesson</a>).</p>
+<p>The sizes are hard to imagine. We need a small unit: a <b>micrometer</b> (µm) is one thousandth of a millimeter.</p>
+<div class="scroll"><table>
+<tr><th>Thing</th><th>Size</th></tr>
+<tr><td>A human hair, across</td><td>about 70 µm</td></tr>
+<tr><td>MEMS diaphragm, across</td><td>under 1 mm (1,000 µm)</td></tr>
+<tr><td>MEMS diaphragm, thickness</td><td>about 1 µm</td></tr>
+<tr><td>Gap between diaphragm and backplate</td><td>a few µm</td></tr>
+</table></div>
+<p>So the gap is many times thinner than a hair. That is why the lab had to exaggerate. It is also why these microphones are cheap and sturdy: thousands are made at once on one silicon disc, and a part that small and light is hard to break by dropping.</p>
+
+<div class="q" data-answer="14" data-unit="times">
+<p>Quick check. A hair is about 70 µm across. A microphone’s gap is 5 µm. How many times wider is the hair than the gap?</p>
+<p class="hint">How many 5s fit into 70? Divide.</p>
+<p class="why">70 ÷ 5 = 14. The hair is 14 times wider than the gap the diaphragm moves in.</p>
+</div>
+
+<h2>4 · The INMP441: three jobs in one can</h2>
+<p>The voltage wobble on the plates is tiny, thousandths of a volt or less. A long wire carrying such a weak signal would also pick up electrical noise from the radio and the amplifier next to it. So your microphone, a part named <b>INMP441</b>, never lets that weak signal leave the can. A second chip sits beside the MEMS part and does two more jobs.</p>
+
+<figure>
+<svg viewBox="0 0 600 215" width="600" role="img" aria-label="Block diagram of the INMP441. Sound enters, the MEMS capacitor makes a tiny voltage, an amplifier makes it bigger, a converter measures it, and numbers come out on the SD pin.">
+<rect x="92" y="22" width="408" height="150" rx="12" fill="none" stroke="#9caeb7" stroke-width="3" stroke-dasharray="9 6"/>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="105" y="60" width="115" height="72" rx="8"/><rect x="240" y="60" width="115" height="72" rx="8"/><rect x="375" y="60" width="115" height="72" rx="8"/></g>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M40 96H100M88 88l12 8-12 8M220 96H236M355 96H371M490 96H560M548 88l12 8-12 8"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="50" y="80">Sound</text>
+<text x="162" y="91">MEMS</text><text x="162" y="112">capacitor</text>
+<text x="297" y="102">Amplifier</text>
+<text x="432" y="91">Converter</text><text x="432" y="112">(ADC)</text>
+<text x="545" y="80">Numbers</text>
+<text x="296" y="45">inside the metal can</text>
+<text x="162" y="158" fill="#00564d">tiny voltage</text><text x="297" y="158" fill="#00564d">bigger voltage</text><text x="432" y="158" fill="#00564d">measured</text>
+<text x="300" y="200">Three jobs, one part. Only numbers leave the can.</text>
+</g>
+</svg>
+<figcaption>Inside the INMP441. The weak signal travels less than a millimeter before it is made stronger and measured.</figcaption>
+</figure>
+
+<ol>
+<li><b>MEMS capacitor.</b> Turns the sound into a tiny wobbling voltage, as in section 2.</li>
+<li><b>Amplifier.</b> Makes the tiny voltage bigger. This is the same idea as in <a href="p05-amplifiers.html">the amplifiers lesson</a>, at a much smaller size.</li>
+<li><b>Converter.</b> Measures the voltage again and again, very quickly, and writes each measurement as a number. This part is called an <b>analog-to-digital converter</b>, or <b>ADC</b>. You will learn exactly how it works in <a href="d03-sampling.html">Unit 4</a>.</li>
+</ol>
+<p>Because numbers come out instead of a wobbling voltage, the INMP441 is called a <b>digital microphone</b>. A big positive number means the diaphragm was pushed hard one way at that instant. A big negative number means it was pulled the other way. A number near zero means quiet.</p>
+<p>The sound gets in through a <b>sound hole</b> (also called a port). On the INMP441 the hole is on the <em>bottom</em> of the can, so the little circuit board it is soldered to has a matching hole drilled through it. On your module, look for a pinhole on the flat side of the board, opposite the metal can. That pinhole is the microphone’s ear.</p>
+
+<h2>5 · Sensitivity, and what happens when it is too loud</h2>
+<p><b>Sensitivity</b> says how big a signal a microphone gives for a certain loudness. A more sensitive microphone gives bigger numbers for the same sound.</p>
+<p>Every microphone also has a top limit. The ADC has a biggest number it can make. If the sound pushes harder than that, the number just stays stuck at the biggest value until the push drops again. The tops of the wave are sliced off flat. You met this in the amplifiers lesson: it is called <b>clipping</b>, and it sounds harsh and crackly. You saw it in the lab when the loudness went above 100%.</p>
+<p>The INMP441’s own limit is very high, about 120 decibels, which is as loud as a siren close by. Your voice will not reach it. But your walkie-talkie can still clip, and the reason is in the sketch.</p>
+<p>Normal speech only uses a small part of the microphone’s range, so the numbers are small and the voice would sound quiet. The sketch fixes this by multiplying every microphone number by 8 (the setting is called <code>GAIN_MIC</code>). But the sketch stores each sample in a box that only holds numbers from −32,767 to 32,767. Anything bigger is cut down to 32,767.</p>
+<span class="math">number sent = mic number × 8, but never beyond ±32,767</span>
+
+<section class="lab"><small class="tag">Virtual experiment · gain and clipping in the sketch</small>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="A graph of two cycles of a wave after the gain. Dashed lines mark the limits of plus and minus 32,767. When the wave is too big its tops are cut flat.">
+<path d="M0 120H600" stroke="#9caeb7" stroke-width="2"/>
+<path d="M0 50H600M0 190H600" stroke="#bb4c13" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline id="mcl-ghost" fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 5" points=""/>
+<polyline id="mcl-wave" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round" points=""/>
+<g font-size="15" fill="#173a43"><text x="6" y="44">+32,767 (the limit)</text><text x="6" y="208">−32,767 (the limit)</text><text x="594" y="232" text-anchor="end">dashed grey: what the wave wanted to be</text></g>
+</svg>
+<label>Biggest number from the mic <input id="mcl-p" type="range" min="200" max="8000" step="100" value="1500"> <output id="mcl-po"></output></label>
+<label>Gain <select id="mcl-g"><option value="1">× 1</option><option value="2">× 2</option><option value="4">× 4</option><option value="8" selected>× 8 (the sketch)</option><option value="16">× 16</option></select></label>
+<p id="mcl-say" class="readout"></p>
+</section>
+
+<div class="example">
+<p><b>During a loud word, the biggest number from the microphone is 5,000. With a gain of 8, does it clip?</b></p>
+<ol>
+<li>Multiply by the gain: 5,000 × 8 = 40,000.</li>
+<li>Compare with the limit: 40,000 is bigger than 32,767.</li>
+<li>So yes. The sketch sends 32,767 instead, and the top of the wave is flat.</li>
+</ol>
+<p>The fix is simple: talk a little further from the microphone, or more softly. The mic number drops and the wave fits again.</p>
+</div>
+
+<div class="try">
+<p><b>Find the clipping point of a phone.</b> Ask to borrow a phone and open its voice recorder. Record yourself saying “testing, one, two, three” four times: from an arm’s length away, from 15 cm, from 2 cm, and from 2 cm while almost shouting. Play them back at the same volume. Which is clearest? Which one crackles? The crackle is clipping. You also just found out why radio operators hold the microphone a hand’s width from the mouth.</p>
+</div>
+
+<h2>6 · Looking after the sound hole</h2>
+<p>A microphone with a blocked ear is deaf. The sound hole is under a millimeter wide, so it is easy to block and hard to clean. Follow these rules when you build.</p>
+<ul>
+<li><b>Keep it clear.</b> No tape, glue, paint, or hot glue over the hole. In a case, line the hole up with an opening.</li>
+<li><b>Keep solder and flux away.</b> When soldering the module’s pins, the hole should not get anything in it.</li>
+<li><b>Never poke it.</b> A pin pushed into the hole will wreck a diaphragm that is one micrometer thick.</li>
+<li><b>Do not blow hard into it.</b> A blast of breath is a far bigger push than any sound. Wind and puffs of air from letters like “p” also make loud thumps.</li>
+<li><b>Talk across it from about 15 cm away.</b> Close enough to be clear, far enough not to clip.</li>
+</ul>
+
+<div class="relay">
+<p>Each handset has one <b>INMP441</b> digital MEMS microphone.</p>
+<ul>
+<li><b>Power.</b> Its VDD pin goes to <b>3V3</b> and its GND pin to GND. It runs on 3.3 V only. Connecting it to 5 V can destroy it.</li>
+<li><b>Numbers out.</b> Its SD pin sends the numbers to GPIO33 of the ESP32. Two more wires, SCK (GPIO26) and WS (GPIO25), keep the two chips in step. The L/R pin is tied to GND. Unit 4 explains all four.</li>
+<li><b>Gain.</b> The sketch multiplies each mic number by <code>GAIN_MIC = 8</code>, then limits it to ±32,767.</li>
+<li><b>A built-in meter.</b> Once a second the sketch prints a line starting <code>peak=</code>. That is the biggest number (after the × 8) seen in the last second. It works even when you are not pressing talk. If you say “testing” and peak rises, the microphone is alive. If peak often goes above 32,767, your voice is clipping: move back, or change the gain to 4.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Diaphragm</dt><dd>A thin, light sheet that the air pushes back and forth, copying the sound wave.</dd>
+<dt>Transducer</dt><dd>A part that changes one kind of signal into another, such as sound into electricity.</dd>
+<dt>Backplate</dt><dd>The stiff plate that faces the diaphragm. Together they make a capacitor.</dd>
+<dt>MEMS</dt><dd>A tiny machine with moving parts, carved out of silicon like a chip.</dd>
+<dt>Micrometer (µm)</dt><dd>One thousandth of a millimeter.</dd>
+<dt>Picofarad (pF)</dt><dd>A millionth of a millionth of a farad. A very small capacitance.</dd>
+<dt>Analog-to-digital converter (ADC)</dt><dd>A circuit that measures a voltage and writes the result as a number.</dd>
+<dt>Digital microphone</dt><dd>A microphone that sends out numbers instead of a wobbling voltage.</dd>
+<dt>Sound hole (port)</dt><dd>The opening that lets sound reach the diaphragm.</dd>
+<dt>Sensitivity</dt><dd>How big a signal a microphone gives for a certain loudness.</dd>
+<dt>Clipping</dt><dd>What happens when a signal tries to go past the biggest value allowed. Its tops are cut flat and it sounds harsh.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. A calculator is fine. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which part of a microphone is moved directly by the air? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The backplate is made stiff on purpose, so that only the other plate moves.">The backplate</li>
+<li data-ok>The diaphragm</li>
+<li data-say="The ADC is electronics. It has no moving parts.">The ADC</li>
+</ul>
+<p class="why">The diaphragm is thin and light, so the air can push it. Everything else stays still.</p>
+</div>
+
+<div class="q">
+<p>The plates of a capacitor are moved closer together. What happens to its capacitance? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>It gets bigger</li>
+<li data-say="It is the other way round. Closer plates hold more charge per volt.">It gets smaller</li>
+<li data-say="Capacitance depends on the gap. Change the gap and it changes.">It stays the same</li>
+</ul>
+<p class="why">Smaller gap, bigger capacitance. Bigger gap, smaller capacitance.</p>
+</div>
+
+<div class="q" data-answer="16000" data-unit="">
+<p>The microphone gives the number 2,000. The sketch multiplies by its gain of 8. What number does it get? <span class="level">warm-up</span></p>
+<p class="hint">One multiplication.</p>
+<p class="why">2,000 × 8 = 16,000. That is below 32,767, so no clipping.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="V">
+<p>A microphone capacitor holds a fixed charge of 10 units. A rarefaction closes the gap and its capacitance rises from 1 pF to 2 pF. Using voltage = charge ÷ capacitance, what is the plate voltage now?</p>
+<p class="hint">The charge is still 10. Divide it by the new capacitance.</p>
+<p class="why">10 ÷ 2 = 5 V. The capacitance doubled, so the voltage halved.</p>
+</div>
+
+<div class="q" data-answer="8" data-unit="V">
+<p>Same microphone, same charge of 10 units. The capacitance is now 1.25 pF. What is the plate voltage?</p>
+<p class="hint">10 ÷ 1.25. Use a calculator if you like.</p>
+<p class="why">10 ÷ 1.25 = 8 V. The capacitance is a bit bigger than at rest (1 pF), so the voltage is a bit lower than at rest (10 V).</p>
+</div>
+
+<div class="q" data-answer="32767" data-unit="">
+<p>You shout. The microphone gives 6,000. The sketch multiplies by 8 and then limits the result to ±32,767. What number is actually sent?</p>
+<p class="hint">Work out 6,000 × 8 first. Is it inside the limit?</p>
+<p class="why">6,000 × 8 = 48,000. That is above the limit, so the sketch sends 32,767. The wave is clipped.</p>
+</div>
+
+<div class="q">
+<p>Your serial monitor shows <code>peak=41250</code> every time you speak. What should you try first?</p>
+<ul class="choices">
+<li data-say="5 V can destroy the INMP441. It must only ever get 3.3 V. And more voltage would not fix clipping.">Move the microphone’s VDD wire to 5 V</li>
+<li data-ok>Hold the microphone further from your mouth</li>
+<li data-say="Covering the hole muffles the sound and can block it for good. Never tape over the hole.">Put tape over the sound hole</li>
+</ul>
+<p class="why">A peak above 32,767 means clipping. A bit more distance makes the mic numbers smaller, so after × 8 they fit. Changing GAIN_MIC from 8 to 4 also works.</p>
+</div>
+
+<div class="q">
+<p>Why does the INMP441 turn the signal into numbers <em>inside</em> the can, instead of sending the tiny voltage down a wire to the ESP32?</p>
+<ul class="choices">
+<li data-say="Numbers still travel as electrical signals in wires. They are not faster.">Numbers travel faster than voltages</li>
+<li data-ok>A tiny voltage on a long wire would pick up electrical noise</li>
+<li data-say="The can has no magnet. This microphone uses a capacitor.">The magnet in the can needs numbers</li>
+</ul>
+<p class="why">The signal on the plates is only thousandths of a volt. Wires near a radio and an amplifier pick up noise at least that big. Numbers are much harder to spoil.</p>
+</div>
+
+<div class="q" data-answer="4095" data-unit="">
+<p>With a gain of 8 and a limit of 32,767, what is the biggest whole number the microphone can give without clipping? <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the limit by the gain. Then think about which whole number is safe.</p>
+<p class="why">32,767 ÷ 8 = 4,095.875. So 4,095 is safe (4,095 × 8 = 32,760) but 4,096 is not (4,096 × 8 = 32,768).</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="">
+<p>A loud friend makes mic numbers as big as 7,500. Which is the biggest of these gains that will not clip: 1, 2, 4, 8 or 16? <span class="level stretch">stretch</span></p>
+<p class="hint">Try each: 7,500 × gain. Which results stay at or below 32,767?</p>
+<p class="why">7,500 × 4 = 30,000 fits. 7,500 × 8 = 60,000 does not. So 4 is the biggest safe gain.</p>
+</div>
+
+<div class="q">
+<p>Your finished handset is in a case. Your friend says your voice sounds very faint and muffled, but <code>tx</code> counts up normally. Which is the most likely cause? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The packets are arriving, since your friend hears you faintly. The radio is doing its job.">The radio is on the wrong channel</li>
+<li data-ok>The case is covering the microphone’s sound hole</li>
+<li data-say="Clipping makes the sound harsh and crackly, not faint and muffled.">The gain is too high</li>
+</ul>
+<p class="why">Faint and muffled means little sound is reaching the diaphragm. Check that the pinhole lines up with an opening in the case and that nothing is stuck over it.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Draw it.</b> From memory, draw the cross-section of a MEMS microphone. Label the sound hole, diaphragm, backplate, gap, chip and metal can. Add an arrow for a compression arriving and show which way the diaphragm bends in your drawing.</li>
+<li><b>Fill in the table.</b> The microphone holds a fixed charge of 12 units. Work out each plate voltage with voltage = charge ÷ capacitance.
+<div class="scroll"><table>
+<tr><th>Capacitance</th><th>Plate voltage</th></tr>
+<tr><td>1 pF</td><td>?</td></tr>
+<tr><td>1.5 pF</td><td>?</td></tr>
+<tr><td>2 pF</td><td>?</td></tr>
+<tr><td>0.75 pF</td><td>?</td></tr>
+</table></div>
+Which row has the smallest gap?</li>
+<li><b>Clipping table.</b> For mic numbers 500, 2,000, 4,000, 4,500 and 9,000, write the number after a gain of 8, then the number actually sent (limit 32,767), then “clipped” or “OK”.</li>
+<li><b>Microphone hunt.</b> Find three microphone holes around your home (a phone usually has two or three, a laptop has one near the camera, earbuds have one). Do not poke them. Write where each one is and guess why the designer put it there.</li>
+<li><b>Explain it.</b> Tell a family member, in four sentences, how sound becomes a number in your microphone. Use the words diaphragm, capacitor, voltage and number.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good drawing shows the hole in the board, two plates with a gap (one bendy, one stiff with holes), a chip beside them and a can over everything. The diaphragm bends away from the side the compression arrives on.</p>
+<p><b>2.</b> 12 ÷ 1 = 12 V. 12 ÷ 1.5 = 8 V. 12 ÷ 2 = 6 V. 12 ÷ 0.75 = 16 V. The 2 pF row has the biggest capacitance, so it has the smallest gap.</p>
+<p><b>3.</b> 500 → 4,000 → 4,000, OK. 2,000 → 16,000 → 16,000, OK. 4,000 → 32,000 → 32,000, OK. 4,500 → 36,000 → 32,767, clipped. 9,000 → 72,000 → 32,767, clipped.</p>
+<p><b>4.</b> Phone microphones are usually at the bottom edge (near your mouth) and near the cameras (for video). A second one often listens for background noise so the phone can remove it.</p>
+<p><b>5.</b> A good answer: sound pushes the diaphragm back and forth. The diaphragm is one plate of a capacitor, so the gap and the capacitance change. With a fixed charge, that makes the voltage wobble. A chip amplifies the voltage, measures it and sends each measurement as a number.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>diaphragm</b> copies the sound wave as movement. A microphone turns that movement into electricity.</li>
+<li>In a <b>MEMS</b> microphone the diaphragm is one plate of a capacitor. Sound changes the gap, the gap changes the capacitance, and with a fixed charge the <b>voltage</b> wobbles in step.</li>
+<li>The <b>INMP441</b> has the capacitor, an amplifier and an ADC in one can. Only numbers come out.</li>
+<li>Too loud means <b>clipping</b>. In your sketch: mic number × 8, limited to ±32,767.</li>
+<li>Power the microphone from <b>3.3 V only</b>, and keep its sound hole clear.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  // ---- lab 1: the MEMS cross-section ----
+  var running = false, raf = 0, last = 0, phase = 0, hp = [], hn = [];
+  function draw(p) {
+    var gap = 4 + 0.02 * p, c = 4 / gap, v = 2.5 * gap;
+    var n = clamp(Math.round(327.67 * p), -32767, 32767), clip = Math.abs(p) > 100;
+    var mid = 175 - 10 * (gap - 4);
+    $('mic-dia').setAttribute('d', 'M130 175Q170 ' + (2 * mid - 175).toFixed(1) + ' 210 175');
+    $('mic-gapline').setAttribute('d', 'M170 211V' + (mid + 4).toFixed(1));
+    var len = Math.abs(p) * 0.22, a = '';
+    if (p > 2) a = 'M170 338V' + (338 - len).toFixed(1) + 'M160 ' + (350 - len).toFixed(1) + 'L170 ' + (338 - len).toFixed(1) + 'L180 ' + (350 - len).toFixed(1);
+    if (p < -2) a = 'M170 ' + (338 - len).toFixed(1) + 'V338M160 326L170 338L180 326';
+    $('mic-arrow').setAttribute('d', a);
+    $('mic-arrow').setAttribute('stroke', p < 0 ? '#df8537' : '#00796b');
+    $('mic-air').textContent = p > 2 ? 'Squeezed air pushes up' : p < -2 ? 'Stretched air: weaker push' : 'Normal air';
+    $('mic-g').textContent = gap.toFixed(2) + ' µm';
+    $('mic-c').textContent = c.toFixed(2) + ' pF';
+    $('mic-v').textContent = v.toFixed(2) + ' V';
+    $('mic-n').textContent = fmt(n, 0);
+    $('mic-clip').textContent = clip ? 'CLIPPED' : '';
+    $('mic-n').setAttribute('fill', clip ? '#bb4c13' : '#00564d');
+    $('mic-po').textContent = (p > 0 ? '+' : '') + Math.round(p) + '% of the mic’s limit';
+    $('mic-say').textContent = 'Gap ' + gap.toFixed(2) + ' µm → capacitance ' + c.toFixed(2) + ' pF → voltage (charge ÷ capacitance) ' + v.toFixed(2) + ' V. ' +
+      (clip ? 'The sound is beyond the limit, so the number is stuck at ' + fmt(n, 0) + '. That is clipping.' : 'The chip turns that into the number ' + fmt(n, 0) + '.');
+  }
+  function trace() {
+    var a = '', b = '', i;
+    for (i = 0; i < hp.length; i++) {
+      var x = (640 - (hp.length - 1 - i) * 3.2).toFixed(1);
+      a += x + ',' + (75 - hp[i] * 0.4).toFixed(1) + ' ';
+      b += x + ',' + (75 - hn[i] * 0.4).toFixed(1) + ' ';
+    }
+    $('mic-tp').setAttribute('points', a);
+    $('mic-tn').setAttribute('points', b);
+  }
+  function frame(now) {
+    if (!running) return;
+    var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    phase += 2 * Math.PI * 0.45 * dt;
+    var p = Number($('mic-a').value) * Math.sin(phase);
+    $('mic-p').value = Math.round(p / 5) * 5;
+    hp.push(p); hn.push(clamp(p, -100, 100));
+    if (hp.length > 201) { hp.shift(); hn.shift(); }
+    draw(p); trace();
+    raf = requestAnimationFrame(frame);
+  }
+  function setRun(on) {
+    running = on;
+    $('mic-run').textContent = on ? 'Stop the wave' : 'Send a sound wave';
+    if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+  }
+  $('mic-run').onclick = function () { setRun(!running); };
+  $('mic-p').oninput = function () { if (running) setRun(false); draw(Number(this.value)); };
+  $('mic-a').oninput = function () { $('mic-ao').textContent = this.value + '% of the mic’s limit'; };
+  $('mic-a').oninput();
+  draw(0);
+
+  // ---- lab 2: gain and clipping ----
+  function gain() {
+    var pk = Number($('mcl-p').value), g = Number($('mcl-g').value), out = pk * g, w = '', gh = '', i;
+    for (i = 0; i <= 120; i++) {
+      var s = Math.sin(i / 120 * 4 * Math.PI), x = i * 5;
+      var raw = out * s, y = clamp(120 - raw / 32767 * 70, 4, 236);
+      gh += x + ',' + y.toFixed(1) + ' ';
+      w += x + ',' + (120 - clamp(raw, -32767, 32767) / 32767 * 70).toFixed(1) + ' ';
+    }
+    $('mcl-wave').setAttribute('points', w);
+    $('mcl-ghost').setAttribute('points', out > 32767 ? gh : '');
+    $('mcl-wave').setAttribute('stroke', out > 32767 ? '#bb4c13' : '#00a27e');
+    $('mcl-po').textContent = fmt(pk, 0);
+    $('mcl-say').textContent = fmt(pk, 0) + ' × ' + g + ' = ' + fmt(out, 0) + '. ' + (out > 32767
+      ? 'That is above 32,767, so every peak is cut flat at 32,767. The serial monitor would print peak=' + out + '. Clipping!'
+      : 'That is inside the limit of 32,767. The wave keeps its shape. The serial monitor would print peak=' + out + '.');
+  }
+  $('mcl-p').oninput = $('mcl-g').onchange = gain;
+  gain();
+})();
+</script>
+</body>
+</html>

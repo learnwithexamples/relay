@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test and troubleshoot • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.ts-grid{display:flex;flex-wrap:wrap;gap:4px 14px}
+.ts-grid label{margin:4px 0}
+.ts-grid input[type=number]{width:104px}
+.ts-out{margin:10px 0 0;padding-left:20px}
+.ts-out li{margin-bottom:8px}
+.ts-trail{font-size:.92em;color:#3d5a66;padding-left:20px}
+.ts-result{background:#e7f5f1;border-left:5px solid #00796b;border-radius:8px;padding:12px 16px;margin:12px 0}
+.ts-result.stop{background:#fff3e4;border-color:#bb4c13}
+.ts-result p{margin:.45em 0}
+.ts-ask{font-size:1.1em;font-weight:650;margin:12px 0 8px}
+.ts-card input[type=checkbox]{margin-right:4px}
+.ts-card label{white-space:nowrap;margin-right:10px}
+</style>
+</head>
+<body data-lesson="b5">
+<main>
+<h1>Test and troubleshoot</h1>
+
+<p class="hook">You press talk, say “blue seven”, and your partner’s radio stays silent. Each radio has about 16 wires, three boards, a speaker and 116 lines of code. Somewhere, one thing is wrong. Do you really have to check everything? No. An engineer can usually find the fault with four or five clever questions.</p>
+
+<div class="goals"><ul>
+<li>test a radio one stage at a time, so a fault has nowhere to hide</li>
+<li>read every number in the status line: peak, tx, rx, errors and queueDrops</li>
+<li>run the five-test card on both radios and record the results</li>
+<li>follow a yes/no diagnosis from a symptom to its likely cause</li>
+<li>explain each fix using the science from earlier units</li>
+</ul></div>
+
+<div class="warn"><p>Three rules for this whole lesson. <b>Unplug USB before you move, add or remove any wire.</b> Keep the <b>speaker away from your ears</b>. If anything gets hot or smells unusual, <b>unplug immediately</b> and have an adult inspect it before it is powered again.</p></div>
+
+<h2>1 · Divide and conquer</h2>
+<p>Your voice travels through a chain of stages: microphone, ESP32, radio, the other ESP32, amplifier, speaker. You followed that chain in <a href="w01-big-picture.html">the big picture</a>. If <em>any</em> stage fails, the end result is the same: silence. So silence alone tells you almost nothing.</p>
+<p>The trick is called <b>divide and conquer</b>. Do not test the whole chain first. Test small pieces of it, one at a time. When a piece passes, you can trust it and stop thinking about it. When a piece fails, you have trapped the fault inside a small area.</p>
+<p>It is like finding which bulb has failed in a long string of lights. You do not stare at the dark string. You check one section at a time.</p>
+<p>The sketch was written with this in mind. It gives you two tools for looking inside:</p>
+<ul>
+<li>a <b>test beep</b> that the radio makes all by itself when you send the letter <code>b</code></li>
+<li>a <b>status line</b> printed once a second with five numbers</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 700 300" width="700" role="img" aria-label="One handset drawn as a chain: microphone, ESP32, amplifier, speaker, with the talk button and the radio link to the partner. Brackets show which of the five tests covers which stages.">
+<rect x="20" y="258" width="520" height="30" rx="6" fill="#fff3e4" stroke="#df8537" stroke-width="2"/>
+<text x="280" y="279" font-size="15" text-anchor="middle" fill="#173a43">Test 5 · battery power feeds every stage</text>
+<g stroke="#193649" stroke-width="3" fill="#fff">
+<rect x="20" y="110" width="90" height="50" rx="8"/><rect x="150" y="110" width="120" height="50" rx="8"/><rect x="310" y="110" width="90" height="50" rx="8"/><rect x="440" y="110" width="100" height="50" rx="8"/>
+<rect x="150" y="36" width="120" height="38" rx="8"/><rect x="590" y="110" width="100" height="50" rx="8" fill="#e7f5f1"/>
+</g>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M110 135H150M270 135H310M400 135H440M210 74V110"/></g>
+<path d="M270 112Q430 14 590 118" fill="none" stroke="#00a27e" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="65" y="141">Mic</text><text x="210" y="141">ESP32</text><text x="355" y="141">Amp</text><text x="490" y="141">Speaker</text><text x="210" y="61">Talk button</text><text x="640" y="141">Partner</text></g>
+<g font-size="15" fill="#00564d" font-weight="bold">
+<text x="24" y="60">Test 3 · TALK</text>
+<text x="452" y="52" text-anchor="middle">Test 4 · the radio link</text>
+</g>
+<path d="M20 176v8H270v-8" fill="none" stroke="#bb4c13" stroke-width="3"/>
+<text x="145" y="204" font-size="15" text-anchor="middle" fill="#bb4c13" font-weight="bold">Test 2 · peak</text>
+<path d="M150 218v8H540v-8" fill="none" stroke="#00796b" stroke-width="3"/>
+<text x="345" y="246" font-size="15" text-anchor="middle" fill="#00564d" font-weight="bold">Test 1 · the b beep</text>
+</svg>
+<figcaption>Each test covers only part of the chain. Tests 1, 2 and 3 need just one radio. Only test 4 needs both.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. Radio B makes its test beep. Which stages have you just proved are working on B?</p>
+<ul class="choices">
+<li data-say="The beep is made inside the ESP32. The microphone is not involved.">Microphone and ESP32</li>
+<li data-ok>ESP32, amplifier and speaker</li>
+<li data-say="The beep never leaves the handset, so the radio link is not tested.">The radio link from A to B</li>
+</ul>
+<p class="why">The sketch builds the beep samples itself and plays them. That exercises the ESP32’s speaker pins, the amplifier, its power and the speaker. No microphone and no radio are needed.</p>
+</div>
+
+<h2>2 · Read the status line</h2>
+<p>Open the serial monitor at 115200 baud, as you did in <a href="w08-upload.html">the upload lesson</a>. Once a second the sketch prints a line like this:</p>
+<pre><code>peak=1248 tx=532 rx=0 errors=0 queueDrops=0</code></pre>
+<p>You met this line in <a href="w05-tour-listen.html">sketch tour 3</a>. Here is what each part tells a troubleshooter.</p>
+
+<div class="scroll"><table>
+<tr><th>Name</th><th>What the sketch counts</th><th>What it tells you</th></tr>
+<tr><td><code>peak</code></td><td>The biggest microphone sample in the last second, after multiplying by GAIN_MIC (8). It then starts again from 0.</td><td>Whether the microphone hears you. The mic is read all the time, even while listening. A 16-bit sample can only hold up to 32,767, so a peak above that means <b>clipping</b>.</td></tr>
+<tr><td><code>tx</code></td><td>Packets this radio has tried to send since it started. (tx is short for “transmit”.)</td><td>Whether the talk button works. It counts <em>attempts</em>. It cannot know whether anyone received them.</td></tr>
+<tr><td><code>rx</code></td><td>Packets this radio has received, accepted and played since it started. (rx is short for “receive”.)</td><td>Whether the radio link works. Only packets with the right size and GROUP tag, arriving while listening, are counted.</td></tr>
+<tr><td><code>errors</code></td><td>Sends that the radio refused, plus speaker writes that did not finish in time.</td><td>Should stay at or near 0. A number that keeps climbing needs attention.</td></tr>
+<tr><td><code>queueDrops</code></td><td>Packets that arrived when the 8-packet waiting line was already full, so they were thrown away.</td><td>Should stay at or near 0. You met the queue in <a href="../../learn/r08-taking-turns.html">the delay lesson</a>.</td></tr>
+</table></div>
+
+<p>Because tx and rx are running totals, the useful number is usually the <b>change</b> between two lines. Scientists write “change in” with the Greek letter <b>Δ</b> (delta). So Δtx means “tx now minus tx before”.</p>
+
+<div class="example">
+<p><b>Two lines, one second apart, read tx=532 and then tx=665. What happened in that second?</b></p>
+<ol>
+<li>Δtx = 665 − 532 = 133 packets.</li>
+<li>Each packet holds 120 samples, and the radio makes 16,000 samples a second. So a full second of talking is 16,000 ÷ 120 ≈ 133 packets. (You worked this out in <a href="../../learn/d06-data-rate.html">the data rate lesson</a>.)</li>
+<li>So the talk button was held for that whole second.</li>
+</ol>
+</div>
+
+<p>Two useful facts follow. Each packet is 7.5 ms of sound, so <b>packets × 7.5 = milliseconds</b>. And every sample was multiplied by 8, so <b>peak is always a multiple of 8</b>.</p>
+
+<section class="lab"><small class="tag">Tool · status-line reader</small>
+<p>Type the numbers from a real status line, or paste a whole line into the first box. For a better reading, also give tx and rx from the line just before it.</p>
+<label>Paste a line <input type="text" id="ts-paste" size="34" placeholder="peak=1248 tx=532 rx=0 errors=0 queueDrops=0" aria-label="Paste a status line"></label>
+<div class="ts-grid">
+<label>peak <input type="number" id="ts-peak" min="0" value="1248"></label>
+<label>tx <input type="number" id="ts-tx" min="0" value="665"></label>
+<label>rx <input type="number" id="ts-rx" min="0" value="0"></label>
+<label>errors <input type="number" id="ts-err" min="0" value="0"></label>
+<label>queueDrops <input type="number" id="ts-qd" min="0" value="0"></label>
+</div>
+<div class="ts-grid">
+<label>tx on the line before <input type="number" id="ts-ptx" min="0" value="532"></label>
+<label>rx on the line before <input type="number" id="ts-prx" min="0" value="0"></label>
+<button type="button" id="ts-noprev" class="ghost">I only have one line</button>
+</div>
+<ul class="ts-out" id="ts-out" aria-live="polite"></ul>
+<p><small>The reader only does arithmetic on your numbers. It cannot see your radio. Things to try: peak 0, peak 41,200, rx 1,000 with rx before 900.</small></p>
+</section>
+
+<div class="q" data-answer="150" data-unit="ms">
+<p>Quick check. The test beep is 20 packets long. Each packet is 7.5 ms of sound. How long is the beep, in milliseconds?</p>
+<p class="hint">Packets × 7.5.</p>
+<p class="why">20 × 7.5 = 150 ms, or 0.15 seconds. It is short and quiet on purpose.</p>
+</div>
+
+<h3>Messages the sketch can print</h3>
+<div class="scroll"><table>
+<tr><th>Message</th><th>When it appears</th></tr>
+<tr><td><code>READY - release BOOT to listen. Send b for a short speaker test.</code></td><td>Once, at the end of <code>setup()</code>. Seeing it again later means the radio restarted.</td></tr>
+<tr><td><code>TALK</code></td><td>The talk button was read as pressed twice in a row. The radio starts sending and stops playing.</td></tr>
+<tr><td><code>LISTEN</code></td><td>The button was read as released twice in a row. The radio stops sending and plays what arrives.</td></tr>
+<tr><td><code>Sequence jump</code></td><td>A packet arrived whose number was not exactly one more than the last one. Packets were lost, or the sender restarted (its numbering starts again), or this radio was talking and missed some.</td></tr>
+<tr><td><code>I2S read error</code></td><td>The ESP32 did not get a full block of microphone samples in time. The sketch waits a tenth of a second and tries again.</td></tr>
+<tr><td><code>peak=… tx=… rx=… errors=… queueDrops=…</code></td><td>The status line, once a second.</td></tr>
+</table></div>
+<p>Before READY you may also see a few lines of odd-looking text that the sketch did not write. They come from the chip’s own built-in starter program. Once at start-up is normal.</p>
+
+<h2>3 · The five-test card</h2>
+<p>Run the tests in this order, on <b>both</b> radios. The order matters: each test relies on the ones before it. Tick a box when a radio passes. Your ticks are saved on this device.</p>
+
+<div class="scroll ts-card"><table>
+<tr><th>Try this on both units</th><th>Expected result</th><th>If it fails</th><th>Passed?</th></tr>
+<tr><td><b>1.</b> Send a lowercase <code>b</code> in the serial monitor while listening, speaker away from ears.</td><td>One short quiet beep tests local playback.</td><td>Check 14, 27, 22, the terminal screws and amplifier power. Check the amplifier’s SD pin is not grounded.</td><td><label><input type="checkbox" data-t="1a">A</label><label><input type="checkbox" data-t="1b">B</label></td></tr>
+<tr><td><b>2.</b> Watch <code>peak</code> in silence, then say “testing” from 15 cm away.</td><td>Peak rises with speech. The mic is read locally even while listening.</td><td>Check 3V3, L/R, GPIO33 and the mic opening. Repeated peaks above 32767 mean clipping. Change GAIN_MIC from 8 to 4 and re-upload.</td><td><label><input type="checkbox" data-t="2a">A</label><label><input type="checkbox" data-t="2b">B</label></td></tr>
+<tr><td><b>3.</b> Hold BOOT after start-up, pause briefly, speak, release.</td><td>TALK and a rising tx count, then LISTEN. A boot message instead means the board reset.</td><td>Release BOOT and tap EN. For an external switch, check GPIO32, and check continuity only while pressed, with USB unplugged.</td><td><label><input type="checkbox" data-t="3a">A</label><label><input type="checkbox" data-t="3b">B</label></td></tr>
+<tr><td><b>4.</b> Stand 2 m apart. Say “blue seven” on A. B repeats it back after A releases.</td><td>B’s rx rises, then A’s. Test each direction. Only one person talks at a time.</td><td>Match GROUP and channel. tx counts attempts only. If rx increases, focus on audio. If not, move closer. A sequence jump may follow loss or a reboot.</td><td><label><input type="checkbox" data-t="4a">A→B</label><label><input type="checkbox" data-t="4b">B→A</label></td></tr>
+<tr><td><b>5.</b> Repeat on battery power, including five quiet minutes.</td><td>Neither unit restarts or shuts down.</td><td>Try another cable or power bank. Automatic shut-off can look like radio failure. For resets, inspect capacitor polarity and increase DIV_SPEAKER to 8 to reduce volume.</td><td><label><input type="checkbox" data-t="5a">A</label><label><input type="checkbox" data-t="5b">B</label></td></tr>
+</table></div>
+<p id="ts-cardsay" class="readout" aria-live="polite"></p>
+
+<h3>Why each test proves something</h3>
+<ul>
+<li><b>Test 1, the beep.</b> The ESP32 sends beep samples down the three I²S wires from <a href="../../learn/d05-clocks-i2s.html">the I²S lesson</a> (GPIO14, 27 and 22). The amplifier needs its 5 V supply to turn them into current for the speaker coil (<a href="../../learn/p05-amplifiers.html">amplifiers</a>, <a href="../../learn/s05-speakers.html">speakers</a>). The amplifier’s own SD pin means “shutdown”. Connecting it to ground switches the amplifier off. It has nothing to do with the microphone’s SD pin, which means “serial data”. Type <code>b</code> in the monitor’s message box and press Enter. It must be lowercase, and the radio must be listening, because the sketch only looks for <code>b</code> when the talk button is up.</li>
+<li><b>Test 2, peak.</b> The microphone needs 3.3 V, its three I²S wires, and L/R tied to ground so that it speaks in the left slot, the one the sketch reads. Sound must also reach the tiny hole (<a href="../../learn/s04-microphones.html">microphones</a>). If peak goes above 32,767 again and again, the samples are being flattened at the top, which you met as clipping in <a href="../../learn/d04-quantization.html">quantization</a>. Halving GAIN_MIC halves every sample.</li>
+<li><b>Test 3, TALK.</b> Pressing the button pulls GPIO0 (or GPIO32) LOW (<a href="../../learn/p01-buttons-pullups.html">pull-ups</a>). BOOT only works as a talk button <em>after</em> start-up. Held during start-up, it puts the chip in download mode, as you saw in the upload lesson. Leave EN alone: it resets the board.</li>
+<li><b>Test 4, the link.</b> Both radios must use the same channel and GROUP tag (<a href="../../learn/r05-channels.html">channels</a>, <a href="../../learn/r07-packets-espnow.html">packets</a>). A rising tx on A only proves A is <em>trying</em>. B’s rx is the proof of arrival. Only one person can talk at a time, because a radio that is talking ignores incoming packets (<a href="../../learn/r08-taking-turns.html">taking turns</a>).</li>
+<li><b>Test 5, battery.</b> Many power banks switch themselves off when they think nothing is connected, because a quiet radio draws only a small current. That looks exactly like a radio fault, but it is the power bank. A restart during loud sound points at the power supply dipping (<a href="../../learn/e08-capacitors.html">capacitors</a>). A smaller volume draws smaller current peaks.</li>
+</ul>
+
+<div class="q">
+<p>Quick check. A’s tx climbs steadily while you talk, but B stays silent and B’s rx stays the same. What does A’s rising tx prove?</p>
+<ul class="choices">
+<li data-say="tx counts attempts. The sketch never hears back from B.">That B received the packets</li>
+<li data-ok>Only that A’s button works and A is trying to send</li>
+<li data-say="tx says nothing about the microphone. peak does.">That A’s microphone works</li>
+</ul>
+<p class="why">Broadcast packets get no reply, so A cannot know whether they arrived. B’s rx is the only proof of arrival.</p>
+</div>
+
+<h2>4 · When a test fails: the diagnosis wizard</h2>
+<p>A <b>symptom</b> is what you notice. A <b>cause</b> is what is actually wrong. One symptom can have several causes, so a good troubleshooter asks questions that split the possible causes in two. Pick your symptom and answer honestly. If you are not sure, go and check. Guessing wastes more time than looking.</p>
+
+<section class="lab"><small class="tag">Tool · troubleshooting wizard</small>
+<label>What do you notice? <select id="ts-sym"></select></label>
+<ol class="ts-trail" id="ts-trail"></ol>
+<div id="ts-step" aria-live="polite"></div>
+<button type="button" id="ts-back" class="ghost">← Back one step</button>
+<button type="button" id="ts-again" class="ghost">Start over</button>
+<p><small>The wizard gives the <em>likely</em> cause for this design. This build has not been bench-tested by its designers, so treat each answer as the best first thing to check, not a promise. Always unplug USB before touching a wire.</small></p>
+</section>
+
+<h3>Good habits when a fix does not work</h3>
+<ul>
+<li><b>Change one thing at a time</b>, then test again. This is the fair test from <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>. Change two things and you will not know which one mattered.</li>
+<li><b>Swap to compare.</b> You have two identical radios. If A’s speaker is silent, try B’s speaker on A (with power off while swapping). If the problem moves with the part, the part is faulty. If it stays, the fault is in the wiring or the board.</li>
+<li><b>Look before you measure.</b> Many faults are visible: a jumper one pin along, a blob of solder joining two pins, a wire that pulls out with a gentle tug. Review good and bad joints in <a href="../../learn/b02-soldering-safety.html">the soldering lesson</a>.</li>
+<li><b>Write it down.</b> Note the symptom, what you changed and what happened. It stops you going in circles.</li>
+</ul>
+
+<div class="relay">
+<p>The sketch gives you a window onto every stage of the chain, and each window comes from one line of code you have already read.</p>
+<ul>
+<li><code>peak=max(peak,abs(v))</code> runs on every microphone sample, talking or not. So peak tests the mic with no radio at all.</li>
+<li><code>f.seq=++sent</code> adds one to tx <em>before</em> the packet goes out. That is why tx counts attempts.</li>
+<li><code>++received</code> only happens for a packet that passed the size check and the GROUP check and was taken from the queue while listening. That is why rx is the proof that the link works.</li>
+<li>The beep is 20 packets of a square wave at ±1,200, divided by DIV_SPEAKER (4) to ±300. Full scale is 32,767, so the beep uses less than 1% of the range. It is meant to be quiet.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Symptom</dt><dd>What you can see or hear going wrong.</dd>
+<dt>Cause</dt><dd>The actual fault that produces the symptom.</dd>
+<dt>Diagnosis</dt><dd>Working out the cause from the symptoms, by asking and testing.</dd>
+<dt>Divide and conquer</dt><dd>Testing a system one small piece at a time, so a fault is trapped in a small area.</dd>
+<dt>Status line</dt><dd>The line the sketch prints each second: peak, tx, rx, errors, queueDrops.</dd>
+<dt>tx and rx</dt><dd>Short for transmit (packets this radio tried to send) and receive (packets it accepted and played).</dd>
+<dt>Delta (Δ)</dt><dd>“The change in.” Δrx is rx after minus rx before.</dd>
+<dt>Clipping</dt><dd>Flattening the top of a wave because the number is too big to store. Here: peak above 32,767.</dd>
+<dt>Swap test</dt><dd>Exchanging a suspect part with a known good one to see whether the problem moves with it.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Think like a troubleshooter. Use paper for the sums. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="133" data-unit="packets">
+<p>One status line shows rx=2410. The next shows rx=2543. What is Δrx? <span class="level">warm-up</span></p>
+<p class="hint">Δ means after minus before.</p>
+<p class="why">2,543 − 2,410 = 133 packets. That is one full second of sound arriving.</p>
+</div>
+
+<div class="q">
+<p>A status line reads <code>peak=41200 tx=0 rx=0 errors=0 queueDrops=0</code>. What does the peak tell you? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A dead microphone gives a peak near 0, not a huge one.">The microphone is not connected</li>
+<li data-ok>The sound was too loud for 16 bits, so samples were clipped</li>
+<li data-say="peak is measured at this radio’s own microphone. The radio link is not involved.">Packets are being lost</li>
+</ul>
+<p class="why">41,200 is bigger than 32,767, the largest value a 16-bit sample can hold. The sketch clamps such samples, which flattens the wave. Speak from farther away, or change GAIN_MIC from 8 to 4 and re-upload.</p>
+</div>
+
+<div class="q">
+<p>You have just uploaded the sketch. Which test should you run first? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That uses every stage of both radios at once. If it fails, you learn almost nothing.">Talk from A to B across the house</li>
+<li data-ok>Send b and listen for the beep</li>
+<li data-say="Battery power adds another possible fault. Test on USB from the computer first.">Run it from a power bank</li>
+</ul>
+<p class="why">Start with the smallest piece. The beep needs only one radio and no microphone or radio link.</p>
+</div>
+
+<div class="q" data-answer="400" data-unit="packets">
+<p>You hold talk for exactly 3 seconds. The radio makes one packet every 7.5 ms. About how many does tx rise by?</p>
+<p class="hint">3 seconds is 3,000 ms. How many 7.5 ms packets fit?</p>
+<p class="why">3,000 ÷ 7.5 = 400 packets.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="seconds">
+<p>After a test session, radio A shows tx=2000. For how many seconds in total was its talk button held?</p>
+<p class="hint">Packets × 7.5 gives milliseconds. Then divide by 1,000.</p>
+<p class="why">2,000 × 7.5 = 15,000 ms = 15 seconds.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="%">
+<p>While you talk, A’s tx rises by 800 and B’s rx rises by 760. What percentage of the packets went missing?</p>
+<p class="hint">Missing = 800 − 760. Then missing ÷ sent × 100.</p>
+<p class="why">800 − 760 = 40 missing. 40 ÷ 800 = 0.05, and 0.05 × 100 = 5%.</p>
+</div>
+
+<div class="q">
+<p>Radio B beeps when you send b. A’s peak rises when you speak and A prints TALK with tx climbing. But B’s rx does not move. Where should you look?</p>
+<ul class="choices">
+<li data-say="B’s beep proved its amplifier, speaker and their wiring.">B’s speaker wires</li>
+<li data-say="A’s peak proved its microphone.">A’s microphone</li>
+<li data-ok>The link: same sketch on both, B’s button released, distance and antenna</li>
+</ul>
+<p class="why">Tests 1, 2 and 3 passed, so those stages are trusted. What remains is the radio link: GROUP and channel, B not talking, and signal strength.</p>
+</div>
+
+<div class="q">
+<p>Peak is exactly 0 on every line of radio A, even when you shout. Which of these could <em>not</em> be the cause?</p>
+<ul class="choices">
+<li data-say="With no power the microphone sends nothing, so this could be the cause.">The mic’s VDD wire has come off 3V3</li>
+<li data-say="GPIO33 carries the mic’s data, so this could be the cause.">The mic’s SD wire is on the wrong pin</li>
+<li data-ok>A speaker wire is loose in its terminal</li>
+</ul>
+<p class="why">peak is calculated from microphone samples only. The speaker is at the other end of the chain and cannot affect it.</p>
+</div>
+
+<div class="q">
+<p>On power-bank power, radio B restarts whenever a loud sound plays. Which pair of checks matches this symptom best?</p>
+<ul class="choices">
+<li data-ok>The capacitor’s polarity, and a bigger DIV_SPEAKER for less volume</li>
+<li data-say="GROUP only decides which packets are kept. It cannot restart a board.">The GROUP number and the channel</li>
+<li data-say="The mic opening affects peak, not restarts.">The mic opening and L/R</li>
+</ul>
+<p class="why">Loud sound means big current peaks into the 4 Ω speaker. If the supply voltage dips too far, the ESP32 restarts. The capacitor is there to cover short dips, and dividing by 8 instead of 4 halves the output.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="packets">
+<p>B plays packet number 510. The next packet to arrive is number 514, and B prints “Sequence jump”. How many packets went missing? <span class="level stretch">stretch</span></p>
+<p class="hint">List the numbers that should have come between 510 and 514.</p>
+<p class="why">Packets 511, 512 and 513 are missing. That is 3 packets, or 3 × 7.5 = 22.5 ms of sound: a tiny click or gap.</p>
+</div>
+
+<div class="q" data-answer="2500">
+<p>The status line shows peak=20000. GAIN_MIC is 8. What was that sample’s value before the gain was applied? <span class="level stretch">stretch</span></p>
+<p class="hint">The gain multiplied it by 8. Undo that.</p>
+<p class="why">20,000 ÷ 8 = 2,500.</p>
+</div>
+
+<div class="q" data-answer="7.3" data-unit="%" data-tol="0.2">
+<p>In a quiet room with someone talking softly, peak=2400. What percentage of the full 16-bit range (32,767) is that? Give one decimal place. <span class="level stretch">stretch</span></p>
+<p class="hint">2,400 ÷ 32,767, then × 100.</p>
+<p class="why">2,400 ÷ 32,767 ≈ 0.0732, which is about 7.3%. There is plenty of room before clipping.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do this at the workbench with your real radios and your notebook. An adult should be nearby.</p>
+<ol>
+<li><b>Run the test card.</b> Do all five tests on both radios, in order. Draw the card as a table in your notebook with a pass or fail for each, the date, and one line of notes per test.</li>
+<li><b>Record real numbers.</b> For each radio, copy three status lines into your notebook: one in silence, one while you say “testing” from 15 cm, and one while you hold talk. Under each, write what the numbers tell you. Check yourself with the status-line reader.</li>
+<li><b>Measure a second.</b> Hold talk for a slow count of five, then release. Use Δtx and “packets × 7.5 ms” to work out how long you really held it. How good is your counting?</li>
+<li><b>Fault hunt.</b> Leave the room. With USB unplugged, an adult pulls out <em>one signal jumper</em> on one radio (for example the mic’s SD wire or the amp’s DIN wire, never a power or ground wire) and plugs USB back in. Come back and find the fault using only the b test, the status line and the wizard. Write down each question you asked and what the answer told you. Unplug USB before you put the wire back.</li>
+<li><b>Explain it.</b> Tell a family member why “it doesn’t work” is not a useful thing to say to an engineer, and what you would say instead.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Ten ticks means both radios pass. If a test fails, stop there, fix it and repeat that test before moving on.</p>
+<p><b>2.</b> In silence: a small peak, tx and rx not changing. Speaking: a clearly bigger peak, still no change in tx. Holding talk: TALK printed, and tx about 133 higher on each new line. errors and queueDrops should stay at or near 0.</p>
+<p><b>3.</b> Example: Δtx = 720 gives 720 × 7.5 = 5,400 ms = 5.4 seconds.</p>
+<p><b>4.</b> A good hunt uses about three questions. For a missing mic SD wire: the beep works (speaker side fine), peak does not follow your voice (fault is on the mic side), so check the mic’s wires one by one. For a missing DIN wire: no beep, although the status lines appear (fault is between the ESP32 and the speaker).</p>
+<p><b>5.</b> A good answer: “it doesn’t work” names no symptom. Better is something like “B beeps, A’s tx rises, but B’s rx stays at 0”. That tells the engineer which stages already passed.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Divide and conquer:</b> test one stage at a time, smallest piece first.</li>
+<li><b>b beep</b> proves ESP32 → amplifier → speaker. <b>peak</b> proves the microphone. <b>TALK and tx</b> prove the button. <b>rx</b> proves the radio link.</li>
+<li>tx counts attempts. Only the other radio’s rx proves arrival.</li>
+<li>One second of talking is about 133 packets. Packets × 7.5 = milliseconds.</li>
+<li>peak above 32,767 means clipping: change GAIN_MIC from 8 to 4 on both radios.</li>
+<li>Change one thing at a time, and unplug USB before touching any wire.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- status-line reader ----------
+  var havePrev = true;
+  function val(id) { var s = $(id).value; return s === '' ? NaN : Number(s); }
+  function read() {
+    var peak = val('ts-peak'), tx = val('ts-tx'), rx = val('ts-rx'), er = val('ts-err'), qd = val('ts-qd');
+    var ptx = havePrev ? val('ts-ptx') : NaN, prx = havePrev ? val('ts-prx') : NaN, out = [];
+    function add(name, text) { out.push('<li><b>' + name + '</b> ' + text + '</li>'); }
+    if ([peak, tx, rx, er, qd].some(function (x) { return isNaN(x) || x < 0; })) {
+      $('ts-out').innerHTML = '<li>Fill in all five numbers from one status line. None of them can be negative.</li>'; return;
+    }
+    // peak
+    if (peak % 8 !== 0) add('peak=' + fmt(peak, 0) + '.', 'Check your typing. Every sample is multiplied by GAIN_MIC = 8, so peak is always a multiple of 8.');
+    else if (peak > 262144) add('peak=' + fmt(peak, 0) + '.', 'Check your typing. The biggest value the sketch can ever print is 32,768 × 8 = 262,144.');
+    else if (peak === 0) add('peak=0.', 'Every sample in that second was exactly zero. A working microphone in a real room always picks up a little noise, so data is probably not arriving. Check the mic’s wires: VDD to 3V3, GND, SCK to 26, WS to 25, SD to 33, L/R to GND.');
+    else if (peak > 32767) add('peak=' + fmt(peak, 0) + '.', 'Clipping. That is ' + fmt(peak / 32767, 1) + ' times the 16-bit limit of 32,767, so the loudest samples were flattened. Once in a while is fine. If it happens again and again in normal speech, change GAIN_MIC from 8 to 4 and re-upload to both radios.');
+    else add('peak=' + fmt(peak, 0) + '.', 'The loudest sample used ' + fmt(peak, 0) + ' ÷ 32,767 = ' + fmt(100 * peak / 32767, 1) + '% of the 16-bit range. No clipping. Before the ×8 gain it was ' + fmt(peak / 8, 0) + '. Compare a silent second with a speaking second: the number should clearly rise when you speak.');
+    // tx
+    var dtx = tx - ptx, drx = rx - prx;
+    function span(n) { return fmt(n, 0) + ' × 7.5 ms = ' + (n * 7.5 >= 1000 ? fmt(n * 7.5 / 1000, 2) + ' s' : fmt(n * 7.5, 1) + ' ms'); }
+    if (!isNaN(ptx)) {
+      if (dtx < 0) add('tx went down.', 'Counters never count backwards, so the radio restarted between these lines and began again from 0. Look for a second READY message.');
+      else if (dtx === 0) add('Δtx = 0.', 'No packets were sent in that second. The radio was listening.');
+      else if (dtx >= 125 && dtx <= 141) add('Δtx = ' + tx + ' − ' + ptx + ' = ' + dtx + '.', 'About 133, so talk was held for the whole second. The button works.');
+      else if (dtx < 125) add('Δtx = ' + tx + ' − ' + ptx + ' = ' + dtx + '.', 'Talk was held for part of that second: ' + span(dtx) + ' of sound.');
+      else add('Δtx = ' + tx + ' − ' + ptx + ' = ' + dtx + '.', 'More than one second’s worth (about 133). These two lines are probably not next to each other. That is ' + span(dtx) + ' of talking.');
+    } else add('tx=' + fmt(tx, 0) + '.', tx ? 'Since it started, this radio has tried to send ' + span(tx) + ' of sound. tx counts attempts, not arrivals.' : 'This radio has not sent anything since it started.');
+    // rx
+    if (!isNaN(prx)) {
+      if (drx < 0) add('rx went down.', 'The radio restarted between these lines.');
+      else if (drx === 0) add('Δrx = 0.', 'No packets were accepted in that second. If your partner was talking then, the link is not working: check both have the same sketch, this radio’s talk button is up, and move closer.');
+      else if (drx >= 125 && drx <= 141) add('Δrx = ' + rx + ' − ' + prx + ' = ' + drx + '.', 'About 133: a full second of sound arrived. The link is working well.');
+      else if (drx < 125) add('Δrx = ' + rx + ' − ' + prx + ' = ' + drx + '.', 'That is ' + span(drx) + ' of sound. If your partner talked for the whole second, about ' + (133 - drx) + ' of 133 packets (' + fmt(100 * (133 - drx) / 133, 0) + '%) went missing. If they talked for only part of the second, compare with their Δtx instead.');
+      else add('Δrx = ' + rx + ' − ' + prx + ' = ' + drx + '.', 'More than one second’s worth. These two lines are probably not next to each other. That is ' + span(drx) + ' of sound.');
+      if (!isNaN(ptx) && dtx > 0 && drx > 0) add('Both changed.', 'The radio switched between TALK and LISTEN during that second.');
+    } else add('rx=' + fmt(rx, 0) + '.', rx ? 'Since it started, this radio has accepted and played ' + span(rx) + ' of sound. The link has worked at least some of the time.' : 'This radio has not accepted a single packet since it started.');
+    // errors, drops
+    add('errors=' + fmt(er, 0) + '.', er === 0 ? 'Good. No send was refused and no speaker write ran out of time.' : 'This counts sends the radio refused, plus speaker writes that did not finish within 30 ms. Watch the next few lines. If it keeps climbing, note when (talking or listening?) and tap EN to restart.');
+    add('queueDrops=' + fmt(qd, 0) + '.', qd === 0 ? 'Good. The 8-packet waiting line never overflowed.' : 'Packets arrived while the 8-packet waiting line was full and were thrown away. Each one is 7.5 ms of lost sound: ' + span(qd) + ' in total. Watch whether it keeps climbing.');
+    $('ts-out').innerHTML = out.join('');
+  }
+  ['ts-peak', 'ts-tx', 'ts-rx', 'ts-err', 'ts-qd', 'ts-ptx', 'ts-prx'].forEach(function (id) { $(id).oninput = function () { if (id === 'ts-ptx' || id === 'ts-prx') havePrev = true; read(); }; });
+  $('ts-noprev').onclick = function () { havePrev = false; $('ts-ptx').value = ''; $('ts-prx').value = ''; read(); };
+  $('ts-paste').oninput = function () {
+    var s = $('ts-paste').value, map = { peak: 'ts-peak', tx: 'ts-tx', rx: 'ts-rx', errors: 'ts-err', queueDrops: 'ts-qd' }, hit = false;
+    Object.keys(map).forEach(function (k) {
+      var m = new RegExp('(?:^|[^a-zA-Z])' + k + '\\s*=\\s*(\\d+)', 'i').exec(s);
+      if (m) { $(map[k]).value = m[1]; hit = true; }
+    });
+    if (hit) read();
+  };
+  read();
+
+  // ---------- test card ticks ----------
+  var CK = 'relay.b5.card', ticks = {};
+  try { ticks = JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) {}
+  var boxes = [].slice.call(document.querySelectorAll('.ts-card input[type=checkbox]'));
+  function card() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    $('ts-cardsay').textContent = n === boxes.length ? 'All ' + n + ' ticks. Both radios pass the whole card.' : n + ' of ' + boxes.length + ' ticks so far.';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!ticks[b.dataset.t];
+    b.onchange = function () { ticks[b.dataset.t] = b.checked ? 1 : 0; try { localStorage.setItem(CK, JSON.stringify(ticks)); } catch (e) {} card(); };
+  });
+  card();
+
+  // ---------- troubleshooting wizard ----------
+  var L = {
+    b3: ['w07-wiring.html', 'Wire one radio, then copy it'], b4: ['w08-upload.html', 'Upload the sketch'], b2: ['../../learn/b02-soldering-safety.html', 'Soldering and workshop safety'],
+    e2: ['../../learn/e02-circuits.html', 'The loop'], e5: ['../../learn/e05-ohms-law.html', 'Resistance and Ohm’s law'], e7: ['../../learn/e07-power-energy.html', 'Power, energy and battery life'],
+    e8: ['../../learn/e08-capacitors.html', 'Capacitors'], e10: ['../../learn/e10-measuring-safety.html', 'Measuring with a multimeter, and staying safe'],
+    p1: ['../../learn/p01-buttons-pullups.html', 'Buttons and pull-up resistors'], p4: ['../../learn/p04-chips-esp32.html', 'Chips and the ESP32'], p5: ['../../learn/p05-amplifiers.html', 'Amplifiers'],
+    s4: ['../../learn/s04-microphones.html', 'Microphones'], s5: ['../../learn/s05-speakers.html', 'Speakers'],
+    d4: ['../../learn/d04-quantization.html', 'Quantization'], d5: ['../../learn/d05-clocks-i2s.html', 'Clocks, data and I²S'],
+    r3: ['../../learn/r03-antennas.html', 'Antennas'], r5: ['../../learn/r05-channels.html', 'Channels'], r6: ['../../learn/r06-range.html', 'Range'], r7: ['../../learn/r07-packets-espnow.html', 'Packets and ESP-NOW'], r8: ['../../learn/r08-taking-turns.html', 'Taking turns, delay and privacy'],
+    c1: ['../../learn/c01-what-is-a-program.html', 'What is a program?'], c5: ['w03-tour-setup.html', 'Sketch tour 1'], c7: ['w05-tour-listen.html', 'Sketch tour 3'], c8: ['w06-tinker.html', 'Tinker with the code']
+  };
+  // Each node is a question {q, y, n} or a result {cause, fix, why, l, stop}.
+  var T = {
+    // --- hot / smell ---
+    hot: { stop: 1, cause: 'Something is carrying far more current than it should. The usual suspects are a short circuit between a power pin and GND, a capacitor fitted backwards, or the microphone connected to 5 V instead of 3.3 V.',
+      fix: 'Unplug USB right now. Do not touch the hot part. Have an adult inspect the radio. Do not power it again until the unpowered meter check from the wiring lesson shows no lasting short from either supply to GND. A capacitor that was reversed must be replaced, not reused.',
+      why: 'Ohm’s law: almost no resistance means a very large current, and current through resistance makes heat.', l: ['e5', 'e10', 'b3'] },
+
+    // --- no port / upload ---
+    port: { q: 'When you plug the board into the computer, does a small light on the board come on? (Most boards have a power light.)', y: 'port2', n: 'portDark' },
+    portDark: { cause: 'No power is reaching the board, or the board is protecting itself from a fault.', fix: 'Try another cable and another USB port. If it stays dark, unplug it and repeat the unpowered meter check from the wiring lesson, looking for a short from 3V3 or VIN/5V to GND. If the board or cable gets warm, stop and ask an adult.', why: 'A circuit needs a complete loop from + to − through the board. A broken cable opens the loop. A short gives the current an easier way round, past the board.', l: ['e2', 'e10'] },
+    port2: { q: 'Does a new entry appear under Tools → Port when you plug the board in?', y: 'port4', n: 'port3' },
+    port3: { q: 'Are you using a cable that you know carries data (for example one that has moved photos from a phone)?', y: 'portDriver', n: 'portCable' },
+    portCable: { cause: 'Probably a charge-only cable. It has the two power wires but not the two data wires.', fix: 'Swap to a known data cable and look at the Port menu again.', why: 'The board lights up because power flows, but with no data wires the computer cannot tell that anything is there.', l: ['b4'] },
+    portDriver: { cause: 'The computer does not recognize the board’s USB chip, or that USB port is not working.', fix: 'Try another USB port. If needed, install the CH340 driver from WCH (the link is in the upload lesson) with an adult. Close other programs that use serial ports, then unplug and replug the board.', why: 'A driver is the software that teaches the computer how to talk to the CH340 chip, which turns USB into serial.', l: ['b4'] },
+    port4: { q: 'Does the upload get as far as “Connecting…” and then just keep adding dots?', y: 'portBoot', n: 'port5' },
+    portBoot: { cause: 'The chip did not enter download mode by itself.', fix: 'Click Upload, and hold BOOT until the output says it is writing. Then release. When it finishes, tap EN with BOOT released.', why: 'At start-up the ESP32 reads GPIO0. LOW means “wait for a new program”. Holding BOOT makes GPIO0 LOW.', l: ['b4', 'p4'] },
+    port5: { q: 'Does the output panel show red error text before it even tries to connect?', y: 'portCompile', n: 'portBusy' },
+    portCompile: { cause: 'The sketch did not compile. For an unchanged Relay.ino the usual reason is the wrong tools.', fix: 'Check Boards Manager shows esp32 by Espressif Systems at version 2.0.17 (not 3.x), and Tools → Board is ESP32 Dev Module. If you edited the sketch, read the first error: it names the line. Download a fresh Firmware.zip if you are unsure.', why: 'The compiler must translate every line. The sketch calls functions as core 2.0.17 defines them.', l: ['b4', 'c1'] },
+    portBusy: { cause: 'The port is probably busy or the wrong one is selected.', fix: 'Close any other serial monitor or serial program. Check Tools → Port is the entry that appears when the board is plugged in. Set Upload Speed to 115200 and try again.', why: 'Only one program at a time can hold a serial port.', l: ['b4'] },
+
+    // --- monitor nothing / nonsense ---
+    mon: { q: 'Do characters appear in the serial monitor, but they are nonsense symbols?', y: 'monBaud', n: 'mon2' },
+    monBaud: { cause: 'The monitor’s baud setting does not match the sketch.', fix: 'Set the serial monitor to 115200 baud, then tap EN.', why: 'With no clock wire, both ends must agree how long a bit lasts. At the wrong speed, bits are read at the wrong moments.', l: ['b4', 'd5'] },
+    mon2: { q: 'Do you see the same block of start-up text again and again, every second or two?', y: 'monLoop', n: 'mon3' },
+    monLoop: { cause: 'The board keeps restarting. Either something failed during setup() and the sketch’s safety checks restarted the chip, or the supply voltage keeps dipping.', fix: 'Copy the repeated text into your notebook for an adult. Check Tools → Board is ESP32 Dev Module, the core is 2.0.17, and the board really is a classic ESP32 (not a C3, S2 or S3). Then unplug USB, disconnect the amplifier’s VIN wire and try again. If the restarts stop, look at the amplifier wiring and the capacitor’s polarity.', why: 'setup() checks that the audio and radio parts started properly. If one did not, it stops and restarts instead of running in a broken state.', l: ['c5', 'e8'] },
+    mon3: { q: 'Have you tapped EN while BOOT was released, with the monitor already open?', y: 'monPort', n: 'monEN' },
+    monEN: { cause: 'READY is printed once, at start-up. You either missed it or the chip is waiting in download mode.', fix: 'Open the monitor at 115200 baud. Make sure nothing is pressing BOOT. Tap EN once.', why: 'GPIO0 LOW at start-up means download mode, and the sketch does not run. GPIO0 HIGH means run the sketch.', l: ['b4'] },
+    monPort: { cause: 'The monitor is probably listening to the wrong port, or the upload did not really finish.', fix: 'Check Tools → Port is your board. Upload again and watch for the message that the upload is done. Then tap EN. Status lines should appear every second.', why: 'The sketch prints a status line every second for as long as loop() runs, so a silent monitor means the sketch is not running or you are not connected to it.', l: ['b4', 'c1'] },
+
+    // --- no beep ---
+    beep: { q: 'Do status lines appear in the serial monitor every second?', y: 'beep2', n: 'mon' },
+    beep2: { q: 'Did you send a lowercase b (then Enter) while the radio was listening, with no talk button pressed?', y: 'beep3', n: 'beepHow' },
+    beepHow: { cause: 'The sketch never saw your b.', fix: 'Release the talk button. Click in the monitor’s message box, type a lowercase b and press Enter.', why: 'The sketch only checks for the letter b in the listening branch of loop(), and capital B is a different character with a different number.', l: ['c7'] },
+    beep3: { q: 'Unplug USB and look. Is the amplifier’s VIN wired to the board’s 5V/VIN pin, and its GND to a GND pin?', y: 'beep4', n: 'beepPower' },
+    beepPower: { cause: 'The amplifier has no power.', fix: 'With USB unplugged, connect the amplifier’s VIN to 5V/VIN and its GND to GND. If you have a meter, an adult can help you check for roughly 4.5–5 V between the amplifier’s VIN and GND when powered.', why: 'The signal only tells the amplifier what shape to make. The energy that moves the speaker comes from the supply.', l: ['p5', 'e10'] },
+    beep4: { q: 'Are the three signal wires right? BCLK → GPIO14, LRC → GPIO27, DIN → GPIO22. Read the printed pin names, do not count pins.', y: 'beep5', n: 'beepI2S' },
+    beepI2S: { cause: 'The digital sound is going to the wrong pins, so the amplifier cannot read it.', fix: 'With USB unplugged, move each wire to its correct pin: BCLK to 14, LRC to 27, DIN to 22.', why: 'I²S needs all three: a bit clock to say when, a word select to say which slot, and the data itself.', l: ['d5', 'b3'] },
+    beep5: { q: 'Are both speaker wires clamped firmly in OUT+ and OUT−, with no bare strands touching each other, GND or anything else?', y: 'beep6', n: 'beepSpk' },
+    beepSpk: { cause: 'The speaker is not properly connected to the amplifier’s output.', fix: 'With USB unplugged, strip about 4 mm, twist the strands, clamp red in OUT+ and black in OUT−, and tug gently. Keep both away from ground and from each other.', why: 'Current must flow out of one terminal, through the speaker coil and back into the other. Both terminals are driven, so neither is ground.', l: ['s5', 'p5'] },
+    beep6: { q: 'Is anything connected to the amplifier’s own SD pin (for example a wire or a solder blob to GND)?', y: 'beepSD', n: 'beepQuiet' },
+    beepSD: { cause: 'The amplifier is shut down. On the amplifier, SD means “shutdown”, and grounding it switches the chip off.', fix: 'With USB unplugged, remove whatever is connected to the amplifier’s SD pin. Leave SD and GAIN at the breakout’s defaults.', why: 'The same two letters mean different things on the two modules: serial data on the microphone, shutdown on the amplifier.', l: ['p5', 'b3'] },
+    beepQuiet: { cause: 'Everything you can see is right. The beep is very quiet by design (under 1% of full volume) and only 0.15 seconds long, so it may simply have been missed. Otherwise suspect a poor solder joint or a faulty part.', fix: 'Try again in a quiet room with the speaker at arm’s length. Still nothing? Inspect the solder joints on the amplifier’s header and terminal. Then do a swap test: with power off, try the other radio’s speaker, then the other amplifier.', why: 'A swap test finds a faulty part: if the problem moves with the part, the part is the cause.', l: ['b2', 'c7'] },
+
+    // --- peak ---
+    peak: { q: 'Is peak far above 32767 again and again when you speak normally?', y: 'peakClip', n: 'peak1' },
+    peakClip: { cause: 'Clipping. The samples are too big for 16 bits after the ×8 gain.', fix: 'Speak from about 15 cm, not right against the mic. If it still clips again and again, change GAIN_MIC from 8 to 4 and re-upload to both radios.', why: 'A 16-bit sample cannot go past 32,767. The sketch clamps bigger values, which flattens the wave and sounds harsh.', l: ['d4', 'c8'] },
+    peak1: { q: 'Is peak exactly 0 on every single line?', y: 'peak2', n: 'peak5' },
+    peak2: { q: 'Unplug USB and look. Is the mic’s VDD on 3V3 (not 5V), and its GND on GND?', y: 'peak3', n: 'peakPower' },
+    peakPower: { cause: 'The microphone has no power, or the wrong power.', fix: 'With USB unplugged, connect VDD to 3V3 and GND to GND. The microphone must only ever get 3.3 V. If it has been connected to 5 V it may be damaged, so if peak still reads 0 after fixing the wires, try the other radio’s microphone.', why: 'The chip inside the microphone needs a supply to measure sound and send numbers. It is built for 3.3 V only.', l: ['s4', 'b3'] },
+    peak3: { q: 'Are the three signal wires right? SCK → GPIO26, WS → GPIO25, SD → GPIO33.', y: 'peakLR', n: 'peakI2S' },
+    peakI2S: { cause: 'The microphone’s numbers are not reaching the pin the sketch reads.', fix: 'With USB unplugged, move each wire to its correct pin: SCK to 26, WS to 25, SD to 33.', why: 'The ESP32 makes the clock on 26 and the word select on 25, and listens for data on 33. Any one missing and no samples arrive.', l: ['d5', 'b3'] },
+    peakLR: { cause: 'Power and the three signal wires look right, so the likely causes are the L/R pin, a poor solder joint, or a damaged microphone.', fix: 'With USB unplugged, check L/R is joined to GND and inspect every joint on the mic’s header. Then do a swap test with the other radio’s microphone.', why: 'L/R tied to ground tells the microphone to speak in the left slot. The sketch reads only the left slot.', l: ['d5', 'b2'] },
+    peak5: { q: 'Is the microphone’s tiny sound hole completely clear (no tape, glue, flux, finger or case wall over it)?', y: 'peak6', n: 'peakHole' },
+    peakHole: { cause: 'Sound cannot reach the diaphragm.', fix: 'Uncover the sound hole. Do not poke anything into it. In a case, line the hole up with an opening.', why: 'The microphone measures air pressure changes on a tiny diaphragm behind that hole.', l: ['s4'] },
+    peak6: { q: 'Is the mic’s L/R pin connected to GND?', y: 'peakJoint', n: 'peakLR2' },
+    peakLR2: { cause: 'The microphone may be speaking in the right slot, or switching between slots.', fix: 'With USB unplugged, connect L/R to GND. You can bridge it to the neighboring ground connection if you have run out of ground pins.', why: 'The sketch keeps only the left slot of each pair, so the microphone must be told to use the left one.', l: ['d5', 'b3'] },
+    peakJoint: { cause: 'The wiring plan is right, so suspect a poor connection on the data or clock wires, or a faulty microphone.', fix: 'Say “testing” from 15 cm and compare with a silent second: even a small clear rise is a pass. If there is truly no difference, press each jumper home with USB unplugged, inspect the solder joints on the mic’s header, and do a swap test with the other radio’s microphone.', why: 'A loose data wire can pick up stray signals that look like numbers but do not follow your voice.', l: ['b2', 'd5'] },
+
+    // --- talk button ---
+    talk: { q: 'When you press the button, does start-up text or READY appear instead of TALK?', y: 'talkReset', n: 'talk2' },
+    talkReset: { cause: 'The board is resetting. You are pressing EN, or BOOT was already held down when the board started.', fix: 'Release BOOT and tap EN once. Wait for READY. Then hold BOOT to talk. Leave EN alone: it resets the board.', why: 'GPIO0 is read at start-up to choose between running the sketch and download mode. Only after start-up is it free to be the talk button.', l: ['b4', 'p1'] },
+    talk2: { q: 'Does the radio print TALK without you pressing anything, or stay in TALK after you let go?', y: 'talkStuck', n: 'talk3' },
+    talkStuck: { cause: 'GPIO0 or GPIO32 is being held LOW all the time.', fix: 'Unplug USB. If you added an extra button, check with a meter in continuity mode that it beeps only while pressed. It must be a normally open switch wired between GPIO32 and GND. Look for a stray wire or solder blob joining GPIO32 or GPIO0 to GND.', why: 'The pull-up resistor holds the pin HIGH. Anything that connects the pin to ground reads as LOW, which the sketch treats as “talk”.', l: ['p1', 'e10'] },
+    talk3: { q: 'Are you using an extra button on GPIO32 (not the board’s own BOOT button)?', y: 'talk4', n: 'talkBoot' },
+    talkBoot: { cause: 'The sketch did not see GPIO0 go LOW.', fix: 'Make sure status lines are appearing, so you know the sketch is running. Check you are pressing BOOT and not EN. Press firmly and hold for a full second. If TALK still never appears, add an extra button between GPIO32 and GND and use that.', why: 'The sketch needs two matching readings in a row before it changes mode, so a very quick tap can be ignored.', l: ['p1'] },
+    talk4: { q: 'Unplug USB. With a meter in continuity mode across the button’s two leads, does it beep only while the button is pressed?', y: 'talkPin', n: 'talkSwitch' },
+    talkSwitch: { cause: 'The button itself is the wrong type, is broken, or you are using the wrong pair of its leads.', fix: 'Use a momentary, normally open switch. Find the two leads that beep only while pressed, or replace the switch.', why: 'A normally open switch is a gap that closes when pressed. Closing it is what connects the pin to ground.', l: ['p1', 'e10'] },
+    talkPin: { cause: 'The button works, so its leads are probably not on the right pins.', fix: 'With USB unplugged, connect one lead to the pin labeled GPIO32 (often printed as 32 or D32) and the other to GND. Read the labels, do not count pins.', why: 'The sketch reads GPIO0 and GPIO32 only. A button on any other pin does nothing.', l: ['p1', 'b3'] },
+
+    // --- link ---
+    link: { q: 'While A talks, does B’s rx number rise?', y: 'linkAudio', n: 'link2' },
+    linkAudio: { q: 'Packets are arriving, so the radio link works. Does B make its beep when you send b?', y: 'linkAudio2', n: 'beep3' },
+    linkAudio2: { q: 'Does A’s peak clearly rise when you speak into A?', y: 'linkQuiet', n: 'peak1' },
+    linkQuiet: { cause: 'Every stage passes its own test, so the sound is probably arriving but is too quiet or cut short.', fix: 'Hold talk, pause briefly, then speak from about 15 cm, and keep holding until you finish. Listen in a quiet room. If it is clearly there but quiet, you can make the speaker louder by lowering DIV_SPEAKER (see “Tinker with the code”), one step at a time.', why: 'The speaker gets each sample divided by DIV_SPEAKER. A smaller divider means a bigger swing and more volume.', l: ['c8', 'p5'] },
+    link2: { q: 'Is B’s talk button released? (B printed LISTEN last, and B’s tx is not rising.)', y: 'link3', n: 'linkHalf' },
+    linkHalf: { cause: 'B is talking too. A radio that is talking ignores every incoming packet.', fix: 'Release B’s talk button. Only one person talks at a time. Say “over” when you finish.', why: 'This is half-duplex: the sketch’s onVoice() returns straight away while speaking is true.', l: ['r8'] },
+    link3: { q: 'Are you sure both radios hold exactly the same sketch (same GROUP, same channel), uploaded after your last change?', y: 'link4', n: 'linkSame' },
+    linkSame: { cause: 'The radios may have different GROUP tags or channels, so each throws away or never hears the other’s packets.', fix: 'Upload the same Relay.ino to A, then to B, without editing in between.', why: 'A receiver keeps a packet only if its group tag equals its own GROUP, and a radio only hears the channel it is tuned to.', l: ['r5', 'r7'] },
+    link4: { q: 'Are the radios about 2 m apart in the same room, with no hand, metal or battery covering the antenna end of either board?', y: 'link5', n: 'linkNear' },
+    linkNear: { cause: 'The signal reaching B may be too weak.', fix: 'Bring the radios to about 2 m apart with a clear path. Keep hands, metal and the power bank away from the zig-zag antenna at the end of the board opposite USB.', why: 'Radio power spreads out with distance, walls absorb some, and metal or a hand near the antenna spoils its job of launching and catching waves.', l: ['r3', 'r6'] },
+    link5: { q: 'While you hold talk on A, is A’s errors number climbing?', y: 'linkErr', n: 'linkOther' },
+    linkErr: { cause: 'A’s radio is refusing some or all of the packets, so they are never transmitted.', fix: 'Tap EN on A and check READY appears. Try again. If errors still climbs, re-upload the sketch to A with core 2.0.17 and write down what you see for an adult.', why: 'The sketch adds 1 to errors each time the send function does not report success.', l: ['c7'] },
+    linkOther: { cause: 'Not certain yet. One radio’s transmitter or receiver may be faulty, or the air on channel 1 may be very busy.', fix: 'Test the other direction: talk on B and watch A’s rx. If only one direction fails, you know which board to suspect. Also try a different room, away from Wi-Fi routers and running microwave ovens.', why: 'Channel 1 is shared with ordinary Wi-Fi, and broadcast packets that collide are not sent again.', l: ['r5', 'r7'] },
+
+    // --- bad sound ---
+    bad: { q: 'Is it a howl, squeal or echo that builds up when both radios are in the same room?', y: 'badHowl', n: 'bad2' },
+    badHowl: { cause: 'Feedback. The talker’s microphone hears its own words coming out of the listener’s speaker and sends them round again.', fix: 'Move the radios farther apart or into separate rooms, or point the speaker away from the other microphone.', why: 'Sound that goes from speaker to microphone and back round the chain forms a loop.', l: ['s5'] },
+    bad2: { q: 'Is it harsh and crunchy, especially on loud sounds?', y: 'bad3', n: 'bad4' },
+    bad3: { q: 'On the talker’s radio, does peak go above 32767 while speaking?', y: 'peakClip', n: 'badLoud' },
+    badLoud: { cause: 'The microphone side is not clipping, so the roughness is probably at the speaker end: the amplifier, the speaker or the supply is being pushed too hard.', fix: 'Increase DIV_SPEAKER from 4 to 8 to reduce the volume and re-upload. Check the 470 µF capacitor is fitted across the amplifier’s VIN and GND with its stripe to GND. Try another cable or power bank.', why: 'Loud peaks need large currents. If the supply cannot keep up, the wave is distorted.', l: ['p5', 'e8'] },
+    bad4: { q: 'Is it choppy, with gaps or clicks inside words?', y: 'bad5', n: 'linkQuiet' },
+    bad5: { q: 'Does the listener print “Sequence jump”, or does its rx rise by clearly less than the talker’s tx?', y: 'badLoss', n: 'badQueue' },
+    badLoss: { cause: 'Packets are being lost in the air. Each lost packet is a 7.5 ms hole in the sound.', fix: 'Move closer, clear the path between the antennas, and try moving one radio about 10 cm. Keep hands and metal away from the antennas. Try away from busy Wi-Fi.', why: 'Broadcast packets are never sent again. Weak signal, reflections that cancel, and other transmitters on the channel all cost packets.', l: ['r6', 'r7'] },
+    badQueue: { cause: 'Packets seem to be arriving, so look at the listener’s errors and queueDrops. If either climbs, sound is being lost inside the listener.', fix: 'Write down both numbers before and after ten seconds of speech. If queueDrops climbs, packets are piling up faster than they are played. If errors climbs, speaker writes are timing out. Tap EN on both radios and repeat. Record what you find.', why: 'The waiting line holds only 8 packets. When it is full, new packets are dropped.', l: ['r8', 'c7'] },
+
+    // --- restarts ---
+    rst: { q: 'Does it happen during quiet times, when nobody has talked for a few minutes?', y: 'rstBank', n: 'rst2' },
+    rstBank: { cause: 'Probably the power bank’s automatic shut-off. A quiet radio draws so little current that the bank decides nothing is connected.', fix: 'Try another power bank or cable. Test any bank for five quiet minutes before mounting it. This can look exactly like a radio failure.', why: 'Power banks switch off to save their own energy when the current drawn is small.', l: ['e7'] },
+    rst2: { q: 'Does it restart at loud moments (READY appears again, or the partner prints “Sequence jump”)?', y: 'rst3', n: 'rstCable' },
+    rst3: { q: 'Unplug USB and look. Is the 470 µF capacitor soldered across the amplifier’s VIN and GND, with its striped side to GND?', y: 'rstVol', n: 'rstCap' },
+    rstCap: { cause: 'The capacitor is missing, badly joined or reversed, so nothing covers the short current surges.', fix: 'Ask an adult. Fit a 470 µF capacitor across the amplifier’s VIN and GND, stripe to GND. A capacitor that has been powered backwards must be thrown away and replaced. Never reverse it.', why: 'The capacitor stores charge next to the amplifier and gives some back for an instant when the supply dips.', l: ['e8', 'b2'] },
+    rstVol: { cause: 'The supply voltage still dips too far on loud peaks.', fix: 'Increase DIV_SPEAKER from 4 to 8 to reduce the volume, and re-upload. Try a shorter or better cable, or another power bank.', why: 'A 4 Ω speaker can pull large current peaks. Thin cables have resistance, and V = I × R says a big current loses more voltage on the way.', l: ['e5', 'e8'] },
+    rstCable: { cause: 'Probably an unreliable supply or a loose connection.', fix: 'Try another cable or power bank. Check the USB plug is firm, and that no wire shorts when the radio is moved. Then repeat test 5.', why: 'Any break in the loop, even for an instant, switches the board off and on.', l: ['e2', 'e7'] },
+
+    // --- messages ---
+    msg: { q: 'Is the message “Sequence jump”?', y: 'msgSeq', n: 'msg2' },
+    msgSeq: { cause: 'A packet arrived whose number was not one more than the last. Packets were lost, or the sender restarted (its count begins again), or this radio was busy talking and missed some.', fix: 'Now and then is normal. If it appears many times a second while your partner talks, treat it as packet loss: move closer and clear the path. If it appears once right after your partner’s radio lost power, that was the restart.', why: 'Sequence numbers let a receiver notice a gap even though it cannot get the missing packets back.', l: ['r7', 'c7'] },
+    msg2: { q: 'Is the message “I2S read error”?', y: 'msgI2S', n: 'msgBoot' },
+    msgI2S: { cause: 'The ESP32 did not get a full block of microphone samples from its own audio interface in time.', fix: 'The sketch waits a tenth of a second and tries again by itself. If the message keeps coming, tap EN. If it still repeats, re-upload with core 2.0.17 and board ESP32 Dev Module, and write down what you see for an adult.', why: 'loop() asks for 240 microphone words at a time and checks that it really got all of them.', l: ['c5', 'd5'] },
+    msgBoot: { cause: 'If the lines appear just before READY, they are start-up notes from the chip’s own built-in starter program. That is normal.', fix: 'Nothing to fix if it appears once at start-up. If the same text keeps repeating, the board is restarting: choose the symptom about restarting.', why: 'Before your sketch runs, a small program built into the chip starts things up and reports what it is doing.', l: ['p4', 'b4'] }
+  };
+  var SYM = [
+    ['', 'Choose a symptom…'], ['hot', 'Something is hot or smells odd'], ['port', 'No port appears, or the upload will not work'],
+    ['mon', 'The serial monitor shows nothing, or nonsense'], ['beep', 'No beep when I send b'], ['peak', 'peak does not rise when I speak, or is huge'],
+    ['talk', 'The talk button does not behave'], ['link', 'A’s tx rises but B plays nothing'], ['bad', 'Sound arrives but it is bad or very quiet'],
+    ['rst', 'A radio restarts or switches off'], ['msg', 'It prints a message I do not understand']
+  ];
+  var sel = $('ts-sym'), path = [];   // path: [{id, ans}] ; last item has no ans yet
+  SYM.forEach(function (s) { var o = document.createElement('option'); o.value = s[0]; o.textContent = s[1]; sel.appendChild(o); });
+  function links(ids) {
+    return ids.map(function (k) { return '<a href="' + L[k][0] + '">' + L[k][1] + '</a>'; }).join(' · ');
+  }
+  function draw() {
+    var trail = $('ts-trail'), step = $('ts-step');
+    trail.innerHTML = path.slice(0, -1).map(function (p) { return '<li>' + T[p.id].q + ' <b>' + (p.ans === 'y' ? 'Yes' : 'No') + '</b></li>'; }).join('');
+    $('ts-back').disabled = path.length < 2;
+    $('ts-again').disabled = !path.length;
+    if (!path.length) { step.innerHTML = '<p>Pick the symptom that matches best. The wizard will ask up to six yes/no questions.</p>'; return; }
+    var node = T[path[path.length - 1].id];
+    if (node.q) {
+      step.innerHTML = '<p class="ts-ask">' + node.q + '</p><button type="button" id="ts-yes">Yes</button> <button type="button" id="ts-no">No</button>';
+      $('ts-yes').onclick = function () { go('y'); };
+      $('ts-no').onclick = function () { go('n'); };
+      $('ts-yes').focus({ preventScroll: true });
+    } else {
+      step.innerHTML = '<div class="ts-result' + (node.stop ? ' stop' : '') + '"><p><b>Likely cause.</b> ' + node.cause + '</p><p><b>The fix.</b> ' + node.fix +
+        '</p><p><b>The science.</b> ' + node.why + '</p><p><b>Read again:</b> ' + links(node.l) + '</p></div><p>After the fix, repeat the test that failed. Still failing? Step back and re-check an answer, or start over with what you see now.</p>';
+    }
+  }
+  function go(ans) { var cur = path[path.length - 1]; if (!cur || !T[cur.id].q) return; cur.ans = ans; path.push({ id: T[cur.id][ans] }); draw(); }
+  sel.onchange = function () { path = sel.value ? [{ id: sel.value }] : []; draw(); };
+  $('ts-back').onclick = function () { if (path.length > 1) { path.pop(); delete path[path.length - 1].ans; draw(); } };
+  $('ts-again').onclick = function () { sel.value = ''; path = []; draw(); sel.focus(); };
+  draw();
+})();
+</script>
+</body>
+</html>

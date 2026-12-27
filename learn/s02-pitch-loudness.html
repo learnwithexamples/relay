@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch and loudness: frequency and amplitude • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s2">
+<main>
+<h1>Pitch and loudness: frequency and amplitude</h1>
+
+<p class="hook">A referee’s whistle and a bass drum are both just air being squashed and stretched. Yet nobody ever mixes them up. One is high, one is low. Either can be loud or quiet. What exactly is different about the air?</p>
+
+<div class="goals"><ul>
+<li>read a waveform graph and find one cycle on it</li>
+<li>explain frequency (in hertz) and link it to pitch</li>
+<li>calculate a period with T = 1 ÷ f, in seconds and milliseconds</li>
+<li>explain amplitude, link it to loudness, and read a decibel table</li>
+<li>calculate a wavelength with wavelength = speed ÷ frequency</li>
+</ul></div>
+
+<h2>1 · A picture of a sound</h2>
+<p>In <a href="s01-what-is-sound.html">the last lesson</a> you saw sound as rows of dots: crowded compressions and thin rarefactions. Dots are slow to draw, so scientists draw a graph instead.</p>
+<p>Imagine holding a tiny pressure meter at one spot in the air while a steady note plays. A compression arrives and the pressure goes up. A rarefaction arrives and it goes down. Plot that pressure as time passes and you get a smooth, repeating curve. This graph is called a <b>waveform</b>.</p>
+
+<figure>
+<svg viewBox="0 0 700 272" width="700" role="img" aria-label="Top: a band of air with crowded and thin stripes. Bottom: a wave graph that is high under each crowded patch and low under each thin patch.">
+<g id="pl-stripes" stroke="#00796b" stroke-width="2.5"></g>
+<path d="M60 170H680" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 6"/>
+<path id="pl-figwave" fill="none" stroke="#00a27e" stroke-width="4"/>
+<g stroke="#df8537" stroke-width="2" stroke-dasharray="4 5"><path d="M137.5 20V225M447.5 20V225"/></g>
+<g font-size="16" fill="#173a43"><text x="143" y="16">compression</text><text x="298" y="16" text-anchor="middle">rarefaction</text><text x="60" y="264">Up = pressure higher than normal. Down = lower. Dashed line = normal.</text></g>
+<path d="M137.5 232H447.5M137.5 226V238M447.5 226V238" stroke="#bb4c13" stroke-width="3" fill="none"/>
+<text x="456" y="237" font-size="16" font-weight="bold" fill="#bb4c13">one cycle</text>
+</svg>
+<figcaption>The same sound drawn two ways. Each crowded patch of air lines up with a peak of the graph. Each thin patch lines up with a dip.</figcaption>
+</figure>
+
+<p>One complete trip of the pattern, up, down and back to where it started, is called one <b>cycle</b>. A steady note is the same cycle repeated again and again.</p>
+<p>A warning about the picture: a waveform is a <em>graph</em>. The air does not move up and down like the line. The particles still wobble forward and back, as you saw last lesson. The line only shows how the pressure changes.</p>
+<p>This smooth, evenly repeating curve has a name: a <b>sine wave</b> (say “sign”). It is the simplest sound wave there is. This lesson uses only sine waves. Real voices are messier, and that is the story of <a href="s03-voice-shape.html">the next lesson</a>.</p>
+
+<h2>2 · Frequency: how many cycles each second</h2>
+<p>Flick a long ruler on the edge of a desk and it wobbles slowly with a low “thrum”. Shorten the part that sticks out and it wobbles faster, and the sound goes up.</p>
+<p>The number of cycles that happen in one second is called the <b>frequency</b>. Its unit is the <b>hertz</b> (Hz), named after Heinrich Hertz, the scientist who first made and detected radio waves. 1 Hz means one cycle per second. 400 Hz means 400 cycles per second.</p>
+<p>How high or low a sound seems to you is called its <b>pitch</b>. Frequency sets the pitch: <b>more cycles per second sounds higher</b>.</p>
+
+<div class="scroll"><table>
+<tr><th>Sound</th><th>Frequency (about)</th></tr>
+<tr><td>Lowest note on a piano</td><td>27.5 Hz</td></tr>
+<tr><td>A man’s speaking voice</td><td>85 to 155 Hz</td></tr>
+<tr><td>A woman’s speaking voice</td><td>165 to 255 Hz</td></tr>
+<tr><td>A child’s speaking voice</td><td>250 to 400 Hz</td></tr>
+<tr><td>Middle C on a piano</td><td>262 Hz</td></tr>
+<tr><td>The note orchestras tune to (A)</td><td>440 Hz</td></tr>
+<tr><td>Your walkie-talkie’s test beep</td><td>800 Hz</td></tr>
+<tr><td>Highest note on a piano</td><td>4,186 Hz</td></tr>
+</table></div>
+<p>The voice numbers are the main buzz of the vocal folds. A real voice contains higher frequencies too. More on that next lesson.</p>
+<p>Big frequencies get a shorter name. 1,000 Hz is 1 <b>kilohertz</b> (1 kHz), so 8 kHz means 8,000 Hz. It is the same “kilo” as in kilohm and kilometer.</p>
+
+<div class="example">
+<p><b>A guitar string moves back and forth 660 times in 3 seconds. What is its frequency?</b></p>
+<ol>
+<li>Frequency is cycles in <em>one</em> second, so share the cycles out over the seconds.</li>
+<li>frequency = cycles ÷ seconds = 660 ÷ 3 = 220 Hz.</li>
+</ol>
+</div>
+
+<p>Now try it yourself. The graph below shows exactly 10 milliseconds of a sine wave. A <b>millisecond</b> (ms) is one thousandth of a second, just like a milliamp is one thousandth of an amp.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · wave lab</small>
+<svg viewBox="0 0 700 316" width="700" role="img" aria-label="A graph of ten milliseconds of a sine wave. Sliders change its frequency and amplitude.">
+<g id="pl-grid" stroke="#9caeb7" stroke-width="1"></g>
+<path d="M60 150H680" stroke="#193649" stroke-width="2"/>
+<path d="M60 30V270" stroke="#193649" stroke-width="2"/>
+<path id="pl-wave" fill="none" stroke="#00a27e" stroke-width="3.5" stroke-linejoin="round"/>
+<path id="pl-cyc" fill="none" stroke="#bb4c13" stroke-width="3"/>
+<text id="pl-cyct" x="62" y="20" font-size="16" font-weight="bold" fill="#bb4c13">one cycle = one period</text>
+<path id="pl-amp" fill="none" stroke="#df8537" stroke-width="4"/>
+<text id="pl-ampt" font-size="16" font-weight="bold" fill="#bb4c13">amplitude</text>
+<g id="pl-ticks" font-size="15" fill="#173a43" text-anchor="middle"></g>
+<g font-size="15" fill="#173a43"><text x="6" y="46">high</text><text x="6" y="264">low</text><text x="370" y="310" text-anchor="middle">time in milliseconds</text></g>
+</svg>
+<label>Frequency <input id="pl-f" type="range" min="100" max="2000" step="50" value="400"> <output id="pl-fo"></output></label>
+<label>Amplitude <input id="pl-a" type="range" min="0" max="100" step="5" value="60"> <output id="pl-ao"></output></label><br>
+<button type="button" id="pl-play">Play this tone quietly</button> <button type="button" id="pl-stop" disabled>Stop</button>
+<p id="pl-r1" class="readout"></p>
+<p id="pl-r2" class="readout"></p>
+<p id="pl-r3" class="readout"></p>
+<p><small>Turn your device volume down before you press Play. The tone stops by itself after 20 seconds. Small laptop and phone speakers are weak at low frequencies, so 100 Hz may sound faint even though the wave is the same height.</small></p>
+</section>
+
+<p>Experiments to try. Change one slider at a time, as in a fair test.</p>
+<ul>
+<li>Set 400 Hz. Count the cycles in the 10 ms window. Now set 800 Hz and count again.</li>
+<li>Press Play and slide the frequency slowly up. What do you hear?</li>
+<li>Leave the frequency alone and move only the amplitude. Count the cycles again. Did the pitch change?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>At 400 Hz there are 4 cycles in 10 ms. At 800 Hz there are 8. Doubling the frequency squeezes twice as many cycles into the same time, and the pitch rises. Changing the amplitude makes the wave taller or shorter and the tone louder or quieter, but the number of cycles stays the same, so the pitch does not change.</p></details>
+
+<div class="q">
+<p>Quick check. Two notes are drawn on the same graph. They are the same height, but note B fits three times as many cycles into each second as note A. How does B sound?</p>
+<ul class="choices">
+<li data-say="Height is what sets loudness, and the heights are the same.">Louder than A</li>
+<li data-ok>Higher in pitch than A</li>
+<li data-say="More cycles per second means a higher frequency, and a higher pitch.">Lower in pitch than A</li>
+</ul>
+<p class="why">More cycles per second means a higher frequency. Higher frequency means higher pitch. The equal heights mean equal amplitude.</p>
+</div>
+
+<h2>3 · Period: how long one cycle takes</h2>
+<p>Frequency asks “how many cycles in one second?” You can also ask the question the other way up: “how long does one cycle last?” That time is called the <b>period</b>. Its symbol is <b>T</b>, for time.</p>
+<p>If 4 cycles fit into one second, each cycle must take a quarter of a second. So in words: <b>the period is 1 divided by the frequency</b>.</p>
+<span class="math">T = 1 ÷ f</span>
+<p>Here f is the frequency in hertz and T is the period in seconds. Sound periods are tiny, so we usually turn them into milliseconds by multiplying by 1,000.</p>
+
+<div class="example">
+<p><b>What is the period of a 400 Hz note?</b></p>
+<ol>
+<li>Write the formula: T = 1 ÷ f.</li>
+<li>Put the number in: T = 1 ÷ 400 = 0.0025 s.</li>
+<li>Change to milliseconds: 0.0025 × 1,000 = 2.5 ms.</li>
+<li>Check against the wave lab: at 400 Hz the red “one cycle” bracket ends at 2.5 ms. It agrees.</li>
+</ol>
+</div>
+
+<p>The rule works backwards too. If you know the period, the frequency is 1 divided by the period: <b>f = 1 ÷ T</b>. Just make sure T is in seconds first.</p>
+
+<div class="example">
+<p><b>One cycle of a hum lasts 20 ms. What is its frequency?</b></p>
+<ol>
+<li>Change to seconds: 20 ÷ 1,000 = 0.02 s.</li>
+<li>f = 1 ÷ T = 1 ÷ 0.02 = 50 Hz.</li>
+</ol>
+</div>
+
+<p>High frequency means short period. Low frequency means long period. They always move in opposite directions.</p>
+
+<div class="q" data-answer="5" data-unit="ms">
+<p>Quick check. What is the period of a 200 Hz note, in milliseconds?</p>
+<p class="hint">T = 1 ÷ f gives seconds. Then multiply by 1,000.</p>
+<p class="why">T = 1 ÷ 200 = 0.005 s. Then 0.005 × 1,000 = 5 ms.</p>
+</div>
+
+<h2>4 · Amplitude: how big the swing is</h2>
+<p>Tap a drum gently, then hit it hard. The pitch is the same, but the hard hit is louder. The drum skin moved farther, so it squashed the air harder.</p>
+<p>The <b>amplitude</b> of a wave is the size of its swing: how far the pressure rises above normal at the top of a peak. On a waveform graph, it is the height from the middle line up to a peak. (Not from the bottom of a dip to the top of a peak. That would be twice the amplitude.)</p>
+<p><b>Bigger amplitude sounds louder.</b> Amplitude and frequency are separate. You can change either one without touching the other, just as the two sliders in the wave lab work separately.</p>
+<p>You have already met amplitude in disguise. In <a href="p05-amplifiers.html">the amplifiers lesson</a>, <b>gain</b> was the number an amplifier multiplies a signal by. Gain makes the amplitude bigger. It does not change the frequency. A voice put through an amplifier is louder, not higher.</p>
+
+<h3>Decibels: a scale for loudness</h3>
+<p>Your ears cope with an astonishing range. The loudest sound you can stand has millions of times more power than the quietest sound you can hear. Writing numbers that big is awkward, so sound levels are measured on a squeezed-up scale called the <b>decibel</b> scale (dB).</p>
+<p>The one rule to remember: <b>every extra 10 dB means 10 times more sound power</b>. So 20 dB more is 10 × 10 = 100 times more power. To your ears, each extra 10 dB sounds roughly twice as loud.</p>
+
+<div class="scroll"><table>
+<tr><th>Sound</th><th>Level (about)</th></tr>
+<tr><td>Quietest sound a young person can hear</td><td>0 dB</td></tr>
+<tr><td>Whisper</td><td>30 dB</td></tr>
+<tr><td>Normal conversation</td><td>60 dB</td></tr>
+<tr><td>Vacuum cleaner</td><td>70 dB</td></tr>
+<tr><td>Lawn mower</td><td>90 dB</td></tr>
+<tr><td>Rock concert near the speakers</td><td>110 dB</td></tr>
+<tr><td>Painful</td><td>120 dB and above</td></tr>
+</table></div>
+
+<div class="warn"><p>Sounds of about 85 dB and above can harm your hearing if you listen for a long time, and the louder the sound, the less time it takes. The damage does not heal. Keep the walkie-talkie speaker away from your ear when testing, and keep headphone volume low.</p></div>
+
+<h2>5 · Wavelength: how long one cycle is in space</h2>
+<p>The period is how long one cycle lasts in <em>time</em>. A wave is also spread out in <em>space</em>. Freeze the air for an instant and measure from the middle of one compression to the middle of the next. That distance is the <b>wavelength</b>.</p>
+
+<figure>
+<svg viewBox="0 0 700 220" width="700" role="img" aria-label="Two graphs of the same wave. The left graph has time along the bottom and marks the period. The right graph has distance along the bottom and marks the wavelength.">
+<g stroke="#193649" stroke-width="2"><path d="M30 100H320M30 30V170M380 100H670M380 30V170"/></g>
+<path id="pl-fa" fill="none" stroke="#00a27e" stroke-width="3.5"/>
+<path id="pl-fb" fill="none" stroke="#00796b" stroke-width="3.5"/>
+<g stroke="#bb4c13" stroke-width="3" fill="none"><path d="M66.25 36H211.25M66.25 30V42M211.25 30V42M416.25 36H561.25M416.25 30V42M561.25 30V42"/></g>
+<g font-size="16" font-weight="bold" fill="#bb4c13" text-anchor="middle"><text x="139" y="26">period T</text><text x="489" y="26">wavelength</text></g>
+<g font-size="16" fill="#173a43"><text x="320" y="192" text-anchor="end">time (seconds) →</text><text x="670" y="192" text-anchor="end">distance (meters) →</text><text x="30" y="214">Stand in one place and watch the clock</text><text x="380" y="214">Freeze time and use a ruler</text></g>
+</svg>
+<figcaption>Period and wavelength look alike on paper, so always check what is written along the bottom of a graph. Time gives you the period. Distance gives you the wavelength.</figcaption>
+</figure>
+
+<p>How long is it? During one period, the speaker makes exactly one new cycle, and the wave moves forward by exactly one wavelength. All sounds in air travel at the same speed, 343 m/s, whatever their frequency. If the speaker makes many cycles each second, they must be packed close together. If it makes few, they are stretched far apart. So in words: <b>wavelength equals the speed of the wave divided by its frequency</b>.</p>
+<span class="math">wavelength = speed ÷ frequency</span>
+
+<div class="example">
+<p><b>What is the wavelength of a 400 Hz note in air?</b></p>
+<ol>
+<li>Write what you know: speed = 343 m/s, frequency = 400 Hz.</li>
+<li>wavelength = speed ÷ frequency = 343 ÷ 400 = 0.8575 m.</li>
+<li>Round sensibly: about 0.86 m, or 86 cm. That is roughly one big step.</li>
+</ol>
+</div>
+
+<p>Low notes have long waves. A 20 Hz rumble has a wavelength of 343 ÷ 20 ≈ 17 m, longer than a bus. High notes have short waves. At 20,000 Hz the wavelength is under 2 cm. Check the last line of the wave lab: it works this sum out live.</p>
+<p>The same rule, with a different speed, gives the wavelength of radio waves. You will use it again in Unit 5.</p>
+
+<h2>6 · What can you hear?</h2>
+<p>A young person with healthy ears can hear from about <b>20 Hz to 20,000 Hz</b> (20 kHz). The top of that range drops as people get older. Many adults cannot hear above 14,000 Hz or so.</p>
+<p>Sound that is too high for humans to hear is called <b>ultrasound</b>. Sound that is too low is called <b>infrasound</b>. They are real sound waves. Your ears just cannot detect them. Other animals can.</p>
+
+<figure>
+<svg viewBox="0 0 700 230" width="700" role="img" aria-label="A frequency scale from 10 hertz to 100,000 hertz. Human hearing covers 20 to 20,000 hertz. Dogs hear from about 67 to 45,000 hertz. Middle C and the 800 hertz test beep are marked.">
+<path d="M70 180H670" stroke="#193649" stroke-width="3"/>
+<g stroke="#193649" stroke-width="3"><path d="M70 172V188M220 172V188M370 172V188M520 172V188M670 172V188"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="70" y="206">10 Hz</text><text x="220" y="206">100 Hz</text><text x="370" y="206">1,000 Hz</text><text x="520" y="206">10,000 Hz</text><text x="655" y="206">100,000 Hz</text></g>
+<rect x="115" y="40" width="450" height="34" rx="6" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<text x="340" y="63" text-anchor="middle" font-size="16" font-weight="bold" fill="#00564d">Humans: 20 Hz to 20,000 Hz</text>
+<rect x="194" y="92" width="424" height="34" rx="6" fill="#fff3e4" stroke="#df8537" stroke-width="3"/>
+<text x="406" y="115" text-anchor="middle" font-size="16" font-weight="bold" fill="#bb4c13">Dogs: about 67 Hz to 45,000 Hz</text>
+<g stroke="#193649" stroke-width="2" stroke-dasharray="4 4"><path d="M283 138V180M355 138V180"/></g>
+<g font-size="15" fill="#173a43"><text x="279" y="152" text-anchor="end">middle C</text><text x="360" y="152">test beep, 800 Hz</text><text x="20" y="20">infrasound ←</text><text x="680" y="20" text-anchor="end">→ ultrasound</text></g>
+</svg>
+<figcaption>Hearing ranges. Notice the scale: each big step along the bottom is 10 <em>times</em> the one before, not 10 more. That squeezes a huge range onto one line.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. A dog whistle makes a 30,000 Hz sound. Why can a dog hear it when you cannot?</p>
+<ul class="choices">
+<li data-say="The whistle can be very loud. Amplitude is not the problem.">It is too quiet for humans</li>
+<li data-ok>Its frequency is above the top of human hearing</li>
+<li data-say="30,000 Hz is a very high frequency, not a low one.">Its frequency is too low for humans</li>
+</ul>
+<p class="why">Human hearing stops at about 20,000 Hz. 30,000 Hz is ultrasound for us, but well inside a dog’s range.</p>
+</div>
+
+<div class="relay">
+<p>Frequency and amplitude both show up as plain numbers in your radio.</p>
+<ul>
+<li><b>The test beep is 800 Hz.</b> When you type <b>b</b> in the serial monitor, the program builds a beep that repeats every 20 measurements. The radio handles 16,000 sound measurements each second, so the beep’s frequency is 16,000 ÷ 20 = 800 Hz. Its period is 1 ÷ 800 = 0.00125 s = 1.25 ms.</li>
+<li><b>“peak” is an amplitude.</b> Once a second the serial monitor prints a line that starts with <code>peak=</code>. That number is the biggest swing the microphone measured in the last second. Talk louder and it goes up. Whistle a higher note at the same loudness and it stays about the same.</li>
+<li><b>Gain changes amplitude only.</b> The program multiplies the microphone numbers by 8 (GAIN_MIC) and divides the speaker numbers by 4 (DIV_SPEAKER). Both change how tall the wave is. Neither changes its frequency, so your voice keeps its pitch.</li>
+</ul>
+<p>How the radio measures a wave 16,000 times a second is the subject of <a href="d03-sampling.html">Unit 4</a>.</p>
+</div>
+
+<dl class="vocab">
+<dt>Waveform</dt><dd>A graph of how the pressure of a sound changes as time passes.</dd>
+<dt>Cycle</dt><dd>One complete trip of a repeating pattern: up, down and back to the start.</dd>
+<dt>Sine wave</dt><dd>The simplest wave shape: one smooth, even swing repeated over and over.</dd>
+<dt>Frequency (f)</dt><dd>The number of cycles in one second. Measured in hertz.</dd>
+<dt>Hertz (Hz)</dt><dd>The unit of frequency. 1 Hz is one cycle per second.</dd>
+<dt>Kilohertz (kHz)</dt><dd>One thousand hertz.</dd>
+<dt>Pitch</dt><dd>How high or low a sound seems. Higher frequency gives higher pitch.</dd>
+<dt>Period (T)</dt><dd>The time one cycle takes. T = 1 ÷ f.</dd>
+<dt>Millisecond (ms)</dt><dd>One thousandth of a second. 1,000 ms = 1 s.</dd>
+<dt>Amplitude</dt><dd>The size of a wave’s swing, from the middle line to a peak. Bigger amplitude sounds louder.</dd>
+<dt>Decibel (dB)</dt><dd>The unit for sound level. Every extra 10 dB is 10 times more sound power.</dd>
+<dt>Wavelength</dt><dd>The distance from one compression to the next. wavelength = speed ÷ frequency.</dd>
+<dt>Ultrasound</dt><dd>Sound with a frequency too high for humans to hear, above about 20,000 Hz.</dd>
+<dt>Infrasound</dt><dd>Sound with a frequency too low for humans to hear, below about 20 Hz.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use 343 m/s for the speed of sound in air. Write the formula first every time. A calculator is fine.</p>
+<section class="practice">
+
+<div class="q" data-answer="500" data-unit="Hz">
+<p>A speaker cone moves back and forth 1,500 times in 3 seconds. What is the frequency of the sound? <span class="level">warm-up</span></p>
+<p class="hint">Frequency is the number of cycles in one second.</p>
+<p class="why">frequency = 1,500 ÷ 3 = 500 Hz.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="ms">
+<p>What is the period of a 100 Hz hum, in milliseconds? <span class="level">warm-up</span></p>
+<p class="hint">T = 1 ÷ f gives seconds. Multiply by 1,000 for milliseconds.</p>
+<p class="why">T = 1 ÷ 100 = 0.01 s = 10 ms.</p>
+</div>
+
+<div class="q">
+<p>You turn up the volume on a music player. What happens to the sound wave coming from its speaker? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="If the frequency went up, every song would sound higher as well as louder.">Its frequency goes up</li>
+<li data-ok>Its amplitude goes up</li>
+<li data-say="Wavelength depends on frequency, and the volume knob does not change the frequency.">Its wavelength gets longer</li>
+</ul>
+<p class="why">Volume changes the size of the pressure swings, which is the amplitude. Frequency, period and wavelength all stay the same.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="ms">
+<p>What is the period of a 2,000 Hz whistle, in milliseconds?</p>
+<p class="hint">1 ÷ 2,000 is a very small number of seconds. Then multiply by 1,000.</p>
+<p class="why">T = 1 ÷ 2,000 = 0.0005 s = 0.5 ms.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="Hz">
+<p>One cycle of a note lasts 2 ms. What is its frequency?</p>
+<p class="hint">Change 2 ms to seconds first. Then f = 1 ÷ T.</p>
+<p class="why">2 ms = 0.002 s. f = 1 ÷ 0.002 = 500 Hz.</p>
+</div>
+
+<div class="q" data-answer="250" data-unit="Hz">
+<p>Read the graph. What is the frequency of this wave?</p>
+<svg viewBox="0 0 700 200" width="700" role="img" aria-label="A waveform graph. Exactly three cycles fit between 0 and 12 milliseconds.">
+<g stroke="#9caeb7" stroke-width="1"><path d="M163 20V160M266 20V160M369 20V160M472 20V160M575 20V160M678 20V160"/></g>
+<path d="M60 90H680M60 20V160" stroke="#193649" stroke-width="2"/>
+<path id="pl-qwave" fill="none" stroke="#00a27e" stroke-width="3.5"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="60" y="180">0</text><text x="163" y="180">2</text><text x="266" y="180">4</text><text x="369" y="180">6</text><text x="472" y="180">8</text><text x="575" y="180">10</text><text x="672" y="180">12</text><text x="369" y="198">time in milliseconds</text></g>
+</svg>
+<p class="hint">Count the complete cycles. How long does each one last? That is the period. Then f = 1 ÷ T, with T in seconds.</p>
+<p class="why">Three cycles fit in 12 ms, so the period is 12 ÷ 3 = 4 ms = 0.004 s. f = 1 ÷ 0.004 = 250 Hz.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="m">
+<p>What is the wavelength in air of a 686 Hz note?</p>
+<p class="hint">wavelength = speed ÷ frequency.</p>
+<p class="why">wavelength = 343 ÷ 686 = 0.5 m.</p>
+</div>
+
+<div class="q" data-answer="120" data-unit="cycles">
+<p>Your walkie-talkie’s test beep is 800 Hz and lasts 0.15 seconds. How many complete cycles does the speaker cone make during one beep?</p>
+<p class="hint">800 Hz means 800 cycles in each whole second. The beep lasts only part of a second.</p>
+<p class="why">cycles = frequency × time = 800 × 0.15 = 120 cycles.</p>
+</div>
+
+<div class="q">
+<p>Mia changes GAIN_MIC in the program from 8 to 4 and uploads it. How will her voice sound in her friend’s speaker now?</p>
+<ul class="choices">
+<li data-say="Gain multiplies the height of the wave. It does not stretch the wave out in time.">Lower in pitch, like a slowed-down recording</li>
+<li data-ok>Quieter, with the same pitch</li>
+<li data-say="A smaller gain makes a smaller amplitude, not a bigger one.">Louder, with the same pitch</li>
+</ul>
+<p class="why">Gain only changes amplitude. Halving the gain halves the height of the wave, so it is quieter. The number of cycles per second is untouched.</p>
+</div>
+
+<div class="q" data-answer="1.7" data-unit="cm" data-tol="0.05">
+<p>What is the wavelength in air of a 20,000 Hz sound, the highest pitch a young person can hear? Answer in centimeters, to one decimal place. <span class="level stretch">stretch</span></p>
+<p class="hint">Find the wavelength in meters first. Then multiply by 100 to get centimeters.</p>
+<p class="why">wavelength = 343 ÷ 20,000 = 0.01715 m. Then 0.01715 × 100 = 1.715 cm, about 1.7 cm.</p>
+</div>
+
+<div class="q" data-answer="3430" data-unit="Hz">
+<p>A whistle makes a sound with a wavelength of 0.1 m in air. What is its frequency? <span class="level stretch">stretch</span></p>
+<p class="hint">Wavelength, speed and frequency fit in a triangle with speed on top. Cover frequency: frequency = speed ÷ wavelength.</p>
+<p class="why">frequency = 343 ÷ 0.1 = 3,430 Hz. Dividing by 0.1 is the same as multiplying by 10.</p>
+</div>
+
+<div class="q" data-answer="100" data-unit="times">
+<p>A vacuum cleaner measures 70 dB. A quiet office measures 50 dB. How many times more sound power does the vacuum cleaner make? <span class="level stretch">stretch</span></p>
+<p class="hint">Each extra 10 dB multiplies the power by 10. How many steps of 10 dB are there from 50 to 70?</p>
+<p class="why">70 − 50 = 20 dB, which is two steps of 10 dB. Each step is × 10, so the power is 10 × 10 = 100 times greater.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Fill in the table.</b> Copy it and work out each missing value. Use 343 m/s. Show the formula on each line.
+<div class="scroll"><table>
+<tr><th>Frequency</th><th>Period</th><th>Wavelength in air</th></tr>
+<tr><td>50 Hz</td><td>? ms</td><td>? m</td></tr>
+<tr><td>1,000 Hz</td><td>? ms</td><td>? m</td></tr>
+<tr><td>? Hz</td><td>0.125 ms</td><td>? cm</td></tr>
+</table></div></li>
+<li><b>Ruler music.</b> Hold a ruler on the edge of a table with 20 cm sticking out. Flick it and listen. Repeat with 15 cm, 10 cm and 5 cm sticking out. Then go back to 15 cm and flick it gently, then harder. Record what happens to the pitch and to the loudness each time. Which change altered the frequency, and which altered the amplitude?</li>
+<li><b>Draw four waves.</b> Draw four small waveform graphs, each with the same time axis: (a) low and quiet, (b) low and loud, (c) high and quiet, (d) high and loud. Label the amplitude and one period on graph (b).</li>
+<li><b>Sound hunt.</b> Find one sound at home for each box of this grid: low and quiet, low and loud, high and quiet, high and loud. Write each one down with your best guess of where it sits on the decibel table.</li>
+<li><b>Explain it.</b> Tell a family member the difference between pitch and loudness without using the words “high”, “low”, “loud” or “quiet”. Use “frequency” and “amplitude” instead.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: T = 1 ÷ 50 = 0.02 s = 20 ms. Wavelength = 343 ÷ 50 = 6.86 m. Row 2: T = 1 ÷ 1,000 = 0.001 s = 1 ms. Wavelength = 343 ÷ 1,000 = 0.343 m. Row 3: 0.125 ms = 0.000125 s, so f = 1 ÷ 0.000125 = 8,000 Hz. Wavelength = 343 ÷ 8,000 ≈ 0.0429 m ≈ 4.3 cm.</p>
+<p><b>2.</b> A shorter overhang vibrates faster and gives a higher pitch, so changing the length changes the frequency. A harder flick gives a louder sound at the same pitch, so it changes the amplitude.</p>
+<p><b>3.</b> The two “low” graphs have few cycles across the page and the two “high” graphs have many. The two “loud” graphs are tall and the two “quiet” ones are short. Amplitude is marked from the middle line to a peak. One period spans one complete cycle, for example from one peak to the next.</p>
+<p><b>4.</b> Examples: a fridge hum (low, quiet, about 40 dB), a truck passing (low, loud, about 80 to 90 dB), a ticking watch or a mosquito (high, quiet, about 20 to 30 dB), a smoke alarm or a whistle (high, loud, about 85 to 100 dB).</p>
+<p><b>5.</b> A good explanation: frequency is how many times the air pressure swings up and down each second. Amplitude is how big each swing is. They can change separately.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>waveform</b> is a graph of pressure against time. One repeat of the pattern is one cycle.</li>
+<li><b>Frequency</b> is cycles per second, in hertz. Higher frequency sounds higher in pitch.</li>
+<li><b>Period</b> is the time for one cycle: T = 1 ÷ f. Also f = 1 ÷ T.</li>
+<li><b>Amplitude</b> is the size of the swing. Bigger amplitude sounds louder. Gain changes amplitude, not frequency.</li>
+<li><b>Wavelength</b> = speed ÷ frequency. Low notes have long waves and high notes have short ones.</li>
+<li>Humans hear from about 20 Hz to 20,000 Hz. Every extra 10 dB is 10 times the sound power.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, NS = 'http://www.w3.org/2000/svg';
+  // A sine path: starts at x0, w pixels wide, centered on yc, amp pixels high, n cycles.
+  function sine(x0, w, yc, amp, n) {
+    var d = '', steps = Math.max(120, Math.round(w));
+    for (var i = 0; i <= steps; i++) {
+      d += (i ? 'L' : 'M') + (x0 + w * i / steps).toFixed(1) + ' ' + (yc - amp * Math.sin(2 * Math.PI * n * i / steps)).toFixed(1);
+    }
+    return d;
+  }
+
+  // ---------- static figures ----------
+  $('pl-figwave').setAttribute('d', sine(60, 620, 170, 42, 2));
+  var g = $('pl-stripes'), lam = 310, A = 30;
+  for (var k = 0; k < 78; k++) {                        // stripes bunch up under each peak of the graph
+    var hx = 60 + 8 * k, x = hx + A * Math.cos(2 * Math.PI * (hx - 60) / lam);
+    if (x < 60 || x > 680) continue;
+    var ln = document.createElementNS(NS, 'path'); ln.setAttribute('d', 'M' + x.toFixed(1) + ' 30V105'); g.appendChild(ln);
+  }
+  $('pl-fa').setAttribute('d', sine(30, 290, 100, 50, 2));
+  $('pl-fb').setAttribute('d', sine(380, 290, 100, 50, 2));
+  $('pl-qwave').setAttribute('d', sine(60, 618, 90, 55, 3));
+
+  // ---------- wave lab ----------
+  var X0 = 60, W = 620, YC = 150, grid = '', ticks = '';
+  for (var ms = 1; ms <= 10; ms++) grid += '<path d="M' + (X0 + 62 * ms) + ' 30V270"/>';
+  for (ms = 0; ms <= 10; ms += 2) ticks += '<text x="' + (X0 + 62 * ms) + '" y="288">' + ms + '</text>';
+  $('pl-grid').innerHTML = grid; $('pl-ticks').innerHTML = ticks;
+  var ac = null, osc = null, gain = null, timer = 0;
+  function size(l) {
+    return l > 2 ? 'longer than a bed' : l > 1 ? 'about as tall as you' : l > 0.5 ? 'about one big step' : l > 0.25 ? 'about a school ruler' : 'about the length of your hand';
+  }
+  function draw() {
+    var f = Number($('pl-f').value), a = Number($('pl-a').value), T = 1000 / f, amp = a * 0.88, l = 343 / f;
+    $('pl-fo').textContent = fmt(f, 0) + ' Hz';
+    $('pl-ao').textContent = a + '%';
+    $('pl-wave').setAttribute('d', sine(X0, W, YC, amp, f / 100));
+    var xe = X0 + 62 * T;
+    $('pl-cyc').setAttribute('d', 'M' + X0 + ' 28H' + xe.toFixed(1) + 'M' + X0 + ' 22V34M' + xe.toFixed(1) + ' 22V34');
+    var xp = X0 + 62 * T / 4;
+    $('pl-amp').setAttribute('d', a ? 'M' + xp.toFixed(1) + ' ' + YC + 'V' + (YC - amp).toFixed(1) : '');
+    $('pl-ampt').setAttribute('x', (xp + 8).toFixed(1)); $('pl-ampt').setAttribute('y', (YC - amp - 8).toFixed(1));
+    $('pl-ampt').style.display = a >= 20 ? '' : 'none';
+    $('pl-r1').textContent = 'Period: T = 1 ÷ ' + fmt(f, 0) + ' = ' + fmt(1 / f, 5) + ' s = ' + fmt(T, 2) + ' ms';
+    $('pl-r2').textContent = 'Cycles in this 10 ms window: ' + fmt(f / 100, 1) + (a ? '' : '   (amplitude 0 = silence: the pressure never changes)');
+    $('pl-r3').textContent = 'Wavelength in air: 343 ÷ ' + fmt(f, 0) + ' = ' + fmt(l, 2) + ' m (' + size(l) + ')';
+    if (osc) { osc.frequency.setTargetAtTime(f, ac.currentTime, 0.02); gain.gain.setTargetAtTime(0.15 * a / 100, ac.currentTime, 0.02); }
+  }
+  function stop() {
+    clearTimeout(timer);
+    if (osc) { try { osc.stop(); } catch (e) {} osc.disconnect(); osc = null; }
+    $('pl-stop').disabled = true; $('pl-play').disabled = false;
+  }
+  $('pl-play').onclick = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { $('pl-play').textContent = 'Sound is not available in this browser'; return; }
+    stop(); ac = ac || new AC(); if (ac.resume) ac.resume();
+    osc = ac.createOscillator(); gain = ac.createGain();
+    osc.type = 'sine'; osc.frequency.value = Number($('pl-f').value);
+    gain.gain.value = 0.15 * Number($('pl-a').value) / 100;       // never louder than 0.15
+    osc.connect(gain); gain.connect(ac.destination); osc.start();
+    $('pl-stop').disabled = false; $('pl-play').disabled = true;
+    timer = setTimeout(stop, 20000);
+  };
+  $('pl-stop').onclick = stop;
+  window.addEventListener('pagehide', stop);
+  $('pl-f').oninput = $('pl-a').oninput = draw;
+  draw();
+})();
+</script>
+</body>
+</html>

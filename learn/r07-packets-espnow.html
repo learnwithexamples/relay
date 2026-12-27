@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packets, addresses and ESP-NOW • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.ck-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.ck-row>span:first-child{min-width:5.5em;font-weight:700}
+.ck-n{display:inline-block;min-width:3em;text-align:center;padding:8px 6px;border:1.5px solid #9caeb7;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.ck-row button{min-width:3em;margin:0;font-variant-numeric:tabular-nums}
+.ck-row button.ck-bad{background:#bb4c13}
+.ck-sum{background:#fff3e4}
+#pk-bytes{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body data-lesson="r7">
+<main>
+<h1>Packets, addresses and ESP-NOW</h1>
+
+<p class="hook">Your radio fires off about 133 little bundles of sound every second. Some of them never arrive. Nobody sends them again. So how does the other handset even know that one went missing?</p>
+
+<div class="goals"><ul>
+<li>describe a packet as a header plus a payload</li>
+<li>explain what a MAC address is and what “broadcast” means</li>
+<li>say what ESP-NOW is, and why it needs no router and no internet</li>
+<li>label the three parts of the 248-byte Relay packet</li>
+<li>use sequence numbers to count lost packets, and a checksum to spot damaged ones</li>
+</ul></div>
+
+<h2>1 · Why chop the sound into packets?</h2>
+<p>Imagine sending a long story to a friend by mail. You could write it on one enormous scroll. If the scroll gets wet anywhere, the whole story is spoiled, and your friend reads nothing until all of it arrives. Or you could write it on a stack of numbered postcards and mail them one by one. Your friend can start reading as soon as the first card lands. If one card is lost, only that small piece is missing.</p>
+<p>Radios do the second thing. A <b>packet</b> is one small bundle of data sent as a single burst of radio. In <a href="d06-data-rate.html">Unit 4</a> you worked out that each Relay packet carries 120 samples, which is 7.5 milliseconds of sound.</p>
+<p>A postcard has two parts: the message, and the stuff the mail service needs, like the address. A packet is the same.</p>
+<ul>
+<li>The <b>payload</b> is the cargo. For us it is the sound samples.</li>
+<li>The <b>header</b> is the information <em>about</em> the cargo, placed in front of it: who it is for, what kind of packet it is, which number it is.</li>
+</ul>
+
+<h2>2 · Addresses: who is it for?</h2>
+<p>Every Wi-Fi radio chip leaves the factory with its own number, a bit like a serial number. It is called a <b>MAC address</b>. It is 6 bytes long, and people write it as six pairs of hexadecimal digits with colons between them. (You met hexadecimal in <a href="d02-bytes-numbers.html">Unit 4</a>.) An ESP32’s address might look like this:</p>
+<span class="math">24:6F:28:A1:3C:9E</span>
+<p>Each pair is one byte, so the whole address is 6 × 8 = 48 bits. That allows 2⁴⁸ different addresses, about 281 trillion. Every Wi-Fi packet carries the address it is going <em>to</em> and the address it came <em>from</em> in its header.</p>
+<p>One address is special:</p>
+<span class="math">FF:FF:FF:FF:FF:FF</span>
+<p>FF is a byte with all eight bits set to 1 (255 in ordinary numbers). An address of all ones means “to everyone who can hear this”. Sending to that address is called a <b>broadcast</b>. It is like shouting in a room instead of whispering to one person.</p>
+
+<div class="q">
+<p>Quick check. A radio sends a packet to the address FF:FF:FF:FF:FF:FF. Who is it meant for?</p>
+<ul class="choices">
+<li data-say="A factory address belongs to one chip. All ones is the special “everyone” address.">Only the one chip whose factory address is FF:FF:FF:FF:FF:FF</li>
+<li data-ok>Every radio in range on that channel</li>
+<li data-say="Nothing here involves the internet. The packet only goes as far as the radio wave reaches.">Every device on the internet</li>
+</ul>
+<p class="why">All ones is the broadcast address. Every radio nearby that is listening on the same channel may pick it up.</p>
+</div>
+
+<h2>3 · ESP-NOW: Wi-Fi’s radio without the network</h2>
+<p>At home, Wi-Fi usually works like a wheel. A router sits in the middle. Every phone and laptop first joins the router with a password. Then all their packets go through the router, and the router passes them on, often to the internet.</p>
+<p>Your walkie-talkies skip all of that. They use <b>ESP-NOW</b>, a set of rules made by Espressif, the company that makes the ESP32. A set of rules that both ends agree on is called a <b>protocol</b>. ESP-NOW uses the very same Wi-Fi radio hardware, the same channels (<a href="r05-channels.html">lesson 5</a>) and the same kind of radio packet. But there is no joining, no password, no router and no internet. One board simply sends a short packet, and any board in range on the same channel can receive it.</p>
+
+<figure>
+<svg viewBox="0 0 600 220" width="600" role="img" aria-label="Left: a phone and a laptop both connected to a router which connects to the internet. Right: two handsets sending straight to each other">
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="150" y="22" font-weight="bold">Home Wi-Fi</text><text x="450" y="22" font-weight="bold">ESP-NOW</text>
+</g>
+<path d="M300 10V210" stroke="#d5dfda" stroke-width="2"/>
+<g stroke="#9caeb7" stroke-width="3" stroke-dasharray="6 5" fill="none"><path d="M60 150L135 95M240 150L165 95"/></g>
+<path d="M150 75V50" stroke="#193649" stroke-width="3"/>
+<rect x="115" y="75" width="70" height="30" rx="6" fill="#103b42"/>
+<ellipse cx="150" cy="42" rx="48" ry="13" fill="#e7f5f1" stroke="#00796b" stroke-width="2"/>
+<rect x="42" y="150" width="30" height="46" rx="5" fill="#df8537"/>
+<rect x="215" y="158" width="56" height="34" rx="4" fill="#df8537"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="150" y="47">internet</text><text x="150" y="124">router</text><text x="57" y="214">phone</text><text x="243" y="214">laptop</text></g>
+<rect x="350" y="90" width="34" height="62" rx="6" fill="#103b42"/><rect x="516" y="90" width="34" height="62" rx="6" fill="#103b42"/>
+<g fill="none" stroke="#00a27e" stroke-width="4" stroke-linecap="round"><path d="M400 100q14 21 0 42M418 90q24 31 0 62M436 80q34 41 0 82"/><path d="M500 100q-14 21 0 42M482 90q-24 31 0 62M464 80q-34 41 0 82"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="367" y="174">handset A</text><text x="533" y="174">handset B</text><text x="450" y="204">straight through the air</text></g>
+</svg>
+<figcaption>Home Wi-Fi sends everything through a router. ESP-NOW sends straight from one board to another. Same kind of radio, no network.</figcaption>
+</figure>
+
+<p>ESP-NOW has one strict limit that shaped the whole design. In the version this project uses, one packet can carry at most <b>250 bytes</b> of your data.</p>
+
+<h2>4 · Inside a Relay packet</h2>
+<p>The sketch builds each packet from three fields, one after another. The programmers named this layout a <code>Frame</code>.</p>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Size</th><th>What it holds</th><th>Why it is there</th></tr>
+<tr><td><b>group</b></td><td>4 bytes</td><td>Always the number 0x524C9037</td><td>A tag that says “this is Relay voice”. The receiver ignores packets without it.</td></tr>
+<tr><td><b>seq</b></td><td>4 bytes</td><td>1, 2, 3, 4 … going up by one each packet</td><td>The <b>sequence number</b>. It lets the receiver notice a missing packet.</td></tr>
+<tr><td><b>sample</b></td><td>240 bytes</td><td>120 sound samples, 2 bytes each</td><td>The payload: 7.5 ms of your voice.</td></tr>
+</table></div>
+<span class="math">4 + 4 + 240 = 248 bytes &nbsp;(the limit is 250)</span>
+<p>The group tag and sequence number are <em>our</em> header: 8 bytes. The Wi-Fi chip then wraps the whole 248 bytes inside its own radio packet, with its own header (the addresses and more) in front and a check value at the end. You will meet that check value in section 6.</p>
+
+<figure>
+<svg viewBox="0 0 620 200" width="620" role="img" aria-label="A Wi-Fi radio packet containing a Wi-Fi header, the 248-byte Relay frame and a check value. The Relay frame is expanded into group, seq and 120 samples">
+<g stroke="#193649" stroke-width="2">
+<rect x="20" y="30" width="170" height="44" fill="#d5dfda"/><rect x="190" y="30" width="300" height="44" fill="#e7f5f1"/><rect x="490" y="30" width="110" height="44" fill="#d5dfda"/>
+<rect x="20" y="130" width="120" height="44" fill="#fff3e4"/><rect x="140" y="130" width="120" height="44" fill="#ffc36a"/><rect x="260" y="130" width="340" height="44" fill="#e7f5f1"/>
+</g>
+<path d="M190 74L20 130M490 74L600 130" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 5"/>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="105" y="58">Wi-Fi header</text><text x="340" y="58">our Frame: 248 bytes</text><text x="545" y="58">check value</text>
+<text x="80" y="158">group · 4</text><text x="200" y="158">seq · 4</text><text x="430" y="158">120 samples · 240 bytes</text>
+<text x="310" y="20">One radio packet, as the Wi-Fi chip sends it</text>
+<text x="140" y="194">our header: 8 bytes</text><text x="430" y="194">payload</text>
+</g>
+</svg>
+<figcaption>Packets inside packets. The sketch fills the bottom row. The Wi-Fi chip adds the grey parts by itself. (Not drawn to scale.)</figcaption>
+</figure>
+
+<p>For the curious, this is how the layout looks in the sketch. You will learn to read it properly in <a href="c04-functions-arrays.html">Unit 6</a>.</p>
+<pre><code>struct Frame {
+  uint32_t group;       <span class="c">// 4 bytes: the tag</span>
+  uint32_t seq;         <span class="c">// 4 bytes: the sequence number</span>
+  int16_t sample[N];    <span class="c">// N = 120 samples, 2 bytes each</span>
+};</code></pre>
+
+<h3>The group tag is a filter, not a lock</h3>
+<p>Many gadgets use ESP-NOW, and all of them may broadcast on channel 1. The group tag lets your handset pick out Relay voice packets and ignore the rest. Think of a colored sticker on an envelope. It helps with sorting. It does not seal the envelope. Anyone can read the tag from the air and copy it. Real privacy needs encryption, which comes in the <a href="r08-taking-turns.html">next lesson</a>.</p>
+<p>A fun detail: the first two pairs of the tag as we write it, 52 and 4C, are the text codes for the letters R and L.</p>
+
+<p>Now build some packets and watch the receiver decide what to do with each one.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · packet builder</small>
+<svg viewBox="0 0 640 190" width="640" role="img" aria-label="A Relay packet drawn as three fields, group tag, sequence number and samples, with the same packet drawn to scale below">
+<g id="pk-fields">
+<g stroke="#193649" stroke-width="2"><rect x="20" y="34" width="170" height="50" fill="#fff3e4"/><rect x="190" y="34" width="170" height="50" fill="#ffc36a"/><rect x="360" y="34" width="260" height="50" fill="#e7f5f1"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="105" y="24">group tag, 4 bytes</text><text x="275" y="24">sequence, 4 bytes</text><text x="490" y="24">120 samples, 240 bytes</text></g>
+<g font-size="18" font-weight="bold" fill="#193649" text-anchor="middle"><text id="pk-g" x="105" y="66"></text><text id="pk-s" x="275" y="66"></text><text id="pk-a" x="490" y="66"></text></g>
+<g stroke="#193649" stroke-width="1"><rect x="20" y="128" width="9.7" height="24" fill="#fff3e4"/><rect x="29.7" y="128" width="9.7" height="24" fill="#ffc36a"/><rect x="39.4" y="128" width="580.6" height="24" fill="#e7f5f1"/></g>
+</g>
+<g font-size="15" fill="#173a43"><text x="20" y="118">The same packet drawn to scale (248 bytes)</text><text x="20" y="174">header: 8 bytes</text><text x="330" y="174" text-anchor="middle">payload: 240 bytes</text></g>
+</svg>
+<button type="button" id="pk-next">Record the next packet</button><br>
+<label>Sender’s group tag <select id="pk-tag"><option value="0">0x524C9037 (same sketch as yours)</option><option value="1">0x524C9038 (someone changed one digit)</option></select></label>
+<label>Packet size <select id="pk-size"><option value="248">248 bytes (a Relay voice packet)</option><option value="32">32 bytes (some other ESP-NOW gadget)</option></select></label>
+<label><input type="checkbox" id="pk-talk"> The receiving handset is holding its talk button</label>
+<p>First bytes on the air: <span id="pk-bytes" class="readout"></span></p>
+<p><b>The receiver’s three questions</b></p>
+<ol>
+<li id="pk-v1"></li>
+<li id="pk-v2"></li>
+<li id="pk-v3"></li>
+</ol>
+<p id="pk-v" class="readout" aria-live="polite"></p>
+<p><small>The ESP32 stores the lowest byte of a number first. That is why the tag 0x524C9037 goes out as 37 90 4C 52, and why sequence number 1 goes out as 01 00 00 00. Negative samples use the “half the patterns” trick from Unit 4.</small></p>
+</section>
+
+<div class="q" data-answer="8" data-unit="bytes">
+<p>Quick check. In a 248-byte Relay packet, how many bytes are header (not sound)?</p>
+<p class="hint">Add the sizes of the group tag and the sequence number.</p>
+<p class="why">4 + 4 = 8 bytes. The other 240 bytes are sound samples.</p>
+</div>
+
+<h2>5 · Sequence numbers and lost packets</h2>
+<p>Radio is not a wire. A packet can hit a dead spot or collide with a neighbor’s Wi-Fi (<a href="r06-range.html">lesson 6</a>, <a href="r05-channels.html">lesson 5</a>). When that happens the packet is simply gone.</p>
+<p>When Wi-Fi sends to <em>one</em> address, the receiver answers every packet with a tiny “got it” message, and the sender tries again if no answer comes. A broadcast is different. It goes to everyone, so there is nobody to wait for. <b>Broadcast packets are sent once and never repeated.</b></p>
+<p>For voice, that is a fair trade. A packet that turns up late is useless, because the conversation has moved on. It is better to skip 7.5 ms of sound than to stop and wait. You hear a lost packet as a tiny gap or click. Lose many in a row and words break up.</p>
+<p>So how does the receiver know something was lost? It reads the sequence numbers. If packet 41 is followed by packet 43, then packet 42 must have gone missing. The sketch prints <code>Sequence jump</code> on the serial monitor when this happens.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · lossy link</small>
+<svg viewBox="0 0 640 170" width="640" role="img" aria-label="A row of numbered packets sent by handset A and a row of the packets that arrived at handset B, with gaps where packets were lost">
+<g font-size="15" fill="#173a43"><text x="30" y="20">Sent by A</text><text x="30" y="166">Arrived at B (dashed box = never arrived)</text></g>
+<g id="ls-cells" font-size="15" text-anchor="middle"></g>
+</svg>
+<label>Packets lost in the air <input id="ls-p" type="range" min="0" max="50" step="5" value="10"> <output id="ls-po"></output></label><br>
+<button type="button" id="ls-go">Send 20 packets</button> <button type="button" id="ls-reset" class="ghost">Reset counters</button>
+<p id="ls-log" class="readout" aria-live="polite"></p>
+<p id="ls-tot" class="readout"></p>
+<p><small>The slider sets the chance that each packet is lost. Like real radio, this is random: 10% does not mean exactly 2 lost out of every 20.</small></p>
+</section>
+
+<p>Notice two things. First, B can only spot a gap when the <em>next</em> packet arrives. If the last packets of a message are lost, B never finds out. Second, the surest way to measure loss is to compare the two counters: packets sent by A (<code>tx</code>) and packets received by B (<code>rx</code>).</p>
+
+<div class="example">
+<p><b>A’s serial monitor shows tx=600. B’s shows rx=570. What percentage of packets were lost?</b></p>
+<ol>
+<li>Lost = sent − received = 600 − 570 = 30 packets.</li>
+<li>Fraction lost = 30 ÷ 600 = 0.05.</li>
+<li>As a percentage: 0.05 × 100 = 5%.</li>
+<li>Sound lost: 30 × 7.5 ms = 225 ms, spread out in tiny pieces.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="2" data-unit="packets">
+<p>Quick check. B receives packets numbered 41, 42, 45, 46. How many packets were lost?</p>
+<p class="hint">Which numbers are missing between 42 and 45?</p>
+<p class="why">Packets 43 and 44 are missing. That is 2 lost packets.</p>
+</div>
+
+<h2>6 · Was the packet damaged? Checksums</h2>
+<p>A packet can also arrive with some bits flipped by noise. A sample that should be 300 might turn into 16,684. That would be a loud bang in the speaker. The receiver needs a way to tell that a packet is damaged.</p>
+<p>The trick is to send a little extra number worked out <em>from</em> the data. This is called a <b>checksum</b>. Here is a toy version you can do in your head:</p>
+<ul>
+<li><b>Sender:</b> add up all the numbers in the packet. Keep only the last two digits of the total. Send that as the check number.</li>
+<li><b>Receiver:</b> add up the numbers that arrived. Keep the last two digits. Compare with the check number that arrived. If they differ, the packet is damaged. Throw it away.</li>
+</ul>
+
+<div class="example">
+<p><b>A packet holds 20, 35, 7 and 50. What check number is sent? What happens if the 7 arrives as a 9?</b></p>
+<ol>
+<li>Sender adds: 20 + 35 + 7 + 50 = 112. Last two digits: 12. The check number is 12.</li>
+<li>Receiver adds what arrived: 20 + 35 + 9 + 50 = 114. Last two digits: 14.</li>
+<li>14 is not 12. The packet is damaged, so the receiver throws it away.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · toy checksum</small>
+<div class="ck-row"><span>A sends</span><span id="ck-s"></span><span class="ck-n ck-sum" id="ck-sc"></span></div>
+<div class="ck-row"><span>B gets</span><span id="ck-r"></span><span class="ck-n ck-sum" id="ck-rc"></span></div>
+<p><small>The orange box is the check number. Click any number in “B gets” to flip one of its bits, like radio noise would.</small></p>
+<button type="button" id="ck-sneak">Sneaky damage: +10 on one, −10 on another</button> <button type="button" id="ck-fix" class="ghost">Repair</button> <button type="button" id="ck-new" class="ghost">New packet</button>
+<p id="ck-o1" class="readout"></p>
+<p id="ck-o2" class="readout" aria-live="polite"></p>
+</section>
+
+<p>Did you try the sneaky damage? One number went up by 10 and another went down by 10. The total did not change, so the toy checksum was fooled. That is its weakness.</p>
+<p>Real Wi-Fi uses a much cleverer check called a <b>CRC</b> (cyclic redundancy check). It is a 4-byte value worked out with a kind of long division instead of plain adding. Two errors do not cancel out, and swapping the order of the data is noticed. The Wi-Fi chip does all of this by itself for every packet. A packet that fails the check is thrown away before your sketch ever sees it. So from the sketch’s point of view, a damaged packet and a lost packet look exactly the same: a missing sequence number.</p>
+
+<div class="relay">
+<p>Here is the life of one packet in your walkie-talkie.</p>
+<ul>
+<li>While you hold talk, the sketch fills a Frame every 7.5 ms: the tag 0x524C9037, the next sequence number, then 120 samples. That is 248 bytes, just under ESP-NOW’s 250-byte limit.</li>
+<li>It broadcasts the Frame to FF:FF:FF:FF:FF:FF on Wi-Fi channel 1. No router, no internet, no pairing. There is no “got it” reply and no second try.</li>
+<li>The other handset keeps a packet only if it is not talking itself, the packet is exactly 248 bytes, and the tag matches. It does not even look at who sent it.</li>
+<li>If a sequence number is skipped, the serial monitor prints <code>Sequence jump</code>. The once-a-second status line shows <code>tx</code> (packets sent) and <code>rx</code> (packets received), so you can measure loss yourself.</li>
+<li>The sequence number is 4 bytes, so it can count past 4 billion. At 133 packets a second, that is about a year of non-stop talking.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Packet</dt><dd>A small bundle of data sent as one burst of radio.</dd>
+<dt>Payload</dt><dd>The cargo inside a packet. For Relay, 120 sound samples.</dd>
+<dt>Header</dt><dd>Information about the packet, placed in front of the payload.</dd>
+<dt>MAC address</dt><dd>A 6-byte number given to every Wi-Fi radio chip at the factory.</dd>
+<dt>Broadcast</dt><dd>A packet sent to the “everyone” address FF:FF:FF:FF:FF:FF.</dd>
+<dt>Protocol</dt><dd>A set of rules that both ends of a link agree to follow.</dd>
+<dt>ESP-NOW</dt><dd>Espressif’s protocol for sending short packets straight between ESP32 boards, with no router.</dd>
+<dt>Frame</dt><dd>The name the sketch gives to its 248-byte packet layout: group, seq, samples.</dd>
+<dt>Group tag</dt><dd>A fixed 4-byte number at the start of each Relay packet, used to filter out other traffic. Not a lock.</dd>
+<dt>Sequence number</dt><dd>A counter that goes up by one with every packet, so the receiver can spot missing ones.</dd>
+<dt>Packet loss</dt><dd>Packets that were sent but never arrived, often given as a percentage.</dd>
+<dt>Checksum</dt><dd>A small number worked out from the data and sent with it, so the receiver can detect damage.</dd>
+<dt>CRC</dt><dd>The strong kind of checksum that Wi-Fi uses on every packet.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. A calculator is fine. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which part of a Relay packet is the payload? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The tag describes the packet. It is part of the header.">The group tag</li>
+<li data-say="The sequence number is information about the packet, so it is header.">The sequence number</li>
+<li data-ok>The 120 sound samples</li>
+</ul>
+<p class="why">The payload is the cargo. The tag and the sequence number are there to help deliver and check it.</p>
+</div>
+
+<div class="q" data-answer="48" data-unit="bits">
+<p>A MAC address is 6 bytes long. How many bits is that? <span class="level">warm-up</span></p>
+<p class="hint">One byte is 8 bits.</p>
+<p class="why">6 × 8 = 48 bits.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="packets">
+<p>B receives packets numbered 118, 119, 123, 124. How many were lost? <span class="level">warm-up</span></p>
+<p class="hint">Write out the numbers that should come between 119 and 123.</p>
+<p class="why">120, 121 and 122 are missing. That is 3 packets.</p>
+</div>
+
+<div class="q" data-answer="22.5" data-unit="ms">
+<p>Three packets in a row are lost. Each carries 7.5 ms of sound. How long is the gap in the sound?</p>
+<p class="hint">Multiply the time in one packet by the number of packets.</p>
+<p class="why">3 × 7.5 = 22.5 ms.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="%">
+<p>After a test, handset A shows tx=400 and handset B shows rx=380. What percentage of packets were lost?</p>
+<p class="hint">Lost = 400 − 380. Then divide by the number sent and multiply by 100.</p>
+<p class="why">Lost = 20. Then 20 ÷ 400 = 0.05, and 0.05 × 100 = 5%.</p>
+</div>
+
+<div class="q" data-answer="45" data-unit="">
+<p>Use the toy checksum (add everything, keep the last two digits). A packet holds 61, 48, 90 and 46. What check number is sent?</p>
+<p class="hint">Add the four numbers first. The total has three digits.</p>
+<p class="why">61 + 48 + 90 + 46 = 245. The last two digits are 45.</p>
+</div>
+
+<div class="q">
+<p>A packet arrives holding 20, 35, 9 and 50, with the check number 12. Using the toy checksum, what should the receiver do?</p>
+<ul class="choices">
+<li data-say="Add up what arrived: 20 + 35 + 9 + 50. Do the last two digits match 12?">Keep it. The check matches.</li>
+<li data-ok>Throw it away. The check does not match.</li>
+<li data-say="The receiver cannot tell which number is wrong, or by how much. It can only tell that something is.">Fix the wrong number and keep it.</li>
+</ul>
+<p class="why">20 + 35 + 9 + 50 = 114, so the receiver gets 14. That is not 12, so the packet is damaged. A checksum detects damage. It cannot repair it.</p>
+</div>
+
+<div class="q">
+<p>A different ESP-NOW gadget nearby broadcasts 248-byte packets on channel 1. Their first four bytes are not the Relay tag. What does your handset do with them?</p>
+<ul class="choices">
+<li data-say="The size is right, but the sketch also checks the tag before playing anything.">Plays them as loud noise</li>
+<li data-ok>Ignores them, because the group tag does not match</li>
+<li data-say="The radio chip does receive them. It is the sketch that decides to drop them.">Never receives them at all, because ESP-NOW blocks strangers</li>
+</ul>
+<p class="why">The radio hears every broadcast on its channel. The sketch then filters: right size, right tag, or it is dropped.</p>
+</div>
+
+<div class="q">
+<p>A neighbor builds the same kit and uploads the same sketch. Both of you are on channel 1 and in range. Can the neighbor’s handset play your voice?</p>
+<ul class="choices">
+<li data-ok>Yes. The tag and channel match, and nothing is secret.</li>
+<li data-say="The group tag is the same number in every copy of the sketch. It filters. It does not lock.">No. The group tag keeps strangers out.</li>
+<li data-say="The sketch never looks at the sender’s address, and broadcasts go to everyone.">No. Their handset has a different MAC address.</li>
+</ul>
+<p class="why">A broadcast goes to everyone, and the tag is public. The tag is a filter, not a lock.</p>
+</div>
+
+<div class="q" data-answer="8000" data-unit="packets">
+<p>You hold the talk button for exactly one minute. The radio records 16,000 samples each second and puts 120 in each packet. How many packets does it send? <span class="level stretch">stretch</span></p>
+<p class="hint">First find the samples in 60 seconds. Then divide by 120.</p>
+<p class="why">16,000 × 60 = 960,000 samples. Then 960,000 ÷ 120 = 8,000 packets.</p>
+</div>
+
+<div class="q" data-answer="1.2" data-unit="s">
+<p>In that one-minute message of 8,000 packets, 2% are lost. How many <em>seconds</em> of sound are missing in total? <span class="level stretch">stretch</span></p>
+<p class="hint">2% of 8,000 is 8,000 × 0.02. Multiply the lost packets by 7.5 ms, then change milliseconds to seconds.</p>
+<p class="why">8,000 × 0.02 = 160 packets lost. 160 × 7.5 = 1,200 ms = 1.2 s, scattered through the minute as tiny gaps.</p>
+</div>
+
+<div class="q">
+<p>Which kind of damage would the toy checksum fail to notice? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The total goes up by 3, so the last two digits change.">One number goes up by 3</li>
+<li data-ok>One number goes up by 3 and another goes down by 3</li>
+<li data-say="The total goes down by 40, so the last two digits change.">One number goes down by 40</li>
+</ul>
+<p class="why">The two changes cancel, so the total is the same and the check still matches. This is why real radios use a CRC instead of plain adding.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. Task 1 needs a helper.</p>
+<ol>
+<li><b>Paper packets.</b> Write a 12-word sentence. Cut 12 slips of paper. On each slip write the tag “RL”, a sequence number (1 to 12) and one word. Ask a family member to secretly take away two slips and shuffle the rest. Now be the receiver: sort the slips, and work out which sequence numbers are missing. Can you still understand the sentence? Write down what you found.</li>
+<li><b>Checksums by hand.</b> Use the toy checksum (add, keep the last two digits).
+<div class="scroll"><table>
+<tr><th>Packet</th><th>Numbers</th><th>Task</th></tr>
+<tr><td>a</td><td>14, 9, 30, 22</td><td>Find the check number to send.</td></tr>
+<tr><td>b</td><td>60, 45, 81, 37</td><td>Find the check number to send.</td></tr>
+<tr><td>c</td><td>arrived as 11, 52, 40, 8 with check number 13</td><td>Keep it or throw it away?</td></tr>
+</table></div></li>
+<li><b>Draw the Frame.</b> Draw a Relay packet as a long bar with three labeled fields. Write the size of each in bytes and what it holds. Mark which part is header and which is payload. Then draw the Wi-Fi chip’s wrapping around it.</li>
+<li><b>Loss sums.</b> You talk for 30 seconds. How many packets is that? Your friend’s handset counts 3,900 received. How many were lost, what percentage is that, and how many milliseconds of sound went missing?</li>
+<li><b>Address hunt.</b> With a parent, look in the settings of a phone, tablet or laptop for its “Wi-Fi address” (also called MAC address). Count the pairs of digits. Which digits and letters can appear, and why? Do not post the address anywhere.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> You should be able to name the two missing sequence numbers exactly, even though the slips were shuffled. That is the whole point of numbering. Whether the sentence still makes sense depends on which words were lost.</p>
+<p><b>2.</b> a: 14 + 9 + 30 + 22 = 75, so the check number is 75. b: 60 + 45 + 81 + 37 = 223, so the check number is 23. c: 11 + 52 + 40 + 8 = 111, giving 11. That is not 13, so throw it away.</p>
+<p><b>3.</b> group (4 bytes, the tag 0x524C9037), seq (4 bytes, a counter), samples (240 bytes, 120 samples of 2 bytes). The first two are the header (8 bytes). The samples are the payload. The Wi-Fi chip adds its own header in front (with the addresses) and a check value at the end.</p>
+<p><b>4.</b> 30 × 16,000 = 480,000 samples. 480,000 ÷ 120 = 4,000 packets. Lost = 4,000 − 3,900 = 100. Percentage = 100 ÷ 4,000 × 100 = 2.5%. Missing sound = 100 × 7.5 = 750 ms.</p>
+<p><b>5.</b> There are six pairs, one pair for each of the 6 bytes. The characters are hexadecimal digits: 0 to 9 and A to F. Many phones show a made-up “private” address to each network instead of the factory one, so do not worry if it changes.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>packet</b> is a header plus a payload, sent as one burst of radio.</li>
+<li>Every Wi-Fi chip has a 6-byte <b>MAC address</b>. FF:FF:FF:FF:FF:FF means <b>broadcast</b>: to everyone in range.</li>
+<li><b>ESP-NOW</b> sends short packets straight between ESP32 boards using the Wi-Fi radio. No router, no internet, at most 250 bytes.</li>
+<li>A Relay <b>Frame</b> is group tag (4) + sequence number (4) + 120 samples (240) = 248 bytes.</li>
+<li>Broadcasts are never re-sent. <b>Sequence numbers</b> reveal what was lost. Each lost packet is a 7.5 ms gap.</li>
+<li>A <b>checksum</b> lets a receiver detect damage. Wi-Fi’s CRC does this for every packet automatically.</li>
+<li>The group tag is a filter, not a lock.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+  function hx(b) { return ('0' + (b & 255).toString(16).toUpperCase()).slice(-2); }
+  function le(v, n) { var s = [], i; for (i = 0; i < n; i++) s.push(hx(Math.floor(v / Math.pow(256, i)) % 256)); return s.join(' '); }
+
+  // ---- packet builder ----
+  var seq = 1;
+  function sample(g) { return Math.round(2500 * Math.sin(2 * Math.PI * g / 53.3) + 900 * Math.sin(2 * Math.PI * g / 17)); }
+  function packet() {
+    var other = $('pk-tag').value === '1', small = $('pk-size').value === '32', talk = $('pk-talk').checked;
+    var tag = other ? 0x524C9038 : 0x524C9037, tagName = '0x524C903' + (other ? '8' : '7');
+    var v = [], i, base = (seq - 1) * 120;
+    for (i = 0; i < 4; i++) v.push(sample(base + i));
+    $('pk-fields').setAttribute('opacity', small ? 0.25 : 1);
+    $('pk-g').textContent = tagName;
+    $('pk-s').textContent = fmt(seq, 0);
+    $('pk-a').textContent = v.slice(0, 3).join(', ').replace(/-/g, '−') + ' …';
+    $('pk-bytes').textContent = small ? '(32 bytes in some other layout that the sketch does not understand)'
+      : le(tag, 4) + ' · ' + le(seq, 4) + ' · ' + v.map(function (s) { return le((s + 65536) % 65536, 2); }).join(' · ') + ' … and 232 more bytes';
+    var stop = 0;
+    $('pk-v1').textContent = 'Am I talking right now? ' + (talk ? 'Yes. Stop here.' : 'No. Carry on.');
+    if (talk) stop = 1;
+    $('pk-v2').textContent = 'Is the packet exactly 248 bytes? ' + (stop ? '(not reached)' : small ? 'No, it is 32. Stop here.' : 'Yes. Carry on.');
+    if (!stop && small) stop = 2;
+    $('pk-v3').textContent = 'Is its group tag 0x524C9037? ' + (stop ? '(not reached)' : other ? 'No, it is ' + tagName + '. Stop here.' : 'Yes.');
+    if (!stop && other) stop = 3;
+    $('pk-v').textContent = stop ? 'Result: ignored. Nothing is played.' + (stop === 1 ? ' A handset that is talking does not listen.' : '')
+      : 'Result: packet ' + fmt(seq, 0) + ' joins the waiting line for the speaker.';
+    $('pk-v').style.color = stop ? '#bb4c13' : '';
+  }
+  $('pk-next').onclick = function () { seq++; packet(); };
+  $('pk-tag').onchange = $('pk-size').onchange = $('pk-talk').onchange = packet;
+  packet();
+
+  // ---- lossy link ----
+  var tx = 0, rx = 0, prev = 0;
+  function cell(x, y, n, fill, col) {
+    return '<rect x="' + x + '" y="' + y + '" width="27" height="28" rx="4" fill="' + fill + '" stroke="#193649" stroke-width="1.5"/>' +
+      '<text x="' + (x + 13.5) + '" y="' + (y + 20) + '" fill="' + col + '">' + n + '</text>';
+  }
+  function burst(send) {
+    var p = Number($('ls-p').value) / 100, html = '', jumps = [], i, n, x, lost = 0;
+    $('ls-po').textContent = Math.round(p * 100) + '%';
+    if (!send) {
+      if (!tx) { $('ls-log').textContent = 'Press “Send 20 packets”.'; $('ls-tot').textContent = ''; $('ls-cells').innerHTML = ''; }
+      return;
+    }
+    for (i = 0; i < 20; i++) {
+      n = ++tx; x = 30 + i * 29.5;
+      var show = n % 1000;
+      html += cell(x, 28, show, '#e7f5f1', '#173a43');
+      if (Math.random() < p) {
+        lost++;
+        html += '<text x="' + (x + 13.5) + '" y="84" fill="#bb4c13" font-weight="bold">✕</text>' +
+          '<rect x="' + x + '" y="120" width="27" height="28" rx="4" fill="none" stroke="#9caeb7" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      } else {
+        if (rx && n !== prev + 1) jumps.push('after ' + prev + ' came ' + n);
+        prev = n; rx++;
+        html += '<path d="M' + (x + 13.5) + ' 62V112" stroke="#00a27e" stroke-width="2"/>' + cell(x, 120, show, '#00a27e', '#fff');
+      }
+    }
+    $('ls-cells').innerHTML = html;
+    $('ls-log').textContent = jumps.length ? 'B printed “Sequence jump” ' + jumps.length + (jumps.length === 1 ? ' time: ' : ' times: ') + jumps.join('; ') + '.'
+      : lost ? 'B printed no “Sequence jump” yet. It cannot notice a gap until the next packet arrives.' : 'Every packet arrived in order. No sequence jumps.';
+    var gone = tx - rx;
+    $('ls-tot').textContent = 'Counters so far: A tx=' + tx + ', B rx=' + rx + '. Lost = ' + tx + ' − ' + rx + ' = ' + gone + '. Loss = ' + gone + ' ÷ ' + tx + ' × 100 = ' + fmt(100 * gone / tx, 1) + '%. Missing sound = ' + gone + ' × 7.5 = ' + fmt(gone * 7.5, 1) + ' ms.';
+  }
+  $('ls-p').oninput = function () { burst(false); };
+  $('ls-go').onclick = function () { burst(true); };
+  $('ls-reset').onclick = function () { tx = rx = prev = 0; burst(false); };
+  burst(false);
+
+  // ---- toy checksum ----
+  var sent = [18, 52, 107, 201, 96, 49], got = sent.slice();
+  function last2(a) { var t = a.reduce(function (s, v) { return s + v; }, 0); return { sum: t, chk: ('0' + t % 100).slice(-2) }; }
+  function check() {
+    var s = last2(sent), r = last2(got), ok = s.chk === r.chk, same = sent.join() === got.join();
+    $('ck-s').innerHTML = sent.map(function (v) { return '<span class="ck-n">' + v + '</span>'; }).join(' ');
+    $('ck-sc').textContent = s.chk; $('ck-rc').textContent = s.chk;
+    var box = $('ck-r'); box.innerHTML = '';
+    got.forEach(function (v, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+      b.setAttribute('aria-label', 'Number ' + (i + 1) + ' arrived as ' + v + '. Click to flip a bit.');
+      if (v !== sent[i]) b.className = 'ck-bad';
+      b.onclick = function () { got[i] = got[i] ^ (1 << Math.floor(Math.random() * 8)); check(); var nb = $('ck-r').children[i]; if (nb) nb.focus(); };
+      box.appendChild(b); box.appendChild(document.createTextNode(' '));
+    });
+    $('ck-o1').textContent = 'A adds: ' + sent.join(' + ') + ' = ' + s.sum + '. Last two digits: ' + s.chk + '. That check number travels with the packet.';
+    $('ck-o2').textContent = 'B adds what arrived: ' + got.join(' + ') + ' = ' + r.sum + '. Last two digits: ' + r.chk + '. ' +
+      (ok ? (same ? 'It matches ' + s.chk + '. Keep the packet.' : 'It matches ' + s.chk + ', so B keeps the packet, even though it is damaged! The toy checksum was fooled.')
+          : 'Expected ' + s.chk + '. Mismatch: throw the packet away.');
+    $('ck-o2').style.color = ok && same ? '' : '#bb4c13';
+  }
+  $('ck-sneak').onclick = function () { got = sent.slice(); got[0] += 10; got[1] -= 10; check(); };
+  $('ck-fix').onclick = function () { got = sent.slice(); check(); };
+  $('ck-new').onclick = function () { sent = sent.map(function () { return 10 + Math.floor(Math.random() * 236); }); got = sent.slice(); check(); };
+  check();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The loop: batteries, wires and switches • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+@keyframes looprun{to{stroke-dashoffset:-38}}
+.loop-flow{animation:looprun .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.loop-flow{animation:none}}
+</style>
+</head>
+<body data-lesson="e2">
+<main>
+<h1>The loop: batteries, wires and switches</h1>
+
+<p class="hook">A battery has two ends. Hold a flashlight bulb against just one end and nothing happens, even with a brand new battery. Why does electricity always need two connections?</p>
+
+<div class="goals"><ul>
+<li>explain why charge only flows around a complete loop</li>
+<li>describe a battery as a pump that pushes charge, not a tank that holds it</li>
+<li>name the four parts of a simple circuit</li>
+<li>predict whether a circuit will work by looking for gaps</li>
+<li>tell conventional current from electron flow</li>
+</ul></div>
+
+<h2>1 · Charge needs a round trip</h2>
+<p>Think about the chain on a bicycle. When you push the pedals, the chain moves, and the back wheel turns. The chain is a loop. Every link that leaves the pedals comes back to them. Now imagine the chain snaps. You can pedal as hard as you like and nothing reaches the wheel. A chain with a gap is useless everywhere, not just at the gap.</p>
+<p>Electricity works the same way. In <a href="e01-charge.html">lesson 1</a> you saw that a metal wire is full of free electrons. To make them do something useful, you must push them along the wire. But they need somewhere to go, and other electrons must move in behind them. The only way to keep that going is a loop.</p>
+<p>A complete loop that charge can travel around is called a <b>circuit</b>. The word comes from the same root as “circle”.</p>
+<p>Why can’t you push electrons down a wire to a dead end? Remember the rule: like charges repel. As soon as a few extra electrons crowd into the dead end, they push back on the ones behind them, and everything stops. It happens in far less than a blink.</p>
+
+<div class="q">
+<p>Quick check. A wire runs from one end of a battery to a bulb. No other wire is connected. What happens?</p>
+<ul class="choices">
+<li data-say="Charge has a way to the bulb but no way back, so it cannot keep moving.">The bulb lights, but dimly</li>
+<li data-ok>Nothing. There is no loop</li>
+<li data-say="The battery only loses energy when charge flows, and here it cannot.">The battery quickly goes flat</li>
+</ul>
+<p class="why">One wire is a dead end. Charge can only keep moving if there is a complete loop from the battery, through the bulb and back to the battery.</p>
+</div>
+
+<h2>2 · The battery is a pump</h2>
+<p>What pushes the chain? Your legs. What pushes the charge? A <b>battery</b>.</p>
+<p>A battery has two metal ends called <b>terminals</b>. One is marked + (the positive terminal) and one is marked − (the negative terminal). Inside the battery are chemicals. When they react, they push electrons toward the negative terminal and away from the positive terminal. The battery turns <b>chemical energy</b> into the energy of moving charge.</p>
+<p>Many people picture a battery as a tank full of electricity that slowly empties. That picture is wrong, and it will confuse you later. Here is a better one:</p>
+<ul>
+<li>A battery is a <b>pump</b>. It does not make electrons. The wires and parts are already full of them.</li>
+<li>The pump pushes charge out of one terminal, around the loop and back in at the other terminal.</li>
+<li>For every electron that leaves the battery, one comes back. The battery never runs out of electrons.</li>
+<li>What runs out is the chemicals. When they are used up, the pump stops pushing. We say the battery is flat.</li>
+</ul>
+<p>The power bank that will run your walkie-talkie is a battery too. It just has a rechargeable battery and some electronics sealed in a case.</p>
+
+<h3>The four parts of a simple circuit</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Job</th><th>On a bicycle</th></tr>
+<tr><td><b>Source</b> (a battery)</td><td>Pushes the charge around</td><td>Your legs on the pedals</td></tr>
+<tr><td><b>Path</b> (wires)</td><td>Guides the charge around the loop</td><td>The chain</td></tr>
+<tr><td><b>Load</b> (a bulb, a speaker, a chip)</td><td>Takes energy from the moving charge and does something with it</td><td>The back wheel</td></tr>
+<tr><td><b>Control</b> (a switch)</td><td>Opens or closes the loop</td><td>No good match. See the note below.</td></tr>
+</table></div>
+<p>The <b>load</b> is the reason the circuit exists. In a flashlight the load is the bulb. It turns the energy into light.</p>
+<p>Where the bicycle picture breaks down: a bicycle chain has no switch, and a real chain has to move a long way to turn the wheel. In a wire, the charge barely has to move before the load feels it. You will find out how fast charge really travels in <a href="e04-current.html">lesson 4</a>.</p>
+
+<h2>3 · Build the loop</h2>
+<p>Here are a battery, a switch and a bulb with no wires. Add wires and work the switch until the bulb lights. Then take one thing away at a time and see what happens.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · build the loop</small>
+<svg viewBox="0 0 560 252" width="560" role="img" aria-label="A battery, a switch and a bulb. Three wires, A, B and C, can be added to join them into a loop">
+<g fill="none" stroke="#9caeb7" stroke-width="3" stroke-dasharray="6 8"><path d="M85 119V56H237"/><path d="M310 56H475V104"/><path d="M475 156V202H85V143"/></g>
+<g stroke="#193649" fill="none" stroke-width="5">
+<path d="M55 119H115M70 143H100"/>
+<path id="loop-wa" d="M85 119V56H237"/><path id="loop-wb" d="M310 56H475V104"/><path id="loop-wc" d="M475 156V202H85V143"/>
+<path id="loop-lever" d="M237 56L303 22"/><circle cx="237" cy="56" r="5" fill="#fff"/><circle cx="310" cy="56" r="5" fill="#fff"/>
+</g>
+<g id="loop-rays" stroke="#df8537" stroke-width="4" stroke-linecap="round"><path d="M513 130H530M507 103L520 92M507 157L520 168M437 130H420M443 103L430 92M443 157L430 168"/></g>
+<circle id="loop-bulb" cx="475" cy="130" r="26" fill="#fff" stroke="#193649" stroke-width="5"/>
+<path d="M462 143L470 120L480 140L488 117" fill="none" stroke="#193649" stroke-width="3"/>
+<path id="loop-flow" class="loop-flow" stroke="#00a27e" stroke-dasharray="2 17" stroke-width="7" stroke-linecap="round" fill="none" d="M85 119V56H475V104M475 156V202H85V143"/>
+<g font-size="19" fill="#173a43"><text x="125" y="120">+</text><text x="125" y="149">−</text><text x="24" y="233">Battery</text><text x="246" y="89">Switch</text><text x="388" y="136">Bulb</text></g>
+<g font-size="19" font-weight="bold" fill="#00564d"><text x="150" y="46">A</text><text x="390" y="46">B</text><text x="275" y="192">C</text></g>
+</svg>
+<button type="button" id="loop-ba" aria-pressed="false">Add wire A</button>
+<button type="button" id="loop-bb" aria-pressed="false">Add wire B</button>
+<button type="button" id="loop-bc" aria-pressed="false">Add wire C</button>
+<button type="button" id="loop-bs" aria-pressed="false">Close switch</button>
+<p id="loop-say" class="readout" aria-live="polite"></p>
+<p><small>Dashed grey lines show where wires are missing. The moving green dots show charge flowing. Their speed is exaggerated.</small></p>
+</section>
+
+<p>Try to answer these by experimenting:</p>
+<ul>
+<li>Can you light the bulb with only two of the three wires?</li>
+<li>Does it matter <em>which</em> wire you remove?</li>
+<li>When the bulb goes out, does the charge stop only near the gap, or everywhere?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>The bulb needs all three wires and a closed switch. Remove any one wire and it goes dark, no matter which one. And when the loop is broken, the flow stops everywhere at once, just like the snapped bicycle chain. Wire C, the wire <em>back</em> to the battery, matters exactly as much as the wires going out.</p></details>
+
+<h2>4 · Open and closed</h2>
+<p>Engineers have names for the two states of a loop:</p>
+<ul>
+<li>A <b>closed circuit</b> is a complete loop with no gaps. Charge flows.</li>
+<li>An <b>open circuit</b> has a gap somewhere. Nothing flows.</li>
+</ul>
+<p>Careful: this is the opposite of a door or a tap. A closed door stops you. A <em>closed</em> circuit lets charge flow. Think of a drawbridge instead. When the bridge is closed, cars can cross.</p>
+<p>A <b>switch</b> is simply a gap that you can close on purpose. Inside it are two pieces of metal. Press or flip the switch and the metal pieces touch, closing the loop. Let go and they spring apart. The gap is filled with air, and air is an insulator.</p>
+<p>A gap does not have to be a switch. A loose wire, a wire in the wrong hole, or a broken wire makes an open circuit too. Most “my project does not work” problems are an open circuit somewhere. Learning to hunt for the gap is a real engineering skill, so practice it now.</p>
+
+<section class="lab"><small class="tag">Game · will it light?</small>
+<svg viewBox="0 0 560 252" width="560" role="img" aria-label="A circuit that may or may not be a complete loop">
+<g id="brk-g"></g>
+</svg>
+<p style="text-align:center"><button type="button" id="brk-yes">The bulb lights</button> <button type="button" id="brk-no">The bulb stays dark</button> <button type="button" id="brk-next" class="ghost" hidden>Next circuit</button></p>
+<p id="brk-say" class="readout" aria-live="polite"></p>
+<p id="brk-score"></p>
+<button type="button" id="brk-again" class="ghost">Shuffle and start again</button>
+</section>
+
+<div class="warn"><p>Every loop needs a load. Never connect the + and − of a battery or power bank to each other with just a wire. With nothing in the loop to take the energy, the wire and the battery heat up fast and can burn you. You will see exactly why in <a href="e05-ohms-law.html">lesson 5</a>.</p></div>
+
+<h2>5 · Which way does it flow?</h2>
+<p>Around the year 1750, long before anyone knew about electrons, Benjamin Franklin had to guess which way electricity moved. He guessed that it flows out of the positive terminal, around the loop, and into the negative terminal. Everyone drew their diagrams that way.</p>
+<p>About 150 years later, scientists discovered the electron and found that in wires the moving charges are negative. Electrons are pushed away from the − terminal and pulled toward the + terminal. They actually go around the loop the other way.</p>
+<p>By then the old direction was in every book. So today there are two names:</p>
+<ul>
+<li><b>Conventional current</b> goes from + around the loop to −. This is the direction drawn on every diagram, and the one we use in this course.</li>
+<li><b>Electron flow</b> goes from − around the loop to +. This is what the electrons in the wire really do.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 560 262" width="560" role="img" aria-label="A battery and bulb loop. Orange arrows on the outside show conventional current from plus to minus. Green arrows on the inside show electrons moving from minus to plus">
+<defs>
+<marker id="loop-ho" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#bb4c13"/></marker>
+<marker id="loop-hg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00796b"/></marker>
+</defs>
+<g stroke="#193649" fill="none" stroke-width="5"><path d="M85 119V56H475V104M475 156V202H85V143M55 119H115M70 143H100"/><circle cx="475" cy="130" r="26" fill="#ffc36a"/></g>
+<path d="M462 143L470 120L480 140L488 117" fill="none" stroke="#193649" stroke-width="3"/>
+<g stroke="#bb4c13" stroke-width="5" fill="none"><path d="M180 36H330" marker-end="url(#loop-ho)"/><path d="M380 226H230" marker-end="url(#loop-ho)"/></g>
+<g stroke="#00796b" stroke-width="5" fill="none"><path d="M330 80H180" marker-end="url(#loop-hg)"/><path d="M230 180H380" marker-end="url(#loop-hg)"/></g>
+<g font-size="19" fill="#173a43"><text x="125" y="120">+</text><text x="125" y="149">−</text><text x="385" y="136">Bulb</text></g>
+<g font-size="17" font-weight="bold"><text x="255" y="17" text-anchor="middle" fill="#bb4c13">conventional current</text><text x="255" y="105" text-anchor="middle" fill="#00564d">electron flow</text><text x="305" y="252" text-anchor="middle" fill="#bb4c13">conventional current</text><text x="305" y="166" text-anchor="middle" fill="#00564d">electron flow</text></g>
+</svg>
+<figcaption>Two ways to describe the same loop. Orange: conventional current, from + to −. Green: electron flow, from − to +.</figcaption>
+</figure>
+
+<p>Does it matter that the arrows are “backwards”? Almost never. Negative charges moving left have the same effect as positive charges moving right. The bulb lights either way, and every calculation gives the same answer. Just pick one direction and stick to it. Engineers pick conventional current, so when this course says “current flows from + to −”, that is what it means.</p>
+
+<div class="q">
+<p>Quick check. In a wire connected to a battery, which way do the electrons really move?</p>
+<ul class="choices">
+<li data-say="That is the direction of conventional current. Electrons are negative, so they are repelled by the − terminal.">From the + terminal around to the − terminal</li>
+<li data-ok>From the − terminal around to the + terminal</li>
+<li data-say="The battery pushes them steadily one way around the loop.">Back and forth without going anywhere</li>
+</ul>
+<p class="why">Electrons are negative. The − terminal repels them and the + terminal attracts them, so they travel from − to +. Conventional current is drawn the other way.</p>
+</div>
+
+<div class="try">
+<p>Ask an adult for a flashlight that takes ordinary batteries and unscrews easily.</p>
+<ol>
+<li>Switch it on and off a few times. Listen and feel for the switch.</li>
+<li>Unscrew it and take the batteries out. Look, but do not pull on any metal parts.</li>
+<li>Find the source, the path, the load and the control. The path is often a metal strip or the metal case itself, not a wire.</li>
+<li>Find the spring. What is it made of? Why must it be a conductor?</li>
+</ol>
+</div>
+
+<div class="relay">
+<p>Each handset is a set of loops, and every one of them obeys the rule from this lesson.</p>
+<ul>
+<li><b>The power loop.</b> Charge leaves the power bank’s + side, travels along one wire inside the USB cable to the ESP32 board, passes through the chips, and returns to the power bank along a second wire in the same cable. One cable, two wires, one loop.</li>
+<li><b>The way back has a name.</b> On your boards, the return path is labeled <b>GND</b>, short for “ground”. The microphone has a GND pin. The amplifier has a GND pin. Each must be wired to a GND pin on the ESP32. Forget one GND wire and that part has no way back, so it will not work.</li>
+<li><b>The talk button is a switch.</b> Pressing it closes a small loop between a pin on the ESP32 and GND. The chip notices the loop is closed and starts sending your voice.</li>
+<li><b>No loop between the two handsets.</b> No wire joins radio A to radio B, so no charge travels between them. Each handset has its own complete circuits. The message crosses the gap as a radio wave, which you will meet in <a href="r01-invisible-waves.html">Unit 5</a>.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Circuit</dt><dd>A complete loop that charge can travel around.</dd>
+<dt>Battery</dt><dd>A source that uses chemical energy to push charge around a circuit.</dd>
+<dt>Terminal</dt><dd>One of the two metal connection points on a battery, marked + and −.</dd>
+<dt>Chemical energy</dt><dd>Energy stored in chemicals, released when they react.</dd>
+<dt>Load</dt><dd>The part of a circuit that takes energy from the moving charge and uses it, such as a bulb or speaker.</dd>
+<dt>Switch</dt><dd>A part that opens or closes a gap in a circuit.</dd>
+<dt>Closed circuit</dt><dd>A loop with no gaps. Charge flows.</dd>
+<dt>Open circuit</dt><dd>A loop with a gap. Nothing flows.</dd>
+<dt>Conventional current</dt><dd>The direction we draw current: from + around the loop to −.</dd>
+<dt>Electron flow</dt><dd>The direction electrons really move in a wire: from − around the loop to +.</dd>
+<dt>GND (ground)</dt><dd>The label for the return path on a circuit board. More in lesson 9.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>For each question, picture the loop. Trace it with your finger if it helps. If you get stuck on a typed answer, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>A switch in a flashlight circuit is open. What does that mean? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Careful: for circuits, open means there is a gap.">The loop is complete and charge flows</li>
+<li data-ok>There is a gap in the loop and no charge flows</li>
+<li data-say="The battery is not affected. It is just not able to push charge around.">The battery is flat</li>
+</ul>
+<p class="why">Open circuit means a gap. Closed circuit means complete. It is the opposite of a door.</p>
+</div>
+
+<div class="q" data-text="load|the load|a load">
+<p>In a doorbell circuit, the bell takes energy from the moving charge and turns it into sound. Which of the four circuit parts is the bell: source, path, load or control? <span class="level">warm-up</span></p>
+<p class="hint">Which part is the reason the circuit exists?</p>
+<p class="why">The bell is the load. The battery is the source, the wires are the path and the push button is the control.</p>
+</div>
+
+<div class="q">
+<p>Which direction is conventional current? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Out of the + terminal, around the loop, into the − terminal</li>
+<li data-say="That is electron flow, the direction the electrons really move.">Out of the − terminal, around the loop, into the + terminal</li>
+<li data-say="Current in a loop goes one way around, through both terminals.">Out of both terminals toward the load</li>
+</ul>
+<p class="why">Conventional current is drawn from + to −. Electron flow is the other way.</p>
+</div>
+
+<div class="q" data-answer="3">
+<p>You have a battery, a switch and a bulb, all separate. What is the smallest number of wires you need to join them into one working loop?</p>
+<p class="hint">Count the gaps between the parts as you go around the circle. Remember the trip back.</p>
+<p class="why">3 wires: battery to switch, switch to bulb, and bulb back to battery. Three parts in a circle have three gaps between them.</p>
+</div>
+
+<div class="q">
+<p>A flashlight battery goes flat. What has run out?</p>
+<ul class="choices">
+<li data-say="For every electron that leaves a battery, one comes back. It never runs out of electrons.">The electrons</li>
+<li data-ok>The chemicals that give the push</li>
+<li data-say="The wire is still a perfectly good path.">The path</li>
+</ul>
+<p class="why">A battery is a pump. When its chemicals are used up, it can no longer push. The wires and battery still contain just as many electrons as before.</p>
+</div>
+
+<div class="q">
+<p>Three bulbs are wired in one single loop with a battery, one after another. The thin wire inside the middle bulb breaks. What happens?</p>
+<ul class="choices">
+<li data-say="A break anywhere in a single loop stops the flow everywhere in it.">Only the middle bulb goes dark</li>
+<li data-say="Position in the loop does not matter. A gap stops the flow everywhere.">The middle bulb and the one after it go dark</li>
+<li data-ok>All three bulbs go dark</li>
+</ul>
+<p class="why">There is only one loop, and it now has a gap. Like the snapped bicycle chain, the flow stops everywhere at once.</p>
+</div>
+
+<div class="q">
+<p>A gap in a circuit is bridged with a dry wooden toothpick. Will charge flow?</p>
+<ul class="choices">
+<li data-say="Think back to lesson 1. Is dry wood a conductor or an insulator?">Yes, anything that fills the gap will do</li>
+<li data-ok>No, wood is an insulator</li>
+</ul>
+<p class="why">The path must be a conductor all the way around. Dry wood is an insulator, so the circuit is still open.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Sam wires the amplifier’s power pin to 5 V on the ESP32 board but decides the GND wire is not needed, “because the power already gets there”. What will happen?</p>
+<ul class="choices">
+<li data-say="With no return path there is no loop, so no charge flows at all.">The amplifier works, but quietly</li>
+<li data-ok>The amplifier does not work, because the charge has no way back</li>
+<li data-say="No charge flows, so nothing is damaged. It simply does not work.">The amplifier burns out</li>
+</ul>
+<p class="why">One wire is a dead end. The GND wire completes the loop back to the power bank. Without it the amplifier’s circuit is open.</p>
+</div>
+
+<div class="q" data-answer="1">
+<p>A lamp has two switches in the same single loop, one after the other. Each switch can be open or closed, so there are 4 possible combinations. In how many of the 4 does the lamp light? <span class="level stretch">stretch</span></p>
+<p class="hint">List them: open-open, open-closed, closed-open, closed-closed. Check each for a gap.</p>
+<p class="why">Only 1: both closed. In the other three combinations at least one switch leaves a gap in the loop.</p>
+</div>
+
+<div class="q">
+<p>Your two walkie-talkies have no wire between them. Does that break the rule that charge needs a complete loop? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Air is an insulator. No charge travels from one handset to the other.">Yes, so the charge must jump through the air</li>
+<li data-ok>No. Each handset has its own complete loops, and the message travels as a radio wave, not as moving charge</li>
+<li data-say="Nothing in this course gets around the loop rule. Look for another answer.">Yes, radios are an exception to the rule</li>
+</ul>
+<p class="why">Charge flows only inside each handset, around loops powered by that handset’s own power bank. What crosses the room is a radio wave.</p>
+</div>
+
+<div class="q">
+<p>You hold the talk button down. In circuit words, what have you done? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-ok>Closed a circuit between an ESP32 pin and GND</li>
+<li data-say="Pressing brings the metal pieces together. That closes the gap.">Opened a circuit between an ESP32 pin and GND</li>
+<li data-say="A button has no chemicals and gives no push. It is a control, not a source.">Added a second source to the circuit</li>
+</ul>
+<p class="why">A push button is a switch. Pressing it makes the two metal contacts touch, which closes the loop. The ESP32 detects that and switches to talking.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Draw the loop.</b> Draw a flashlight circuit as a loop: one battery, one switch, one bulb and the wires. Label the source, path, load and control. Mark the + and − terminals. Add arrows in one color for conventional current and in another color for electron flow.</li>
+<li><b>Flashlight detective.</b> Do the flashlight activity from this lesson. Sketch what you see inside and trace the whole path with a colored pencil, from one end of the batteries, through the bulb and back to the other end. Where exactly is the gap when the flashlight is off?</li>
+<li><b>Switch hunt.</b> Find ten switches at home (light switches, buttons on a remote, a doorbell, a keyboard key). For each, write what the load is. Then answer: which of them stay closed after you let go, and which spring back open?</li>
+<li><b>Coin train.</b> Line up ten coins in a row, touching. Push the first coin a little. Watch the last coin. Write two sentences: how far did each coin move, and how soon did the last coin move after you pushed the first? Then write how this is like electrons in a wire.</li>
+<li><b>Explain it.</b> Tell a family member why a battery is more like a pump than a tank. Write down the best question they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good drawing is a closed loop with the battery, switch and bulb on it. Conventional current arrows leave the + terminal and go around to −. Electron flow arrows go the opposite way around.</p>
+<p><b>2.</b> The path usually runs from the + end of the batteries to the tip of the bulb, through the bulb to its metal side, then through a metal strip or the case, through the switch, to the spring, and into the − end of the batteries. The gap is inside the switch, where two metal pieces are held apart.</p>
+<p><b>3.</b> Light switches stay closed. Remote buttons, doorbells and keyboard keys spring back open. Your talk button is the spring-back kind: it is closed only while you hold it.</p>
+<p><b>4.</b> Each coin moves only a tiny distance, but the last coin moves almost at the same moment as the first. A wire is already full of electrons in the same way. Push some in at one end and others move at the far end right away, even though no single electron has gone far.</p>
+<p><b>5.</b> A good explanation: the battery does not hold a supply of electrons that gets used up. It pushes the electrons that are already in the wires around the loop, and they come back to it. It stops when its chemicals run out.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Charge only flows around a complete loop, called a <b>circuit</b>. There must always be a way back.</li>
+<li>A battery is a <b>pump</b>. It pushes charge around. It does not create it or use it up.</li>
+<li>A simple circuit has a source, a path, a load and a control.</li>
+<li><b>Closed</b> circuit: complete, charge flows. <b>Open</b> circuit: a gap, nothing flows anywhere.</li>
+<li>Conventional current is drawn from + to −. Electrons really go from − to +.</li>
+<li>On your radio, the way back is called <b>GND</b>, and every part needs it.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---- build the loop ----
+  var on = { a: false, b: false, c: false, s: false };
+  function drawLoop() {
+    var lit = on.a && on.b && on.c && on.s;
+    $('loop-wa').style.display = on.a ? '' : 'none';
+    $('loop-wb').style.display = on.b ? '' : 'none';
+    $('loop-wc').style.display = on.c ? '' : 'none';
+    $('loop-lever').setAttribute('d', on.s ? 'M237 56H310' : 'M237 56L303 22');
+    $('loop-flow').style.display = lit ? '' : 'none';
+    $('loop-rays').style.display = lit ? '' : 'none';
+    $('loop-bulb').setAttribute('fill', lit ? '#ffc36a' : '#fff');
+    ['a', 'b', 'c'].forEach(function (k) {
+      var b = $('loop-b' + k);
+      b.textContent = (on[k] ? 'Remove wire ' : 'Add wire ') + k.toUpperCase();
+      b.setAttribute('aria-pressed', on[k]);
+    });
+    $('loop-bs').textContent = on.s ? 'Open switch' : 'Close switch';
+    $('loop-bs').setAttribute('aria-pressed', on.s);
+    var gaps = [];
+    if (!on.a) gaps.push('wire A is missing (battery + to switch)');
+    if (!on.s) gaps.push('the switch is open');
+    if (!on.b) gaps.push('wire B is missing (switch to bulb)');
+    if (!on.c) gaps.push('wire C is missing (bulb back to battery −)');
+    $('loop-say').textContent = lit
+      ? 'The loop is complete. Charge flows all the way around and the bulb lights.'
+      : 'No flow anywhere. ' + (gaps.length === 1 ? 'One gap: ' : gaps.length + ' gaps: ') + gaps.join('; ') + '.';
+  }
+  ['a', 'b', 'c', 's'].forEach(function (k) {
+    $('loop-b' + k).onclick = function () { on[k] = !on[k]; drawLoop(); };
+  });
+  drawLoop();
+
+  // ---- will it light? ----
+  var TOP = 'M85 119V56H237', RIGHT = 'M310 56H475V104', BOTTOM = 'M475 156V202H85V143';
+  var CLOSED = 'M237 56H310', OPEN = 'M237 56L303 22';
+  function label(x, y, t) { return '<text x="' + x + '" y="' + y + '" font-size="17" fill="#173a43" text-anchor="middle">' + t + '</text>'; }
+  var ROUNDS = [
+    { wires: [TOP, RIGHT, BOTTOM], lever: CLOSED, lit: true,
+      say: 'It lights. Follow the wire from + all the way around to −. There is no gap.' },
+    { wires: [TOP, RIGHT, BOTTOM], lever: OPEN, lit: false,
+      say: 'It stays dark. The switch is open, so there is a gap at the top of the loop.' },
+    { wires: [TOP, RIGHT, 'M475 156V202H315', 'M245 202H85V143'], lever: CLOSED, lit: false,
+      say: 'It stays dark. Look at the bottom wire. It is broken, and one gap is enough to stop everything.' },
+    { wires: [TOP, RIGHT, 'M475 156V202H315', 'M245 202H85V143'], lever: CLOSED, lit: false,
+      extra: '<rect x="236" y="191" width="88" height="22" rx="4" fill="#df8537" stroke="#193649" stroke-width="3"/>' + label(280, 238, 'plastic ruler'),
+      say: 'It stays dark. The gap is filled, but with plastic. Plastic is an insulator, so the circuit is still open.' },
+    { wires: [TOP, RIGHT, 'M475 156V202H315', 'M245 202H85V143'], lever: CLOSED, lit: true,
+      extra: '<rect x="236" y="194" width="88" height="16" rx="8" fill="#cfd8dc" stroke="#193649" stroke-width="3"/>' + label(280, 238, 'steel paper clip'),
+      say: 'It lights. Steel is a conductor, so the paper clip completes the loop.' },
+    { wires: [TOP, RIGHT, 'M475 156V202H22V119H55'], lever: CLOSED, lit: false,
+      say: 'It stays dark. Both wires go to the + terminal. Nothing is connected to −, so there is no loop through the battery.' },
+    { wires: [TOP, 'M310 56H405', 'M475 104V56H445', BOTTOM], lever: CLOSED, lit: false,
+      say: 'It stays dark. The top wire stops just short of the bulb. A loose wire is one of the most common faults in real projects.' },
+    { wires: [TOP, RIGHT, 'M475 156V228H330V176H210V228H85V143'], lever: CLOSED, lit: true,
+      say: 'It lights. The wire takes a longer, bendy route, but it is still a complete loop. The shape of the path does not matter.' }
+  ];
+  var order, pos, right, waiting;
+  function drawRound(r, showLit) {
+    var h = '<g stroke="#193649" fill="none" stroke-width="5"><path d="M55 119H115M70 143H100"/>';
+    r.wires.forEach(function (d) { h += '<path d="' + d + '"/>'; });
+    h += '<path d="' + r.lever + '"/><circle cx="237" cy="56" r="5" fill="#fff"/><circle cx="310" cy="56" r="5" fill="#fff"/></g>';
+    if (showLit) h += '<path stroke="#df8537" stroke-width="4" stroke-linecap="round" d="M513 130H530M507 103L520 92M507 157L520 168M437 130H420M443 103L430 92M443 157L430 168"/>';
+    h += '<circle cx="475" cy="130" r="26" fill="' + (showLit ? '#ffc36a' : '#fff') + '" stroke="#193649" stroke-width="5"/>';
+    h += '<path d="M462 143L470 120L480 140L488 117" fill="none" stroke="#193649" stroke-width="3"/>';
+    h += '<g font-size="19" fill="#173a43"><text x="125" y="120">+</text><text x="125" y="149">−</text><text x="246" y="89">Switch</text><text x="388" y="136">Bulb</text></g>';
+    h += (r.extra || '');
+    $('brk-g').innerHTML = h;
+  }
+  function score() { $('brk-score').textContent = 'Circuit ' + Math.min(pos + 1, order.length) + ' of ' + order.length + ' · Score: ' + right; }
+  function showRound() {
+    waiting = false;
+    $('brk-next').hidden = true;
+    if (pos >= order.length) {
+      $('brk-yes').disabled = $('brk-no').disabled = true;
+      $('brk-say').textContent = 'Finished. You got ' + right + ' of ' + order.length + ' right.' +
+        (right === order.length ? ' You are a loop detective.' : ' Shuffle and try for a full score.');
+      return;
+    }
+    $('brk-yes').disabled = $('brk-no').disabled = false;
+    $('brk-say').textContent = 'Trace the loop from + to −. Is there a gap?';
+    drawRound(order[pos], false);
+    score();
+  }
+  function guess(lit) {
+    if (waiting || pos >= order.length) return;
+    var r = order[pos], ok = r.lit === lit;
+    if (ok) right++;
+    drawRound(r, r.lit);
+    $('brk-say').textContent = (ok ? 'Correct. ' : 'Not this time. ') + r.say;
+    pos++; waiting = true;
+    $('brk-yes').disabled = $('brk-no').disabled = true;
+    $('brk-next').hidden = false;
+    $('brk-next').textContent = pos >= order.length ? 'See my score' : 'Next circuit';
+    $('brk-score').textContent = 'Circuit ' + pos + ' of ' + order.length + ' · Score: ' + right;
+    $('brk-next').focus();
+  }
+  function start() {
+    order = ROUNDS.slice();
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    pos = 0; right = 0;
+    showRound();
+  }
+  $('brk-yes').onclick = function () { guess(true); };
+  $('brk-no').onclick = function () { guess(false); };
+  $('brk-next').onclick = showRound;
+  $('brk-again').onclick = start;
+  start();
+})();
+</script>
+</body>
+</html>

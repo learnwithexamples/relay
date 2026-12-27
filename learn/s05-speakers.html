@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speakers: electricity into sound • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s5">
+<main>
+<h1>Speakers: electricity into sound</h1>
+
+<p class="hook">A speaker is a paper cone, a coil of wire and a magnet. It has no vocal cords and no lungs. Yet it can copy your friend’s voice, a violin or a thunderstorm. How does a coil of wire talk?</p>
+
+<div class="goals"><ul>
+<li>name the main parts of a speaker and say what each one does</li>
+<li>explain how a current that keeps changing direction pushes and pulls the cone</li>
+<li>work out speaker power with <b>P = V² ÷ R</b></li>
+<li>explain what “4 Ω, 3 W” printed on your speaker means</li>
+<li>explain why a box helps a speaker, and why a microphone near a speaker can howl</li>
+</ul></div>
+
+<h2>1 · A microphone run backwards</h2>
+<p>In <a href="s04-microphones.html">the last lesson</a> a microphone turned moving air into electricity. A <b>speaker</b> (short for loudspeaker) does the reverse. It is a transducer from electricity to sound. It needs to grab the air and shove it back and forth, in exactly the pattern of the voice.</p>
+<p>A speaker has four main parts.</p>
+<ul>
+<li>The <b>cone</b> is a light, stiff funnel of paper or plastic. It is the speaker’s diaphragm. Its job is to push a lot of air.</li>
+<li>The <b>voice coil</b> is a coil of very thin wire glued to the narrow end of the cone. The two speaker wires are the two ends of this coil.</li>
+<li>The <b>magnet</b> is a strong permanent magnet, shaped so that the coil sits in a narrow slot where the magnetic field is strong.</li>
+<li>The <b>surround</b> is a flexible ring that joins the wide edge of the cone to the metal frame. It lets the cone slide in and out but pulls it back to the middle, like a spring.</li>
+</ul>
+<p>In <a href="p02-electromagnets.html">the magnets lesson</a> you learned two things. A coil with current in it becomes an electromagnet. And a coil carrying current next to a magnet feels a <b>force</b>, a push. Reverse the current and the push reverses too. That one idea drives every speaker.</p>
+
+<h2>2 · Current in, movement out</h2>
+<p>Try it. Slide the current one way, then the other. Then press the button to make the current swap direction by itself.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · inside a speaker</small>
+<svg viewBox="0 0 640 352" width="640" role="img" aria-label="Cross-section of a speaker seen from the side. A coil sits in the slot of a magnet and is glued to a cone. Current in the coil pushes the cone out or pulls it in, which moves layers of air on the right.">
+<g fill="#9caeb7"><rect x="60" y="95" width="20" height="150"/><rect x="80" y="155" width="120" height="30"/><rect x="150" y="95" width="22" height="48"/><rect x="150" y="197" width="22" height="48"/></g>
+<g fill="#bb4c13"><rect x="80" y="95" width="70" height="38"/><rect x="80" y="207" width="70" height="38"/></g>
+<path d="M172 95L350 30M172 245L350 310" stroke="#9caeb7" stroke-width="5" stroke-linecap="round"/>
+<path id="spk-sur" d="" fill="none" stroke="#00796b" stroke-width="5" stroke-linecap="round"/>
+<g id="spk-move">
+<path d="M150 149H235M150 191H235" stroke="#193649" stroke-width="2"/>
+<path d="M152 149H202M152 191H202" stroke="#df8537" stroke-width="8" stroke-dasharray="4 3"/>
+<path d="M235 149Q264 170 235 191" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<path d="M235 149L335 48M235 191L335 292" stroke="#193649" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path id="spk-force" d="" fill="none" stroke="#00a27e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="spk-air" stroke="#9caeb7" stroke-width="4" stroke-linecap="round"></g>
+<g font-size="16" fill="#173a43">
+<text x="115" y="120" text-anchor="middle" fill="#fff">Magnet</text><text x="115" y="232" text-anchor="middle" fill="#fff">Magnet</text>
+<text x="500" y="40" text-anchor="middle">Layers of air in front</text>
+<rect x="30" y="325" width="22" height="12" fill="#df8537"/><text x="58" y="337">Voice coil</text>
+<rect x="165" y="325" width="22" height="12" fill="#193649"/><text x="193" y="337">Cone</text>
+<rect x="260" y="325" width="22" height="12" fill="#00796b"/><text x="288" y="337">Surround</text>
+<rect x="390" y="325" width="22" height="12" fill="#9caeb7"/><text x="418" y="337">Iron, frame and air</text>
+</g>
+</svg>
+<label>Current in the coil <input id="spk-i" type="range" min="-1" max="1" step="0.05" value="0"> <output id="spk-io"></output></label>
+<br><button type="button" id="spk-ac">Start alternating current</button>
+<label>Pitch <input id="spk-f" type="range" min="150" max="1000" step="50" value="250"> <output id="spk-fo"></output></label>
+<label>Biggest current <input id="spk-a" type="range" min="0.1" max="1" step="0.05" value="0.6"> <output id="spk-ao"></output></label>
+<br><button type="button" id="spk-tone" class="ghost">Hear this tone</button>
+<p id="spk-say" class="readout"></p>
+<p><small>The cone’s movement is exaggerated, and the alternating current is shown about 250 times slower than real life so your eyes can follow it. “Hear this tone” plays a quiet tone of the chosen pitch through your own device’s speaker. Which way the cone moves for a + current depends on which way round the two wires are connected.</small></p>
+</section>
+
+<p>Notice three things.</p>
+<ul>
+<li><b>No current, no force.</b> The surround holds the cone in the middle.</li>
+<li><b>Current one way pushes the cone out.</b> It squeezes the air in front: a compression. <b>Current the other way pulls the cone in.</b> The air in front is stretched: a rarefaction.</li>
+<li><b>More current, more force</b>, so the cone moves further.</li>
+</ul>
+
+<div class="q">
+<p>Quick check. A current of +0.5 A pushes the cone out. What does −0.5 A do?</p>
+<ul class="choices">
+<li data-say="Reversing the current reverses the force on the coil.">Pushes it out by the same amount</li>
+<li data-ok>Pulls it in by the same amount</li>
+<li data-say="There is still current, so there is still a force. Only its direction changed.">Nothing</li>
+</ul>
+<p class="why">The minus sign means the current flows the other way round the coil. The force flips, so the cone moves in instead of out.</p>
+</div>
+
+<h2>3 · Sound needs a current that keeps changing</h2>
+<p>Hold the slider still at +1 A. The cone sits pushed out and stays there. The air in front was shoved once, and then nothing more happens. A steady current, the kind that always flows the same way, is called <b>direct current</b> (<b>DC</b>). A battery gives DC. If you fed DC to a speaker you would hear one click as the cone jumped, then silence.</p>
+<p>Sound is a <em>vibration</em>. To make it, the cone must keep moving out, in, out, in. So the current must keep changing direction. A current that flows one way, then the other, again and again, is called <b>alternating current</b> (<b>AC</b>).</p>
+<p>Now the ideas from <a href="s02-pitch-loudness.html">the pitch and loudness lesson</a> map straight onto the electricity.</p>
+<div class="scroll"><table>
+<tr><th>In the wire</th><th>At the cone</th><th>What you hear</th></tr>
+<tr><td>How many times per second the current goes there and back (its frequency)</td><td>How many times per second the cone goes out and in</td><td>Pitch</td></tr>
+<tr><td>How big the current gets (its amplitude)</td><td>How far the cone moves</td><td>Loudness</td></tr>
+<tr><td>The exact shape of the current’s wave</td><td>The exact pattern of the movement</td><td>Whose voice it is, and what they said</td></tr>
+</table></div>
+<p>The speaker does not “know” anything about voices. It just follows the current. Whatever wave shape the amplifier sends, the cone copies it into the air. That is how one cone can play the mixture of waves you met in <a href="s03-voice-shape.html">the shape of a voice</a>.</p>
+
+<div class="q">
+<p>Quick check. The amplifier sends a current that goes there and back 440 times every second. What does the speaker make?</p>
+<ul class="choices">
+<li data-say="A click needs only one jump. This current keeps changing 440 times a second.">One click</li>
+<li data-ok>A steady note with a frequency of 440 Hz</li>
+<li data-say="The frequency of the current sets the pitch. Loudness comes from how big the current is.">A louder sound than before</li>
+</ul>
+<p class="why">The cone goes out and in once for each cycle of the current, so the air gets 440 compressions a second. That is a 440 Hz note.</p>
+</div>
+
+<h2>4 · What “4 Ω, 3 W” means</h2>
+<p>Two numbers are printed on the back of your speaker.</p>
+<p><b>4 Ω</b> is the resistance of the voice coil. (For speakers the proper word is <b>impedance</b>, because a real coil’s opposition changes a little with frequency. For our sums, treating it as a plain 4 Ω resistor is a good simplification.) It is low, so a few volts push a lot of current through it.</p>
+<p><b>3 W</b> is the most power the speaker can safely take for a long time. It is a limit, not a target. Go beyond it for long and the thin coil wire overheats.</p>
+<h3>Working out the power</h3>
+<p>You already have the two rules you need. From <a href="e05-ohms-law.html">Ohm’s law</a>: current = voltage ÷ resistance. From <a href="e07-power-energy.html">the power lesson</a>: power = voltage × current. Do one after the other:</p>
+<span class="math">I = V ÷ R &nbsp;&nbsp; then &nbsp;&nbsp; P = V × I</span>
+<p>Or do both in one step. Since I is V ÷ R, the power is V × V ÷ R. A number times itself is called that number <b>squared</b>, written with a small 2. So 3² means 3 × 3 = 9.</p>
+<span class="math">P = V² ÷ R</span>
+<p>In words: <b>power equals the voltage squared, divided by the resistance</b>.</p>
+
+<div class="example">
+<p><b>The amplifier puts 2 V across the 4 Ω speaker. How much power goes into the speaker?</b></p>
+<ol>
+<li>Long way: I = V ÷ R = 2 ÷ 4 = 0.5 A. Then P = V × I = 2 × 0.5 = 1 W.</li>
+<li>Short way: P = V² ÷ R = 2 × 2 ÷ 4 = 4 ÷ 4 = 1 W.</li>
+<li>Both give 1 W. That is under the 3 W limit, so the speaker is safe.</li>
+</ol>
+</div>
+
+<p>One catch: a sound signal is AC, so its voltage is changing all the time. Which voltage do we put in the formula? Engineers use a kind of average called the <b>RMS voltage</b>. You can think of it as “the steady voltage that would heat the coil just as much”. For a pure, smooth tone the RMS voltage is about 0.7 times the peak voltage. In this lesson, every speaker voltage is an RMS voltage unless we say “peak”.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · speaker power calculator</small>
+<svg viewBox="0 0 600 112" width="600" role="img" aria-label="A power meter from 0 to 4 watts with a line marking the speaker's 3 watt rating">
+<rect x="20" y="30" width="560" height="32" rx="5" fill="#e7f5f1" stroke="#9caeb7" stroke-width="2"/>
+<rect id="pwr-bar" x="20" y="30" width="0" height="32" rx="5" fill="#00a27e"/>
+<path d="M440 18V74" stroke="#bb4c13" stroke-width="4" stroke-dasharray="7 5"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="20" y="92">0 W</text><text x="160" y="92">1 W</text><text x="300" y="92">2 W</text><text x="440" y="92">3 W</text><text x="574" y="92">4 W</text><text x="440" y="14" fill="#bb4c13" font-weight="bold">rated limit</text></g>
+</svg>
+<label>Voltage across the speaker (RMS) <input id="pwr-v" type="range" min="0" max="4" step="0.1" value="2"> <output id="pwr-vo"></output></label>
+<label>Speaker <select id="pwr-r"><option value="4" selected>4 Ω (yours)</option><option value="8">8 Ω</option></select></label>
+<p id="pwr-i" class="readout"></p>
+<p id="pwr-p" class="readout"></p>
+<p id="pwr-say"></p>
+</section>
+
+<p>Play with the calculator and look for two patterns.</p>
+<ul>
+<li><b>Double the voltage and the power goes up four times</b>, because the voltage is used twice in V × V. Go from 1 V to 2 V and the power goes from 0.25 W to 1 W.</li>
+<li><b>Half the resistance gives double the power</b> at the same voltage. This is why your speaker is 4 Ω and not 8 Ω. The amplifier runs from 5 V, so it cannot make a big voltage. A low resistance is the way to get more power out of a small voltage.</li>
+</ul>
+
+<div class="q" data-answer="2.25" data-unit="W">
+<p>Quick check. The amplifier puts 3 V across the 4 Ω speaker. What is the power?</p>
+<p class="hint">P = V² ÷ R. First work out 3 × 3.</p>
+<p class="why">P = 3 × 3 ÷ 4 = 9 ÷ 4 = 2.25 W. That is getting close to the 3 W limit.</p>
+</div>
+
+<h2>5 · Why a speaker likes a box</h2>
+<p>A cone has two sides. When it moves forward it squeezes the air in front, and at the same moment it stretches the air behind. So the back of the cone makes the <em>opposite</em> wave to the front.</p>
+<p>If the speaker hangs in open air, the squeezed air at the front can simply slip around the edge to fill the stretched space at the back. The two cancel, and much of the sound is lost. This hurts low notes the most, because their slow, long waves have plenty of time to slip around.</p>
+
+<figure>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="Left: a bare speaker, where squeezed air at the front leaks round the edge to the back and cancels. Right: a speaker mounted in a box, where the box wall blocks the leak.">
+<g stroke="#193649" stroke-width="5" fill="#e7f5f1" stroke-linejoin="round"><path d="M120 85L160 50V170L120 135Z"/><path d="M420 85L460 50V170L420 135Z"/></g>
+<g fill="#bb4c13"><rect x="100" y="92" width="20" height="36"/><rect x="400" y="92" width="20" height="36"/></g>
+<path d="M460 30H330V190H460M460 30V50M460 170V190" fill="none" stroke="#00796b" stroke-width="7" stroke-linejoin="round"/>
+<g fill="none" stroke="#df8537" stroke-width="4" stroke-linecap="round"><path d="M185 70C185 15 105 15 100 62M92 52l8 12 12-8"/><path d="M185 150C185 205 105 205 100 158M92 168l8-12 12 8"/></g>
+<g fill="none" stroke="#00a27e" stroke-width="4" stroke-linecap="round"><path d="M480 70q18 40 0 80M505 55q28 55 0 110M530 40q38 70 0 140"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="212" y="115">squeezed</text><text x="55" y="115">stretched</text>
+<text x="140" y="228">Bare speaker: front and back cancel</text>
+<text x="440" y="228">In a box: the sound goes forward</text>
+<text x="375" y="115">box</text>
+</g>
+</svg>
+<figcaption>The orange arrows show air leaking from front to back around a bare speaker. A wall around the speaker blocks that path.</figcaption>
+</figure>
+
+<p>The fix is to put a wall between the front and the back. A flat board with a hole for the speaker is called a <b>baffle</b>. A closed box does the same job even better, because it traps the back wave completely. This is why every radio, phone and TV speaker sits tight against a hole in a case. When you build your handset, a speaker fixed firmly behind a hole in the case will sound fuller and louder than one dangling on its wires.</p>
+
+<div class="try">
+<p><b>See a speaker move.</b> Ask to use a small radio or portable speaker. Lay it on its back so the speaker faces up, put a sheet of paper on top and sprinkle a pinch of dry rice or salt on the paper. Play music with a strong beat at a gentle volume. Watch the grains jump. Do they jump more on low drum beats or on high singing? Low notes need the cone to move further, so the grains usually jump most on the beat.</p>
+</div>
+
+<div class="warn"><p>Never hold a speaker against your ear, and never put your ear close to test whether it is working. A sudden loud sound at that distance can damage hearing for good. Test at arm’s length.</p></div>
+
+<h2>6 · The howl: when the microphone hears the speaker</h2>
+<p>You may have heard a hall microphone make a horrible rising squeal. It is called <b>feedback</b>. It happens when sound goes around a loop.</p>
+
+<figure>
+<svg viewBox="0 0 600 220" width="600" role="img" aria-label="A loop: microphone to amplifier to speaker, then through the air back to the microphone">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="40" y="40" width="130" height="56" rx="8"/><rect x="235" y="40" width="130" height="56" rx="8"/><rect x="430" y="40" width="130" height="56" rx="8"/></g>
+<g fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M170 68H231M219 60l12 8-12 8M365 68H426M414 60l12 8-12 8"/></g>
+<path d="M495 100C495 190 105 190 105 104M97 116l8-12 8 12" fill="none" stroke="#df8537" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text x="105" y="74">Microphone</text><text x="300" y="74">Amplifier</text><text x="495" y="74">Speaker</text><text x="300" y="150">sound travels back through the air</text><text x="300" y="208">If each trip around makes the sound bigger, it grows into a howl.</text></g>
+</svg>
+<figcaption>A feedback loop. The microphone hears the speaker, the amplifier makes that louder, the speaker plays it, and round it goes.</figcaption>
+</figure>
+
+<p>What matters is the <b>loop gain</b>: how many times bigger (or smaller) a sound is after one full trip around the loop. You met gain in <a href="p05-amplifiers.html">the amplifiers lesson</a>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · round and round the loop</small>
+<svg viewBox="0 0 600 244" width="600" role="img" aria-label="A bar chart of how loud a sound is after each trip around the feedback loop">
+<path d="M20 190H590" stroke="#193649" stroke-width="3"/>
+<path d="M20 50H590" stroke="#bb4c13" stroke-width="2" stroke-dasharray="8 6"/>
+<g id="howl-bars"></g>
+<g font-size="15" fill="#173a43"><text x="24" y="18">dashed line: as loud as the amplifier can go</text><text x="300" y="236" text-anchor="middle">number of trips around the loop</text></g>
+</svg>
+<label>Loop gain <input id="howl-g" type="range" min="0.5" max="2" step="0.1" value="1.5"> <output id="howl-go"></output></label>
+<p id="howl-say" class="readout"></p>
+<p><small>A small sound of size 10 starts in the loop. Each trip multiplies it by the loop gain. 100 is the loudest the amplifier can play.</small></p>
+</section>
+
+<p>If the loop gain is less than 1, each trip makes the sound smaller and it dies away. If it is more than 1, even a whisper grows on every trip until the amplifier is clipping. Because each trip takes only a tiny fraction of a second, this happens almost at once. That is the howl.</p>
+<p>There are three cures: turn the volume down, move the microphone away from the speaker, or <em>never let the microphone and the speaker work at the same time</em>. Your walkie-talkie uses the third cure.</p>
+
+<div class="relay">
+<p>Each handset has one <b>4 Ω, 3 W</b> speaker, driven by the MAX98357A amplifier.</p>
+<ul>
+<li><b>Two wires, neither is ground.</b> The speaker’s wires go to the amplifier’s OUT+ and OUT−. The amplifier drives both ends of the coil, so the current can flow either way through it. That is the alternating current the cone needs.</li>
+<li><b>Why 5 V and a big capacitor.</b> At 2 V the 4 Ω coil takes 0.5 A. That is far more than any other part of the radio, which is why the amplifier is fed from the 5 V pin and has a 470 µF capacitor right beside it to help with sudden loud peaks.</li>
+<li><b>Volume.</b> The sketch divides every sample by <code>DIV_SPEAKER = 4</code> before playing it. A quarter of the voltage means one sixteenth of the power (4 × 4 = 16). That keeps the sound gentle and the current low.</li>
+<li><b>No howl.</b> The radio is half-duplex. While you hold the talk button, your handset ignores incoming packets, so its speaker is silent. While you listen, your microphone’s sound is not sent. The loop from microphone to speaker and back is always broken somewhere.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Speaker (loudspeaker)</dt><dd>A transducer that turns an electrical signal into sound.</dd>
+<dt>Cone</dt><dd>The light, stiff funnel that pushes the air. It is the speaker’s diaphragm.</dd>
+<dt>Voice coil</dt><dd>The coil of thin wire glued to the cone. Current in it makes the force.</dd>
+<dt>Surround</dt><dd>The flexible ring that holds the edge of the cone and springs it back to the middle.</dd>
+<dt>Direct current (DC)</dt><dd>Current that always flows the same way.</dd>
+<dt>Alternating current (AC)</dt><dd>Current that keeps swapping direction, there and back.</dd>
+<dt>Impedance</dt><dd>A speaker’s opposition to an AC signal, in ohms. We treat it as a resistance.</dd>
+<dt>Squared (²)</dt><dd>A number multiplied by itself. 3² = 3 × 3 = 9.</dd>
+<dt>RMS voltage</dt><dd>A kind of average for a changing voltage: the steady voltage that would give the same heating.</dd>
+<dt>Power rating</dt><dd>The most power a part can safely take for a long time.</dd>
+<dt>Baffle</dt><dd>A wall around a speaker that stops the front and back waves cancelling.</dd>
+<dt>Feedback</dt><dd>The howl made when a microphone picks up its own speaker and the sound goes round and round, growing.</dd>
+<dt>Loop gain</dt><dd>How many times bigger a sound gets in one trip around a feedback loop.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. Write the formula first, then put in the numbers. All speaker voltages are RMS unless the question says “peak”.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which part of a speaker carries the current? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The cone is paper or plastic. It is pushed by the part that carries the current.">The cone</li>
+<li data-ok>The voice coil</li>
+<li data-say="The magnet is a permanent magnet. No wires go to it.">The magnet</li>
+</ul>
+<p class="why">The two speaker wires are the two ends of the voice coil. Current in the coil, next to the magnet, makes the force.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="W">
+<p>A voltage of 2 V is across a 4 Ω speaker. Use P = V² ÷ R to find the power. <span class="level">warm-up</span></p>
+<p class="hint">V² means 2 × 2.</p>
+<p class="why">P = 2 × 2 ÷ 4 = 4 ÷ 4 = 1 W.</p>
+</div>
+
+<div class="q">
+<p>You make the alternating current bigger but keep its frequency the same. What changes in the sound? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Pitch follows the frequency, and that did not change.">The pitch gets higher</li>
+<li data-ok>It gets louder</li>
+<li data-say="A bigger current gives a bigger force, so the cone moves further. Something must change.">Nothing</li>
+</ul>
+<p class="why">More current means more force and a bigger cone movement: a bigger amplitude. Amplitude is loudness. The pitch stays the same.</p>
+</div>
+
+<div class="q" data-answer="0.25" data-unit="W">
+<p>A voltage of 1 V is across a 4 Ω speaker. What is the power?</p>
+<p class="hint">1 × 1 is still 1. Then divide by the resistance.</p>
+<p class="why">P = 1 × 1 ÷ 4 = 0.25 W. Compare with the last sum: half the voltage gave a quarter of the power.</p>
+</div>
+
+<div class="q" data-answer="0.75" data-unit="A">
+<p>A voltage of 3 V is across a 4 Ω speaker. How much current flows through the voice coil?</p>
+<p class="hint">This one is plain Ohm’s law: I = V ÷ R.</p>
+<p class="why">I = 3 ÷ 4 = 0.75 A, which is 750 mA. A speaker is by far the hungriest part of the radio.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="W">
+<p>A friend swaps in an 8 Ω speaker and the amplifier still gives 2 V. What is the power now?</p>
+<p class="hint">Same formula, new R.</p>
+<p class="why">P = 2 × 2 ÷ 8 = 4 ÷ 8 = 0.5 W. With 4 Ω it was 1 W. Double the resistance, half the power.</p>
+</div>
+
+<div class="q">
+<p>Someone connects a speaker straight across a 1.5 V battery and leaves it there. What would you hear?</p>
+<ul class="choices">
+<li data-say="A hum is a vibration. A battery’s current does not vibrate. It is steady.">A steady hum</li>
+<li data-ok>One click, then silence</li>
+<li data-say="The cone does jump once when the current starts. That one jump makes a click.">Nothing at all</li>
+</ul>
+<p class="why">The cone jumps once when the current starts (a click) and then just sits there. Steady DC makes no vibration, so no sound. It only wastes energy heating the coil, which is why you should not do it.</p>
+</div>
+
+<div class="q">
+<p>Two people both hold their talk buttons at the same time. Why is there no feedback howl?</p>
+<ul class="choices">
+<li data-say="The two radios are on the same channel on purpose. That is how they hear each other.">The radios are on different channels</li>
+<li data-ok>A handset ignores incoming packets while its talk button is held, so both speakers are silent</li>
+<li data-say="The speakers are fine. They are simply given nothing to play.">The speakers are switched off by the 470 µF capacitor</li>
+</ul>
+<p class="why">While talking, a handset plays nothing. With no speaker sound there is nothing for a microphone to pick up, so no loop. (It also means neither person hears the other, so take turns.)</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="">
+<p>A sound of size 8 enters a loop whose loop gain is 0.5. What size is it after 3 trips around?</p>
+<p class="hint">Multiply by 0.5 three times. Multiplying by 0.5 is halving.</p>
+<p class="why">8 → 4 → 2 → 1. A loop gain below 1 makes the sound die away.</p>
+</div>
+
+<div class="q" data-answer="0.0625" data-unit="W" data-tol="0.002">
+<p>Without any volume cut, a sound would put 2 V across the 4 Ω speaker. The sketch’s DIV_SPEAKER = 4 cuts the voltage to a quarter. What is the power now? <span class="level stretch">stretch</span></p>
+<p class="hint">First find the new voltage: 2 ÷ 4. Then use P = V² ÷ R with that voltage.</p>
+<p class="why">New voltage = 2 ÷ 4 = 0.5 V. P = 0.5 × 0.5 ÷ 4 = 0.25 ÷ 4 = 0.0625 W. Before the cut it was 1 W, so the power is 16 times smaller.</p>
+</div>
+
+<div class="q" data-answer="1.96|2" data-unit="W">
+<p>A smooth tone reaches a <em>peak</em> of 4 V across the 4 Ω speaker. Its RMS voltage is about 0.7 times the peak. What is the power? <span class="level stretch">stretch</span></p>
+<p class="hint">Two steps. RMS voltage = 0.7 × 4. Then P = V² ÷ R using the RMS voltage.</p>
+<p class="why">RMS voltage = 0.7 × 4 = 2.8 V. P = 2.8 × 2.8 ÷ 4 = 7.84 ÷ 4 = 1.96 W, about 2 W. Using the peak by mistake would give 4 W, twice the true answer.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="trips">
+<p>A sound of size 10 enters a loop with a loop gain of 2. The amplifier clips at size 100. After how many trips does the sound first reach or pass 100? <span class="level stretch">stretch</span></p>
+<p class="hint">Keep doubling and count: 10, then 20 after one trip, and so on.</p>
+<p class="why">10 → 20 → 40 → 80 → 160. The fourth trip takes it past 100. Check it in the loop experiment with the gain set to 2.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Draw it.</b> From memory, draw a speaker cut in half. Label the cone, voice coil, magnet, surround and frame. Add an arrow showing which way the cone moves for a + current in your drawing, and another for a − current.</li>
+<li><b>Power table.</b> For a 4 Ω speaker, work out the current (I = V ÷ R) and the power (P = V² ÷ R) for voltages of 0.5 V, 1 V, 2 V, 3 V and 4 V. Mark any row that goes over the 3 W rating. Then answer: when the voltage doubles, what happens to the current, and what happens to the power?</li>
+<li><b>Rice experiment.</b> Do the “See a speaker move” activity from section 5. Record what you saw for a low beat and for a high voice, and write one sentence explaining the difference.</li>
+<li><b>Speaker hunt.</b> Find four speakers at home (think of phones, a TV, a doorbell, a toy, headphones). For each, write whether it is in a box or case, and where the hole or grille for the sound is.</li>
+<li><b>Explain the howl.</b> Tell a family member why a microphone squeals when it gets close to its own speaker, and how your walkie-talkie avoids it. Draw the loop for them. Write down the best question they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good drawing has the coil sitting in the slot of the magnet, joined to the narrow end of the cone, with the surround joining the wide edge to the frame. The two arrows point in opposite directions.</p>
+<p><b>2.</b> 0.5 V: 0.125 A, 0.0625 W. 1 V: 0.25 A, 0.25 W. 2 V: 0.5 A, 1 W. 3 V: 0.75 A, 2.25 W. 4 V: 1 A, 4 W (over the 3 W rating). When the voltage doubles the current doubles, and the power goes up four times.</p>
+<p><b>3.</b> The grains usually jump most on low beats. Low notes make the cone move further, and each push lasts longer, so the paper gets a bigger shove.</p>
+<p><b>4.</b> Nearly every speaker you find will be sealed against a hole or grille in a case. The case is its baffle.</p>
+<p><b>5.</b> A good explanation: the microphone hears the speaker, the amplifier makes that sound louder, the speaker plays it, and the microphone hears it again. If each trip makes it bigger, it grows into a howl. The walkie-talkie never plays sound while it is sending, so the loop is broken.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A speaker is a <b>voice coil</b> in a magnet’s field, glued to a <b>cone</b>. Current in the coil makes a force. Reversing the current reverses the force.</li>
+<li>Sound needs <b>alternating current</b>. Its frequency sets the pitch and its size sets the loudness. Steady DC gives only a click.</li>
+<li><b>P = V² ÷ R.</b> Double the voltage, four times the power. Half the resistance, double the power.</li>
+<li><b>4 Ω</b> is the coil’s resistance. <b>3 W</b> is the most power it can safely take.</li>
+<li>A <b>box or baffle</b> stops the back wave cancelling the front wave.</li>
+<li><b>Feedback</b> howls when the loop gain is more than 1. Half-duplex breaks the loop.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---- lab 1: the speaker cross-section ----
+  var NL = 12, STEP = 1 / 60, DELAY = 5;
+  var ac = false, raf = 0, last = 0, acc = 0, phase = 0, cur = 0, idle = 0, hist = [], lines = '';
+  for (var i = 0; i < NL; i++) lines += '<path id="spk-l' + i + '" d=""/>';
+  $('spk-air').innerHTML = lines;
+  function signed(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2); }
+  function paint() {
+    var dx = cur * 14, j;
+    $('spk-move').setAttribute('transform', 'translate(' + dx.toFixed(1) + ' 0)');
+    $('spk-sur').setAttribute('d',
+      'M' + (335 + dx).toFixed(1) + ' 48Q' + (339 + dx / 2).toFixed(1) + ' 33 350 30' +
+      'M' + (335 + dx).toFixed(1) + ' 292Q' + (339 + dx / 2).toFixed(1) + ' 307 350 310');
+    var len = Math.abs(cur) * 34, f = '';
+    if (cur > 0.02) f = 'M278 170h' + len.toFixed(1) + 'm-11 -9l11 9l-11 9';
+    if (cur < -0.02) f = 'M' + (278 + len).toFixed(1) + ' 170h' + (-len).toFixed(1) + 'm11 -9l-11 9l11 9';
+    $('spk-force').setAttribute('d', f);
+    $('spk-force').setAttribute('stroke', cur < 0 ? '#df8537' : '#00a27e');
+    for (j = 0; j < NL; j++) {
+      var k = hist.length - 1 - j * DELAY, d = k >= 0 ? hist[k] : 0;
+      $('spk-l' + j).setAttribute('d', 'M' + (385 + j * 20 + d * 0.7).toFixed(1) + ' 60V280');
+    }
+    $('spk-io').textContent = signed(cur) + ' A';
+    var f0 = Number($('spk-f').value);
+    $('spk-say').textContent = ac
+      ? 'Alternating current: it swaps direction ' + f0 + ' times a second, so the cone goes out and in ' + f0 + ' times a second and sends a ' + f0 + ' Hz wave into the air.'
+      : cur > 0.02 ? 'Current ' + signed(cur) + ' A → force on the coil points out → the cone squeezes the air in front. Hold it still and nothing more happens.'
+      : cur < -0.02 ? 'Current ' + signed(cur) + ' A → force on the coil points in → the cone stretches the air in front. Hold it still and nothing more happens.'
+      : 'No current, so no force. The surround holds the cone in the middle. Silence.';
+  }
+  function tick(now) {
+    acc += Math.min(0.1, (now - last) / 1000 || 0); last = now;
+    while (acc >= STEP) {
+      acc -= STEP;
+      if (ac) {
+        phase += 2 * Math.PI * (Number($('spk-f').value) / 250) * STEP;
+        cur = Number($('spk-a').value) * Math.sin(phase);
+      }
+      hist.push(cur * 14);
+      if (hist.length > NL * DELAY + 2) hist.shift();
+      idle++;
+    }
+    if (ac) $('spk-i').value = Math.round(cur * 20) / 20;
+    paint();
+    if (ac || idle < NL * DELAY + 6) raf = requestAnimationFrame(tick); else raf = 0;
+  }
+  function kick() { idle = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function setAc(on) {
+    ac = on; if (on) phase = 0;
+    $('spk-ac').textContent = on ? 'Stop alternating current' : 'Start alternating current';
+    if (!on) { cur = 0; $('spk-i').value = 0; }
+    kick();
+  }
+  $('spk-ac').onclick = function () { setAc(!ac); };
+  $('spk-i').oninput = function () {
+    if (ac) { ac = false; $('spk-ac').textContent = 'Start alternating current'; }
+    cur = Number(this.value); kick();
+  };
+
+  // quiet tone, only after a click
+  var ctx = null, osc = null, vol = null;
+  function level() { return 0.02 + 0.1 * Number($('spk-a').value); }
+  function stopTone() {
+    if (osc) { try { osc.stop(); } catch (e) {} osc.disconnect(); vol.disconnect(); osc = vol = null; }
+    $('spk-tone').textContent = 'Hear this tone';
+  }
+  function startTone() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { $('spk-tone').textContent = 'Sound is not available here'; $('spk-tone').disabled = true; return; }
+    try {
+      ctx = ctx || new AC(); if (ctx.resume) ctx.resume();
+      osc = ctx.createOscillator(); vol = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = Number($('spk-f').value); vol.gain.value = level();
+      osc.connect(vol); vol.connect(ctx.destination); osc.start();
+      $('spk-tone').textContent = 'Stop the sound';
+    } catch (e) { osc = vol = null; }
+  }
+  $('spk-tone').onclick = function () { if (osc) stopTone(); else startTone(); };
+  function knobs() {
+    $('spk-fo').textContent = $('spk-f').value + ' Hz';
+    $('spk-ao').textContent = Number($('spk-a').value).toFixed(2) + ' A';
+    if (osc) { osc.frequency.value = Number($('spk-f').value); vol.gain.value = level(); }
+    if (!raf) paint();
+  }
+  $('spk-f').oninput = $('spk-a').oninput = knobs;
+  window.addEventListener('pagehide', stopTone);
+  knobs(); paint();
+
+  // ---- lab 2: power calculator ----
+  function power() {
+    var v = Number($('pwr-v').value), r = Number($('pwr-r').value), c = v / r, p = v * v / r;
+    $('pwr-vo').textContent = v.toFixed(1) + ' V';
+    $('pwr-bar').setAttribute('width', Math.min(560, p * 140).toFixed(1));
+    $('pwr-bar').setAttribute('fill', p > 3 ? '#bb4c13' : '#00a27e');
+    $('pwr-i').textContent = 'Current: I = V ÷ R = ' + fmt(v, 1) + ' ÷ ' + r + ' = ' + fmt(c, 3) + ' A';
+    $('pwr-p').textContent = 'Power: P = V² ÷ R = ' + fmt(v, 1) + ' × ' + fmt(v, 1) + ' ÷ ' + r + ' = ' + fmt(v * v, 2) + ' ÷ ' + r + ' = ' + fmt(p, 3) + ' W';
+    $('pwr-say').textContent = p > 3 ? 'That is more than the 3 W rating. Kept up for long, the voice coil would overheat.'
+      : p > 2 ? 'Close to the 3 W rating. This would be very loud.'
+      : v === 0 ? 'No voltage, no current, no power, no sound.'
+      : 'Safely under the 3 W rating. Normal listening uses much less than 1 W.';
+  }
+  $('pwr-v').oninput = $('pwr-r').onchange = power;
+  power();
+
+  // ---- lab 3: feedback loop ----
+  function howl() {
+    var g = Number($('howl-g').value), s = '', lvl = 10, hit = -1, n;
+    for (n = 0; n <= 8; n++) {
+      var shown = Math.min(100, lvl), clip = lvl >= 100, x = 30 + 63 * n, h = shown * 1.4;
+      if (clip && hit < 0) hit = n;
+      s += '<rect x="' + x + '" y="' + (190 - h).toFixed(1) + '" width="44" height="' + h.toFixed(1) + '" fill="' + (clip ? '#bb4c13' : '#00a27e') + '"/>' +
+        '<text x="' + (x + 22) + '" y="' + (183 - h).toFixed(1) + '" text-anchor="middle" font-size="15" fill="#173a43">' + (clip ? '100' : fmt(shown, shown < 10 ? 1 : 0)) + '</text>' +
+        '<text x="' + (x + 22) + '" y="210" text-anchor="middle" font-size="15" fill="#173a43">' + n + '</text>';
+      lvl *= g;
+    }
+    $('howl-bars').innerHTML = s;
+    $('howl-go').textContent = '× ' + g.toFixed(1);
+    $('howl-say').textContent = g < 1 ? 'Loop gain below 1: every trip makes the sound smaller. It dies away. No howl.'
+      : g === 1 ? 'Loop gain exactly 1: the sound neither grows nor fades. This is the knife edge.'
+      : 'Loop gain above 1: every trip makes the sound bigger.' + (hit > 0 ? ' After ' + hit + ' trips the amplifier is at its limit. That is the howl.' : ' Keep going and it will reach the limit. That is the howl.');
+  }
+  $('howl-g').oninput = howl;
+  howl();
+})();
+</script>
+</body>
+</html>

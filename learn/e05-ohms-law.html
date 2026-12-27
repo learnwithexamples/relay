@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resistance and Ohm’s law • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e5">
+<main>
+<h1>Resistance and Ohm’s law</h1>
+
+<p class="hook">A 3-volt battery can light a tiny LED for days, or it can make a wire too hot to touch in seconds. Same battery, same push. So what decides how much current flows?</p>
+
+<div class="goals"><ul>
+<li>explain what resistance is and name its unit, the ohm (Ω)</li>
+<li>use Ohm’s law, <b>I = V ÷ R</b>, to work out a current</li>
+<li>turn the formula around to find a voltage or a resistance</li>
+<li>switch between amps and milliamps without getting lost</li>
+</ul></div>
+
+<h2>1 · Resistance is how hard it is to get through</h2>
+<p>In <a href="e03-voltage.html">lesson 3</a> you met voltage, the push. In <a href="e04-current.html">lesson 4</a> you met current, the flow. The third idea ties them together.</p>
+<p>Imagine blowing through a wide straw. Easy. Now blow just as hard through a thin coffee stirrer. Much less air comes out. Your lungs did not get weaker. The stirrer simply <b>resists</b> the flow more.</p>
+<p>Electric charge has the same problem. As electrons drift through a material they keep bumping into its atoms. Some materials are easy to get through, and some are hard. <b>Resistance</b> is the number that says how hard. We measure it in <b>ohms</b>, written with the Greek letter <b>Ω</b> (omega).</p>
+
+<div class="scroll"><table>
+<tr><th>Thing</th><th>Rough resistance</th><th>What that means</th></tr>
+<tr><td>10 cm of copper jumper wire</td><td>about 0.01 Ω</td><td>Almost no resistance. Charge slips through.</td></tr>
+<tr><td>Your speaker’s coil</td><td>4 Ω</td><td>Low. It lets a lot of current through.</td></tr>
+<tr><td>A resistor from a kit</td><td>10 Ω to 1,000,000 Ω</td><td>Whatever the designer chose.</td></tr>
+<tr><td>Dry skin, hand to hand</td><td>about 100,000 Ω</td><td>High. This is why a small battery cannot shock you.</td></tr>
+<tr><td>Plastic wire coating</td><td>billions of Ω</td><td>So high we call it an insulator.</td></tr>
+</table></div>
+
+<p>A <b>resistor</b> is a part made to have one exact resistance. Engineers use resistors to set how much current flows in each part of a circuit. Big resistances get short names: 1,000 Ω is 1 <b>kilohm</b> (1 kΩ), so 10 kΩ means 10,000 Ω.</p>
+
+<div class="q">
+<p>Quick check. Which of these has the <em>most</em> resistance?</p>
+<ul class="choices">
+<li data-say="Copper is one of the best conductors. Its resistance is tiny.">A copper wire</li>
+<li data-say="4 Ω is quite low. Look for something that blocks current almost completely.">A 4 Ω speaker</li>
+<li data-ok>The plastic coating on a wire</li>
+</ul>
+<p class="why">Plastic is an insulator. Its resistance is so huge that almost no current gets through, which is exactly why wires are wrapped in it.</p>
+</div>
+
+<h2>2 · Experiment: change one thing at a time</h2>
+<p>Here is a battery, a switch and a resistor in one loop. Close the switch. Then move <em>one</em> slider at a time and watch the current reading. Scientists call this a <b>fair test</b>: change one thing, keep everything else the same.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · battery and resistor</small>
+<svg viewBox="0 0 560 252" width="560" role="img" aria-label="A battery, a switch and a resistor wired in one loop">
+<g stroke="#193649" fill="none" stroke-width="5"><path d="M85 119V56H237M310 56H475V95l-10 6 20 10 -20 10 20 10 -20 10 20 10 -10 6V202H85V143M55 119H115M70 143H100"/><path id="ohm-lever" d="M237 56L303 22"/><circle cx="237" cy="56" r="5"/><circle cx="310" cy="56" r="5"/></g>
+<path id="ohm-flow" stroke="#00a27e" stroke-dasharray="2 17" stroke-width="7" stroke-linecap="round" fill="none" d="M85 119V56H475V95l-10 6 20 10 -20 10 20 10 -20 10 20 10 -10 6V202H85V143"/>
+<g font-size="19" fill="#173a43"><text x="125" y="120">+</text><text x="125" y="149">−</text><text x="24" y="233">Battery</text><text x="233" y="89">Switch</text><text x="364" y="133">Resistor</text><text id="ohm-reading" x="275" y="156" text-anchor="middle" font-size="32" font-weight="bold"></text></g></svg>
+<button type="button" id="ohm-switch">Close switch</button><br>
+<label>Battery voltage <input id="ohm-v" type="range" min="1" max="5" value="3"> <output id="ohm-vo"></output></label>
+<label>Resistance <input id="ohm-r" type="range" min="100" max="1000" step="100" value="300"> <output id="ohm-ro"></output></label>
+<p id="ohm-formula" class="readout"></p>
+<p><small>The moving dots show the direction of conventional current, from + around to −. Their speed is exaggerated so you can see it.</small></p>
+</section>
+
+<p>Write down what you notice before reading on. Try to finish these two sentences:</p>
+<ul>
+<li>When I raise the voltage and leave the resistance alone, the current …</li>
+<li>When I raise the resistance and leave the voltage alone, the current …</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>More voltage gives <b>more</b> current. More resistance gives <b>less</b> current. Even better, the pattern is exact. Double the voltage and the current doubles. Double the resistance and the current halves.</p></details>
+
+<h2>3 · Ohm’s law</h2>
+<p>In 1827 a German teacher named Georg Ohm measured this pattern carefully and wrote it as one short rule. It is the most used equation in all of electronics.</p>
+<span class="math">I = V ÷ R</span>
+<p>In words: <b>current equals voltage divided by resistance</b>. The letters are:</p>
+<ul>
+<li><b>V</b> is voltage, in volts (V)</li>
+<li><b>R</b> is resistance, in ohms (Ω)</li>
+<li><b>I</b> is current, in amps (A). The letter I comes from the French word <i>intensité</i>.</li>
+</ul>
+<p>The rule makes sense if you think about the straw. A bigger push (V on top) gives more flow. A harder path (R on the bottom) gives less.</p>
+
+<div class="example">
+<p><b>A 3 V battery is connected across a 300 Ω resistor. How much current flows?</b></p>
+<ol>
+<li>Write what you know: V = 3 V, R = 300 Ω.</li>
+<li>Write the formula: I = V ÷ R.</li>
+<li>Put the numbers in: I = 3 ÷ 300 = 0.01 A.</li>
+<li>Check it is sensible: a small battery and a medium resistor should give a small current. It does.</li>
+</ol>
+<p>Set the experiment above to 3 V and 300 Ω. Does it agree?</p>
+</div>
+
+<h3>Amps are big, so we use milliamps</h3>
+<p>One amp is a lot of current for electronics. Most currents in your walkie-talkie are thousandths of an amp. A thousandth of an amp is a <b>milliamp</b> (mA), just like a millimeter is a thousandth of a meter.</p>
+<span class="math">1 A = 1,000 mA &nbsp;&nbsp;&nbsp; 1 mA = 0.001 A</span>
+<p>To go from amps to milliamps, multiply by 1,000 (slide the decimal point three places right). So 0.01 A = 10 mA. To go back, divide by 1,000.</p>
+
+<div class="q" data-answer="250" data-unit="mA">
+<p>Quick check. Change 0.25 A into milliamps.</p>
+<p class="hint">Multiply by 1,000. Slide the decimal point three places to the right.</p>
+<p class="why">0.25 × 1,000 = 250 mA.</p>
+</div>
+
+<h2>4 · One formula, three questions</h2>
+<p>Ohm’s law links three numbers. If you know any two, you can find the third. You just turn the formula around.</p>
+<figure>
+<svg viewBox="0 0 520 190" width="520" role="img" aria-label="The Ohm's law triangle with V on top and I and R on the bottom, next to the three forms of the formula">
+<path d="M110 20L200 170H20Z" fill="#e7f5f1" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 100H158M110 100V170" stroke="#00796b" stroke-width="3"/>
+<g font-size="34" font-weight="bold" fill="#193649" text-anchor="middle"><text x="110" y="85">V</text><text x="78" y="150">I</text><text x="142" y="150">R</text></g>
+<g font-size="21" fill="#173a43"><text x="250" y="55">Find current:</text><text x="250" y="105">Find voltage:</text><text x="250" y="155">Find resistance:</text></g>
+<g font-size="21" font-weight="bold" fill="#00564d"><text x="415" y="55">I = V ÷ R</text><text x="415" y="105">V = I × R</text><text x="415" y="155">R = V ÷ I</text></g>
+</svg>
+<figcaption>The Ohm’s law triangle. Cover the letter you want with a finger. What is left shows you what to do: side by side means multiply, one above the other means divide.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>Finding a voltage.</b> A current of 0.5 A flows through your 4 Ω speaker. What voltage is across it?</p>
+<ol><li>Cover V. You see I next to R, so multiply.</li><li>V = I × R = 0.5 × 4 = 2 V.</li></ol>
+</div>
+<div class="example">
+<p><b>Finding a resistance.</b> You want exactly 20 mA to flow from a 5 V supply. What resistor do you need?</p>
+<ol><li>The formula needs amps, so convert first: 20 mA = 0.02 A.</li><li>Cover R. You see V over I, so divide.</li><li>R = V ÷ I = 5 ÷ 0.02 = 250 Ω.</li></ol>
+<p>Watch out for that first step. Forgetting to change milliamps into amps is the most common mistake in the whole unit.</p>
+</div>
+
+<div class="relay">
+<p>Ohm’s law is hiding in at least three places on your radio.</p>
+<ul>
+<li><b>The talk button.</b> Inside the ESP32 a resistor of roughly 45,000 Ω connects the button pin to 3.3 V. When you press talk, only about 3.3 ÷ 45,000 ≈ 0.00007 A (0.07 mA) flows. That is a signal, not a power drain. You will see how it works in <a href="p01-buttons-pullups.html">Unit 2</a>.</li>
+<li><b>The speaker.</b> At only 4 Ω it lets through hundreds of milliamps. That is why the amplifier is fed from the 5 V pin and gets its own capacitor.</li>
+<li><b>A short circuit.</b> A bare wire from + to − might be 0.01 Ω. Ohm’s law says 5 ÷ 0.01 = 500 A would <em>try</em> to flow. The supply cannot give that much, but it will give all it can, and things get hot.</li>
+</ul>
+</div>
+
+<div class="warn"><p>Never join the + and − of a battery or power bank with just a wire. With almost no resistance, a very large current flows. Wires can burn you and batteries can be damaged. There must always be something with resistance in the loop.</p></div>
+
+<dl class="vocab">
+<dt>Resistance (R)</dt><dd>How strongly something opposes the flow of current. Measured in ohms.</dd>
+<dt>Ohm (Ω)</dt><dd>The unit of resistance. One volt pushes one amp through one ohm.</dd>
+<dt>Resistor</dt><dd>A part made to have one chosen resistance.</dd>
+<dt>Ohm’s law</dt><dd>The rule I = V ÷ R linking current, voltage and resistance.</dd>
+<dt>Milliamp (mA)</dt><dd>One thousandth of an amp. 1,000 mA = 1 A.</dd>
+<dt>Kilohm (kΩ)</dt><dd>One thousand ohms.</dd>
+<dt>Short circuit</dt><dd>A path with almost no resistance between + and −, causing a dangerously large current.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. A calculator is fine. Write the formula first every time, then put in the numbers. If you get stuck, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="2" data-unit="A">
+<p>A 6 V battery is connected across a 3 Ω resistor. What current flows? <span class="level">warm-up</span></p>
+<p class="hint">I = V ÷ R. Which number is V and which is R?</p>
+<p class="why">I = 6 ÷ 3 = 2 A.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="A">
+<p>A 5 V supply is connected across a 10 Ω resistor. What current flows? <span class="level">warm-up</span></p>
+<p class="hint">5 ÷ 10 is less than one.</p>
+<p class="why">I = 5 ÷ 10 = 0.5 A.</p>
+</div>
+
+<div class="q">
+<p>You keep the same battery but swap the resistor for one with three times the resistance. What happens to the current? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="More resistance makes it harder for current to flow, not easier.">It becomes three times bigger</li>
+<li data-ok>It becomes one third as big</li>
+<li data-say="The current depends on both V and R. Changing R must change it.">It stays the same</li>
+</ul>
+<p class="why">R is on the bottom of I = V ÷ R. Dividing by a number three times bigger gives an answer three times smaller.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="mA">
+<p>A 3.3 V pin is connected across a 220 Ω resistor. What current flows, in milliamps?</p>
+<p class="hint">First find amps: 3.3 ÷ 220. Then multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 220 = 0.015 A. Then 0.015 × 1,000 = 15 mA.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="V">
+<p>A current of 2 A flows through a 3 Ω resistor. What is the voltage across it?</p>
+<p class="hint">Cover V on the triangle. V = I × R.</p>
+<p class="why">V = 2 × 3 = 6 V.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="Ω">
+<p>A 5 V supply pushes 0.01 A through a resistor. What is its resistance?</p>
+<p class="hint">Cover R on the triangle. R = V ÷ I.</p>
+<p class="why">R = 5 ÷ 0.01 = 500 Ω. Dividing by 0.01 is the same as multiplying by 100.</p>
+</div>
+
+<div class="q" data-answer="0.33" data-unit="mA" data-tol="0.01">
+<p>A button circuit uses a 10 kΩ pull-up resistor connected to 3.3 V. When the button is pressed, the full 3.3 V is across the resistor. What current flows, in milliamps?</p>
+<p class="hint">10 kΩ = 10,000 Ω. Find amps, then multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 10,000 = 0.00033 A = 0.33 mA. That is tiny, which is the point. A button only needs to send a signal.</p>
+</div>
+
+<div class="q" data-answer="165" data-unit="Ω">
+<p>An LED circuit must carry exactly 20 mA when 3.3 V is across its resistor. What resistance is needed? <span class="level stretch">stretch</span></p>
+<p class="hint">Change 20 mA to amps first: 20 ÷ 1,000 = 0.02 A. Then R = V ÷ I.</p>
+<p class="why">R = 3.3 ÷ 0.02 = 165 Ω.</p>
+</div>
+
+<div class="q" data-answer="1.25" data-unit="A">
+<p>An amplifier puts 5 V across a 4 Ω speaker for an instant at the loudest peak of a sound. How much current flows at that instant? <span class="level stretch">stretch</span></p>
+<p class="hint">Same formula as always. The answer is more than one amp.</p>
+<p class="why">I = 5 ÷ 4 = 1.25 A. That is over a thousand times more than the button current. Loud sound needs real current, and that is why weak USB cables can make a radio reset.</p>
+</div>
+
+<div class="q" data-answer="1.5" data-unit="V">
+<p>A mystery battery pushes 3 mA through a 500 Ω resistor. What is the battery’s voltage? <span class="level stretch">stretch</span></p>
+<p class="hint">Convert 3 mA to 0.003 A. Then V = I × R.</p>
+<p class="why">V = 0.003 × 500 = 1.5 V. It is probably an ordinary AA cell.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in a notebook. Keep the notebook. You will use your answers again when you build.</p>
+<ol>
+<li><b>Fill in the table.</b> Copy it into your notebook and work out each missing value. Show the formula you used on each line.
+<div class="scroll"><table>
+<tr><th>V</th><th>R</th><th>I</th></tr>
+<tr><td>9 V</td><td>450 Ω</td><td>? mA</td></tr>
+<tr><td>? V</td><td>1 kΩ</td><td>5 mA</td></tr>
+<tr><td>3.3 V</td><td>? Ω</td><td>1 mA</td></tr>
+<tr><td>5 V</td><td>4 Ω</td><td>? A</td></tr>
+</table></div></li>
+<li><b>Straw experiment.</b> Find a wide straw and a thin one (or pinch one straw half shut). Blow through each for five seconds into a bowl of water with the same effort. Write three sentences comparing the bubbles. Then write which part of the experiment stands for voltage, which for current and which for resistance.</li>
+<li><b>Resistance hunt.</b> Find five things at home and sort them into “conductor” or “insulator” by thinking about what they are made of: a key, a rubber band, a coin, a pencil lead, a plastic ruler. Do not test them with mains electricity. One of them is a surprise. Which one, and why?</li>
+<li><b>Explain it.</b> In your own words, tell a family member why a short circuit is dangerous. Use the words voltage, resistance and current. Write down the best question they asked you.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: I = 9 ÷ 450 = 0.02 A = 20 mA. Row 2: V = 0.005 × 1,000 = 5 V. Row 3: R = 3.3 ÷ 0.001 = 3,300 Ω (3.3 kΩ). Row 4: I = 5 ÷ 4 = 1.25 A.</p>
+<p><b>2.</b> The thin straw gives fewer, smaller bubbles. Your lungs’ push is the voltage, the air flow is the current and the narrowness of the straw is the resistance.</p>
+<p><b>3.</b> Key and coin are metal conductors. Rubber band and plastic ruler are insulators. The surprise is pencil lead. It is graphite, a form of carbon, and it conducts. Many real resistors are made from carbon.</p>
+<p><b>4.</b> A good explanation: a wire has almost no resistance, so with the same voltage Ohm’s law gives a huge current, and a huge current makes a lot of heat.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Resistance</b> opposes current. Its unit is the ohm, Ω.</li>
+<li><b>Ohm’s law:</b> I = V ÷ R. Also V = I × R and R = V ÷ I.</li>
+<li>More voltage, more current. More resistance, less current.</li>
+<li>Always convert milliamps to amps (÷ 1,000) and kilohms to ohms (× 1,000) before using the formula.</li>
+<li>Almost zero resistance means a short circuit and a dangerous current.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, closed = false;
+  function draw() {
+    var v = Number($('ohm-v').value), r = Number($('ohm-r').value), ma = closed ? 1000 * v / r : 0;
+    $('ohm-vo').textContent = v + ' V';
+    $('ohm-ro').textContent = r + ' Ω';
+    $('ohm-reading').textContent = ma.toFixed(1) + ' mA';
+    $('ohm-lever').setAttribute('d', closed ? 'M237 56H310' : 'M237 56L303 22');
+    $('ohm-flow').style.display = closed ? '' : 'none';
+    $('ohm-flow').style.animation = 'ohmrun ' + (7 / Math.max(1, ma)) + 's linear infinite';
+    $('ohm-switch').textContent = closed ? 'Open switch' : 'Close switch';
+    $('ohm-formula').textContent = closed
+      ? 'I = ' + v + ' V ÷ ' + r + ' Ω = ' + (v / r).toFixed(4) + ' A = ' + ma.toFixed(1) + ' mA'
+      : 'The switch is open, so there is a gap in the loop. No current flows. The battery still has its voltage.';
+  }
+  $('ohm-switch').onclick = function () { closed = !closed; draw(); };
+  $('ohm-v').oninput = $('ohm-r').oninput = draw;
+  draw();
+})();
+</script>
+<style>@keyframes ohmrun{to{stroke-dashoffset:-38}}</style>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invisible waves: the electromagnetic family • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+#iw-bar g[data-b]{cursor:pointer}
+#iw-bar g[data-b] rect{stroke:#fff;stroke-width:2}
+#iw-bar g.on rect{stroke:#ffc36a;stroke-width:6}
+.iw-pick button{background:#e0efeb;color:#00564d}
+.iw-pick button[aria-pressed=true]{background:#00564d;color:#fff}
+</style>
+</head>
+<body data-lesson="r1">
+<main>
+<h1>Invisible waves: the electromagnetic family</h1>
+
+<p class="hook">The Sun is 150 million kilometers away. Between it and you there is almost nothing: no air, no wire, no string. Yet you can feel its warmth on your face. Something crossed all that empty space. The same kind of thing carries your voice from one walkie-talkie to the other. What is it?</p>
+
+<div class="goals"><ul>
+<li>describe electric and magnetic fields as pushes that reach across empty space</li>
+<li>explain how a wiggling charge sends out an electromagnetic wave</li>
+<li>name the members of the electromagnetic family in order, from radio to gamma rays</li>
+<li>use the speed of light to work out how long a radio wave takes to arrive</li>
+<li>compare radio waves with sound waves</li>
+</ul></div>
+
+<h2>1 · Fields: pushing without touching</h2>
+<p>In <a href="e01-charge.html">the lesson on charge</a> a rubbed balloon pulled on your hair without touching it. In <a href="p02-electromagnets.html">the lesson on magnets</a> a magnet pulled a paper clip across a gap. In both cases something reached through the space in between.</p>
+<p>Scientists call that something a <b>field</b>. A field is the region around an object where its push or pull can be felt. Think of the warmth around a campfire. You do not have to touch the fire. Anywhere near it, you feel it, and the feeling gets weaker as you step back.</p>
+<p>There are two fields that matter for radio:</p>
+<ul>
+<li>An <b>electric field</b> surrounds every charge. It pushes or pulls on other charges.</li>
+<li>A <b>magnetic field</b> surrounds every magnet and every <em>moving</em> charge. That is why a wire carrying current acts like a weak magnet.</li>
+</ul>
+<p>Here is where the campfire picture breaks down. Warmth is carried by hot air and by light. A field is not carried by anything. It does not need air. It exists in completely empty space. A magnet works just as well in a jar with all the air pumped out.</p>
+
+<div class="q">
+<p>Quick check. A charge is sitting perfectly still. Which fields does it have around it?</p>
+<ul class="choices">
+<li data-ok>An electric field only</li>
+<li data-say="A magnetic field needs a magnet or a moving charge. This charge is not moving.">A magnetic field only</li>
+<li data-say="It would have both only if it were moving.">Both an electric and a magnetic field</li>
+</ul>
+<p class="why">Every charge has an electric field. A magnetic field appears only when charge moves. So to get both fields, something has to move. That is the key to the next section.</p>
+</div>
+
+<h2>2 · Wiggle a charge, make a wave</h2>
+<p>Tie a rope to a door handle and hold the other end. Flick your hand once. A bump runs along the rope to the door. The rope itself stays in your hand. Only the <em>shape</em> travels.</p>
+<p>A charge and its field behave in a similar way. When a charge sits still, its field sits still too. Now jerk the charge upward. The field has to rearrange itself, but the news that the charge moved cannot reach everywhere at once. It spreads outward like the bump on the rope.</p>
+<p>Keep wiggling the charge up and down in a steady rhythm and you send out a steady train of ripples. That is a wave. Try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · wiggle a charge</small>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="A charge on the left moves up and down and a wave travels to the right, where a second charge bobs when the wave arrives">
+<path d="M30 125H590" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 6"/>
+<path id="iw-wave" d="" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M545 60V190" stroke="#9caeb7" stroke-width="3"/>
+<circle id="iw-far" cx="545" cy="125" r="9" fill="#df8537" stroke="#193649" stroke-width="2"/>
+<circle id="iw-q" cx="40" cy="125" r="13" fill="#00796b" stroke="#193649" stroke-width="3"/>
+<g id="iw-ruler" stroke="#bb4c13" stroke-width="3" fill="none"><path id="iw-rule" d=""/></g>
+<g font-size="16" fill="#173a43"><text x="14" y="24">Wiggling charge</text><text x="586" y="24" text-anchor="end">Far-away charge</text><text id="iw-rlabel" x="60" y="244" fill="#bb4c13">one wavelength</text><text x="300" y="24" text-anchor="middle" fill="#00564d">wave travels this way →</text></g>
+</svg>
+<button type="button" id="iw-go">Start wiggling</button>
+<button type="button" id="iw-flick" class="ghost">Flick once</button><br>
+<label>Wiggles each second <input id="iw-f" type="range" min="0.5" max="3" step="0.25" value="1"> <output id="iw-fo"></output></label>
+<label>Size of each wiggle <input id="iw-a" type="range" min="1" max="3" step="1" value="2"> <output id="iw-ao"></output></label>
+<p id="iw-read" class="readout"></p>
+<p><small>This is a slow-motion model. On this screen the wave crawls along at 12 cm each second so you can watch it. A real radio wave is 2.5 billion times faster. The wave is drawn getting a little weaker as it travels, which real waves do too. You will find out why in <a href="r06-range.html">the lesson on range</a>.</small></p>
+</section>
+
+<p>Things to try, one at a time:</p>
+<ul>
+<li>Press <b>Flick once</b>. Watch how long the bump takes to reach the far-away charge. Does the far charge move at the same moment as the first one?</li>
+<li>Start the wiggling, then press the button again to stop it. What happens to the waves already on their way?</li>
+<li>Slide the wiggles each second up and down. What happens to the length of each wave? What happens to its speed?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>The far charge moves <b>later</b>, because the wave needs time to get there. Waves already sent keep going after the first charge stops. They no longer need it. A faster wiggle makes <b>shorter</b> waves, but the speed across the screen never changes. And look at the far charge: the wave makes it wiggle at exactly the same rhythm. That is how a radio receives. You will use this in <a href="r03-antennas.html">the lesson on antennas</a>.</p></details>
+
+<h3>Why the wave keeps going by itself</h3>
+<p>You already know the two facts that explain it. Both come from <a href="p02-electromagnets.html">the lesson on magnets and electromagnets</a>.</p>
+<ol>
+<li>Moving charge makes a magnetic field. More exactly, a <em>changing electric field</em> makes a magnetic field.</li>
+<li>A changing magnetic field makes an electric field. That was induction: a moving magnet made a voltage in a coil.</li>
+</ol>
+<p>Put them together. The wiggling charge makes a changing electric field. That makes a changing magnetic field just next to it. That makes a changing electric field a little farther out. And so on. The two fields keep creating each other, leapfrogging away from the charge. Because it is made of electric and magnetic fields together, it is called an <b>electromagnetic wave</b>.</p>
+
+<figure>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="An electromagnetic wave drawn as two linked waves: the electric field going up and down and the magnetic field going side to side, both traveling to the right">
+<path d="M40 120H560" stroke="#193649" stroke-width="3"/>
+<path d="M560 120l-14 -8v16z" fill="#193649"/>
+<path transform="matrix(1 0 -0.75 0.42 40 120)" d="M0 0q30 -150 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="#fff3e4" fill-opacity=".8" stroke="#df8537" stroke-width="4"/>
+<path transform="translate(40 120)" d="M0 0q30 -150 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="#e7f5f1" fill-opacity=".7" stroke="#00796b" stroke-width="4"/>
+<g font-size="17" fill="#173a43"><text x="52" y="28" fill="#00564d" font-weight="bold">Electric field: up and down</text><text x="300" y="228" fill="#bb4c13" font-weight="bold">Magnetic field: side to side</text><text x="590" y="28" text-anchor="end">direction of travel →</text></g>
+</svg>
+<figcaption>An electromagnetic wave is two waves locked together. The electric field wiggles one way, the magnetic field wiggles at a right angle to it, and both travel forward. The lab above shows only the electric part.</figcaption>
+</figure>
+<p>This picture is a simplification. Real fields fill the space all around the charge, like ripples spreading from a stone dropped in a pond, not a single line. But the idea is right: fields that wiggle at a right angle to the direction the wave travels.</p>
+
+<h2>3 · One family, many names</h2>
+<p>Here is a surprise. Radio waves, the microwaves in an oven, the warmth of a fire, the light from a lamp and the X-rays at the dentist are all the <em>same thing</em>. Every one is an electromagnetic wave. The only difference between them is how fast the fields wiggle.</p>
+<p>In <a href="s02-pitch-loudness.html">the lesson on pitch</a> you learned that <b>frequency</b> is the number of wiggles each second, measured in hertz (Hz), and that <b>wavelength</b> is the length of one complete wave. A fast wiggle gives a high frequency and a short wavelength, just as you saw in the lab.</p>
+<p>The whole family, laid out from the slowest wiggle to the fastest, is called the <b>electromagnetic spectrum</b>. Click each member to meet it.</p>
+
+<section class="lab"><small class="tag">Explore · the electromagnetic spectrum</small>
+<svg id="iw-bar" viewBox="0 0 600 150" width="600" role="img" aria-label="The electromagnetic spectrum as a bar of seven regions: radio, microwave, infrared, light, ultraviolet, X-ray and gamma">
+<defs><linearGradient id="iw-rain"><stop offset="0" stop-color="#d7263d"/><stop offset=".25" stop-color="#f29e2e"/><stop offset=".45" stop-color="#f2d43d"/><stop offset=".6" stop-color="#2e9e5b"/><stop offset=".8" stop-color="#2a6fd6"/><stop offset="1" stop-color="#6a3fb5"/></linearGradient></defs>
+<g data-b="0"><rect x="6" y="46" width="84" height="58" fill="#103b42"/><text x="48" y="81">Radio</text></g>
+<g data-b="1"><rect x="90" y="46" width="84" height="58" fill="#00796b"/><text x="132" y="81">Micro</text></g>
+<g data-b="2"><rect x="174" y="46" width="84" height="58" fill="#bb4c13"/><text x="216" y="81">Infrared</text></g>
+<g data-b="3"><rect x="258" y="46" width="84" height="58" fill="url(#iw-rain)"/><text x="300" y="81">Light</text></g>
+<g data-b="4"><rect x="342" y="46" width="84" height="58" fill="#5b3f8c"/><text x="384" y="81">UV</text></g>
+<g data-b="5"><rect x="426" y="46" width="84" height="58" fill="#3d5a66"/><text x="468" y="81">X-ray</text></g>
+<g data-b="6"><rect x="510" y="46" width="84" height="58" fill="#193649"/><text x="552" y="81">Gamma</text></g>
+<path d="M132 44l-9 -14h18z" fill="#df8537"/>
+<g font-size="15" fill="#173a43"><text x="150" y="26">your walkie-talkie is here</text><text x="6" y="130">← slower wiggle, longer waves</text><text x="594" y="130" text-anchor="end">faster wiggle, shorter waves →</text></g>
+</svg>
+<div class="iw-pick" id="iw-pick"></div>
+<h3 id="iw-name" style="margin-bottom:4px"></h3>
+<div class="scroll"><table>
+<tr><th>Wiggles each second</th><td id="iw-freq"></td></tr>
+<tr><th>Length of one wave</th><td id="iw-len"></td></tr>
+<tr><th>About the size of</th><td id="iw-size"></td></tr>
+<tr><th>Where you meet it</th><td id="iw-use"></td></tr>
+<tr><th>Good to know</th><td id="iw-note"></td></tr>
+</table></div>
+<p><small>The bar is not drawn to scale, and the borders between regions are fuzzy. Different books put them in slightly different places.</small></p>
+</section>
+
+<p>Notice that the part your eyes can see is one thin slice in the middle. Everything else is invisible to you. Your walkie-talkie works in the microwave region, with waves that wiggle about 2.4 billion times each second. Scientists often count microwaves as the high-frequency end of radio waves, so calling them “radio waves” is also correct. This course does both.</p>
+
+<div class="q">
+<p>Quick check. Which list is in order from the <em>lowest</em> frequency to the <em>highest</em>?</p>
+<ul class="choices">
+<li data-say="Light wiggles faster than infrared and microwaves, so it cannot come first.">Light, infrared, microwave, radio</li>
+<li data-ok>Radio, microwave, infrared, light</li>
+<li data-say="Microwaves wiggle faster than ordinary radio waves, but slower than infrared.">Microwave, radio, light, infrared</li>
+</ul>
+<p class="why">Radio is the slowest wiggle, then microwave, infrared and visible light. After light come ultraviolet, X-rays and gamma rays.</p>
+</div>
+
+<h3>Is it safe?</h3>
+<p>A fair question. Higher-frequency waves deliver their energy in bigger lumps. From ultraviolet upward, the lumps are big enough to break apart the molecules in living cells. That is why you wear sunscreen, and why the dentist steps out of the room for an X-ray.</p>
+<p>The lumps in radio waves and microwaves are many thousands of times too small to do that. The main thing strong microwaves can do is warm things up. A microwave oven uses about 1,000 watts, trapped inside a metal box, to heat food. Your walkie-talkie sends out at most about 0.1 watt, spread in all directions. That is far too little to warm anything you could notice.</p>
+
+<h2>4 · All at one speed, and no air needed</h2>
+<p>In the lab, changing the frequency never changed the speed. The real family follows the same rule. In empty space, <em>every</em> electromagnetic wave travels at exactly the same speed. Because light is the member we noticed first, it is called the <b>speed of light</b>.</p>
+<span class="math">speed of light ≈ 300,000,000 meters each second = 300,000 km each second</span>
+<p>That is fast enough to go around the Earth seven and a half times in one second. The exact value is 299,792,458 m/s. Everyone rounds it to 300 million for calculations, and so will you. In air the speed is almost exactly the same. In water or glass, the waves slow down somewhat.</p>
+<p>These waves also need nothing to travel through. Sound needs air, as you saw in <a href="s01-what-is-sound.html">the lesson on sound</a>. Electromagnetic waves are made of fields, and fields exist in empty space. That is how sunlight reaches Earth and how spacecraft talk to us by radio. A space with nothing in it at all is called a <b>vacuum</b>.</p>
+<p>To find how long a wave takes to arrive, use the same rule you used for echoes:</p>
+<span class="math">time = distance ÷ speed</span>
+
+<div class="example">
+<p><b>The Moon is about 384,000 km away. How long does a radio message take to get there?</b></p>
+<ol>
+<li>Write what you know: distance = 384,000 km, speed = 300,000 km each second.</li>
+<li>Check the units match. Both use kilometers. Good.</li>
+<li>time = 384,000 ÷ 300,000 = 1.28 seconds.</li>
+<li>Check it is sensible: the Moon is a bit farther than light goes in one second, so a bit more than one second is right.</li>
+</ol>
+<p>When astronauts on the Moon spoke with Earth, every answer came back with a pause of about two and a half seconds: 1.28 s for the question to go up and 1.28 s for the reply to come down.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="seconds">
+<p>Quick check. The Sun is about 150,000,000 km away. How many seconds does sunlight take to reach you? Use 300,000 km each second.</p>
+<p class="hint">time = distance ÷ speed. You can cross off the same number of zeros from both numbers before dividing.</p>
+<p class="why">150,000,000 ÷ 300,000 = 1,500 ÷ 3 = 500 seconds. That is 8 minutes and 20 seconds. The sunlight you see now left the Sun before you started this section.</p>
+</div>
+
+<h2>5 · Radio waves and sound waves compared</h2>
+<p>Your walkie-talkie uses both kinds of wave. Sound carries your voice the last few centimeters into the microphone and out of the speaker. Radio carries it across the house. They are both waves, with a frequency and a wavelength, but they are very different things.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Sound wave</th><th>Radio wave</th></tr>
+<tr><th>What wiggles?</th><td>Air particles, bumping their neighbors</td><td>Electric and magnetic fields</td></tr>
+<tr><th>Which way?</th><td>Back and forth along the direction of travel</td><td>At a right angle to the direction of travel</td></tr>
+<tr><th>Needs air or other material?</th><td>Yes. No sound in a vacuum.</td><td>No. Travels through empty space.</td></tr>
+<tr><th>Speed in air</th><td>about 343 m each second</td><td>about 300,000,000 m each second</td></tr>
+<tr><th>Frequencies in your walkie-talkie</th><td>voice, up to 8,000 Hz</td><td>about 2,400,000,000 Hz</td></tr>
+<tr><th>What makes it?</th><td>Something vibrating, like a speaker cone</td><td>Charge wiggling in a piece of metal</td></tr>
+<tr><th>Can you sense it?</th><td>Yes, with your ears</td><td>No. You need a radio receiver.</td></tr>
+</table></div>
+<p>A common mistake is to think radio waves are sound waves that are too high to hear. They are not. A radio wave is not moving air at all. The radio wave only <em>carries a description</em> of the sound, written in numbers. The speaker at the other end makes brand-new sound from those numbers.</p>
+
+<div class="try"><p><b>See an invisible wave.</b> A TV remote sends its commands with flashes of infrared, which your eyes cannot see. Many phone cameras can. With a parent’s phone, open the camera, point the front end of the remote at the lens and press a button on the remote. Look at the phone screen. If you see a pale flickering dot, you are looking at infrared. If you see nothing, try the selfie camera. Some cameras have a filter that blocks infrared.</p></div>
+
+<div class="relay">
+<p>When you hold the talk button, the ESP32 pushes charge back and forth in a small copper pattern at the end of the board, the antenna, about 2,412,000,000 times each second. That wiggling charge sends out an electromagnetic wave in the microwave region, exactly as in the lab above.</p>
+<ul>
+<li>The wave leaves at the speed of light. Across a 30-meter house it arrives in about one ten-millionth of a second.</li>
+<li>It needs no air and no wire. That is why <b>no wire connects radio A to radio B</b>.</li>
+<li>At the other handset, the passing wave wiggles the charge in that antenna, like the far-away charge in the lab. The second ESP32 measures those tiny wiggles.</li>
+<li>The wave spreads out in many directions. Anyone nearby with the right receiver could pick it up too.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Field</dt><dd>The region around an object where its push or pull can be felt, even through empty space.</dd>
+<dt>Electric field</dt><dd>The field around a charge. It pushes or pulls other charges.</dd>
+<dt>Magnetic field</dt><dd>The field around a magnet or a moving charge.</dd>
+<dt>Electromagnetic wave</dt><dd>A traveling wiggle of electric and magnetic fields that keep creating each other.</dd>
+<dt>Electromagnetic spectrum</dt><dd>The whole family of electromagnetic waves, in order of frequency: radio, microwave, infrared, light, ultraviolet, X-ray, gamma.</dd>
+<dt>Radio wave</dt><dd>An electromagnetic wave with a lower frequency than infrared. Used to send information without wires.</dd>
+<dt>Microwave</dt><dd>A radio wave with a wavelength between about 1 millimeter and 1 meter. Wi-Fi and your walkie-talkie use microwaves.</dd>
+<dt>Speed of light</dt><dd>The speed of every electromagnetic wave in empty space: about 300,000,000 meters each second.</dd>
+<dt>Vacuum</dt><dd>A space with nothing in it, not even air.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. For travel times, write <b>time = distance ÷ speed</b> first, then put in the numbers. Use 300,000 km each second for the speed of light.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which of these can travel through empty space, where there is no air? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Sound needs particles to bump into each other. Empty space has none.">Sound waves only</li>
+<li data-ok>Radio waves only</li>
+<li data-say="Only one of them can. Think about what each one is made of.">Both sound waves and radio waves</li>
+</ul>
+<p class="why">Radio waves are made of electric and magnetic fields, which exist in empty space. Sound is made of air particles moving, so it needs air.</p>
+</div>
+
+<div class="q" data-text="field|a field|fields|the field|electric field|an electric field">
+<p>What one word names the region around a charge where its push or pull can be felt? <span class="level">warm-up</span></p>
+<p class="hint">It is also the word for a place where a farmer grows crops.</p>
+<p class="why">A field. Charges have electric fields. Magnets and moving charges have magnetic fields.</p>
+</div>
+
+<div class="q">
+<p>In which part of the electromagnetic spectrum does your walkie-talkie work? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Infrared is what a TV remote uses. It cannot pass through walls.">Infrared</li>
+<li data-ok>Microwave</li>
+<li data-say="X-rays wiggle about a billion times faster than your radio’s waves.">X-ray</li>
+</ul>
+<p class="why">It uses waves that wiggle about 2.4 billion times each second, with a wavelength of about 12.5 cm. That is in the microwave region, the high-frequency end of radio waves.</p>
+</div>
+
+<div class="q">
+<p>In the wiggling-charge lab you double the number of wiggles each second. What happens to the wave?</p>
+<ul class="choices">
+<li data-say="The speed did not change in the lab, whatever the frequency.">It travels twice as fast</li>
+<li data-ok>Each wave becomes half as long</li>
+<li data-say="More wiggles each second squeeze the waves closer together, not farther apart.">Each wave becomes twice as long</li>
+</ul>
+<p class="why">The speed stays the same. Twice as many waves have to fit into the distance covered in one second, so each one is half as long.</p>
+</div>
+
+<div class="q" data-answer="0.12" data-unit="seconds">
+<p>A TV satellite sits 36,000 km above the Earth. How long does a radio signal take to travel from the ground up to it?</p>
+<p class="hint">time = distance ÷ speed = 36,000 ÷ 300,000. The answer is less than one second.</p>
+<p class="why">36,000 ÷ 300,000 = 0.12 seconds.</p>
+</div>
+
+<div class="q" data-answer="200" data-unit="seconds">
+<p>Engineers send a radio command to a rover on Mars. Today Mars is 60,000,000 km from Earth. How many seconds does the command take to arrive?</p>
+<p class="hint">60,000,000 ÷ 300,000. Cross five zeros off both numbers first.</p>
+<p class="why">60,000,000 ÷ 300,000 = 600 ÷ 3 = 200 seconds. That is over three minutes. Nobody can steer a Mars rover with a joystick.</p>
+</div>
+
+<div class="q" data-answer="1029" data-unit="m">
+<p>You see a flash of lightning. The light reaches you almost instantly. The thunder arrives 3 seconds later. Sound travels at 343 m each second. About how far away was the lightning, in meters?</p>
+<p class="hint">The sound traveled for 3 seconds. distance = speed × time.</p>
+<p class="why">343 × 3 = 1,029 m, about one kilometer. The light covered the same distance in about 0.000003 seconds, which is why you can ignore it.</p>
+</div>
+
+<div class="q">
+<p>An astronaut on the Moon takes a spacewalk. A second astronaut two meters away cannot hear her shout, but hears her perfectly over the suit radio. Why?</p>
+<ul class="choices">
+<li data-say="Helmets do muffle sound, but that is not the main reason. Even without helmets there would be silence.">The helmets are too thick for sound</li>
+<li data-ok>There is no air on the Moon to carry sound, but radio waves need no air</li>
+<li data-say="Radio waves are not sound at all, loud or quiet.">Radio waves are a louder kind of sound</li>
+</ul>
+<p class="why">Sound needs particles to pass the vibration along. The Moon has almost no air. Radio waves are fields, and fields cross empty space.</p>
+</div>
+
+<div class="q">
+<p>A friend says: “Radio waves are just sounds that are too high for people to hear.” What is wrong with that?</p>
+<ul class="choices">
+<li data-say="Radio waves are not sound of any pitch.">Nothing. Radio waves are very high-pitched sound.</li>
+<li data-say="They are not sound of any pitch, low or high.">Radio waves are actually sounds that are too <em>low</em> to hear</li>
+<li data-ok>Sound is vibrating air. Radio waves are wiggling electric and magnetic fields.</li>
+</ul>
+<p class="why">They are completely different kinds of wave. Sound needs air and moves at 343 m each second. Radio waves need nothing and move at 300,000,000 m each second.</p>
+</div>
+
+<div class="q">
+<p>Which of these waves delivers its energy in lumps big enough to damage skin cells?</p>
+<ul class="choices">
+<li data-say="Radio waves have the smallest lumps of energy in the whole family.">Radio waves from a walkie-talkie</li>
+<li data-say="Infrared warms your skin, but its lumps of energy are too small to break molecules.">Infrared from a TV remote</li>
+<li data-ok>Ultraviolet from the Sun</li>
+</ul>
+<p class="why">Ultraviolet has a higher frequency than visible light. Its energy comes in lumps large enough to break molecules in skin cells, which causes sunburn.</p>
+</div>
+
+<div class="q" data-answer="7.5" data-unit="times">
+<p>The distance around the Earth is about 40,000 km. How many times could a radio wave go around the Earth in one second, if it could follow the curve? <span class="level stretch">stretch</span></p>
+<p class="hint">In one second the wave covers 300,000 km. How many lots of 40,000 km fit into that?</p>
+<p class="why">300,000 ÷ 40,000 = 7.5 times.</p>
+</div>
+
+<div class="q" data-answer="874636" data-unit="times faster">
+<p>Sound travels at 343 m each second. Radio waves travel at 300,000,000 m each second. How many times faster is the radio wave? <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the bigger speed by the smaller one. The answer is a very large number. Anything close will be accepted.</p>
+<p class="why">300,000,000 ÷ 343 ≈ 874,636. A radio wave is nearly a million times faster than sound.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Draw the family.</b> Draw the electromagnetic spectrum as a long bar with seven boxes in the right order. Under each box write one place you meet that wave. Add an arrow showing which way the frequency rises, and mark where your walkie-talkie belongs.</li>
+<li><b>Light-time table.</b> Copy the table and work out each travel time for a radio wave. Use 300,000 km each second. Show your division.
+<div class="scroll"><table>
+<tr><th>Journey</th><th>Distance</th><th>Time</th></tr>
+<tr><td>Once around the Earth</td><td>40,000 km</td><td>? s</td></tr>
+<tr><td>Earth to the Moon</td><td>384,000 km</td><td>? s</td></tr>
+<tr><td>Earth to the Sun</td><td>150,000,000 km</td><td>? s</td></tr>
+<tr><td>Earth to Jupiter</td><td>630,000,000 km</td><td>? s, then in minutes</td></tr>
+</table></div></li>
+<li><b>What stops infrared?</b> Use a TV remote and a TV, with permission. Try to change the channel while you hold each of these in front of the remote, one at a time: a sheet of paper, a clear drinking glass, your hand, a thick book. Record which ones block the signal. Then stand in the next room and try through the wall.</li>
+<li><b>What stops radio?</b> Ask a parent to help. Wrap a mobile phone completely in two layers of kitchen foil, with no gaps, and call it from another phone. Does it ring? Unwrap it and try again. Write down what happened and what you think the metal did to the radio waves.</li>
+<li><b>Explain it.</b> Tell a family member two ways a radio wave is different from a sound wave, and one way they are alike. Write down what you said.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Order: radio, microwave, infrared, visible light, ultraviolet, X-ray, gamma. Frequency rises toward gamma. Your walkie-talkie is in the microwave box.</p>
+<p><b>2.</b> Earth: 40,000 ÷ 300,000 ≈ 0.13 s. Moon: 384,000 ÷ 300,000 = 1.28 s. Sun: 150,000,000 ÷ 300,000 = 500 s. Jupiter: 630,000,000 ÷ 300,000 = 2,100 s, and 2,100 ÷ 60 = 35 minutes.</p>
+<p><b>3.</b> Paper, a hand and a book usually block infrared. Clear glass usually lets it through. Walls block it completely. Thin paper may let a little through. That is one reason remotes use infrared: your remote cannot change the neighbor’s TV.</p>
+<p><b>4.</b> A well-wrapped phone usually does not ring. Metal reflects radio waves, so they cannot get in. If it still rang, there was probably a gap in the foil. Remember this when you build: metal near your walkie-talkie’s antenna will block its waves too.</p>
+<p><b>5.</b> Different: sound is vibrating air and radio is wiggling fields, sound needs air and radio does not, radio is almost a million times faster. Alike: both are waves, with a frequency and a wavelength, and both spread out and get weaker with distance.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>field</b> is a push or pull that reaches through space. Charges have electric fields. Moving charges also have magnetic fields.</li>
+<li>A <b>wiggling charge</b> sends out an electromagnetic wave. The changing electric and magnetic fields keep creating each other.</li>
+<li>Radio, microwave, infrared, light, ultraviolet, X-ray and gamma are one family. Only the frequency differs.</li>
+<li>All of them travel at the <b>speed of light</b>, about 300,000,000 m each second, and need no air.</li>
+<li>Faster wiggle, shorter wave. The speed stays the same.</li>
+<li>Radio waves are not sound. They carry a description of your voice at a speed almost a million times faster than sound.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- lab 1: wiggling charge ----------
+  var N = 520, hist = new Float32Array(N), phase = 0, wig = false, flick = 0, raf = 0, last = 0, acc = 0, STEP = 1 / 120;
+  function f() { return Number($('iw-f').value); }
+  function amp() { return Number($('iw-a').value) * 26; }
+  function fade(i) { return 1 - 0.45 * i / N; }
+  function paint() {
+    var d = 'M40 ' + (125 - hist[0]).toFixed(1), i;
+    for (i = 3; i < N; i += 3) d += 'L' + (40 + i) + ' ' + (125 - hist[i] * fade(i)).toFixed(1);
+    $('iw-wave').setAttribute('d', d);
+    $('iw-q').setAttribute('cy', (125 - hist[0]).toFixed(1));
+    $('iw-far').setAttribute('cy', (125 - hist[505] * fade(505)).toFixed(1));
+  }
+  function labels() {
+    var lam = 120 / f();                         // pixels; 10 px stand for 1 cm
+    $('iw-fo').textContent = fmt(f(), 2) + ' Hz';
+    $('iw-ao').textContent = ['small', 'medium', 'large'][Number($('iw-a').value) - 1];
+    $('iw-rule').setAttribute('d', 'M60 212v16M60 220H' + (60 + lam) + 'M' + (60 + lam) + ' 212v16');
+    $('iw-rlabel').setAttribute('x', 68 + lam);
+    $('iw-rlabel').textContent = 'one wavelength';
+    $('iw-read').textContent = 'Wave speed on screen: 12 cm each second (never changes). Wavelength = 12 ÷ ' + fmt(f(), 2) + ' = ' + fmt(12 / f(), 1) + ' cm. ' +
+      (wig ? 'The charge is wiggling.' : 'The charge is still. Press Start wiggling or Flick once.');
+    $('iw-go').textContent = wig ? 'Stop wiggling' : 'Start wiggling';
+  }
+  function step() {
+    var y = 0;
+    if (wig) { phase += 2 * Math.PI * f() * STEP; y = Math.sin(phase) * amp(); }
+    else if (flick > 0) { y = Math.sin(Math.PI * (1 - flick / 60)) * amp(); flick--; }
+    hist.copyWithin(1, 0); hist[0] = y;
+  }
+  function quiet() { for (var i = 0; i < N; i++) if (Math.abs(hist[i]) > 0.05) return false; return true; }
+  function tick(t) {
+    var dt = Math.min(0.1, (t - last) / 1000); last = t; acc += dt;
+    while (acc >= STEP) { step(); acc -= STEP; }
+    paint();
+    if (!wig && flick <= 0 && quiet()) { raf = 0; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function run() { if (!raf) { last = performance.now(); acc = 0; raf = requestAnimationFrame(tick); } }
+  $('iw-go').onclick = function () { wig = !wig; if (wig) phase = 0; labels(); run(); };
+  $('iw-flick').onclick = function () { if (!wig) { flick = 60; run(); } };
+  $('iw-f').oninput = $('iw-a').oninput = labels;
+  labels(); paint();
+
+  // ---------- lab 2: spectrum ----------
+  var bands = [
+    ['Radio waves', 'Up to about 300 million', 'Longer than 1 meter, up to many kilometers', 'A car, a football field, or even a mountain', 'AM and FM radio stations, TV broadcasts, aircraft and ship radios, many older walkie-talkies.', 'They pass through walls and bend around hills well. That is how one radio station can cover a whole city.'],
+    ['Microwaves', 'About 300 million to 300 billion', 'From 1 meter down to 1 millimeter', 'From a baseball bat down to a grain of sand', 'Wi-Fi, Bluetooth, mobile phones, GPS, radar, microwave ovens, and your walkie-talkie (2.4 billion wiggles each second, 12.5 cm waves).', 'They pass through wood and plaster, getting weaker. Metal reflects them. Water soaks them up, which is how the oven heats food.'],
+    ['Infrared', 'About 300 billion to 400 trillion', 'From 1 millimeter down to 0.00075 mm', 'From a pinhead down to a single bacterium', 'TV remotes, the warmth you feel from a fire or from sunshine, cameras that see heat.', 'Everything warm gives off infrared, including you. It cannot pass through walls.'],
+    ['Visible light', 'About 400 trillion to 790 trillion', 'From 0.00075 mm (red) down to 0.00038 mm (violet)', 'Over a hundred times thinner than a hair', 'Everything you see. Lamps, screens, the Sun, rainbows.', 'This thin slice is the only part your eyes can detect. Each color is a different frequency. Red is the lowest and violet is the highest.'],
+    ['Ultraviolet (UV)', 'About 790 trillion to 30,000 trillion', 'From 0.00038 mm down to 0.00001 mm', 'A virus', 'Sunshine, sunburn, “black lights” that make posters glow, lamps that kill germs.', 'From here upward the waves carry enough energy to damage living cells. That is why sunscreen matters.'],
+    ['X-rays', 'About 30,000 trillion to 30 million trillion', 'From 0.00001 mm down to 0.00000001 mm', 'A single atom', 'Pictures of bones and teeth, airport bag scanners.', 'They pass through skin and muscle but are stopped more by bone, which is why bones show up on the picture.'],
+    ['Gamma rays', 'More than about 30 million trillion', 'Shorter than 0.00000001 mm', 'Smaller than an atom', 'Radioactive materials, exploding stars. Doctors use them carefully to treat some cancers.', 'The highest frequency and the most energy of all. It takes thick lead or concrete to stop them.']
+  ];
+  var short = ['Radio', 'Microwave', 'Infrared', 'Light', 'Ultraviolet', 'X-ray', 'Gamma'];
+  var groups = [].slice.call($('iw-bar').querySelectorAll('g[data-b]')), btns = [];
+  groups.forEach(function (g) {
+    var t = g.querySelector('text');
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '16'); t.setAttribute('font-weight', 'bold'); t.setAttribute('fill', '#fff');
+    g.onclick = function () { pick(Number(g.getAttribute('data-b'))); };
+  });
+  short.forEach(function (s, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+    b.onclick = function () { pick(i); };
+    $('iw-pick').appendChild(b); btns.push(b);
+  });
+  function pick(i) {
+    var b = bands[i];
+    groups.forEach(function (g, k) { g.setAttribute('class', k === i ? 'on' : ''); });
+    btns.forEach(function (x, k) { x.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    $('iw-name').textContent = b[0];
+    $('iw-freq').textContent = b[1];
+    $('iw-len').textContent = b[2];
+    $('iw-size').textContent = b[3];
+    $('iw-use').textContent = b[4];
+    $('iw-note').textContent = b[5];
+  }
+  pick(1);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bits and counting in binary • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.bin-row{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:560px;margin:10px auto}
+.bin-cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.bin-pv{font-weight:750;color:#00564d;font-size:15px}
+.bin-add{font-size:13px;color:#5b7480;font-variant-numeric:tabular-nums}
+button.bin-bit{margin:0;padding:10px 0;width:100%;background:#e0efeb;color:#193649;border:2px solid #9caeb7;border-radius:8px;font:700 22px ui-monospace,Menlo,Consolas,monospace}
+button.bin-bit.on{background:#ffc36a;border-color:#df8537}
+.bin-big{font-size:2.2em;font-weight:800;color:#00564d;margin:4px 0;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body data-lesson="d1">
+<main>
+<h1>Bits and counting in binary</h1>
+
+<p class="hook">Your walkie-talkie sends your voice through the air as a stream of nothing but 0s and 1s. How can two symbols be enough to write down any number at all, even one as big as 32,767?</p>
+
+<div class="goals"><ul>
+<li>explain what a bit is and why computers use only two states</li>
+<li>read a binary number using the place values 1, 2, 4, 8, 16, 32, 64, 128</li>
+<li>change a number from binary to decimal and from decimal to binary, up to 8 bits</li>
+<li>work out how many different patterns a group of bits can make</li>
+</ul></div>
+
+<h2>1 · A bit is one choice between two things</h2>
+<p>Think of a light switch. It is on or it is off. There is nothing in between. One switch can answer one yes-or-no question: is the light on?</p>
+<p>A <b>bit</b> is the computer’s version of that switch. It is the smallest piece of information there is: one choice between two states. We write the two states as <b>0</b> and <b>1</b>. The word bit is short for “binary digit”, and <b>binary</b> just means “made of two parts”.</p>
+<p>You have already met bits without the name. In <a href="p01-buttons-pullups.html">the lesson on buttons</a>, a pin was either LOW (near 0 V) or HIGH (near 3.3 V). That is one bit. The talk button on your radio sends exactly one bit to the chip: pressed or not pressed.</p>
+
+<h3>Why only two?</h3>
+<p>You count with ten digits, 0 to 9. Why doesn’t a computer use ten voltage levels, one for each digit? There are two good reasons.</p>
+<ul>
+<li><b>Switches are easy to build.</b> In <a href="p03-transistors.html">the semiconductors lesson</a> you saw that a transistor works well as a switch: fully on or fully off. A chip holds millions or billions of them.</li>
+<li><b>Two states are hard to mix up.</b> Real wires pick up small unwanted voltages, called noise. If 0 V means 0 and 3.3 V means 1, a wobble of 0.3 V changes nothing. The chip can still tell which one was meant. With ten levels squeezed into the same 3.3 V, each level would be only about 0.37 V from the next, and the same wobble could turn a 6 into a 7.</li>
+</ul>
+<p>So computers keep each signal simple and use <em>lots</em> of bits instead. The rest of this lesson shows how a row of bits can stand for any whole number.</p>
+
+<div class="q">
+<p>Quick check. A pin on the ESP32 should be at 3.3 V to mean 1. Noise pulls it down to 3.0 V for a moment. What does the chip read?</p>
+<ul class="choices">
+<li data-say="3.0 V is still far closer to 3.3 V than to 0 V.">0</li>
+<li data-ok>1</li>
+<li data-say="A bit has only two states. There is no halfway reading.">Something between 0 and 1</li>
+</ul>
+<p class="why">3.0 V is still clearly “high”, so the chip reads 1. This is the big strength of two states: small errors in voltage do not become errors in the number.</p>
+</div>
+
+<h2>2 · Place values: the trick you already know</h2>
+<p>Look at the number 345. The digit 3 does not mean three. It means three <em>hundreds</em>. Where a digit sits decides what it is worth. That worth is called its <b>place value</b>.</p>
+<p>In everyday numbers, called <b>decimal</b>, each place is worth <b>ten</b> times the place to its right: 1, 10, 100, 1,000. That is because we have ten digits.</p>
+<p>Binary works the same way, but with only two digits each place is worth <b>two</b> times the place to its right: 1, 2, 4, 8, 16, 32, 64, 128. To read a binary number, add up the place values wherever there is a 1.</p>
+
+<figure>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="Decimal 345 shown as 3 hundreds, 4 tens and 5 ones, next to binary 1011 shown as one eight, no fours, one two and one one">
+<g font-size="17" fill="#173a43" text-anchor="middle">
+<text x="130" y="24" font-weight="bold">Decimal: 345</text>
+<text x="60" y="56">100s</text><text x="130" y="56">10s</text><text x="200" y="56">1s</text>
+<text x="435" y="24" font-weight="bold">Binary: 1011</text>
+<text x="330" y="56">8s</text><text x="400" y="56">4s</text><text x="470" y="56">2s</text><text x="540" y="56">1s</text>
+</g>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3">
+<rect x="30" y="66" width="60" height="60" rx="8"/><rect x="100" y="66" width="60" height="60" rx="8"/><rect x="170" y="66" width="60" height="60" rx="8"/>
+</g>
+<g stroke="#df8537" stroke-width="3">
+<rect x="300" y="66" width="60" height="60" rx="8" fill="#ffc36a"/><rect x="370" y="66" width="60" height="60" rx="8" fill="#fff3e4"/><rect x="440" y="66" width="60" height="60" rx="8" fill="#ffc36a"/><rect x="510" y="66" width="60" height="60" rx="8" fill="#ffc36a"/>
+</g>
+<g font-size="34" font-weight="bold" fill="#193649" text-anchor="middle">
+<text x="60" y="108">3</text><text x="130" y="108">4</text><text x="200" y="108">5</text>
+<text x="330" y="108">1</text><text x="400" y="108">0</text><text x="470" y="108">1</text><text x="540" y="108">1</text>
+</g>
+<g font-size="17" fill="#173a43" text-anchor="middle">
+<text x="60" y="152">300</text><text x="130" y="152">40</text><text x="200" y="152">5</text>
+<text x="330" y="152">8</text><text x="400" y="152">0</text><text x="470" y="152">2</text><text x="540" y="152">1</text>
+</g>
+<path d="M30 166H230M300 166H570" stroke="#9caeb7" stroke-width="2"/>
+<g font-size="19" font-weight="bold" fill="#00564d" text-anchor="middle">
+<text x="130" y="196">300 + 40 + 5 = 345</text>
+<text x="435" y="196">8 + 0 + 2 + 1 = 11</text>
+</g>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<text x="130" y="232">each place is ×10</text><text x="435" y="232">each place is ×2</text>
+</g>
+</svg>
+<figcaption>The same idea in both systems. A digit is worth its place value times the digit. In binary the digit is only ever 0 or 1, so each place value is either counted or not.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>What number is binary 0010 1101?</b></p>
+<ol>
+<li>Write the place values above the bits, starting with 1 on the <em>right</em>: 128, 64, 32, 16, 8, 4, 2, 1.</li>
+<li>Circle the places that hold a 1: 32, 8, 4 and 1.</li>
+<li>Add them: 32 + 8 + 4 + 1 = 45.</li>
+</ol>
+<p>The space in the middle of 0010 1101 is only there to make it easier to read, like the comma in 32,767.</p>
+</div>
+
+<p>Now try it with real switches. Each one is a bit. Click a switch to flip it between 0 and 1.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · eight bit switches</small>
+<div class="bin-row" id="bin-row"></div>
+<p class="bin-big" id="bin-total" aria-live="polite"></p>
+<p id="bin-sum" class="readout" style="text-align:center"></p>
+<svg viewBox="0 0 640 74" width="640" role="img" aria-label="A bar showing how much each switched-on bit adds to the total, out of 255">
+<g id="bin-bar"></g>
+<g font-size="15" fill="#173a43"><text x="14" y="68">0</text><text x="626" y="68" text-anchor="end">255</text></g>
+</svg>
+<button type="button" id="bin-plus">Add 1</button>
+<button type="button" id="bin-minus">Take away 1</button>
+<button type="button" id="bin-clear" class="ghost">All off</button>
+<button type="button" id="bin-all" class="ghost">All on</button>
+<p><small>The bar shows the size of each place value. Notice that every block is exactly half as long as the one to its left.</small></p>
+</section>
+
+<p>Things to try, with answers to discover for yourself:</p>
+<ul>
+<li>Switch everything off, then press <b>Add 1</b> slowly, ten times. Watch the right-hand bit. How often does it flip? How often does the next one flip?</li>
+<li>What is the biggest number you can make? Which switches does it need?</li>
+<li>Make 127. Then add 1. What happens to the pattern?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>The right-hand bit flips on every count. The next bit flips every 2 counts, the next every 4, and so on. The biggest number is 255, with all eight switches on (128 + 64 + 32 + 16 + 8 + 4 + 2 + 1). And 127 is 0111 1111. Adding 1 turns it into 1000 0000, just like 999 + 1 turns into 1000 in decimal.</p></details>
+
+<div class="q" data-answer="6">
+<p>Quick check. What decimal number is binary 0110?</p>
+<p class="hint">The place values of four bits are 8, 4, 2, 1. Which of them have a 1 underneath?</p>
+<p class="why">The 1s sit under 4 and 2. So 4 + 2 = 6.</p>
+</div>
+
+<h2>3 · Counting in binary</h2>
+<p>Counting in decimal, you go 0, 1, 2 … 9 and then you run out of digits. So you put the ones place back to 0 and <b>carry</b> 1 into the tens place: 10.</p>
+<p>Binary runs out of digits much sooner. After 0 and 1 there is nothing left, so you carry straight away. One plus one is “0, carry 1”, written 10. Read that as “one-zero”, not “ten”. It means one 2 and no 1s.</p>
+
+<div class="scroll"><table>
+<tr><th>Decimal</th><th>Binary</th><th>How to read it</th></tr>
+<tr><td>0</td><td>0000</td><td>nothing</td></tr>
+<tr><td>1</td><td>0001</td><td>1</td></tr>
+<tr><td>2</td><td>0010</td><td>2</td></tr>
+<tr><td>3</td><td>0011</td><td>2 + 1</td></tr>
+<tr><td>4</td><td>0100</td><td>4</td></tr>
+<tr><td>5</td><td>0101</td><td>4 + 1</td></tr>
+<tr><td>6</td><td>0110</td><td>4 + 2</td></tr>
+<tr><td>7</td><td>0111</td><td>4 + 2 + 1</td></tr>
+<tr><td>8</td><td>1000</td><td>8</td></tr>
+<tr><td>9</td><td>1001</td><td>8 + 1</td></tr>
+<tr><td>10</td><td>1010</td><td>8 + 2</td></tr>
+</table></div>
+
+<p>The zeros on the left change nothing, just as 007 is still seven. We often write them anyway so that every number has the same count of bits.</p>
+<p>Two names are worth knowing. The bit on the far right, worth 1, is the <b>least significant bit</b>. Changing it changes the number only a little. The bit on the far left has the biggest place value, so it is the <b>most significant bit</b>. Flip it by mistake and the number is badly wrong.</p>
+
+<h2>4 · From decimal to binary</h2>
+<p>Going the other way is like paying with coins. Imagine you have one coin of each value: 128, 64, 32, 16, 8, 4, 2 and 1. To pay an amount, start with the biggest coin and ask: does it fit into what is left?</p>
+
+<div class="example">
+<p><b>Write 77 in binary, using 8 bits.</b></p>
+<ol>
+<li>128? Too big for 77. Write <b>0</b>.</li>
+<li>64? It fits. Write <b>1</b>. Left over: 77 − 64 = 13.</li>
+<li>32? Too big for 13. Write <b>0</b>.</li>
+<li>16? Too big for 13. Write <b>0</b>.</li>
+<li>8? It fits. Write <b>1</b>. Left over: 13 − 8 = 5.</li>
+<li>4? It fits. Write <b>1</b>. Left over: 5 − 4 = 1.</li>
+<li>2? Too big for 1. Write <b>0</b>.</li>
+<li>1? It fits. Write <b>1</b>. Left over: 0. Done.</li>
+</ol>
+<p>Reading the bold digits from top to bottom: <b>0100 1101</b>. Check it: 64 + 8 + 4 + 1 = 77.</p>
+</div>
+
+<p>Now practice until it feels easy. In this game the total is hidden. Set the switches, then check.</p>
+
+<section class="lab"><small class="tag">Game · make this number</small>
+<label>Level <select id="bing-level"><option value="4">Easy: 4 bits (1 to 15)</option><option value="6">Medium: 6 bits (1 to 63)</option><option value="8">Hard: 8 bits (1 to 255)</option></select></label>
+<p class="bin-big">Make <span id="bing-target"></span></p>
+<div class="bin-row" id="bing-row"></div>
+<button type="button" id="bing-check">Check</button>
+<button type="button" id="bing-new" class="ghost">New number</button>
+<p id="bing-msg" class="readout" aria-live="polite"></p>
+<p id="bing-score"></p>
+</section>
+
+<h2>5 · How many patterns?</h2>
+<p>One bit has 2 patterns: 0 and 1. Add a second bit and each of those can be followed by a 0 or a 1, giving 4 patterns: 00, 01, 10, 11. Every extra bit <b>doubles</b> the number of patterns.</p>
+<p>Multiplying by 2 again and again has a short way of writing it. 2 × 2 × 2 is written <b>2³</b> and read “two to the power three”. The small raised number says how many 2s are multiplied together. Numbers made this way (2, 4, 8, 16, 32 …) are called <b>powers of two</b>.</p>
+<span class="math">number of patterns = 2 × 2 × … × 2 (one 2 for each bit) = 2ⁿ for n bits</span>
+
+<div class="scroll"><table>
+<tr><th>Bits</th><th>Patterns</th><th>Counts from 0 up to</th></tr>
+<tr><td>1</td><td>2¹ = 2</td><td>1</td></tr>
+<tr><td>2</td><td>2² = 4</td><td>3</td></tr>
+<tr><td>3</td><td>2³ = 8</td><td>7</td></tr>
+<tr><td>4</td><td>2⁴ = 16</td><td>15</td></tr>
+<tr><td>8</td><td>2⁸ = 256</td><td>255</td></tr>
+<tr><td>16</td><td>2¹⁶ = 65,536</td><td>65,535</td></tr>
+</table></div>
+
+<p>Notice the last column. The biggest number is always one <em>less</em> than the number of patterns, because one pattern is used up by zero. Eight bits make 256 patterns, and they count from 0 to 255.</p>
+
+<div class="q" data-answer="32">
+<p>Quick check. How many different patterns can 5 bits make?</p>
+<p class="hint">Start from 2 and double once for each extra bit: 2, 4, 8 …</p>
+<p class="why">2 × 2 × 2 × 2 × 2 = 32. Five bits count from 0 to 31.</p>
+</div>
+
+<div class="try">
+<p><b>Count to 31 on one hand.</b> Hold up one hand, palm toward you. Your thumb is worth 1, the next finger 2, then 4, 8 and 16. A raised finger is a 1 and a folded finger is a 0. Count from 0 to 31 by raising and folding fingers. It feels strange at first, and then you will notice the same flipping pattern you saw in the switches.</p>
+</div>
+
+<div class="relay">
+<p>Everything inside your radio’s chip is bits.</p>
+<ul>
+<li><b>The talk button</b> is one bit: LOW means pressed (talk), HIGH means released (listen).</li>
+<li><b>Each measurement of your voice</b> is stored in 16 bits. That gives 2¹⁶ = 65,536 different loudness values, far more than the 256 you get from 8 bits. You will see why that matters in <a href="d04-quantization.html">lesson 4 of this unit</a>.</li>
+<li><b>The wires to the microphone and amplifier</b> carry bits one after another as HIGH and LOW voltages, more than a million of them every second.</li>
+<li><b>The radio</b> sends those same bits through the air. So the whole journey from microphone to speaker is made of 0s and 1s.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Bit</dt><dd>One choice between two states, written 0 or 1. The smallest piece of information.</dd>
+<dt>Binary</dt><dd>The way of writing numbers that uses only the digits 0 and 1.</dd>
+<dt>Decimal</dt><dd>The everyday way of writing numbers, using the ten digits 0 to 9.</dd>
+<dt>Place value</dt><dd>What a digit is worth because of where it sits. In binary the place values are 1, 2, 4, 8, 16 and so on.</dd>
+<dt>Carry</dt><dd>Moving 1 into the next place to the left when a place runs out of digits.</dd>
+<dt>Power of two (2ⁿ)</dt><dd>The number you get by multiplying n twos together. 2³ = 2 × 2 × 2 = 8.</dd>
+<dt>Least significant bit</dt><dd>The right-hand bit, worth 1.</dd>
+<dt>Most significant bit</dt><dd>The left-hand bit, with the biggest place value.</dd>
+<dt>Noise</dt><dd>Small unwanted changes in a signal.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the place values 128, 64, 32, 16, 8, 4, 2, 1 across the top of your paper first. Type binary answers using only 0s and 1s.</p>
+<section class="practice">
+
+<div class="q" data-answer="5">
+<p>What decimal number is binary 0000 0101? <span class="level">warm-up</span></p>
+<p class="hint">Only two places hold a 1. What are those places worth?</p>
+<p class="why">The 1s are in the 4s place and the 1s place. 4 + 1 = 5.</p>
+</div>
+
+<div class="q" data-answer="16">
+<p>Count the places from the right: 1st, 2nd, 3rd … What is the place value of the 5th bit from the right? <span class="level">warm-up</span></p>
+<p class="hint">The 1st is worth 1. Double it each time you move one place left.</p>
+<p class="why">1, 2, 4, 8, 16. The 5th place is worth 16.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>Your radio’s talk button gives the chip one bit. Suppose you added a second button, so the chip had two bits to read. How many different button patterns could it tell apart? <span class="level">warm-up</span></p>
+<p class="hint">List them: neither pressed, only the first pressed …</p>
+<p class="why">Two bits make 2 × 2 = 4 patterns: 00, 01, 10 and 11. That is neither, only one, only the other, or both.</p>
+</div>
+
+<div class="q" data-answer="10">
+<p>What decimal number is binary 1010?</p>
+<p class="hint">Four bits have the place values 8, 4, 2, 1.</p>
+<p class="why">8 + 2 = 10.</p>
+</div>
+
+<div class="q" data-answer="200">
+<p>What decimal number is binary 1100 1000?</p>
+<p class="hint">Three places hold a 1: the two on the far left and one more.</p>
+<p class="why">128 + 64 + 8 = 200.</p>
+</div>
+
+<div class="q" data-text="10011|010011|0010011|00010011|0001 0011|1 0011">
+<p>Write decimal 19 in binary.</p>
+<p class="hint">Use the coin method. The biggest place value that fits into 19 is 16. What is left over?</p>
+<p class="why">19 − 16 = 3. Then 8 and 4 are too big for 3. 3 − 2 = 1, and 1 − 1 = 0. So the bits for 16, 8, 4, 2, 1 are 1, 0, 0, 1, 1: binary 10011.</p>
+</div>
+
+<div class="q" data-text="1100100|01100100|0110 0100|110 0100">
+<p>Write decimal 100 in binary.</p>
+<p class="hint">128 is too big. 64 fits, leaving 36. Keep going.</p>
+<p class="why">100 − 64 = 36. 36 − 32 = 4. 16 and 8 are too big for 4. 4 − 4 = 0. So the bits for 64, 32, 16, 8, 4, 2, 1 are 1, 1, 0, 0, 1, 0, 0: binary 1100100. Check: 64 + 32 + 4 = 100.</p>
+</div>
+
+<div class="q" data-answer="63">
+<p>What is the biggest number you can write with 6 bits?</p>
+<p class="hint">Either add 32 + 16 + 8 + 4 + 2 + 1, or work out the number of patterns and take away one for zero.</p>
+<p class="why">Six bits make 2⁶ = 64 patterns. They count from 0, so the biggest is 64 − 1 = 63. The long way gives the same: 32 + 16 + 8 + 4 + 2 + 1 = 63.</p>
+</div>
+
+<div class="q">
+<p>Sam says binary 0011 is the number 12. What mistake did Sam make?</p>
+<ul class="choices">
+<li data-say="There are only two 1s here and Sam did count two place values. The problem is which ones.">Sam forgot to count one of the 1s</li>
+<li data-ok>Sam put the place values in the wrong order, with 1 on the left</li>
+<li data-say="Sam did not multiply. 8 + 4 = 12 is an addition, just of the wrong place values.">Sam multiplied instead of adding</li>
+</ul>
+<p class="why">The place value 1 belongs on the right. Sam counted from the left, giving 8 + 4 = 12. The right answer is 2 + 1 = 3.</p>
+</div>
+
+<div class="q" data-answer="512">
+<p>Eight bits make 256 patterns. How many patterns do 9 bits make?</p>
+<p class="hint">What does one extra bit do to the number of patterns?</p>
+<p class="why">Every extra bit doubles the patterns. 256 × 2 = 512.</p>
+</div>
+
+<div class="q" data-text="1000|01000|00001000|0000 1000">
+<p>Add 1 to binary 0111. Write the answer in binary. <span class="level stretch">stretch</span></p>
+<p class="hint">You could change 0111 to decimal, add 1, and change back. Or think what happens to 999 when you add 1.</p>
+<p class="why">0111 is 4 + 2 + 1 = 7. Add 1 to get 8, which is binary 1000. Every 1 carries over, just as 999 + 1 = 1000 in decimal.</p>
+</div>
+
+<div class="q" data-answer="10">
+<p>A game score can be anything from 0 to 1,000. What is the smallest number of bits that can store it? <span class="level stretch">stretch</span></p>
+<p class="hint">You need at least 1,001 patterns (don’t forget zero). Keep doubling: 256, 512 …</p>
+<p class="why">Nine bits give 512 patterns, which is not enough. Ten bits give 1,024 patterns, counting from 0 to 1,023. So 10 bits is the smallest that works.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen. No calculator needed.</p>
+<ol>
+<li><b>Both directions.</b> Copy the table and fill in the missing numbers. Show which place values you added.
+<div class="scroll"><table>
+<tr><th>Binary</th><th>Decimal</th></tr>
+<tr><td>0000 1001</td><td>?</td></tr>
+<tr><td>0001 1111</td><td>?</td></tr>
+<tr><td>1000 0001</td><td>?</td></tr>
+<tr><td>?</td><td>12</td></tr>
+<tr><td>?</td><td>50</td></tr>
+<tr><td>?</td><td>255</td></tr>
+</table></div></li>
+<li><b>Finger counting.</b> Using the one-hand method from this lesson, show a family member the numbers 5, 10, 21 and 31. Then work out: if you used all ten fingers, what is the biggest number you could show?</li>
+<li><b>Binary birthday.</b> Write the day and the month of your birthday as two binary numbers. For example, the 14th of March is 01110 and 0011. Why are 5 bits enough for any day and 4 bits enough for any month?</li>
+<li><b>Count up.</b> Write the numbers 0 to 15 in a column, in 4-bit binary. Look down each column of bits separately. Describe the pattern in each one.</li>
+<li><b>Explain it.</b> Tell a family member why computers use only two voltage levels instead of ten. Use the word “noise”. Write down their best question.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 0000 1001 = 8 + 1 = 9. 0001 1111 = 16 + 8 + 4 + 2 + 1 = 31. 1000 0001 = 128 + 1 = 129. 12 = 8 + 4 = 0000 1100. 50 = 32 + 16 + 2 = 0011 0010. 255 = 1111 1111.</p>
+<p><b>2.</b> 5 = 4 + 1 (middle finger and thumb). 10 = 8 + 2. 21 = 16 + 4 + 1. 31 = all five. Ten fingers are ten bits: 2¹⁰ = 1,024 patterns, so the biggest number is 1,023.</p>
+<p><b>3.</b> Five bits count from 0 to 31, and no month has more than 31 days. Four bits count from 0 to 15, and there are only 12 months.</p>
+<p><b>4.</b> The right-hand column goes 0, 1, 0, 1 … flipping every row. The next goes 0, 0, 1, 1 … flipping every 2 rows. The next flips every 4 rows and the left-hand one every 8 rows.</p>
+<p><b>5.</b> A good answer: with only two levels that are far apart, a small unwanted wobble (noise) cannot make a 0 look like a 1. With ten levels close together, the same wobble could change one digit into another.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>bit</b> is one choice between two states, 0 or 1. Two states are easy to build and hard to confuse.</li>
+<li>Binary place values double each step to the left: <b>1, 2, 4, 8, 16, 32, 64, 128</b>.</li>
+<li>Binary to decimal: add the place values that have a 1.</li>
+<li>Decimal to binary: start with the biggest place value that fits, subtract, and repeat.</li>
+<li><b>n bits make 2ⁿ patterns</b> and count from 0 to 2ⁿ − 1. Eight bits: 256 patterns, 0 to 255.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, PV = [128, 64, 32, 16, 8, 4, 2, 1];
+
+  // Build a row of n bit switches inside host. Returns an object to read and set the value.
+  function makeRow(host, n, showAdd, onchange) {
+    var pv = PV.slice(8 - n), bits = [], btns = [], adds = [];
+    host.innerHTML = '';
+    host.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+    host.style.maxWidth = (n * 70) + 'px';
+    function paint(i) {
+      btns[i].textContent = bits[i];
+      btns[i].classList.toggle('on', !!bits[i]);
+      btns[i].setAttribute('aria-pressed', bits[i] ? 'true' : 'false');
+      if (showAdd) adds[i].textContent = bits[i] ? '+' + pv[i] : '0';
+    }
+    pv.forEach(function (p, i) {
+      var cell = document.createElement('div'); cell.className = 'bin-cell';
+      var top = document.createElement('span'); top.className = 'bin-pv'; top.textContent = p;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bin-bit';
+      b.setAttribute('aria-label', 'Bit worth ' + p);
+      b.onclick = function () { bits[i] = bits[i] ? 0 : 1; paint(i); onchange(); };
+      cell.appendChild(top); cell.appendChild(b);
+      bits.push(0); btns.push(b);
+      if (showAdd) { var a = document.createElement('span'); a.className = 'bin-add'; cell.appendChild(a); adds.push(a); }
+      host.appendChild(cell); paint(i);
+    });
+    return {
+      pv: pv, bits: bits,
+      value: function () { return bits.reduce(function (s, b, i) { return s + b * pv[i]; }, 0); },
+      set: function (x) { pv.forEach(function (p, i) { bits[i] = x >= p ? 1 : 0; if (bits[i]) x -= p; paint(i); }); }
+    };
+  }
+
+  // ----- lab 1: eight switches -----
+  var row = makeRow($('bin-row'), 8, true, draw);
+  function draw() {
+    var v = row.value(), parts = [], x = 14, bar = '';
+    row.pv.forEach(function (p, i) {
+      var w = p * 2.4, on = row.bits[i];
+      if (on) parts.push(p);
+      bar += '<rect x="' + x.toFixed(1) + '" y="8" width="' + Math.max(w - 1.5, 1.2).toFixed(1) + '" height="38" rx="3" fill="' + (on ? '#ffc36a' : '#fff') + '" stroke="' + (on ? '#df8537' : '#9caeb7') + '" stroke-width="2"/>';
+      if (p >= 16) bar += '<text x="' + (x + w / 2).toFixed(1) + '" y="33" text-anchor="middle" font-size="16" font-weight="bold" fill="' + (on ? '#193649' : '#9caeb7') + '">' + p + '</text>';
+      x += w;
+    });
+    $('bin-bar').innerHTML = bar;
+    $('bin-total').textContent = v;
+    var pattern = row.bits.slice(0, 4).join('') + ' ' + row.bits.slice(4).join('');
+    $('bin-sum').textContent = 'Binary ' + pattern + '  =  ' + (parts.length ? parts.join(' + ') : '0') + (parts.length > 1 ? '  =  ' + v : '');
+  }
+  $('bin-plus').onclick = function () { row.set((row.value() + 1) % 256); draw(); };
+  $('bin-minus').onclick = function () { row.set((row.value() + 255) % 256); draw(); };
+  $('bin-clear').onclick = function () { row.set(0); draw(); };
+  $('bin-all').onclick = function () { row.set(255); draw(); };
+  row.set(45); draw();
+
+  // ----- lab 2: make this number -----
+  var game, target = 0, streak = 0, solved = 0, done = false;
+  function fresh() {
+    var n = Number($('bing-level').value), max = Math.pow(2, n) - 1, t;
+    do { t = 1 + Math.floor(Math.random() * max); } while (t === target && max > 1);
+    target = t; done = false;
+    game = makeRow($('bing-row'), n, false, function () { if (!done) $('bing-msg').textContent = ''; });
+    $('bing-target').textContent = target;
+    $('bing-msg').textContent = '';
+    $('bing-check').disabled = false;
+    score();
+  }
+  function score() { $('bing-score').textContent = 'Solved: ' + solved + '   ·   In a row without a miss: ' + streak; }
+  $('bing-check').onclick = function () {
+    if (done) return;
+    var v = game.value();
+    if (v === target) {
+      done = true; solved++; streak++;
+      var parts = game.pv.filter(function (p, i) { return game.bits[i]; });
+      $('bing-msg').textContent = 'Correct! ' + parts.join(' + ') + ' = ' + target + '. Press “New number” for another.';
+      $('bing-check').disabled = true;
+    } else {
+      streak = 0;
+      $('bing-msg').textContent = 'Your switches make ' + v + '. That is ' + Math.abs(v - target) + (v > target ? ' too many.' : ' too few.') + ' Change a switch and check again.';
+    }
+    score();
+  };
+  $('bing-new').onclick = fresh;
+  $('bing-level').onchange = fresh;
+  fresh();
+})();
+</script>
+</body>
+</html>

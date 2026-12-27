@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power, energy and battery life • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e7">
+<main>
+<h1>Power, energy and battery life</h1>
+
+<p class="hook">A power bank has “5000 mAh” printed on it. Your walkie-talkie might draw about 200 mA. So it should run for 5000 ÷ 200 = 25 hours, right? It will not. By the end of this lesson you will know why, and how to make a better estimate.</p>
+
+<div class="goals"><ul>
+<li>explain the difference between energy (joules) and power (watts)</li>
+<li>calculate power with <b>P = V × I</b></li>
+<li>work out how hot a resistor runs, and why a short circuit burns</li>
+<li>calculate energy with energy = power × time, in joules and watt-hours</li>
+<li>estimate how long a power bank can run your radio</li>
+</ul></div>
+
+<h2>1 · Energy and power are different things</h2>
+<p><b>Energy</b> is what it takes to make something happen: to lift, heat, light up or move something. We measure energy in <b>joules</b> (J). One joule is small. It is about the energy needed to lift an apple one meter.</p>
+<p><b>Power</b> is how <em>fast</em> energy is being used. We measure power in <b>watts</b> (W). One watt means one joule every second.</p>
+<p>Think of a car trip. Distance is like energy: the total. Speed is like power: how fast the total grows. A fast car and a slow car can both cover 100 km. The fast one just does it sooner. In the same way, a tiny light and a kettle can both use 1,000 joules. The kettle does it in under a second. The tiny light takes hours.</p>
+
+<div class="scroll"><table>
+<tr><th>Thing</th><th>Rough power</th></tr>
+<tr><td>A small indicator LED</td><td>about 0.05 W</td></tr>
+<tr><td>Your walkie-talkie, listening</td><td>very roughly 0.5 to 1 W (an estimate)</td></tr>
+<tr><td>A phone charging</td><td>5 to 20 W</td></tr>
+<tr><td>An LED room bulb</td><td>about 9 W</td></tr>
+<tr><td>A laptop charging</td><td>about 50 W</td></tr>
+<tr><td>An electric kettle</td><td>about 1,500 W</td></tr>
+</table></div>
+
+<div class="q">
+<p>Quick check. Two lamps are switched on. Lamp A is 10 W and stays on for 1 hour. Lamp B is 5 W and stays on for 3 hours. Which statement is true?</p>
+<ul class="choices">
+<li data-say="A has more power, but energy also depends on how long it runs.">A uses more energy, because it has more power</li>
+<li data-ok>B uses more energy, even though it has less power</li>
+<li data-say="Multiply each power by its time and compare.">They use the same energy</li>
+</ul>
+<p class="why">Energy is power multiplied by time. A: 10 × 1 = 10 watt-hours. B: 5 × 3 = 15 watt-hours. The weaker lamp ran long enough to use more. You will meet watt-hours properly in section 4.</p>
+</div>
+
+<h2>2 · Electrical power: volts times amps</h2>
+<p>You already have the two pieces needed to work out electrical power.</p>
+<ul>
+<li><a href="e03-voltage.html">Voltage</a> tells you how much energy each bit of charge carries. One volt means one joule for every coulomb of charge.</li>
+<li><a href="e04-current.html">Current</a> tells you how much charge passes every second. One amp means one coulomb every second.</li>
+</ul>
+<p>Multiply “energy per bit of charge” by “bits of charge per second” and you get energy per second. That is power.</p>
+<span class="math">P = V × I</span>
+<p>In words: <b>power equals voltage times current</b>. Volts times amps gives watts.</p>
+<p>A water wheel shows why both matter. A tall waterfall (high voltage) with only a trickle (low current) turns the wheel weakly. A wide river (high current) with almost no drop (low voltage) is weak too. For real power you need height <em>and</em> flow.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · power calculator</small>
+<svg viewBox="0 0 600 236" width="600" role="img" aria-label="A glowing circle that grows with power, beside a scale from one thousandth of a watt to one hundred watts with a marker">
+<circle id="pw-glow2" cx="120" cy="108" r="60" fill="#ffc36a" opacity=".35"/>
+<circle id="pw-glow" cx="120" cy="108" r="40" fill="#ffc36a"/>
+<text id="pw-big" x="120" y="116" text-anchor="middle" font-size="24" font-weight="bold" fill="#193649"></text>
+<text x="120" y="228" text-anchor="middle" font-size="15" fill="#173a43">bigger glow = more power</text>
+<rect x="250" y="96" width="320" height="24" rx="6" fill="#e7f5f1" stroke="#9caeb7" stroke-width="2"/>
+<rect id="pw-fill" x="250" y="96" width="100" height="24" rx="6" fill="#df8537"/>
+<g stroke="#193649" stroke-width="2"><path d="M250 120v10M314 120v10M378 120v10M442 120v10M506 120v10M570 120v10"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="254" y="148">0.001</text><text x="314" y="148">0.01</text><text x="378" y="148">0.1</text><text x="442" y="148">1</text><text x="506" y="148">10</text><text x="566" y="148">100</text>
+<text x="410" y="172">watts (each step is 10 times more)</text>
+<text x="410" y="78" id="pw-tag" font-weight="bold" font-size="17" fill="#bb4c13"></text></g>
+<path id="pw-mark" d="M350 86l-8 -12h16z" fill="#bb4c13"/>
+</svg>
+<label>Voltage <input id="pw-v" type="range" min="0.5" max="12" step="0.1" value="5"> <output id="pw-vo"></output></label>
+<label>Current <input id="pw-i" type="range" min="10" max="3000" step="10" value="200"> <output id="pw-io"></output></label>
+<p id="pw-calc" class="readout"></p>
+<p id="pw-feel"></p>
+<p><small>Things to try. Set 5 V and 200 mA. Then find a completely different voltage and current that give the same power. Then find out what 5 V and 3 A would be like.</small></p>
+</section>
+
+<div class="example">
+<p><b>Your ESP32 board takes 200 mA from the 5 V pin. What power is it using?</b></p>
+<ol>
+<li>The formula needs amps: 200 mA ÷ 1,000 = 0.2 A.</li>
+<li>P = V × I = 5 × 0.2 = 1 W.</li>
+<li>Sensible? It is more than an LED and far less than a phone charger. Yes.</li>
+</ol>
+</div>
+
+<p>Like Ohm’s law, this formula can be turned around with a triangle.</p>
+<figure>
+<svg viewBox="0 0 520 190" width="520" role="img" aria-label="The power triangle with P on top and V and I on the bottom, next to the three forms of the formula">
+<path d="M110 20L200 170H20Z" fill="#fff3e4" stroke="#df8537" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 100H158M110 100V170" stroke="#df8537" stroke-width="3"/>
+<g font-size="34" font-weight="bold" fill="#193649" text-anchor="middle"><text x="110" y="85">P</text><text x="78" y="150">V</text><text x="142" y="150">I</text></g>
+<g font-size="21" fill="#173a43"><text x="250" y="55">Find power:</text><text x="250" y="105">Find current:</text><text x="250" y="155">Find voltage:</text></g>
+<g font-size="21" font-weight="bold" fill="#bb4c13"><text x="415" y="55">P = V × I</text><text x="415" y="105">I = P ÷ V</text><text x="415" y="155">V = P ÷ I</text></g>
+</svg>
+<figcaption>The power triangle. Cover the letter you want. Side by side means multiply. One above the other means divide.</figcaption>
+</figure>
+
+<div class="q" data-answer="2" data-unit="A">
+<p>Quick check. A phone charger gives 10 W at 5 V. What current is it supplying?</p>
+<p class="hint">Cover I on the triangle. You see P over V.</p>
+<p class="why">I = P ÷ V = 10 ÷ 5 = 2 A.</p>
+</div>
+
+<h2>3 · Where the power goes: heat</h2>
+<p>Power does not vanish. It turns into something. In a speaker, part becomes sound. In an LED, part becomes light. In a resistor, <em>all</em> of it becomes heat. The electrons bump into atoms and shake them, and shaking atoms are what heat is.</p>
+<p>To find the heat in a resistor, use two steps: Ohm’s law for the current, then P = V × I.</p>
+
+<div class="example">
+<p><b>A 100 Ω resistor is connected across 5 V. How much heat does it make?</b></p>
+<ol>
+<li>Current: I = V ÷ R = 5 ÷ 100 = 0.05 A.</li>
+<li>Power: P = V × I = 5 × 0.05 = 0.25 W.</li>
+</ol>
+<p>The small resistors in hobby kits are usually built to handle up to a quarter of a watt (0.25 W). This one is right at its limit. It would be too hot to hold.</p>
+</div>
+
+<p>Now try 10 Ω across the same 5 V. The current is 5 ÷ 10 = 0.5 A and the power is 5 × 0.5 = 2.5 W. That is ten times more heat than a small resistor can survive. It would scorch. Notice the pattern: at a fixed voltage, <b>less resistance means more current and more heat</b>. Take it to the limit and you get a short circuit, with almost no resistance and all the power the supply can give turning into heat in a thin wire.</p>
+
+<h3>Voltage counts twice</h3>
+<p>Raise the voltage across a resistor and the current rises too (Ohm’s law). Power is voltage times current, so both parts of the sum grow. Doubling the voltage doubles the current, and that makes <em>four</em> times the power.</p>
+
+<div class="example">
+<p><b>Your 4 Ω speaker gets 3.3 V across it for an instant. Then it gets 5 V. Compare the power.</b></p>
+<ol>
+<li>At 3.3 V: I = 3.3 ÷ 4 = 0.825 A. P = 3.3 × 0.825 = about 2.7 W.</li>
+<li>At 5 V: I = 5 ÷ 4 = 1.25 A. P = 5 × 1.25 = 6.25 W.</li>
+<li>6.25 ÷ 2.7 is about 2.3. The 5 V supply can deliver more than twice the power to the same speaker.</li>
+</ol>
+<p>These are values for one instant at the very top of a sound wave. The average power over a whole sound is a lot lower, and your sketch also turns the volume down. Unit 3 explains that properly.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="W">
+<p>Quick check. A 50 Ω resistor is connected across 5 V. How much power does it turn into heat?</p>
+<p class="hint">Two steps. First I = V ÷ R. Then P = V × I.</p>
+<p class="why">I = 5 ÷ 50 = 0.1 A. P = 5 × 0.1 = 0.5 W. That is twice what a quarter-watt resistor can handle.</p>
+</div>
+
+<h2>4 · Energy: power multiplied by time</h2>
+<p>Power is the rate. To get the total energy, multiply by how long it runs.</p>
+<span class="math">energy = power × time</span>
+<p>If the time is in seconds, the answer is in joules. A 1 W radio running for 60 seconds uses 1 × 60 = 60 J.</p>
+<p>Joules get big quickly, so for batteries we count time in hours instead. One watt running for one hour is one <b>watt-hour</b> (Wh). An hour has 3,600 seconds, so 1 Wh = 3,600 J. Your home’s electricity bill uses <b>kilowatt-hours</b> (kWh). One kWh is 1,000 Wh.</p>
+
+<div class="example">
+<p><b>A radio uses 1.5 W. How much energy does it use in 4 hours?</b></p>
+<ol>
+<li>Energy = power × time = 1.5 W × 4 h = 6 Wh.</li>
+<li>In joules: 6 × 3,600 = 21,600 J.</li>
+</ol>
+</div>
+
+<h2>5 · How long will the battery last?</h2>
+<p>Batteries are usually labeled in <b>milliamp-hours</b> (mAh). This is current multiplied by time. A 2,000 mAh battery can give 2,000 mA for one hour, or 200 mA for ten hours, or 20 mA for a hundred hours. If the battery connects straight to the circuit, the sum is simple:</p>
+<span class="math">running time (hours) = capacity (mAh) ÷ current (mA)</span>
+
+<h3>The power bank catch</h3>
+<p>Back to the puzzle at the top. The mAh number on a power bank counts current coming out of the <em>cell inside</em>. That cell is about 3.7 V, not 5 V. A small circuit in the power bank steps the voltage up to 5 V for the USB socket.</p>
+<p>You cannot get power for free. To push out 5 V, the step-up circuit must pull <em>more</em> current from the 3.7 V cell than it delivers to you. So the mAh drain away faster than your 5 V current suggests. The circuit also wastes some energy as heat. About 80% getting through is a common rule of thumb, and the real figure varies from bank to bank.</p>
+<p>The safe way to do the sum is to work in energy, which does not care about the voltage change:</p>
+<ol class="steps">
+<li><b>Energy stored.</b> Change mAh to amp-hours (÷ 1,000), then multiply by the cell voltage. 5,000 mAh = 5 Ah. 5 Ah × 3.7 V = 18.5 Wh.</li>
+<li><b>Energy you can use.</b> Take off the loss. 18.5 × 0.8 = 14.8 Wh.</li>
+<li><b>Power your radio uses.</b> 5 V × 0.2 A = 1 W.</li>
+<li><b>Time.</b> Energy ÷ power = 14.8 Wh ÷ 1 W = 14.8 hours.</li>
+</ol>
+<p>That is a long way from the 25 hours of the first guess.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · power bank runtime estimator</small>
+<svg viewBox="0 0 600 160" width="600" role="img" aria-label="A battery outline showing the usable part of the stored energy and the part lost as heat, with the estimated running time">
+<rect x="30" y="30" width="300" height="80" rx="10" fill="#fff" stroke="#193649" stroke-width="4"/>
+<rect x="330" y="52" width="14" height="36" rx="3" fill="#193649"/>
+<rect id="pb-use" x="36" y="36" width="230" height="68" rx="6" fill="#00a27e"/>
+<rect id="pb-lost" x="266" y="36" width="58" height="68" rx="6" fill="#df8537"/>
+<g font-size="16" fill="#173a43"><text id="pb-tu" x="30" y="136" fill="#00564d" font-weight="bold"></text><text id="pb-tl" x="30" y="156" fill="#bb4c13" font-weight="bold"></text>
+<text id="pb-hours" x="475" y="74" text-anchor="middle" font-size="32" font-weight="bold" fill="#193649"></text><text id="pb-sub" x="475" y="102" text-anchor="middle"></text></g>
+</svg>
+<label>Capacity on the label <input id="pb-cap" type="range" min="1000" max="20000" step="500" value="5000"> <output id="pb-capo"></output></label>
+<label>Radio’s average current at 5 V <input id="pb-i" type="range" min="50" max="1000" step="10" value="200"> <output id="pb-io"></output></label>
+<label>Energy that gets through <input id="pb-eff" type="range" min="60" max="95" step="5" value="80"> <output id="pb-effo"></output></label>
+<p id="pb-calc" class="readout"></p>
+<p><small>This is a model, not a promise. Your radio’s real average current depends on how much you talk and how loud the speaker is, and nobody has measured it yet. The best test is to charge the bank fully, run the radio and time it.</small></p>
+</section>
+
+<div class="relay">
+<ul>
+<li><b>Why the amplifier is fed from 5 V.</b> The worked example in section 3 showed that the same 4 Ω speaker can take more than twice the power from 5 V as from 3.3 V. So the amplifier’s VIN goes to the 5 V pin, and louder, cleaner sound is possible. It also keeps the amplifier’s big gulps of current away from the small 3.3 V supply that the ESP32 chip and microphone depend on.</li>
+<li><b>Why the board gets warm.</b> The ESP32 chip runs on 3.3 V, but USB gives 5 V. A part on the board called a <b>regulator</b> sits in series and drops the extra 1.7 V. With 0.2 A flowing, it turns 1.7 × 0.2 = 0.34 W into heat. A warm board is normal. A part too hot to touch is not: unplug and check your wiring.</li>
+<li><b>Battery life.</b> With a 5,000 mAh power bank and a guess of 1 W average, the estimate is roughly 15 hours. One catch: some power banks switch themselves off when the current is very small, because they think nothing is plugged in. If your radio dies after a quiet minute, suspect that before you suspect the radio.</li>
+</ul>
+</div>
+
+<div class="warn"><p>A power bank stores a lot of energy: tens of thousands of joules. Released slowly through USB it is safe. Released all at once it can start a fire. Never open, crush, puncture or short a power bank or any battery.</p></div>
+
+<dl class="vocab">
+<dt>Energy</dt><dd>What it takes to make something happen, such as heating, lighting or moving. Measured in joules.</dd>
+<dt>Joule (J)</dt><dd>The unit of energy. About the energy needed to lift an apple one meter.</dd>
+<dt>Power (P)</dt><dd>How fast energy is used. Measured in watts.</dd>
+<dt>Watt (W)</dt><dd>The unit of power. One watt is one joule every second.</dd>
+<dt>Watt-hour (Wh)</dt><dd>The energy used by one watt running for one hour. 1 Wh = 3,600 J.</dd>
+<dt>Kilowatt-hour (kWh)</dt><dd>1,000 watt-hours. The unit on a home electricity bill.</dd>
+<dt>Milliamp-hour (mAh)</dt><dd>A battery capacity unit: a current of one milliamp flowing for one hour.</dd>
+<dt>Regulator</dt><dd>A part that turns a higher voltage into a steady lower one. Yours makes 3.3 V from 5 V.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the formula first, convert milliamps to amps before you multiply, and put a unit on every answer.</p>
+<section class="practice">
+
+<div class="q" data-answer="10" data-unit="W">
+<p>A charger supplies 2 A at 5 V. What power is that? <span class="level">warm-up</span></p>
+<p class="hint">P = V × I.</p>
+<p class="why">P = 5 × 2 = 10 W.</p>
+</div>
+
+<div class="q" data-answer="0.06" data-unit="W">
+<p>An LED has 3 V across it and 0.02 A through it. What power does it use? <span class="level">warm-up</span></p>
+<p class="hint">Multiply volts by amps. The answer is less than one tenth of a watt.</p>
+<p class="why">P = 3 × 0.02 = 0.06 W.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="J">
+<p>A gadget uses 2 W. How much energy does it use in 10 seconds? <span class="level">warm-up</span></p>
+<p class="hint">Energy = power × time. Watts times seconds gives joules.</p>
+<p class="why">Energy = 2 × 10 = 20 J.</p>
+</div>
+
+<div class="q" data-answer="1.5" data-unit="W">
+<p>At a loud moment your radio takes 300 mA from the 5 V supply. What power is that?</p>
+<p class="hint">Change 300 mA into amps first.</p>
+<p class="why">300 mA = 0.3 A. P = 5 × 0.3 = 1.5 W.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="A">
+<p>A fast phone charger gives 15 W at 5 V. What current flows in the cable?</p>
+<p class="hint">Cover I on the power triangle.</p>
+<p class="why">I = P ÷ V = 15 ÷ 5 = 3 A.</p>
+</div>
+
+<div class="q" data-answer="1.25" data-unit="W">
+<p>A 20 Ω resistor is connected across 5 V. How much power does it turn into heat?</p>
+<p class="hint">First find the current with Ohm’s law. Then P = V × I.</p>
+<p class="why">I = 5 ÷ 20 = 0.25 A. P = 5 × 0.25 = 1.25 W. A small quarter-watt resistor would overheat badly.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="Wh">
+<p>A radio uses an average of 1.5 W. How much energy does it use in 4 hours, in watt-hours?</p>
+<p class="hint">Watts times hours gives watt-hours.</p>
+<p class="why">Energy = 1.5 × 4 = 6 Wh.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="hours">
+<p>A 2,000 mAh battery is connected straight to a circuit that draws a steady 100 mA. About how long does it last?</p>
+<p class="hint">Hours = mAh ÷ mA.</p>
+<p class="why">2,000 ÷ 100 = 20 hours. The simple sum works here because nothing changes the voltage between the battery and the circuit.</p>
+</div>
+
+<div class="q" data-answer="37" data-unit="Wh">
+<p>A power bank is labeled 10,000 mAh. Its cell is 3.7 V. How much energy does it store, in watt-hours?</p>
+<p class="hint">Change mAh to Ah by dividing by 1,000. Then multiply by the cell voltage.</p>
+<p class="why">10,000 mAh = 10 Ah. 10 × 3.7 = 37 Wh.</p>
+</div>
+
+<div class="q" data-answer="14.8" data-unit="hours">
+<p>That 37 Wh power bank loses 20% of its energy in the step-up circuit, so 80% gets through. It runs a device that uses 2 W. About how many hours does it last? <span class="level stretch">stretch</span></p>
+<p class="hint">First find 80% of 37 Wh (multiply by 0.8). Then divide by the power.</p>
+<p class="why">Usable energy = 37 × 0.8 = 29.6 Wh. Time = 29.6 ÷ 2 = 14.8 hours.</p>
+</div>
+
+<div class="q" data-answer="0.17" data-unit="W" data-tol="0.005">
+<p>The regulator on your board drops 1.7 V (from 5 V down to 3.3 V). At a quiet moment 100 mA flows through it. How much power does the regulator turn into heat? <span class="level stretch">stretch</span></p>
+<p class="hint">Use the voltage across the regulator itself, 1.7 V, and the current through it in amps.</p>
+<p class="why">100 mA = 0.1 A. P = 1.7 × 0.1 = 0.17 W. The power in any part is the voltage across <em>that part</em> times the current through it.</p>
+</div>
+
+<div class="q">
+<p>The voltage across a speaker is cut in half. The speaker’s resistance stays the same. What happens to the power? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Halving the voltage also halves the current. Both parts of V × I get smaller.">It halves</li>
+<li data-ok>It drops to one quarter</li>
+<li data-say="Power depends on both voltage and current, and both changed.">It stays the same</li>
+</ul>
+<p class="why">Half the voltage gives half the current (Ohm’s law). Half times half is a quarter. Try it: 4 V across 4 Ω is 1 A and 4 W. 2 V across 4 Ω is 0.5 A and 1 W.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Fill in the table.</b> Copy it and work out each missing value. Write the formula you used on each line.
+<div class="scroll"><table>
+<tr><th>V</th><th>I</th><th>P</th></tr>
+<tr><td>5 V</td><td>0.5 A</td><td>? W</td></tr>
+<tr><td>3.3 V</td><td>100 mA</td><td>? W</td></tr>
+<tr><td>? V</td><td>2 A</td><td>24 W</td></tr>
+<tr><td>5 V</td><td>? A</td><td>15 W</td></tr>
+</table></div></li>
+<li><b>Label hunt.</b> With an adult’s OK, find three chargers or power adapters at home. Do not open them or unplug anything that is in use. Read the tiny print and find the line that says “Output”. Write down the volts and amps for each, then calculate the watts. Which is the most powerful?</li>
+<li><b>Power bank estimate.</b> A 10,000 mAh power bank (3.7 V cell, 80% gets through) runs a radio that uses 1 W on average. Show all four steps and estimate the running time. If you own a power bank, repeat the sum with the number printed on it.</li>
+<li><b>Which uses more energy?</b> A 9 W LED bulb left on for 5 hours, or a 1,500 W kettle that boils for 3 minutes? Work out both in watt-hours. (3 minutes is 3 ÷ 60 = 0.05 hours.)</li>
+<li><b>Explain it.</b> Tell a family member the difference between a watt and a watt-hour. Use the car trip idea: speed and distance. Write down how you explained it.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: P = 5 × 0.5 = 2.5 W. Row 2: 100 mA = 0.1 A, so P = 3.3 × 0.1 = 0.33 W. Row 3: V = P ÷ I = 24 ÷ 2 = 12 V. Row 4: I = P ÷ V = 15 ÷ 5 = 3 A.</p>
+<p><b>2.</b> Your numbers will differ. A typical small phone charger says 5 V and 1 A (5 W) or 5 V and 2 A (10 W). A laptop adapter might say about 20 V and 3 A (60 W). Check that you multiplied volts by amps, and changed any mA to A first.</p>
+<p><b>3.</b> Stored: 10 Ah × 3.7 V = 37 Wh. Usable: 37 × 0.8 = 29.6 Wh. Power: 1 W. Time: 29.6 ÷ 1 = 29.6 hours, so roughly 30 hours.</p>
+<p><b>4.</b> Bulb: 9 × 5 = 45 Wh. Kettle: 1,500 × 0.05 = 75 Wh. The kettle uses more energy in 3 minutes than the bulb does in 5 hours.</p>
+<p><b>5.</b> A good answer: a watt is like speed, it says how fast energy is being used right now. A watt-hour is like distance, it says how much energy was used in total.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Energy</b> (joules) is the total. <b>Power</b> (watts) is how fast energy is used. 1 W = 1 J every second.</li>
+<li><b>P = V × I.</b> Volts times amps gives watts. Also I = P ÷ V and V = P ÷ I.</li>
+<li>A resistor turns all its power into heat. Less resistance at the same voltage means more heat.</li>
+<li>Double the voltage across the same resistance and you get four times the power. That is why the amplifier runs from 5 V.</li>
+<li><b>Energy = power × time.</b> Watts × hours = watt-hours.</li>
+<li>For a power bank: Wh = Ah × 3.7, take off about 20% for losses, then divide by the watts your device uses.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---- power calculator ----
+  function power() {
+    var v = Number($('pw-v').value), ma = Number($('pw-i').value), a = ma / 1000, p = v * a;
+    var lg = Math.log(p) / Math.LN10;                       // -3 … 2 on the scale
+    var x = 250 + 64 * Math.min(5, Math.max(0, lg + 3));
+    $('pw-vo').textContent = fmt(v, 1) + ' V'; $('pw-io').textContent = fmt(ma) + ' mA';
+    $('pw-big').textContent = fmt(p, p < 1 ? 3 : 2) + ' W';
+    $('pw-glow').setAttribute('r', 16 + 12 * (lg + 3)); $('pw-glow2').setAttribute('r', 22 + 17 * (lg + 3));
+    $('pw-fill').setAttribute('width', Math.max(6, x - 250));
+    $('pw-mark').setAttribute('transform', 'translate(' + (x - 350) + ' 0)');
+    $('pw-tag').textContent = fmt(p, p < 1 ? 3 : 2) + ' W';
+    $('pw-tag').setAttribute('x', Math.min(540, Math.max(280, x)));
+    $('pw-calc').textContent = fmt(ma) + ' mA = ' + fmt(a, 3) + ' A.   P = V × I = ' + fmt(v, 1) + ' V × ' + fmt(a, 3) + ' A = ' + fmt(p, 3) + ' W';
+    $('pw-feel').textContent =
+      p < 0.02 ? 'How much is that? About what one tiny indicator light uses. As heat, you could not feel it.' :
+      p < 0.25 ? 'How much is that? Like one or two LEDs. A small resistor turning this into heat would be cool to slightly warm.' :
+      p < 1 ? 'How much is that? More than a small quarter-watt resistor can handle. It would get too hot to touch.' :
+      p < 5 ? 'How much is that? About what a small radio like yours or a small speaker uses. A chip using this much feels warm.' :
+      p < 20 ? 'How much is that? Like a phone charging or an LED room bulb. As heat in one small part, it would burn your finger.' :
+      'How much is that? Like a tablet or laptop charging. As heat in one small part, this would scorch it within seconds.';
+  }
+  $('pw-v').oninput = $('pw-i').oninput = power;
+
+  // ---- power bank ----
+  function bank() {
+    var cap = Number($('pb-cap').value), ma = Number($('pb-i').value), eff = Number($('pb-eff').value) / 100;
+    var wh = cap / 1000 * 3.7, use = wh * eff, p = 5 * ma / 1000, h = use / p, w = 288 * eff;
+    $('pb-capo').textContent = fmt(cap) + ' mAh'; $('pb-io').textContent = fmt(ma) + ' mA'; $('pb-effo').textContent = Math.round(eff * 100) + '%';
+    $('pb-use').setAttribute('width', w); $('pb-lost').setAttribute('x', 36 + w); $('pb-lost').setAttribute('width', 288 - w);
+    $('pb-tu').textContent = 'Usable: ' + fmt(use, 1) + ' Wh'; $('pb-tl').textContent = 'Lost as heat in the power bank: ' + fmt(wh - use, 1) + ' Wh';
+    $('pb-hours').textContent = '≈ ' + fmt(h, 1) + ' hours'; $('pb-sub').textContent = 'at ' + fmt(p, 2) + ' W';
+    $('pb-calc').innerHTML = '1. Stored energy = ' + fmt(cap / 1000, 1) + ' Ah × 3.7 V = ' + fmt(wh, 1) + ' Wh<br>' +
+      '2. Usable energy = ' + fmt(wh, 1) + ' × ' + fmt(eff, 2) + ' = ' + fmt(use, 1) + ' Wh<br>' +
+      '3. Radio power = 5 V × ' + fmt(ma / 1000, 2) + ' A = ' + fmt(p, 2) + ' W<br>' +
+      '4. Time = ' + fmt(use, 1) + ' ÷ ' + fmt(p, 2) + ' = ' + fmt(h, 1) + ' hours' +
+      '<br>The too-simple sum, ' + fmt(cap) + ' mAh ÷ ' + fmt(ma) + ' mA, would have said ' + fmt(cap / ma, 1) + ' hours.';
+  }
+  $('pb-cap').oninput = $('pb-i').oninput = $('pb-eff').oninput = bank;
+
+  power(); bank();
+})();
+</script>
+</body>
+</html>

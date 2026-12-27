@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch tour 2: talking, from mic to packet • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.c6-box rect{transition:fill .2s}
+#c6-code,#c6-log{white-space:pre-wrap;min-height:3em}
+#c6-raw{width:170px}
+</style>
+</head>
+<body data-lesson="k2">
+<main>
+<h1>Sketch tour 2: talking, from mic to packet</h1>
+
+<p class="hook">Hold the button and say “hi”. The word lasts about 0.3 seconds. In that time <code>loop()</code> runs 40 times and 40 packets fly out of the antenna. What exactly happens to your voice in <em>one</em> of those 40 passes?</p>
+
+<div class="goals"><ul>
+<li>explain how reading the microphone sets the rhythm of <code>loop()</code></li>
+<li>follow the button and debounce lines to the moment the radio switches to talk mode</li>
+<li>trace one raw 32-bit microphone number through <code>&gt;&gt;16</code>, <code>×8</code> and <code>constrain</code></li>
+<li>say when a sample clips, and how <code>peak</code> tells you</li>
+<li>describe how a Frame is stamped and handed to the radio</li>
+</ul></div>
+
+<h2>1 · The microphone sets the beat</h2>
+<p><a href="w03-tour-setup.html">Tour 1</a> ended with <code>setup()</code> printing READY. From then on <code>loop()</code> runs again and again. One trip through it is called a <b>pass</b>. Every pass starts the same way:</p>
+<pre><code>void loop(){
+  // Drain the microphone continuously. Only send frames while the key is down.
+  static int32_t raw[2*N];
+  size_t bytes=0;
+  if(i2s_read(I2S_NUM_0,raw,sizeof raw,&amp;bytes,pdMS_TO_TICKS(60))!=ESP_OK ||
+     bytes!=sizeof raw){Serial.println("I2S read error");delay(100);return;}</code></pre>
+<ul>
+<li><code>static int32_t raw[2*N];</code> is an array of 2 × 120 = 240 numbers. Each is an <code>int32_t</code>, a signed 32-bit number, because the microphone sends 32-bit slots (<a href="../../learn/d05-clocks-i2s.html">Bits on a wire</a>). The word <code>static</code> means “build this array once and keep it between passes”.</li>
+<li><code>size_t bytes=0;</code> makes a counter. (<code>size_t</code> is a whole-number type used for sizes.)</li>
+<li><code>i2s_read( … )</code> asks I²S port 0: “give me <code>sizeof raw</code> bytes, put them in <code>raw</code>, write how many you really gave me into <code>bytes</code>, and I will wait up to 60 milliseconds.” The <code>&amp;bytes</code> and <code>pdMS_TO_TICKS(60)</code> spellings are boilerplate.</li>
+<li>If the read did not come back OK, <em>or</em> it gave fewer bytes than asked, the sketch prints <code>I2S read error</code>, waits 0.1 s and gives up on this pass. <code>return;</code> means “leave the function now”. <code>loop()</code> then starts again from the top.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 620 150" width="620" role="img" aria-label="The raw array: 240 boxes in left and right pairs. Only the even-numbered boxes hold microphone data.">
+<g stroke="#193649" stroke-width="2">
+<rect x="10" y="40" width="70" height="46" fill="#e7f5f1"/><rect x="80" y="40" width="70" height="46" fill="#f1f4f3"/>
+<rect x="150" y="40" width="70" height="46" fill="#e7f5f1"/><rect x="220" y="40" width="70" height="46" fill="#f1f4f3"/>
+<rect x="290" y="40" width="70" height="46" fill="#e7f5f1"/><rect x="360" y="40" width="70" height="46" fill="#f1f4f3"/>
+<rect x="470" y="40" width="70" height="46" fill="#e7f5f1"/><rect x="540" y="40" width="70" height="46" fill="#f1f4f3"/>
+</g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="45" y="30">[0]</text><text x="115" y="30">[1]</text><text x="185" y="30">[2]</text><text x="255" y="30">[3]</text><text x="325" y="30">[4]</text><text x="395" y="30">[5]</text><text x="450" y="68">…</text><text x="505" y="30">[238]</text><text x="575" y="30">[239]</text>
+<text x="45" y="69">mic</text><text x="115" y="69">empty</text><text x="185" y="69">mic</text><text x="255" y="69">empty</text><text x="325" y="69">mic</text><text x="395" y="69">empty</text><text x="505" y="69">mic</text><text x="575" y="69">empty</text>
+</g>
+<g font-size="15" fill="#00564d" text-anchor="middle" font-weight="bold">
+<text x="80" y="112">frame i = 0</text><text x="220" y="112">frame i = 1</text><text x="360" y="112">frame i = 2</text><text x="540" y="112">frame i = 119</text>
+<text x="310" y="140">The microphone’s sample for frame i sits at index 2 × i</text>
+</g>
+</svg>
+<figcaption>Each I²S frame has two slots. The microphone only fills one of them (its L/R pin is wired to GND), so every second box is unused.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>How long does one <code>i2s_read</code> take?</b></p>
+<ol>
+<li><code>sizeof raw</code> = 240 numbers × 4 bytes each = 960 bytes.</li>
+<li>That is 120 frames of sound. The microphone makes 16,000 frames per second.</li>
+<li>120 ÷ 16,000 = 0.0075 s = 7.5 ms.</li>
+<li>So <code>i2s_read</code> has to wait about 7.5 ms for a fresh batch. The 60 ms limit is only reached if something is badly wrong.</li>
+</ol>
+</div>
+<p>This is a quiet but important idea. There is no <code>delay()</code> to set the speed of <code>loop()</code>. The microphone’s clock does it. Each pass waits for exactly one packet’s worth of sound, so <code>loop()</code> runs about 1 ÷ 0.0075 ≈ 133 times per second. That matches the 133 packets per second you worked out in <a href="../../learn/d06-data-rate.html">Data rate</a>.</p>
+<p>Read the comment in the code again: “Drain the microphone continuously.” The read happens on <em>every</em> pass, even while you are only listening. That keeps the rhythm steady, keeps <code>peak</code> working, and means the buffers never hold stale sound from seconds ago when you finally press the button.</p>
+
+<div class="q">
+<p>Quick check. You are listening, not talking. Does the sketch still read the microphone?</p>
+<ul class="choices">
+<li data-say="Look at where i2s_read sits. It is at the top of loop(), before any check of the button.">No, it only reads while the button is down</li>
+<li data-ok>Yes, on every pass. It just does not send what it reads</li>
+<li data-say="The read is not inside any if(speaking) block.">Only once per second, for the status line</li>
+</ul>
+<p class="why"><code>i2s_read</code> is the first thing in <code>loop()</code> and nothing guards it. Sending is the part that depends on the button.</p>
+</div>
+
+<h2>2 · Is the button down?</h2>
+<pre><code>  bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);
+  static int changes=0;
+  if(down==speaking) changes=0;
+  else if(++changes&gt;=2){
+    changes=0; speaking=down; xQueueReset(inbox);
+    if(down) i2s_zero_dma_buffer(I2S_NUM_1);
+    Serial.println(down?"TALK":"LISTEN");
+  }</code></pre>
+<p>You traced the first four lines in <a href="../../learn/c03-decisions-loops.html">Decisions and loops</a>. A quick reminder, then the new parts.</p>
+<ul>
+<li><code>down</code> is true if either button pin reads LOW. Pressed means LOW because of the pull-ups (<a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW</a>), so each reading is flipped with <code>!</code>.</li>
+<li><code>changes</code> counts how many passes in a row the button has disagreed with the current mode. <code>static</code> again means it is remembered between passes.</li>
+<li>If button and mode agree, the count goes back to 0. If they disagree, the count goes up by one, and only when it reaches 2 does the mode switch. This is the <b>debounce</b>. One odd reading from a bouncing contact is ignored.</li>
+</ul>
+<p>Since one pass takes about 7.5 ms, two disagreeing readings in a row means the button has held its new position for roughly 7.5 to 15 ms. Your finger cannot notice that wait.</p>
+<p>When the switch does happen, four things follow:</p>
+<ol>
+<li><code>changes=0;</code> starts the count afresh.</li>
+<li><code>speaking=down;</code> the mode now matches the button.</li>
+<li><code>xQueueReset(inbox);</code> empties the inbox. Any packets still waiting belong to the old conversation moment. Playing them later would be confusing.</li>
+<li><code>if(down) i2s_zero_dma_buffer(I2S_NUM_1);</code> when switching <em>to talk</em>, wipe the speaker’s buffers so it goes silent at once. Otherwise your own microphone would pick up the tail of the speaker’s sound (the feedback problem from <a href="../../learn/s05-speakers.html">Speakers</a>).</li>
+</ol>
+<p>The last line uses the <code>? :</code> shortcut from Tour 1 to print <code>TALK</code> or <code>LISTEN</code>.</p>
+
+<div class="q" data-answer="11">
+<p>Quick check. The radio is listening. You press the button, and pass number 10 is the first pass that reads <code>down</code> as true. The button stays down. On which pass does the sketch print TALK?</p>
+<p class="hint">Pass 10 makes <code>changes</code> equal to 1. What is needed for it to reach 2?</p>
+<p class="why">Pass 10: disagree, <code>changes</code> becomes 1. Pass 11: disagree again, <code>changes</code> becomes 2, so the mode switches and TALK is printed on pass 11.</p>
+</div>
+
+<h2>3 · From a 32-bit word to a 16-bit sample</h2>
+<pre><code>  Frame f={};
+  for(int i=0;i&lt;N;i++){
+    int v=(raw[2*i]&gt;&gt;16)*GAIN_MIC;
+    peak=max(peak,abs(v));
+    f.sample[i]=constrain(v,-32767,32767);
+  }</code></pre>
+<p><code>Frame f={};</code> makes an empty packet with every field zero. Then a <code>for</code> loop runs 120 times, once for each sample. Three lines do all the digital audio work in the transmitter.</p>
+
+<h3>Line 1: shrink, then boost</h3>
+<p><code>raw[2*i]</code> picks the microphone’s slot for frame <code>i</code> (the even indexes in the picture above). The new symbol is <code>&gt;&gt;</code>, the <b>shift right</b> operator. <code>x &gt;&gt; 16</code> slides every bit of x sixteen places to the right. The bottom 16 bits fall off the end and are gone.</p>
+<figure>
+<svg viewBox="0 0 620 130" width="620" role="img" aria-label="A 32-bit word split into the top 16 bits that are kept, 8 more microphone bits that are dropped, and 8 empty bits">
+<g stroke="#193649" stroke-width="2"><rect x="10" y="30" width="300" height="44" fill="#e7f5f1"/><rect x="310" y="30" width="150" height="44" fill="#fff3e4"/><rect x="460" y="30" width="150" height="44" fill="#f1f4f3"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="160" y="58">top 16 bits: kept</text><text x="385" y="58">8 fine bits</text><text x="535" y="58">8 empty bits</text>
+<text x="235" y="20">24 bits of microphone data</text><text x="460" y="112">bottom 16 bits: pushed off by &gt;&gt;16</text></g>
+<g stroke="#00796b" stroke-width="2" fill="none"><path d="M10 24V14M460 24V14M10 14H120M350 14H460"/><path d="M310 80V88H610V80" stroke="#bb4c13"/></g>
+</svg>
+<figcaption>One 32-bit slot from the microphone. The sketch keeps the 16 most important bits.</figcaption>
+</figure>
+<p>Moving a binary number one place to the right halves it, just as moving a decimal number one place right divides by ten (<a href="../../learn/d01-bits-binary.html">Bits and binary</a>). Sixteen places halves it sixteen times. So:</p>
+<span class="math">x &gt;&gt; 16 &nbsp;is the same as&nbsp; x ÷ 65,536, rounded down</span>
+<p>This is the “keep the top 16 bits” step from <a href="../../learn/d04-quantization.html">Quantization</a>. The result fits the range −32,768 to 32,767. Then <code>*GAIN_MIC</code> multiplies by 8, the digital gain from <a href="../../learn/p05-amplifiers.html">Amplifiers</a>. The answer goes into <code>v</code>, a plain <code>int</code> with lots of room.</p>
+
+<h3>Line 2: remember the loudest</h3>
+<p><code>abs(v)</code> is the <b>absolute value</b>: the size of the number with any minus sign removed. <code>max(a,b)</code> gives the bigger of two numbers. So <code>peak=max(peak,abs(v));</code> means “if this sample is bigger than the biggest so far, remember it”.</p>
+
+<h3>Line 3: keep it in range</h3>
+<p>A sample in the packet is an <code>int16_t</code>. It cannot hold anything beyond ±32,767 or so. <code>constrain(v,-32767,32767)</code> gives back <code>v</code> if it is inside the limits, and the nearest limit if it is not. When the limit is used, the top of the wave is flattened. That is <b>clipping</b>, and it sounds harsh.</p>
+
+<div class="example">
+<p><b>The microphone delivers raw = 78,643,200. What goes into the packet?</b></p>
+<ol>
+<li>Shift: 78,643,200 ÷ 65,536 = 1,200.</li>
+<li>Gain: 1,200 × 8 = 9,600. So <code>v</code> = 9,600.</li>
+<li>Peak: <code>abs(9600)</code> = 9,600. If <code>peak</code> was smaller, it becomes 9,600.</li>
+<li>Constrain: 9,600 is between −32,767 and 32,767, so it is stored unchanged. No clipping.</li>
+</ol>
+</div>
+<div class="example">
+<p><b>A shout gives raw = −1,000,000,000. What now?</b></p>
+<ol>
+<li>Shift: −1,000,000,000 ÷ 65,536 = −15,258.79. Rounded down (toward the more negative side) that is −15,259.</li>
+<li>Gain: −15,259 × 8 = −122,072.</li>
+<li>Peak: <code>abs(-122072)</code> = 122,072. Notice <code>peak</code> is measured <em>before</em> the limit is applied.</li>
+<li>Constrain: −122,072 is below −32,767, so −32,767 is stored. This sample is clipped.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · trace one sample</small>
+<p>Pick a raw microphone value. Follow it through the three lines.</p>
+<label>Raw value <input id="c6-slide" type="range" min="-1000" max="1000" value="190" step="1"></label>
+<label>or type one <input id="c6-raw" type="number" step="1" min="-2147483648" max="2147483647"></label><br>
+<button type="button" class="ghost c6-pre" data-v="1310720">Whisper</button><button type="button" class="ghost c6-pre" data-v="78643200">Normal voice</button><button type="button" class="ghost c6-pre" data-v="268435456">Just too loud</button><button type="button" class="ghost c6-pre" data-v="-1000000000">Shout</button><button type="button" class="ghost c6-pre" data-v="2147483647">Biggest possible</button>
+<div class="scroll"><table>
+<tr><th>Step</th><th>Code</th><th>Result</th></tr>
+<tr><td>Raw 32-bit word</td><td><code>raw[2*i]</code></td><td><b id="c6-o0"></b><br><small id="c6-hex"></small></td></tr>
+<tr><td>Keep the top 16 bits</td><td><code>&gt;&gt;16</code></td><td id="c6-o1"></td></tr>
+<tr><td>Digital gain</td><td><code>*GAIN_MIC</code></td><td id="c6-o2"></td></tr>
+<tr><td>Loudness for <code>peak</code></td><td><code>abs(v)</code></td><td id="c6-o3"></td></tr>
+<tr><td>Limit to 16 bits</td><td><code>constrain(v,-32767,32767)</code></td><td><b id="c6-o4"></b></td></tr>
+</table></div>
+<svg viewBox="0 0 620 212" width="620" role="img" aria-label="Two number lines. The top one shows v on its full possible range with the small allowed zone in the middle. The bottom one zooms in on the allowed zone and shows the stored sample.">
+<g font-size="15" fill="#173a43"><text x="30" y="20">v, before the limit</text><text x="310" y="206" text-anchor="middle">stored in f.sample[i]</text></g>
+<rect x="275" y="38" width="70" height="24" fill="#e7f5f1" stroke="#00796b" stroke-width="2"/>
+<path d="M30 50H590" stroke="#193649" stroke-width="3"/>
+<path d="M275 62L30 138M345 62L590 138" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<rect x="30" y="138" width="560" height="24" fill="#e7f5f1" stroke="#00796b" stroke-width="2"/>
+<path d="M310 34V66M310 134V166" stroke="#193649" stroke-width="2"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="60" y="84">−262,144</text><text x="560" y="84">262,144</text><text x="310" y="84">0</text><text x="62" y="184">−32,767</text><text x="558" y="184">32,767</text><text x="310" y="184">0</text></g>
+<circle id="c6-dv" cx="310" cy="50" r="9" fill="#df8537" stroke="#193649" stroke-width="2"/>
+<circle id="c6-ds" cx="310" cy="150" r="9" fill="#00a27e" stroke="#193649" stroke-width="2"/>
+</svg>
+<p id="c6-verdict" class="readout" aria-live="polite"></p>
+<p><small>The green zone on the top line is all that fits in a 16-bit sample. Everything outside it is squashed onto the edge. Real microphone words always end in eight zero bits, but the sketch does not care.</small></p>
+</section>
+
+<p>Try to find the exact place where clipping starts. You should find that <code>raw&gt;&gt;16</code> can be at most 4,095, because 4,095 × 8 = 32,760 fits and 4,096 × 8 = 32,768 does not. The microphone’s own top value is 32,767 on that scale, so a gain of 8 gives up the loudest seven-eighths of its range. That is a fair trade for a voice radio. Ordinary speech makes numbers far below the microphone’s maximum, and the gain makes quiet talkers easier to hear. When you test your real radios, <code>peak</code> will show you how close you are.</p>
+
+<h2>4 · Stamp it and send it</h2>
+<pre><code>  if(speaking){
+    f.group=GROUP; f.seq=++sent;
+    if(esp_now_send(everyone,(const uint8_t*)&amp;f,sizeof f)!=ESP_OK) ++errors;
+  }else{</code></pre>
+<p>The 120 samples are in the Frame on every pass. Only if <code>speaking</code> is true do they go anywhere.</p>
+<ul>
+<li><code>f.group=GROUP;</code> writes the tag 0x524C9037 into the first 4 bytes. Receivers use it as a filter (<a href="../../learn/r07-packets-espnow.html">Packets, addresses and ESP-NOW</a>).</li>
+<li><code>f.seq=++sent;</code> does two jobs. <code>++sent</code> adds 1 to the counter <em>first</em>, and then the new value is copied into the packet’s sequence number. The very first packet after power-on is number 1. <code>sent</code> is never set back to zero, so the numbers keep climbing across every press of the button.</li>
+<li><code>esp_now_send(everyone, … ,sizeof f)</code> hands the radio three things: who it is for (<code>everyone</code>, the broadcast address), where the bytes are, and how many bytes there are (248). The middle part, <code>(const uint8_t*)&amp;f</code>, is boilerplate. It means “treat this Frame as a plain row of bytes”.</li>
+<li>If the radio library does not answer <code>ESP_OK</code>, the <code>errors</code> counter goes up by one.</li>
+</ul>
+<p>Be careful about what <code>ESP_OK</code> proves. It only means the ESP32 accepted the packet for sending. A broadcast gets no reply, so the sketch never learns whether anyone heard it. The <code>else</code> branch is the listening half of <code>loop()</code>. That is <a href="w05-tour-listen.html">Tour 3</a>.</p>
+
+<div class="q" data-answer="134">
+<p>Quick check. <code>sent</code> holds 133. The line <code>f.seq=++sent;</code> runs once. What number is stamped into <code>f.seq</code>?</p>
+<p class="hint">The ++ is in front, so the adding happens before the copying.</p>
+<p class="why"><code>sent</code> becomes 134 first, then 134 is copied into <code>f.seq</code>.</p>
+</div>
+
+<h2>5 · One whole pass, step by step</h2>
+<section class="lab"><small class="tag">Virtual experiment · step through loop()</small>
+<p>Press <b>Next step</b> to walk through <code>loop()</code> one piece at a time. Tick the box to put your finger on the talk button, then keep stepping and watch how many passes it takes before TALK appears.</p>
+<svg viewBox="0 0 640 110" width="640" role="img" aria-label="Six boxes in a row showing the stages of one pass of loop">
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<g class="c6-box"><rect x="4" y="20" width="94" height="66" rx="8"/><text x="51" y="48">Read mic</text><text x="51" y="68">240 words</text></g>
+<g class="c6-box"><rect x="112" y="20" width="94" height="66" rx="8"/><text x="159" y="48">Read</text><text x="159" y="68">buttons</text></g>
+<g class="c6-box"><rect x="220" y="20" width="94" height="66" rx="8"/><text x="267" y="48">Debounce,</text><text x="267" y="68">pick mode</text></g>
+<g class="c6-box"><rect x="328" y="20" width="94" height="66" rx="8"/><text x="375" y="48">Convert</text><text x="375" y="68">120 samples</text></g>
+<g class="c6-box"><rect x="436" y="20" width="94" height="66" rx="8"/><text x="483" y="48">Send</text><text x="483" y="68">or listen</text></g>
+<g class="c6-box"><rect x="544" y="20" width="92" height="66" rx="8"/><text x="590" y="48">Report?</text><text x="590" y="68">1 per sec</text></g>
+</g>
+<g stroke="#193649" stroke-width="2.5" fill="none"><path d="M98 53H110M206 53H218M314 53H326M422 53H434M530 53H542"/><path d="M590 86V100H51V88"/></g>
+<path d="M51 86l-6 12h12z" fill="#193649"/>
+</svg>
+<label><input type="checkbox" id="c6-finger"> Finger on the talk button</label><br>
+<button type="button" id="c6-next">Next step</button><button type="button" id="c6-skip" class="ghost">Run on to the next status line</button><button type="button" id="c6-reset" class="ghost">Restart</button>
+<pre id="c6-code"></pre>
+<p id="c6-say" class="readout" aria-live="polite"></p>
+<div class="scroll"><table>
+<tr><th>pass</th><th>down</th><th>changes</th><th>speaking</th><th>sent</th><th>peak</th></tr>
+<tr><td id="c6-s0"></td><td id="c6-s1"></td><td id="c6-s2"></td><td id="c6-s3"></td><td id="c6-s4"></td><td id="c6-s5"></td></tr>
+</table></div>
+<p><small>Serial monitor:</small></p>
+<pre id="c6-log" aria-live="polite"></pre>
+<p><small>The peak numbers here are made up to look like a quiet room and a talking voice. Your real radio will print its own.</small></p>
+</section>
+
+<p>Try this: hold the button for one whole status line, then release it for the next one. By how much did <code>tx</code> grow in the talking second?</p>
+<details><summary>Show a good answer</summary>
+<p>About 133, because one packet is sent on every pass and there are about 133 passes each second. In the listening second <code>tx</code> does not move at all. So the change in <code>tx</code> between two status lines tells you how much of that second the radio spent talking.</p></details>
+
+<div class="relay">
+<p>Every 7.5 ms while you hold the BOOT button, each of these really happens inside your handset:</p>
+<ul>
+<li>Port 0 delivers 960 bytes that the INMP441 microphone clocked in on GPIO33.</li>
+<li>GPIO0 and GPIO32 are read, and the debounce counter agrees you are still pressing.</li>
+<li>120 of the 240 words are shifted down, multiplied by 8, checked against <code>peak</code> and limited to ±32,767.</li>
+<li>The Frame gets its tag 0x524C9037 and the next sequence number, and its 248 bytes are broadcast on channel 1.</li>
+</ul>
+<p>If a friend says your voice sounds crunchy, look at <code>peak</code> on the serial monitor while you talk. A number above 32,767 means samples are being clipped. Hold the microphone further from your mouth or speak more softly.</p>
+</div>
+
+<dl class="vocab">
+<dt>Pass</dt><dd>One complete trip through <code>loop()</code>, top to bottom. In this sketch it takes about 7.5 ms.</dd>
+<dt><code>static</code> (inside a function)</dt><dd>Makes a variable keep its value between calls instead of starting fresh each time.</dd>
+<dt><code>return</code></dt><dd>Leave the function right now.</dd>
+<dt>Shift right (<code>&gt;&gt;</code>)</dt><dd>Slide the bits of a number to the right. Each place halves the number. <code>&gt;&gt;16</code> divides by 65,536 and rounds down.</dd>
+<dt>Absolute value (<code>abs</code>)</dt><dd>The size of a number without its sign. <code>abs(-7)</code> is 7.</dd>
+<dt><code>max(a,b)</code></dt><dd>The bigger of two numbers.</dd>
+<dt><code>constrain(v,low,high)</code></dt><dd>Gives v if it is between the limits, otherwise the nearest limit.</dd>
+<dt>Clipping</dt><dd>What happens when a sample is too big for its box and gets flattened to the limit. It sounds harsh.</dd>
+<dt>Peak</dt><dd>The largest <code>abs(v)</code> seen since the last status line.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. For tracing questions write each step on its own line: shift, gain, constrain.</p>
+<section class="practice">
+
+<div class="q" data-answer="960" data-unit="bytes">
+<p><code>raw</code> holds 240 numbers of type <code>int32_t</code>. How many bytes is <code>sizeof raw</code>? <span class="level">warm-up</span></p>
+<p class="hint">How many bytes are in one 32-bit number?</p>
+<p class="why">32 bits = 4 bytes. 240 × 4 = 960 bytes.</p>
+</div>
+
+<div class="q" data-answer="8">
+<p>The loop uses <code>raw[2*i]</code>. When <code>i</code> is 4, which index of <code>raw</code> is read? <span class="level">warm-up</span></p>
+<p class="hint">Put 4 in place of i.</p>
+<p class="why">2 × 4 = 8. The microphone’s samples are at the even indexes 0, 2, 4, 6, 8 and so on.</p>
+</div>
+
+<div class="q">
+<p>What sets the speed at which <code>loop()</code> repeats? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="delay(100) only runs after a read error. Normally it is never reached.">The <code>delay(100)</code> line</li>
+<li data-ok>Waiting in <code>i2s_read</code> for 120 fresh frames from the microphone</li>
+<li data-say="The status line is printed once a second, but hundreds of passes happen in between.">The once-a-second status line</li>
+</ul>
+<p class="why"><code>i2s_read</code> does not come back until 960 bytes have arrived, which takes 7.5 ms. That wait is the heartbeat of the whole sketch.</p>
+</div>
+
+<div class="q" data-answer="800">
+<p>A raw word is 6,553,600. What is <code>v</code> after <code>(raw[2*i]&gt;&gt;16)*GAIN_MIC</code>?</p>
+<p class="hint">Divide by 65,536 first. Then multiply by 8.</p>
+<p class="why">6,553,600 ÷ 65,536 = 100. Then 100 × 8 = 800.</p>
+</div>
+
+<div class="q" data-answer="32767">
+<p>After the shift, a sample is 5,000. What number is stored in <code>f.sample[i]</code>?</p>
+<p class="hint">Work out v first. Is it inside −32,767 to 32,767?</p>
+<p class="why">v = 5,000 × 8 = 40,000. That is above the limit, so <code>constrain</code> gives 32,767. This sample is clipped.</p>
+</div>
+
+<div class="q" data-answer="-16">
+<p>A raw word is −131,072. What is <code>v</code>?</p>
+<p class="hint">−131,072 ÷ 65,536 comes out as a whole number. Keep the minus sign.</p>
+<p class="why">−131,072 ÷ 65,536 = −2. Then −2 × 8 = −16. Negative samples are the half of the wave where the air pressure is below normal.</p>
+</div>
+
+<div class="q" data-answer="400" data-unit="packets">
+<p>You hold the talk button for 3 seconds. Each packet carries 120 samples and the rate is 16,000 samples per second. How many packets are sent?</p>
+<p class="hint">Find the total number of samples in 3 seconds, then divide by 120.</p>
+<p class="why">3 × 16,000 = 48,000 samples. 48,000 ÷ 120 = 400 packets.</p>
+</div>
+
+<div class="q">
+<p>While you talk, the serial monitor shows <code>peak=41200</code>. What does that tell you?</p>
+<ul class="choices">
+<li data-say="The radio is not measured by peak at all. Peak comes from the microphone samples.">The radio signal is strong</li>
+<li data-ok>At least one sample went past 32,767 and was clipped</li>
+<li data-say="peak can be far bigger than 32,767 because it is measured before constrain. Its largest possible value is 262,144.">The number is impossible, so the microphone is broken</li>
+</ul>
+<p class="why"><code>peak</code> is taken from <code>v</code> before the limit. Anything above 32,767 means <code>constrain</code> had to flatten that sample.</p>
+</div>
+
+<div class="q" data-answer="280">
+<p>After power-on you talk until <code>sent</code> reaches 250, then listen for a minute. You press the button again and 30 more packets go out. What sequence number does the last one carry?</p>
+<p class="hint">Does anything in the sketch set <code>sent</code> back to zero?</p>
+<p class="why">Nothing resets <code>sent</code>, so it carries on from 250. 250 + 30 = 280.</p>
+</div>
+
+<div class="q" data-answer="4095">
+<p>With <code>GAIN_MIC</code> = 8, what is the biggest value of <code>raw[2*i]&gt;&gt;16</code> that is <em>not</em> clipped? <span class="level stretch">stretch</span></p>
+<p class="hint">You need the biggest whole number that, times 8, is still no more than 32,767. Try 32,767 ÷ 8 and think about rounding.</p>
+<p class="why">32,767 ÷ 8 = 4,095.875. The whole number below that is 4,095 (4,095 × 8 = 32,760). One more, 4,096, gives 32,768, which is over the limit.</p>
+</div>
+
+<div class="q">
+<p>The readings of <code>down</code> on five passes in a row are: true, false, true, true, true. The radio starts in listen mode with <code>changes</code> = 0. On which pass does it switch to talk? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="One disagreeing reading only makes changes equal to 1.">Pass 1</li>
+<li data-say="Count again. The false on pass 2 agrees with listen mode, so changes goes back to 0.">Pass 3</li>
+<li data-ok>Pass 4</li>
+<li data-say="By pass 5 it has already switched.">Pass 5</li>
+</ul>
+<p class="why">Pass 1: disagree, changes = 1. Pass 2: agree, changes = 0. Pass 3: disagree, changes = 1. Pass 4: disagree, changes = 2, switch. The lone “true” on pass 1 was treated as a bounce.</p>
+</div>
+
+<div class="q">
+<p>Why does the sketch empty the inbox with <code>xQueueReset(inbox)</code> every time the mode changes? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The queue’s memory was set aside once in setup(). Emptying it does not free any.">To free up memory for the microphone</li>
+<li data-ok>So old packets left over from before are not played later, out of place</li>
+<li data-say="Sequence numbers come from the sender’s counter. The queue does not change them.">To restart the sequence numbers at 1</li>
+</ul>
+<p class="why">Sound that waited in the queue while you were talking would be stale by the time you listened again. Throwing it away keeps the conversation in step.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Paper, pencil and a calculator. Keep your working: you will reuse the trace table idea in the last lesson of this unit.</p>
+<ol>
+<li><b>Trace table.</b> Copy the table and fill in each row. Then check your rows with the “trace one sample” experiment.
+<div class="scroll"><table>
+<tr><th>raw</th><th>raw &gt;&gt; 16</th><th>v (× 8)</th><th>stored sample</th><th>clipped?</th></tr>
+<tr><td>3,276,800</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>131,072,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>327,680,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>−65,536,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Act out the debounce.</b> Ask a family member to be the button. Every time you say “pass”, they say “up” or “down”. They may cheat with one sudden wrong answer now and then, like a bouncing contact. You keep <code>changes</code> and <code>speaking</code> on paper and call out TALK or LISTEN only when the code would. Play 20 passes and write down what happened.</li>
+<li><b>Draw one pass.</b> Draw the six stages of a pass as a comic strip, one panel per stage. In each panel write the most important variable that changes.</li>
+<li><b>How many packets?</b> Time yourself saying “Relay one to Relay two, can you hear me, over.” Work out how many passes of <code>loop()</code> and how many packets that sentence needs.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: 50, 400, 400, no. Row 2: 2,000, 16,000, 16,000, no. Row 3: 5,000, 40,000, 32,767, yes. Row 4: −1,000, −8,000, −8,000, no.</p>
+<p><b>2.</b> A single wrong answer should never change your mode, because <code>changes</code> only reaches 1 and is set back to 0 on the next pass. Two matching answers in a row that disagree with the mode should always switch it.</p>
+<p><b>3.</b> Read mic: <code>raw</code>. Read buttons: <code>down</code>. Debounce: <code>changes</code> and sometimes <code>speaking</code>. Convert: <code>f.sample</code> and <code>peak</code>. Send: <code>sent</code> and <code>f.seq</code>. Report: <code>peak</code> goes back to 0 once a second.</p>
+<p><b>4.</b> Seconds × 133. For example, 3 seconds needs about 400 passes and 400 packets.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Every pass of <code>loop()</code> starts by waiting for 120 fresh microphone frames. That 7.5 ms wait sets the rhythm: about 133 passes per second.</li>
+<li>The microphone is read on every pass, talking or not. Only the sending depends on the button.</li>
+<li>The mode switches only after two passes in a row disagree with it. On a switch the inbox is emptied, and when switching to talk the speaker is silenced.</li>
+<li>Each sample: <code>&gt;&gt;16</code> (÷ 65,536), then × 8, then <code>constrain</code> to ±32,767.</li>
+<li><code>peak</code> is measured before the limit, so a value above 32,767 means clipping.</li>
+<li>A sent Frame carries the group tag and the next sequence number. <code>ESP_OK</code> means “accepted for sending”, not “heard”.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = function (n) { return Relay.fmt(n, 0).replace('-', '−'); };
+
+  // ---------- lab: trace one sample ----------
+  var MAX = 2147483647, MIN = -2147483648;
+  function slideToRaw(s) { var a = Math.abs(s) / 1000; return Math.round((s < 0 ? -1 : 1) * a * a * MAX); }
+  function rawToSlide(r) { var a = Math.sqrt(Math.min(1, Math.abs(r) / MAX)); return Math.round((r < 0 ? -1 : 1) * a * 1000); }
+  function trace(raw) {
+    raw = Math.max(MIN, Math.min(MAX, Math.round(raw) || 0));
+    var top = raw >> 16, v = top * 8, out = Math.max(-32767, Math.min(32767, v)), clipped = out !== v;
+    var hex = (raw >>> 0).toString(16).toUpperCase();
+    while (hex.length < 8) hex = '0' + hex;
+    $('c6-o0').textContent = fmt(raw);
+    $('c6-hex').textContent = 'In hex: 0x' + hex.slice(0, 4) + ' ' + hex.slice(4) + '. The first four hex digits are the 16 bits that are kept.';
+    $('c6-o1').textContent = fmt(raw) + ' ÷ 65,536, rounded down = ' + fmt(top);
+    $('c6-o2').textContent = fmt(top) + ' × 8 = ' + fmt(v);
+    $('c6-o3').textContent = fmt(Math.abs(v));
+    $('c6-o4').textContent = fmt(out);
+    $('c6-dv').setAttribute('cx', 310 + v / 262144 * 280);
+    $('c6-ds').setAttribute('cx', 310 + out / 32767 * 280);
+    $('c6-ds').setAttribute('fill', clipped ? '#bb4c13' : '#00a27e');
+    $('c6-verdict').textContent = clipped
+      ? 'CLIPPED. v = ' + fmt(v) + ' is outside ±32,767, so ' + fmt(out) + ' is stored instead. The peak would show ' + fmt(Math.abs(v)) + '.'
+      : 'Fits. v = ' + fmt(v) + ' is inside ±32,767 and is stored unchanged. It uses ' + Relay.fmt(Math.abs(v) / 32767 * 100, 1) + '% of the allowed size.';
+    return raw;
+  }
+  $('c6-slide').oninput = function () { var r = slideToRaw(Number(this.value)); $('c6-raw').value = r; trace(r); };
+  $('c6-raw').oninput = function () { var r = trace(Number(this.value)); $('c6-slide').value = rawToSlide(r); };
+  [].slice.call(document.querySelectorAll('.c6-pre')).forEach(function (b) {
+    b.onclick = function () { var r = Number(b.getAttribute('data-v')); $('c6-raw').value = r; $('c6-slide').value = rawToSlide(r); trace(r); };
+  });
+  $('c6-raw').value = 78643200; $('c6-slide').value = rawToSlide(78643200); trace(78643200);
+
+  // ---------- lab: step through loop() ----------
+  var codes = [
+    'if(i2s_read(I2S_NUM_0,raw,sizeof raw,&bytes,pdMS_TO_TICKS(60))!=ESP_OK ||\n   bytes!=sizeof raw){Serial.println("I2S read error");delay(100);return;}',
+    'bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);',
+    'if(down==speaking) changes=0;\nelse if(++changes>=2){\n  changes=0; speaking=down; xQueueReset(inbox);\n  if(down) i2s_zero_dma_buffer(I2S_NUM_1);\n  Serial.println(down?"TALK":"LISTEN");\n}',
+    'for(int i=0;i<N;i++){\n  int v=(raw[2*i]>>16)*GAIN_MIC;\n  peak=max(peak,abs(v));\n  f.sample[i]=constrain(v,-32767,32767);\n}',
+    'if(speaking){\n  f.group=GROUP; f.seq=++sent;\n  if(esp_now_send(everyone,(const uint8_t*)&f,sizeof f)!=ESP_OK) ++errors;\n}else{ ... }',
+    'if(millis()-lastReport>=1000){ ... }'
+  ];
+  var quiet = [96, 64, 120, 88, 72], loud = [9416, 6032, 11872, 7544, 10208, 5120];
+  var boxes = [].slice.call(document.querySelectorAll('.c6-box')), S, log;
+  function init() { S = { pass: 0, step: -1, down: false, changes: 0, speaking: false, sent: 0, peak: 0 }; log = []; }
+  function say(line) { log.push(line); if (log.length > 7) log.shift(); }
+  function doStep(k) {
+    if (k === 0) { S.pass++; return 'Pass ' + S.pass + ' begins. The sketch waits about 7.5 ms until 240 fresh words (960 bytes) are in raw.'; }
+    if (k === 1) { S.down = $('c6-finger').checked; return S.down ? 'A button pin reads LOW, so down is true.' : 'Both button pins read HIGH, so down is false.'; }
+    if (k === 2) {
+      if (S.down === S.speaking) { S.changes = 0; return 'down and speaking agree. changes is set to 0. Nothing switches.'; }
+      S.changes++;
+      if (S.changes >= 2) {
+        S.changes = 0; S.speaking = S.down; say(S.down ? 'TALK' : 'LISTEN');
+        return 'Second disagreement in a row, so the mode switches. The inbox is emptied' + (S.down ? ', the speaker is silenced' : '') + ' and ' + (S.down ? 'TALK' : 'LISTEN') + ' is printed.';
+      }
+      return 'down and speaking disagree. changes goes up to 1. That is not 2 yet, so the mode stays the same. It might only be a bounce.';
+    }
+    if (k === 3) {
+      var p = $('c6-finger').checked ? loud[S.pass % loud.length] : quiet[S.pass % quiet.length];
+      S.peak = Math.max(S.peak, p);
+      return 'All 120 samples are shifted, multiplied by 8 and limited. The loudest in this batch was ' + fmt(p) + ', so peak is now ' + fmt(S.peak) + '.';
+    }
+    if (k === 4) {
+      if (S.speaking) { S.sent++; return 'speaking is true. The Frame is stamped with the group tag and seq = ' + fmt(S.sent) + ', and its 248 bytes are broadcast.'; }
+      return 'speaking is false, so nothing is sent. The else branch (the listening half, Tour 3) runs instead.';
+    }
+    if (S.pass % 133 === 0) {
+      say('peak=' + S.peak + ' tx=' + S.sent + ' rx=0 errors=0 queueDrops=0'); S.peak = 0;
+      return 'A second has gone by. The status line is printed and peak is set back to 0.';
+    }
+    return 'Has a full second passed since the last status line? Not yet (' + (S.pass % 133) + ' of about 133 passes). Back to the top.';
+  }
+  function show(msg) {
+    boxes.forEach(function (g, i) {
+      var r = g.querySelector('rect');
+      r.setAttribute('fill', i === S.step ? '#ffc36a' : '#e7f5f1');
+      r.setAttribute('stroke', i === S.step ? '#bb4c13' : '#193649');
+      r.setAttribute('stroke-width', i === S.step ? 4 : 2);
+    });
+    $('c6-code').textContent = S.step < 0 ? '// Press "Next step" to begin the first pass.' : codes[S.step];
+    $('c6-say').textContent = msg || 'setup() has finished. The radio starts in listen mode.';
+    $('c6-s0').textContent = S.pass; $('c6-s1').textContent = S.down; $('c6-s2').textContent = S.changes;
+    $('c6-s3').textContent = S.speaking + (S.speaking ? ' (talk)' : ' (listen)'); $('c6-s4').textContent = fmt(S.sent); $('c6-s5').textContent = fmt(S.peak);
+    $('c6-log').textContent = ['READY - release BOOT to listen. Send b for a short speaker test.'].concat(log).join('\n');
+  }
+  $('c6-next').onclick = function () { S.step = (S.step + 1) % 6; show(doStep(S.step)); };
+  $('c6-skip').onclick = function () {
+    var msg = '', mid = S.step !== 5 && S.step !== -1;
+    while (S.step !== 5 && S.step !== -1) { S.step++; msg = doStep(S.step); }
+    if (!(mid && S.pass % 133 === 0)) do { for (var k = 0; k < 6; k++) msg = doStep(k); } while (S.pass % 133 !== 0);
+    S.step = 5; show(msg + ' (Ran on to pass ' + S.pass + '.)');
+  };
+  $('c6-reset').onclick = function () { $('c6-finger').checked = false; init(); show(); };
+  init(); show();
+})();
+</script>
+</body>
+</html>

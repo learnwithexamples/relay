@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan, parts and tools • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.b1-part{cursor:pointer}
+.b1-part:hover .b1-box,.b1-part:focus .b1-box,.b1-part.b1-on .b1-box{stroke:#df8537;stroke-width:5}
+.b1-part.b1-on .b1-box{fill:#fff3e4}
+.b1-part:focus{outline:none}
+#b1-info{border-top:2px solid #d5dfda;margin-top:10px;padding-top:6px;min-height:230px}
+#b1-info h3{margin-top:.4em}
+#b1-cart input[type=checkbox]{width:22px;height:22px}
+#b1-cart tr.b1-off td{color:#7d9199}
+#b1-cart tr.b1-opt td:first-child{background:#fff8ea}
+.b1-money input{width:90px}
+</style>
+</head>
+<body data-lesson="b1">
+<main>
+<h1>Plan, parts and tools</h1>
+
+<p class="hook">You have followed a voice on its whole journey, from microphone to numbers to radio waves and back to sound. Time to plan the real thing. Here is the puzzle for this lesson: can you buy everything for <em>two</em> working radios with about $50, and say what every single part is for before it arrives?</p>
+
+<div class="goals"><ul>
+<li>describe the whole build, from shopping to the range lab, in six steps</li>
+<li>say what each part in the kit does and which lesson explains it</li>
+<li>use the shopping list and the cost calculator to plan a budget with tax and shipping</li>
+<li>list the tools to borrow, and say which ones need an adult</li>
+<li>check each pack when it arrives so that you catch a wrong part before you solder it</li>
+</ul></div>
+
+<h2>1 · The plan</h2>
+<p>You are going to build <b>two identical handsets</b>. A walkie-talkie on its own is useless, so everything on this page is for a pair. You will start with the two radios across a table, then try separate rooms.</p>
+<p>Allow an afternoon for the main build, a computer for uploading the sketch, and adult help with soldering. Once the boards are programmed they need only USB power. The computer can stay at home.</p>
+
+<figure>
+<svg viewBox="0 0 700 120" width="700" role="img" aria-label="The six steps of the build in a row: plan and shop, solder, wire, upload, test, then make it handheld and run the range lab">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3">
+<rect x="6" y="20" width="100" height="76" rx="10" fill="#ffc36a" stroke="#bb4c13"/>
+<rect x="124" y="20" width="100" height="76" rx="10"/><rect x="242" y="20" width="100" height="76" rx="10"/>
+<rect x="360" y="20" width="100" height="76" rx="10"/><rect x="478" y="20" width="100" height="76" rx="10"/>
+<rect x="596" y="20" width="100" height="76" rx="10"/></g>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M108 58h13m-6 -6l6 6l-6 6M226 58h13m-6 -6l6 6l-6 6M344 58h13m-6 -6l6 6l-6 6M462 58h13m-6 -6l6 6l-6 6M580 58h13m-6 -6l6 6l-6 6"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="56" y="46" font-weight="bold">1</text><text x="56" y="66">Plan and</text><text x="56" y="85">shop</text>
+<text x="174" y="46" font-weight="bold">2</text><text x="174" y="66">Learn to</text><text x="174" y="85">solder</text>
+<text x="292" y="46" font-weight="bold">3</text><text x="292" y="66">Wire one,</text><text x="292" y="85">copy it</text>
+<text x="410" y="46" font-weight="bold">4</text><text x="410" y="66">Upload</text><text x="410" y="85">the sketch</text>
+<text x="528" y="46" font-weight="bold">5</text><text x="528" y="66">Test and</text><text x="528" y="85">fix</text>
+<text x="646" y="46" font-weight="bold">6</text><text x="646" y="66">Handheld,</text><text x="646" y="85">range lab</text>
+</g></svg>
+<figcaption>The build in six stages. You are at stage 1. Do not skip ahead to the soldering iron.</figcaption>
+</figure>
+
+<p>Why plan first? Because a wrong part costs you a week of waiting for a new one. Engineers write a <b>bill of materials</b> before they build anything. It is a list of every part, how many are needed and what each costs. This lesson is your bill of materials.</p>
+
+<div class="warn">
+<p><b>Plan for short distances.</b> This is a public, unencrypted classroom experiment. Anyone nearby with a compatible receiver could hear you. The group number in the sketch only filters traffic. It is not a lock (see <a href="../../learn/r08-taking-turns.html">Taking turns, delay and privacy</a>).</p>
+<p>Do not rely on these radios for emergencies, and do not expect them to reach 1 to 3 km through buildings. The hardware, the audio quality and the range still need bench testing. Finding out what they really do is your job in <a href="w10-field-lab.html">the range lab</a>.</p>
+</div>
+
+<h2>2 · What does each part do?</h2>
+<p>The drawing shows one handset. Almost every box is a small ready-made circuit board called a <b>module</b> or <b>breakout board</b>. A breakout board carries one tiny chip and “breaks out” its connections to a row of holes that are big enough for your fingers and a soldering iron.</p>
+<p>Click or tap each part. For every one, read what it does, why this exact kind was chosen, and what to check when the pack arrives. Follow the lesson links if a part feels fuzzy.</p>
+
+<section class="lab"><small class="tag">Explorer · what is in one handset?</small>
+<svg viewBox="0 0 700 330" width="700" role="group" aria-label="One handset drawn as blocks: power bank, USB cable, ESP32 board, microphone, amplifier, capacitor, speaker, jumper wires, optional talk button, perfboard and case. Each block is a button.">
+<g class="b1-part" data-k="case" tabindex="0" role="button" aria-label="Case">
+<rect class="b1-box" x="150" y="8" width="542" height="314" rx="18" fill="none" stroke="#9caeb7" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="612" y="286" width="70" height="30" fill="#fff" fill-opacity="0"/><text x="678" y="308" text-anchor="end" font-size="17" fill="#173a43">Case</text></g>
+<g class="b1-part" data-k="usb" tabindex="0" role="button" aria-label="USB cable">
+<path class="b1-box" d="M120 185H250" stroke="#193649" stroke-width="7" fill="none"/><path d="M120 185H250" stroke="#000" stroke-opacity="0" stroke-width="30"/>
+<text x="188" y="172" text-anchor="middle" font-size="16" fill="#173a43">USB cable</text></g>
+<g class="b1-part" data-k="wires" tabindex="0" role="button" aria-label="Jumper wires">
+<path class="b1-box" d="M230 86L300 120M250 86L320 120M270 86L340 120M420 150L500 82M420 166L500 96M420 182L500 110" stroke="#00796b" stroke-width="3" fill="none"/>
+<path d="M250 86L320 120M420 166L500 96" stroke="#000" stroke-opacity="0" stroke-width="40"/>
+<text x="418" y="44" font-size="16" fill="#173a43" text-anchor="middle">Jumper wires</text></g>
+<g class="b1-part" data-k="bank" tabindex="0" role="button" aria-label="Power bank">
+<rect class="b1-box" x="8" y="150" width="112" height="70" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="64" y="181" text-anchor="middle" font-size="17" fill="#173a43">Power</text><text x="64" y="202" text-anchor="middle" font-size="17" fill="#173a43">bank 5 V</text></g>
+<g class="b1-part b1-on" data-k="esp" tabindex="0" role="button" aria-label="ESP32 board">
+<rect class="b1-box" x="250" y="120" width="170" height="126" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="335" y="178" text-anchor="middle" font-size="20" font-weight="bold" fill="#173a43">ESP32</text><text x="335" y="202" text-anchor="middle" font-size="16" fill="#173a43">brain + radio</text></g>
+<g class="b1-part" data-k="mic" tabindex="0" role="button" aria-label="Microphone">
+<rect class="b1-box" x="180" y="30" width="140" height="56" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="250" y="54" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43">Microphone</text><text x="250" y="75" text-anchor="middle" font-size="15" fill="#173a43">INMP441</text></g>
+<g class="b1-part" data-k="amp" tabindex="0" role="button" aria-label="Amplifier">
+<rect class="b1-box" x="500" y="64" width="172" height="58" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="586" y="88" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43">Amplifier</text><text x="586" y="110" text-anchor="middle" font-size="15" fill="#173a43">MAX98357A</text></g>
+<g class="b1-part" data-k="cap" tabindex="0" role="button" aria-label="Capacitor">
+<path d="M528 50V64M542 50V64" stroke="#193649" stroke-width="3"/>
+<rect class="b1-box" x="520" y="16" width="30" height="36" rx="5" fill="#ffc36a" stroke="#193649" stroke-width="3"/>
+<text x="558" y="40" font-size="16" fill="#173a43">Capacitor</text></g>
+<g class="b1-part" data-k="spk" tabindex="0" role="button" aria-label="Speaker">
+<path d="M572 122V182M600 122V180" stroke="#193649" stroke-width="3" fill="none"/>
+<circle class="b1-box" cx="586" cy="226" r="48" fill="#e7f5f1" stroke="#193649" stroke-width="3"/><circle cx="586" cy="226" r="17" fill="#9caeb7" stroke="#193649" stroke-width="2"/>
+<text x="586" y="300" text-anchor="middle" font-size="17" fill="#173a43">Speaker</text></g>
+<g class="b1-part" data-k="btn" tabindex="0" role="button" aria-label="Talk button, optional">
+<path d="M335 246V272" stroke="#193649" stroke-width="3"/>
+<rect class="b1-box" x="262" y="272" width="146" height="38" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="335" y="297" text-anchor="middle" font-size="16" fill="#173a43">Talk button (extra)</text></g>
+<g class="b1-part" data-k="perf" tabindex="0" role="button" aria-label="Perfboard">
+<rect class="b1-box" x="440" y="254" width="74" height="54" rx="4" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<g fill="#bb4c13"><circle cx="455" cy="268" r="2.5"/><circle cx="470" cy="268" r="2.5"/><circle cx="485" cy="268" r="2.5"/><circle cx="500" cy="268" r="2.5"/><circle cx="455" cy="294" r="2.5"/><circle cx="470" cy="294" r="2.5"/><circle cx="485" cy="294" r="2.5"/><circle cx="500" cy="294" r="2.5"/></g>
+<text x="477" y="287" text-anchor="middle" font-size="15" fill="#173a43">Perfboard</text></g>
+</svg>
+<div id="b1-info" aria-live="polite"></div>
+</section>
+
+<div class="q">
+<p>Quick check. Which part takes the stream of sound numbers and turns it into electrical pushes strong enough to move the speaker cone?</p>
+<ul class="choices">
+<li data-say="The microphone works at the other end of the chain. It turns sound into numbers.">The INMP441</li>
+<li data-ok>The MAX98357A</li>
+<li data-say="The capacitor only helps the power supply stay steady. It does not handle the sound numbers.">The 470 µF capacitor</li>
+</ul>
+<p class="why">The MAX98357A is the amplifier. It reads the numbers over I²S and drives the speaker, using power from the 5 V pin. You met it in <a href="../../learn/p05-amplifiers.html">Amplifiers</a>.</p>
+</div>
+
+<h2>3 · Shop for the pair</h2>
+<p>The table lists Amazon US packs. <b>Each row buys one pack</b>, and most packs already hold enough for both radios. The top six rows are ticked because you need them. The lower five rows are things many families already own, or extras you can add later.</p>
+<p>The prices are a snapshot. They are the pack prices seen during research, and shop prices change every week. Check the selected variant and the price before ordering. Clear a box for anything you can borrow. Changes here do not place an order. An adult does the actual buying.</p>
+
+<section class="lab"><small class="tag">Cost calculator · two radios</small>
+<div class="scroll"><table id="b1-cart">
+<tr><th>Buy</th><th>Amazon US</th><th>Pack</th><th>What to check</th></tr>
+<tr><td><input aria-label="Include ESP32 • AITRIP USB-C" type="checkbox" value="1599" checked></td><td><a href="https://www.amazon.com/dp/B0B82BBKCY">ESP32 • AITRIP USB-C</a></td><td>$15.99</td><td>2 boards. Classic ESP-WROOM-32, CH340C, onboard antenna. Look for BOOT or IO0 and VIN or 5V.</td></tr>
+<tr><td><input aria-label="Include INMP441 microphones" type="checkbox" value="699" checked></td><td><a href="https://www.amazon.com/dp/B0GYN3CHGN">INMP441 microphones</a></td><td>$6.99</td><td>2 I²S modules. Keep the tiny sound hole open.</td></tr>
+<tr><td><input aria-label="Include MAX98357A amplifiers" type="checkbox" value="599" checked></td><td><a href="https://www.amazon.com/dp/B0H5QD594L">MAX98357A amplifiers</a></td><td>$5.99</td><td>2 I²S mono breakouts. Check for loose terminal blocks and headers to solder.</td></tr>
+<tr><td><input aria-label="Include 4 Ω, 3 W speakers" type="checkbox" value="699" checked></td><td><a href="https://www.amazon.com/dp/B0FN7D1SND">4 Ω, 3 W speakers</a></td><td>$6.99</td><td>2 with JST-PH leads. Leave the speaker attached to its wires. Remove the plug for bare-wire terminals.</td></tr>
+<tr><td><input aria-label="Include 10 cm jumper wires" type="checkbox" value="459" checked></td><td><a href="https://www.amazon.com/dp/B0BRTKTV64">10 cm jumper wires</a></td><td>$4.59</td><td>40 female–female. Use intact on male headers or cut one end and strip for soldering.</td></tr>
+<tr><td><input aria-label="Include 470 µF, 10 V capacitors" type="checkbox" value="599" checked></td><td><a href="https://www.amazon.com/dp/B089YDWPGQ">470 µF, 10 V capacitors</a></td><td>$5.99</td><td>20 radial electrolytics. Use two, one per amplifier.</td></tr>
+<tr class="b1-opt"><td><input aria-label="Include USB-A to USB-C data" type="checkbox" value="749"></td><td><a href="https://www.amazon.com/dp/B0GJCXDF7T">USB-A to USB-C data</a></td><td>$7.49</td><td>2 cables. Reuse data-capable cables that fit your computer and supplies.</td></tr>
+<tr class="b1-opt"><td><input aria-label="Include Miady power banks" type="checkbox" value="1529"></td><td><a href="https://www.amazon.com/dp/B08T8TDS8S">Miady power banks</a></td><td>$15.29</td><td>2 × 5000 mAh. Reuse sealed 5 V USB sources first. Verify idle operation before mounting.</td></tr>
+<tr class="b1-opt"><td><input aria-label="Include Separate talk buttons" type="checkbox" value="699"></td><td><a href="https://www.amazon.com/dp/B0CJHXJWN3">Separate talk buttons</a></td><td>$6.99</td><td>10 prewired momentary normally open switches. BOOT works without these.</td></tr>
+<tr class="b1-opt"><td><input aria-label="Include Perfboard" type="checkbox" value="599"></td><td><a href="https://www.amazon.com/dp/B0DQ9PBPBZ">Perfboard</a></td><td>$5.99</td><td>10 boards, 5 × 7 cm. Use as a solder base for the audio parts, mount ESP32 separately.</td></tr>
+<tr class="b1-opt"><td><input aria-label="Include ABS cases" type="checkbox" value="999"></td><td><a href="https://www.amazon.com/dp/B08N6P4HPH">ABS cases</a></td><td>$9.99</td><td>2 × 100 × 68 × 50 mm outside. Mock up before buying. Keep batteries external.</td></tr>
+</table></div>
+<p class="b1-money"><label>Local tax % <input type="number" min="0" max="100" value="0" step="0.01" id="b1-tax"></label>
+<label>Shipping $ <input type="number" min="0" value="0" step="0.01" id="b1-ship"></label></p>
+<svg viewBox="0 0 600 64" width="600" role="img" aria-label="A bar showing the total cost against the 50 dollar budget line">
+<rect x="10" y="14" width="580" height="22" rx="6" fill="#e7f5f1" stroke="#9caeb7"/>
+<rect id="b1-bar" x="10" y="14" width="0" height="22" rx="6" fill="#00796b"/>
+<path d="M300 6V44" stroke="#bb4c13" stroke-width="4"/>
+<g font-size="15" fill="#173a43"><text x="10" y="59">$0</text><text x="300" y="59" text-anchor="middle">$50 budget</text><text x="590" y="59" text-anchor="end">$100</text></g>
+</svg>
+<p class="readout"><output id="b1-total" aria-live="polite"></output></p>
+<p id="b1-sum"></p>
+<p><small>Tax applies to parts in this estimate. The checkout total controls: whatever the shop shows at checkout is the real number. At 9% the six selected packs cost $50.73. Borrow two capacitors from a school lab to save the whole $5.99 pack.</small></p>
+</section>
+
+<div class="q" data-answer="1">
+<p>Quick check. You are building two radios. How many <em>packs</em> of ESP32 boards do you need to order from the table?</p>
+<p class="hint">Read the “What to check” column for the first row. How many boards are in one pack?</p>
+<p class="why">One pack. It holds 2 boards, one for each radio. Each row in the table buys one pack, and the list is already worked out for the pair.</p>
+</div>
+
+<h3>How the calculator does its sum</h3>
+<p><b>Sales tax</b> is extra money added to the price, worked out as a percentage. “9%” means 9 for every 100, so you multiply the price by 9 ÷ 100 = 0.09.</p>
+<div class="example">
+<p><b>The six ticked packs cost $46.54. Local tax is 9% and shipping is free. What is the total, and does it fit in $50?</b></p>
+<ol>
+<li>Add the six packs: 15.99 + 6.99 + 5.99 + 6.99 + 4.59 + 5.99 = $46.54.</li>
+<li>Work out the tax: 46.54 × 0.09 = 4.1886. Money has only two decimal places, so round to $4.19.</li>
+<li>Add them: 46.54 + 4.19 = $50.73.</li>
+<li>Compare with the budget: 50.73 − 50 = 0.73. You are 73 cents over.</li>
+<li>Fix it: borrow two capacitors and untick that row. The parts are now 46.54 − 5.99 = $40.55, and with tax 40.55 × 1.09 = $44.20.</li>
+</ol>
+<p>Step 5 uses a shortcut. Multiplying by 1.09 adds the 9% in one go, because 1.09 means “all of it, plus 9 hundredths more”. Set the calculator to 9% and check both answers.</p>
+</div>
+
+<h2>4 · Borrow first</h2>
+<p>The $50 plan only works if you do not buy tools. The six-pack total assumes that all of these are available at home, from a neighbor, or at a school lab or makerspace. Ask before you order.</p>
+<div class="scroll"><table>
+<tr><th>Borrow</th><th>What it is for</th></tr>
+<tr><td>Two 5 V USB sources, rated at least 1 A each</td><td>Power for the two radios. A sealed power bank or a USB charger. The label must say 5 V and 1 A (1,000 mA) or more. See <a href="../../learn/e07-power-energy.html">Power, energy and battery life</a>.</td></tr>
+<tr><td>Two matching USB cables (one must support data)</td><td>They must fit the board’s USB-C socket at one end and your power source or computer at the other. Some cheap cables only carry power. At least one must also carry <b>data</b>, or the computer cannot send the sketch to the board.</td></tr>
+<tr><td>Soldering iron with a stand</td><td>Melts solder to join metal parts for good. The stand holds the hot iron safely between joints. Adult tool.</td></tr>
+<tr><td>Lead-free electronics solder</td><td>The thin metal wire that melts into the joint. Ask for electronics solder, not plumbing solder.</td></tr>
+<tr><td>Ventilation</td><td>An open window or a small fan that carries the soldering smoke away from your face.</td></tr>
+<tr><td>Eye protection</td><td>Safety glasses. Hot solder can spit and snipped wire ends fly.</td></tr>
+<tr><td>Cutters</td><td>Small flush cutters to trim wire and the long legs of the capacitor.</td></tr>
+<tr><td>Wire stripper</td><td>Removes the plastic coating from the end of a wire without cutting the metal strands.</td></tr>
+<tr><td>Insulation</td><td>Electrical tape or heat-shrink tubing to cover bare metal so that it cannot touch anything by accident (a <a href="../../learn/e05-ohms-law.html">short circuit</a>).</td></tr>
+<tr><td>A multimeter</td><td>Measures voltage and checks connections before you power anything. See <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter</a>.</td></tr>
+<tr><td>Two nonconductive bases</td><td>A piece of cardboard, wood or plastic for each radio, to hold the boards so that nothing metal lies underneath them.</td></tr>
+</table></div>
+
+<div class="warn">
+<p>Use an adult for hot tools and for any cutting or drilling. That is a rule for the whole build, not a suggestion.</p>
+<p>Power the radios only from sealed 5 V USB sources. Never use mains electricity directly, and never open a battery or a power bank.</p>
+</div>
+
+<div class="q">
+<p>Quick check. Before you plug in a finished radio for the first time, which borrowed tool tells you whether the 3V3 pin really has about 3.3 V on it?</p>
+<ul class="choices">
+<li data-say="The stripper only removes plastic coating from wire.">The wire stripper</li>
+<li data-ok>The multimeter</li>
+<li data-say="The iron joins metal. It cannot measure anything.">The soldering iron</li>
+</ul>
+<p class="why">A multimeter set to DC volts shows the voltage between its two probes. You will use it in <a href="w07-wiring.html">the wiring lesson</a> before any module is connected.</p>
+</div>
+
+<h2>5 · When the packs arrive</h2>
+<p>Do not tear everything open and start. Check first. Returning a sealed wrong part is easy. Returning one with solder on it is not.</p>
+<ol class="steps">
+<li><b>ESP32 boards.</b> Look for the metal can marked ESP-WROOM-32. This is the classic ESP32. Boards called C3, S2 or S3 need different instructions and will not work with this guide. Find the printed labels <b>BOOT</b> (or IO0) next to a button and <b>VIN</b> (or 5V) next to a pin. Find the zig-zag antenna at the end opposite the USB socket.</li>
+<li><b>Microphones.</b> Two small boards marked INMP441, with six connections: VDD, GND, SCK, WS, SD and L/R. Find the tiny sound hole. Keep it open: no tape, no glue, no solder, no poking.</li>
+<li><b>Amplifiers.</b> Two boards marked MAX98357A. Look in the bag for the loose parts: a strip of header pins and a small screw terminal block for each board. You will solder these on.</li>
+<li><b>Speakers.</b> Two, marked 4 Ω and 3 W, with a red and a black wire ending in a small white plug. Leave the wires attached to the speaker. Do not press on the cone.</li>
+<li><b>Capacitors.</b> Read the side of the can: 470 µF and 10 V. Find the stripe that marks the negative leg. You met it in <a href="../../learn/e08-capacitors.html">Capacitors</a>.</li>
+<li><b>Jumper wires.</b> Count that the strip has sockets on both ends (female–female). Peel off wires as you need them.</li>
+<li><b>Power sources.</b> Plug each bare ESP32 into its power bank and watch for a few minutes. Some power banks switch themselves off when only a small current is drawn. A bank that switches off will look exactly like a broken radio later, so find out now.</li>
+</ol>
+
+<div class="try">
+<p>Find two USB power sources at home and read the tiny print on each one with a magnifying glass. Look for the word <b>Output</b>. Write down the volts and the amps. Is each one 5 V and at least 1 A? A label that says 1000 mA means 1 A. Do not open anything. Just read the label.</p>
+</div>
+
+<div class="relay">
+<p>One handset is five parts and a handful of wires: an ESP32 board, an INMP441 microphone, a MAX98357A amplifier, a 4 Ω / 3 W speaker and one 470 µF capacitor, joined by 11 jumper wires and fed by a 5 V USB power bank. The second handset is an exact copy.</p>
+<p>The six packs in the table cost $46.54 before tax and give you both handsets with spares: 18 extra capacitors and about 18 extra jumper wires. Spares are useful. You will practice soldering on them in <a href="../../learn/b02-soldering-safety.html">Soldering and workshop safety</a>.</p>
+</div>
+
+<dl class="vocab">
+<dt>Bill of materials</dt><dd>A list of every part a project needs, with how many and how much each costs.</dd>
+<dt>Module (breakout board)</dt><dd>A small ready-made circuit board that carries one chip and brings its connections out to easy-to-reach holes or pins.</dd>
+<dt>Header pins</dt><dd>A row of straight metal pins soldered to a board so that jumper wires can push on.</dd>
+<dt>Jumper wire</dt><dd>A short wire with a connector on each end. Female–female means a socket on both ends.</dd>
+<dt>Screw terminal</dt><dd>A small block that clamps a bare wire under a screw, so no solder is needed.</dd>
+<dt>Perfboard</dt><dd>A board full of holes with copper rings, used as a base for soldering parts.</dd>
+<dt>Data cable</dt><dd>A USB cable that carries information as well as power. A charge-only cable carries power only.</dd>
+<dt>Normally open switch</dt><dd>A switch whose contacts are apart until you press it. Momentary means it springs back when you let go.</dd>
+<dt>Sales tax</dt><dd>Extra money added at checkout, worked out as a percentage of the price.</dd>
+<dt>Budget</dt><dd>The amount of money you plan to spend, decided before you shop.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. Use the prices from the table on this page. Answer money questions in dollars to the nearest cent unless the question says cents.</p>
+<section class="practice">
+
+<div class="q" data-answer="46.54" data-unit="dollars" data-tol="0.01">
+<p>Add the six ticked packs: $15.99, $6.99, $5.99, $6.99, $4.59 and $5.99. What is the total before tax? <span class="level">warm-up</span></p>
+<p class="hint">Add them two at a time and keep a running total. 15.99 + 6.99 = 22.98, and so on.</p>
+<p class="why">15.99 + 6.99 = 22.98. Then 22.98 + 5.99 = 28.97. Then 28.97 + 6.99 = 35.96. Then 35.96 + 4.59 = 40.55. Then 40.55 + 5.99 = $46.54.</p>
+</div>
+
+<div class="q" data-answer="3.46" data-unit="dollars" data-tol="0.01">
+<p>With no tax and free shipping, how much of a $50 budget is left after buying the six packs? <span class="level">warm-up</span></p>
+<p class="hint">Budget minus total.</p>
+<p class="why">50.00 − 46.54 = $3.46 left.</p>
+</div>
+
+<div class="q">
+<p>Your family has two USB-C cables in a drawer. Both charge a phone, but neither can copy photos to a computer. What does that mean for the build? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Power is only half the job. Think about how the sketch gets from the computer into the board.">Nothing. Any cable that charges is fine.</li>
+<li data-ok>They can power the radios, but you still need one data cable to upload the sketch.</li>
+<li data-say="Charge-only cables carry 5 V perfectly well. They are fine for powering a finished radio.">They cannot be used at all.</li>
+</ul>
+<p class="why">A charge-only cable has the power wires but not the data wires. It will run a finished radio from a power bank. To upload, at least one cable must carry data between the computer and the board.</p>
+</div>
+
+<div class="q" data-answer="30" data-unit="cents" data-tol="0.5">
+<p>The capacitor pack costs $5.99 and holds 20 capacitors. About how many cents does one capacitor cost? Round to the nearest cent.</p>
+<p class="hint">$5.99 is 599 cents. Share it between 20.</p>
+<p class="why">599 ÷ 20 = 29.95 cents, which rounds to 30 cents. You use only two of them, about 60 cents’ worth. That is why borrowing two from a school lab saves the whole pack.</p>
+</div>
+
+<div class="q" data-answer="4.19" data-unit="dollars" data-tol="0.01">
+<p>Local tax is 9%. How much tax is added to parts costing $46.54? Round to the nearest cent.</p>
+<p class="hint">9% means multiply by 0.09.</p>
+<p class="why">46.54 × 0.09 = 4.1886, which rounds to $4.19.</p>
+</div>
+
+<div class="q" data-answer="18">
+<p>One radio uses 11 jumper wires. The pack holds 40. After wiring both radios, how many wires are left over as spares?</p>
+<p class="hint">First find how many wires two radios use.</p>
+<p class="why">Two radios use 2 × 11 = 22 wires. 40 − 22 = 18 spares. You may use even fewer if you join the microphone’s L/R pad to ground with a solder bridge.</p>
+</div>
+
+<div class="q">
+<p>A friend found a cheaper board called “ESP32-C3” and ordered that instead. What is the problem?</p>
+<ul class="choices">
+<li data-say="The C3 does have a radio. The trouble is somewhere else.">It has no radio, so it cannot send packets.</li>
+<li data-ok>It is a different chip with different pins, so this guide’s wiring and settings do not fit it.</li>
+<li data-say="Nothing in the name tells you about its voltage, and both kinds use 3.3 V signals.">It runs on 12 V and would burn the microphone.</li>
+</ul>
+<p class="why">The wiring, the board setting and the sketch in this course are for the classic ESP32 (the ESP-WROOM-32 module). C3, S2 and S3 boards are different chips with different pin numbers and need different instructions.</p>
+</div>
+
+<div class="q">
+<p>The borrow list asks for USB sources “rated at least 1 A”. Why would a 0.5 A source be a poor choice?</p>
+<ul class="choices">
+<li data-say="The voltage is still 5 V. The rating is about how much current it can supply, not about pushing too hard.">It would push too much voltage into the board.</li>
+<li data-ok>The radio and the amplifier can briefly need more current than it can supply, so the voltage would dip and the board might restart.</li>
+<li data-say="The current rating does not change radio waves. It changes whether the supply can keep up.">It would change the radio channel.</li>
+</ul>
+<p class="why">In <a href="../../learn/e04-current.html">Current</a> you saw that the ESP32 draws roughly 100 to 250 mA while transmitting, and the speaker adds short peaks on top. A supply that cannot keep up lets its voltage sag. The 470 µF capacitor helps with very short dips, but it cannot fix a supply that is too weak.</p>
+</div>
+
+<div class="q" data-answer="44.20" data-unit="dollars" data-tol="0.01">
+<p>You borrow two capacitors, so you buy only five packs: $15.99, $6.99, $5.99, $6.99 and $4.59. Tax is 9% and shipping is free. What is the total? <span class="level stretch">stretch</span></p>
+<p class="hint">Add the five packs first. Then multiply by 1.09 to add the tax in one step.</p>
+<p class="why">The five packs come to 46.54 − 5.99 = $40.55. With tax: 40.55 × 1.09 = 44.1995, which rounds to $44.20. That leaves $5.80 of the $50.</p>
+</div>
+
+<div class="q" data-answer="26" data-unit="cents" data-tol="0.5">
+<p>In another town the tax is 8% and shipping is free. You buy all six packs ($46.54). By how many cents does the total go over $50? <span class="level stretch">stretch</span></p>
+<p class="hint">46.54 × 1.08, rounded to the nearest cent. Then subtract 50.</p>
+<p class="why">46.54 × 1.08 = 50.2632, which rounds to $50.26. That is 26 cents over. At 7% the total would be 46.54 × 1.07 = $49.80, which fits.</p>
+</div>
+
+<div class="q" data-answer="11.83" data-unit="dollars" data-tol="0.01">
+<p>You have no USB power sources to borrow, so you add the pack of two power banks ($15.29) to the six packs ($46.54). With no tax and free shipping, how far over $50 is the new total? <span class="level stretch">stretch</span></p>
+<p class="hint">Add the two amounts, then subtract the budget.</p>
+<p class="why">46.54 + 15.29 = $61.83. Then 61.83 − 50 = $11.83 over. This is why “borrow first” matters so much: one missing item can break the budget.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>This homework is the first real step of the build. Do it in your notebook with an adult, because an adult will be doing the ordering.</p>
+<ol>
+<li><b>Write your bill of materials.</b> Copy the eleven rows of the shopping table into your notebook with three extra columns: “Have”, “Borrow” and “Buy”. Walk around your home with an adult and tick one column for every row. Do the same for the eleven items on the borrow list.</li>
+<li><b>Work out your real total by hand.</b> Find out your local sales tax and the shipping cost. Add up the packs in your “Buy” column, add the tax, add the shipping. Show every step. Then put the same choices into the calculator on this page. Do the two answers agree to the cent?</li>
+<li><b>Draw one handset from memory.</b> Close the laptop. Draw the ESP32, microphone, amplifier, speaker, capacitor and power bank as boxes and join them with lines. Under each box write one sentence saying what it does.</li>
+<li><b>Read two labels.</b> Do the “Try it for real” activity: record the output volts and amps printed on two USB power sources in your home. Decide whether each is good enough, and write why.</li>
+<li><b>Delivery check.</b> When the packs arrive, go through the seven checks in section 5 and write “OK” or the problem you found beside each one. Do this before any bag is cut open with tools.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good list has every row ticked in exactly one column, and no tools in the “Buy” column unless you truly cannot borrow them.</p>
+<p><b>2.</b> Your working should look like the worked example: sum of packs, then packs × tax rate rounded to the cent, then add shipping. If your hand answer and the calculator differ by a cent, check your rounding. If they differ by more, check that the same boxes are ticked.</p>
+<p><b>3.</b> A good drawing shows the power bank feeding the ESP32 by USB, the microphone and amplifier each joined to the ESP32 by several wires, the capacitor sitting right at the amplifier, and the speaker joined only to the amplifier. Good sentences: “The microphone turns sound into numbers.” “The ESP32 runs the sketch and sends the numbers by radio.” “The amplifier turns numbers into strong pushes for the speaker.” “The speaker turns electricity back into sound.” “The capacitor keeps the amplifier’s supply steady during loud moments.” “The power bank supplies the energy.”</p>
+<p><b>4.</b> Good enough means the label says Output 5 V and at least 1 A (1,000 mA). A source that lists several outputs, such as 5 V, 9 V and 12 V, is still fine. It gives 5 V unless a device asks for more, and the ESP32 board never asks.</p>
+<p><b>5.</b> The most serious problems are a board that is not the classic ESP32, or a power bank that switches off after a minute with only the board connected. Both are solved by swapping the part before you build.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>You are building <b>two identical handsets</b>. Each row of the shopping table buys one pack, usually enough for both.</li>
+<li>Six packs are needed: ESP32 boards, microphones, amplifiers, speakers, jumper wires and capacitors. They cost <b>$46.54</b> before tax in the price snapshot.</li>
+<li>The $50 plan depends on <b>borrowing</b> the power sources, cables, tools and meter.</li>
+<li>Total = parts + (parts × tax rate) + shipping. The checkout price is the real one.</li>
+<li>Check every pack when it arrives: classic ESP32, clear sound hole, 470 µF 10 V, a power bank that stays on.</li>
+<li>Hot tools, cutting and drilling need an adult. Power comes only from sealed 5 V USB sources.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---------- part explorer ----------
+  function L(file, text) { return '<a href="' + file + '">' + text + '</a>'; }
+  var P = {
+    esp: { t: 'ESP32 dev board', pack: '1 pack of 2 boards, $15.99',
+      job: 'The brain and the radio in one. It runs the sketch, collects 16,000 sound numbers a second from the microphone, packs them 120 at a time and sends about 133 packets a second from its built-in antenna. When listening it does the reverse. Its regulator also turns the 5 V from USB into the 3.3 V that the chips use.',
+      why: 'It must be the classic ESP32 (the ESP-WROOM-32 module) because the wiring and the sketch are written for its pins. USB-C makes it easy to power from a power bank.',
+      chk: 'Classic ESP-WROOM-32, CH340C (the chip that lets USB talk to the board), onboard antenna. Look for BOOT or IO0 and VIN or 5V printed on the board.',
+      more: L('../../learn/p04-chips-esp32.html', 'Chips and the ESP32') + ', ' + L('../../learn/r03-antennas.html', 'Antennas') + ', ' + L('../../learn/r07-packets-espnow.html', 'Packets and ESP-NOW') + ', ' + L('w03-tour-setup.html', 'Sketch tour 1') },
+    mic: { t: 'INMP441 microphone', pack: '1 pack of 2 modules, $6.99',
+      job: 'Turns the pressure waves of your voice into numbers. A tiny moving plate inside changes a capacitance, and a converter chip in the same package measures it. The numbers leave on three I²S wires.',
+      why: 'It is digital, so no weak, noise-catching signal has to travel along your jumper wires. It runs on 3.3 V only.',
+      chk: '2 I²S modules. Keep the tiny sound hole open.',
+      more: L('../../learn/s04-microphones.html', 'Microphones') + ', ' + L('../../learn/d03-sampling.html', 'Sampling') + ', ' + L('../../learn/d05-clocks-i2s.html', 'Clocks, data and I²S') },
+    amp: { t: 'MAX98357A amplifier', pack: '1 pack of 2 breakouts, $5.99',
+      job: 'Reads sound numbers from the ESP32 over I²S and switches its two outputs very quickly so that the speaker gets a strong copy of the sound wave. The extra energy comes from the 5 V supply, not from the signal.',
+      why: 'An ESP32 pin can safely supply only a few tens of milliamps at most. A 4 Ω speaker needs hundreds. This chip takes numbers in directly, so no separate converter is needed.',
+      chk: '2 I²S mono breakouts. Check for loose terminal blocks and headers to solder.',
+      more: L('../../learn/p05-amplifiers.html', 'Amplifiers') + ', ' + L('../../learn/d05-clocks-i2s.html', 'Clocks, data and I²S') + ', ' + L('../../learn/e07-power-energy.html', 'Power and energy') },
+    spk: { t: '4 Ω, 3 W speaker', pack: '1 pack of 2, $6.99',
+      job: 'Turns electricity back into sound. Current from the amplifier flows through a coil beside a magnet. The coil is pushed and pulled, and it moves a cone that pushes the air.',
+      why: '4 Ω suits this amplifier. The 3 W rating is the most power the speaker is built to handle. It is a limit, not what it uses all the time.',
+      chk: '2 with JST-PH leads (a small white plug). Leave the speaker attached to its wires. Remove the plug for bare-wire terminals.',
+      more: L('../../learn/s05-speakers.html', 'Speakers') + ', ' + L('../../learn/p02-electromagnets.html', 'Magnets and electromagnets') },
+    wires: { t: '10 cm jumper wires', pack: '1 pack of 40, $4.59',
+      job: 'They are the paths in every loop: power out, ground back, and the clock and data lines that carry the sound numbers between boards. One radio uses 11.',
+      why: 'Short wires pick up less interference and are harder to snag. Sockets on both ends push straight onto header pins, so you can fix a mistake without the soldering iron.',
+      chk: '40 female–female. Use intact on male headers or cut one end and strip for soldering.',
+      more: L('../../learn/e02-circuits.html', 'The loop') + ', ' + L('../../learn/e09-schematics.html', 'Reading schematics') },
+    cap: { t: '470 µF, 10 V capacitor', pack: '1 pack of 20, $5.99',
+      job: 'A small charge bucket soldered right at the amplifier’s power pins. When a loud sound makes the amplifier gulp current, the capacitor supplies some of it for an instant so the 5 V does not dip as far.',
+      why: 'A dip in the supply can restart the ESP32. The capacitor helps with short surges. It cannot fix a supply that is too weak. It has a + and a − leg and must never be fitted backward.',
+      chk: '20 radial electrolytics. Use two, one per amplifier.',
+      more: L('../../learn/e08-capacitors.html', 'Capacitors') },
+    usb: { t: 'USB-A to USB-C data cable', pack: 'optional pack of 2, $7.49',
+      job: 'Brings 5 V power into the board. On the computer it also carries the sketch into the ESP32 and the status lines back to the serial monitor.',
+      why: 'You need two cables that fit, and at least one must carry data. A charge-only cable can power a finished radio but cannot upload.',
+      chk: '2 cables. Reuse data-capable cables that fit your computer and supplies.',
+      more: L('../../learn/c01-what-is-a-program.html', 'What is a program?') + ', ' + L('w08-upload.html', 'Upload the sketch') },
+    bank: { t: '5 V USB power bank', pack: 'optional pack of 2 × 5000 mAh, $15.29',
+      job: 'The energy store. Chemical energy in a sealed battery becomes a steady 5 V at its USB socket. Everything the radio does, from running the chip to shaking the speaker cone, is paid for from here.',
+      why: 'It is sealed, it gives a safe 5 V and it makes the radio portable. It should be rated for at least 1 A.',
+      chk: '2 × 5000 mAh. Reuse sealed 5 V USB sources first. Verify idle operation before mounting: some banks switch off when the current is small.',
+      more: L('../../learn/e03-voltage.html', 'Voltage') + ', ' + L('../../learn/e07-power-energy.html', 'Power, energy and battery life') },
+    btn: { t: 'Separate talk button', pack: 'optional pack of 10, $6.99',
+      job: 'Connects GPIO32 to ground while you press it. The ESP32 reads that pin as LOW and switches from listening to talking.',
+      why: 'You do not have to buy it. The BOOT button already on the board does the same job. A separate button is just easier to reach once the radio is in a case.',
+      chk: '10 prewired momentary normally open switches. BOOT works without these.',
+      more: L('../../learn/p01-buttons-pullups.html', 'Buttons and pull-up resistors') + ', ' + L('../../learn/c03-decisions-loops.html', 'Decisions and loops') },
+    perf: { t: 'Perfboard', pack: 'optional pack of 10, $5.99',
+      job: 'A stiff board full of holes with copper rings. It gives the microphone and amplifier a solid base, and it is the best thing to practice soldering on.',
+      why: 'Optional. Without it, fix each module separately to an insulating base such as cardboard.',
+      chk: '10 boards, 5 × 7 cm. Use as a solder base for the audio parts, mount ESP32 separately.',
+      more: L('../../learn/b02-soldering-safety.html', 'Soldering and workshop safety') },
+    'case': { t: 'ABS plastic case', pack: 'optional pack of 2, $9.99',
+      job: 'Protects the boards, holds the speaker steady and makes the radio something you can carry.',
+      why: 'Plastic lets radio waves through. A metal box would block them. Test the layout on cardboard first, and only buy a case once you know everything fits.',
+      chk: '2 × 100 × 68 × 50 mm outside. Mock up before buying. Keep batteries external.',
+      more: L('../../learn/r03-antennas.html', 'Antennas') + ', ' + L('w10-field-lab.html', 'Make it handheld') }
+  };
+  var parts = [].slice.call(document.querySelectorAll('.b1-part'));
+  function show(k) {
+    var p = P[k];
+    parts.forEach(function (g) {
+      var on = g.getAttribute('data-k') === k;
+      g.classList.toggle('b1-on', on); g.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('b1-info').innerHTML = '<h3>' + p.t + ' <small>(' + p.pack + ')</small></h3>' +
+      '<p><b>What it does.</b> ' + p.job + '</p>' +
+      '<p><b>Why this one.</b> ' + p.why + '</p>' +
+      '<p><b>Check when it arrives.</b> ' + p.chk + '</p>' +
+      '<p><b>Learn more:</b> ' + p.more + '</p>';
+  }
+  parts.forEach(function (g) {
+    var k = g.getAttribute('data-k');
+    g.addEventListener('click', function () { show(k); });
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(k); }
+    });
+  });
+  show('esp');
+
+  // ---------- cost calculator ----------
+  var boxes = [].slice.call(document.querySelectorAll('#b1-cart input[type=checkbox]'));
+  function money(c) { return '$' + (c / 100).toFixed(2); }
+  function calc() {
+    var cents = 0, n = 0;
+    boxes.forEach(function (b) {
+      if (b.checked) { cents += Number(b.value); n++; }
+      b.parentNode.parentNode.classList.toggle('b1-off', !b.checked);
+    });
+    var rate = Math.max(0, Number($('b1-tax').value) || 0);
+    var withTax = Math.round(cents * (1 + rate / 100));
+    var ship = Math.round(100 * Math.max(0, Number($('b1-ship').value) || 0));
+    var sum = withTax + ship;
+    $('b1-total').textContent = money(sum) + ' for both • ' + money(Math.abs(sum - 5000)) + (sum > 5000 ? ' over' : ' left from') + ' $50';
+    $('b1-sum').textContent = n + (n === 1 ? ' pack' : ' packs') + ': parts ' + money(cents) + ' + tax ' + money(withTax - cents) +
+      ' + shipping ' + money(ship) + ' = ' + money(sum) + '. That is ' + money(Math.round(sum / 2)) + ' for each radio.';
+    var bar = $('b1-bar');
+    bar.setAttribute('width', Math.max(0, Math.min(580, 580 * sum / 10000)));
+    bar.setAttribute('fill', sum > 5000 ? '#bb4c13' : '#00796b');
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', calc); });
+  $('b1-tax').addEventListener('input', calc);
+  $('b1-ship').addEventListener('input', calc);
+  calc();
+})();
+</script>
+</body>
+</html>

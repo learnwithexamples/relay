@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sampling: freezing sound 16,000 times a second • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="d3">
+<main>
+<h1>Sampling: freezing sound 16,000 times a second</h1>
+
+<p class="hook">In old cowboy movies, the wheels of a speeding wagon sometimes seem to turn slowly backward. The wheels are fine. The camera is being fooled. The very same thing can happen to sound inside your walkie-talkie, and engineers had to work out exactly how to stop it.</p>
+
+<div class="goals"><ul>
+<li>explain what a sample and a sample rate are</li>
+<li>calculate the time between samples and how many samples fit in a stretch of time</li>
+<li>work out how many samples land on one cycle of a wave</li>
+<li>use the “half the sample rate” limit to predict when sampling fails</li>
+<li>explain why 16,000 samples a second is a good choice for a voice</li>
+</ul></div>
+
+<h2>1 · A movie of a sound</h2>
+<p>A movie is not really moving. It is a row of still photos, shown one after another, usually 24 every second. Each photo freezes one instant. Shown quickly enough, your brain joins them into smooth motion.</p>
+<p>A chip records sound in the same way. The air pressure at the microphone changes smoothly all the time, as you saw in <a href="s04-microphones.html">the microphones lesson</a>. The chip cannot store “smoothly”. It can only store numbers. So it measures the wave at one instant and writes down a number. A moment later it measures again. And again, at perfectly regular ticks.</p>
+<p>Each measurement is called a <b>sample</b>. Taking them is called <b>sampling</b>. The recording is nothing more than the list of numbers.</p>
+
+<figure>
+<svg viewBox="0 0 660 262" width="660" role="img" aria-label="A smooth wave with thirteen evenly spaced sample dots. Under each dot is the number that was measured.">
+<path d="M40 110H630" stroke="#9caeb7" stroke-width="2"/>
+<g id="smp-fig"></g>
+<g font-size="15" fill="#173a43"><text x="40" y="22">the smooth wave (air pressure at the microphone)</text><text x="40" y="216">the samples (what the chip stores)</text><text x="630" y="130" text-anchor="end">time →</text></g>
+</svg>
+<figcaption>Sampling. At each tick the height of the wave is measured and written down. Only the row of numbers is kept. (The numbers here are on a simple scale from −100 to 100.)</figcaption>
+</figure>
+
+<p>The number of samples taken each second is the <b>sample rate</b>. It is measured in hertz (Hz), the same “per second” unit you used for frequency in <a href="s02-pitch-loudness.html">the lesson on pitch</a>. A thousand hertz is a <b>kilohertz</b> (kHz). Your walkie-talkie samples at <b>16,000 Hz</b>, or 16 kHz: sixteen thousand measurements every second.</p>
+<p>Here the movie comparison stops helping in one way. A movie needs only 24 pictures a second because scenes change slowly. Sound waves wiggle thousands of times a second, so sound needs thousands of samples a second.</p>
+
+<h2>2 · Sampling sums</h2>
+<p>Two calculations come up all the time. Both use only multiplying and dividing.</p>
+<h3>How many samples in a stretch of time?</h3>
+<span class="math">number of samples = sample rate × time in seconds</span>
+<h3>How long between one sample and the next?</h3>
+<p>This gap is called the <b>sample period</b>. If 16,000 samples share one second equally, each gets one sixteen-thousandth of a second.</p>
+<span class="math">sample period = 1 ÷ sample rate</span>
+<p>The answer is a tiny part of a second, so we use small units. A <b>millisecond</b> (ms) is a thousandth of a second. A <b>microsecond</b> (µs) is a millionth of a second. To change seconds into microseconds, multiply by 1,000,000.</p>
+
+<div class="example">
+<p><b>Your radio samples at 16,000 Hz. What is the time between samples?</b></p>
+<ol>
+<li>Write the formula: sample period = 1 ÷ sample rate.</li>
+<li>Put the number in: 1 ÷ 16,000 = 0.0000625 seconds.</li>
+<li>Change to microseconds: 0.0000625 × 1,000,000 = 62.5 µs.</li>
+<li>Is it sensible? In 62.5 µs sound travels only about 2 cm through the air (343 m/s × 0.0000625 s ≈ 0.02 m). The chip measures again before the sound has moved the width of your thumb.</li>
+</ol>
+</div>
+
+<div class="example">
+<p><b>Your radio sends sound in packets of 120 samples. How much time does one packet hold?</b></p>
+<ol>
+<li>Each sample covers 1 ÷ 16,000 of a second, so 120 samples cover 120 ÷ 16,000 seconds.</li>
+<li>120 ÷ 16,000 = 0.0075 seconds.</li>
+<li>In milliseconds: 0.0075 × 1,000 = 7.5 ms.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="8000" data-unit="samples">
+<p>Quick check. At 16,000 Hz, how many samples are taken in half a second?</p>
+<p class="hint">Sample rate × time. Half a second is 0.5 s.</p>
+<p class="why">16,000 × 0.5 = 8,000 samples.</p>
+</div>
+
+<h2>3 · Samples per cycle</h2>
+<p>Whether the list of numbers describes a wave well depends on how many samples land on each cycle of it. A slow, low-pitched wave gets many samples per cycle. A fast, high-pitched wave gets few.</p>
+<span class="math">samples per cycle = sample rate ÷ frequency of the sound</span>
+<p>At 16,000 Hz, a 1,000 Hz whistle gets 16,000 ÷ 1,000 = 16 samples on every cycle. An 8,000 Hz hiss gets only 16,000 ÷ 8,000 = 2.</p>
+<p>The experiment below shows 2 milliseconds of a pure tone. The grey line is the real wave in the air. The orange dots are the samples, which are all the chip keeps. The green line is the smoothest wave that passes through all the dots, which is what a speaker would play back from them.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · sample a wave</small>
+<svg viewBox="0 0 700 262" width="700" role="img" aria-label="A wave, its sample dots, and the wave rebuilt from the dots">
+<path d="M40 22V218M40 120H680" stroke="#9caeb7" stroke-width="2"/>
+<path id="smp-true" fill="none" stroke="#9caeb7" stroke-width="2.5"/>
+<path id="smp-rec" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round" opacity=".85"/>
+<g id="smp-stems" stroke="#df8537" stroke-width="1.5"></g>
+<g id="smp-dots" fill="#bb4c13"></g>
+<g font-size="15" fill="#173a43"><text x="40" y="240">0 ms</text><text x="360" y="240" text-anchor="middle">1 ms</text><text x="680" y="240" text-anchor="end">2 ms</text>
+<path d="M60 255H90" stroke="#9caeb7" stroke-width="2.5"/><text x="96" y="260">real wave</text>
+<circle cx="212" cy="255" r="5" fill="#bb4c13"/><text x="224" y="260">samples</text>
+<path d="M320 255H350" stroke="#00a27e" stroke-width="4"/><text x="356" y="260">rebuilt from the samples</text></g>
+</svg>
+<label>Sound frequency <input id="smp-freq" type="range" min="500" max="12000" step="250" value="1000"> <output id="smp-freqo"></output></label>
+<label>Sample rate <input id="smp-rate" type="range" min="4000" max="16000" step="1000" value="16000"> <output id="smp-rateo"></output></label>
+<p id="smp-calc" class="readout"></p>
+<p id="smp-verdict" aria-live="polite"></p>
+<button type="button" id="smp-play1">Play the real tone</button>
+<button type="button" id="smp-play2">Play the rebuilt tone</button>
+<button type="button" id="smp-stop" class="ghost">Stop</button>
+<p><small>Sound is quiet and stops by itself after a second and a half. Keep your volume low. Very high tones can be unpleasant, and above about 10,000 Hz some speakers and some ears cannot manage them at all.</small></p>
+</section>
+
+<p>Do these three experiments in order, and write down what you see.</p>
+<ol>
+<li>Leave the sample rate at 16,000 Hz. Slide the frequency up slowly from 500 Hz to 7,000 Hz. Does the green line still follow the grey one, even when there are only a few dots per cycle?</li>
+<li>Set the frequency to exactly 8,000 Hz. What do the dots show?</li>
+<li>Keep going to 10,000 Hz, then 12,000 Hz. What happens to the green line? Does its pitch go up or down as the real pitch goes up? Use the two play buttons to hear it.</li>
+</ol>
+<details><summary>Compare with what we found</summary>
+<p>Up to 7,000 Hz the green line sits right on top of the grey one. Even with fewer than three dots per cycle, the dots still pin the wave down. At 8,000 Hz there are exactly two dots per cycle and in this experiment they all land where the wave crosses zero, so the samples say “silence”. Above 8,000 Hz the green line becomes a <em>slower</em> wave than the real one. The higher the real tone goes, the lower the rebuilt tone falls. The samples are telling a lie.</p></details>
+
+<div class="q" data-answer="4" data-unit="samples">
+<p>Quick check. At a sample rate of 16,000 Hz, how many samples land on each cycle of a 4,000 Hz tone?</p>
+<p class="hint">Sample rate ÷ frequency.</p>
+<p class="why">16,000 ÷ 4,000 = 4 samples per cycle.</p>
+</div>
+
+<h2>4 · The half-rate limit and aliasing</h2>
+<p>You have just found one of the most important rules in digital sound.</p>
+<span class="math">highest frequency that can be captured = sample rate ÷ 2</span>
+<p>This is called the <b>Nyquist limit</b>, after the engineer Harry Nyquist. A wave needs <em>more than two</em> samples on every cycle: at least one to catch it going up and one to catch it coming down. For your radio the limit is 16,000 ÷ 2 = 8,000 Hz.</p>
+<p>The surprising part is the good news below the limit. If a sound contains only frequencies below half the sample rate, the samples hold <em>everything</em>. The exact smooth wave can be rebuilt from the dots. Nothing between the dots is lost. Mathematicians proved this in the 1940s.</p>
+<p>The bad news is above the limit. A tone that is too high does not just vanish. Its samples fit a lower tone perfectly, so it comes back as a <b>false tone</b> that was never in the room. This effect is called <b>aliasing</b>. An alias is a false name, and here a high frequency is hiding behind a low one. For a tone between the limit and the sample rate:</p>
+<span class="math">false tone = sample rate − real frequency</span>
+
+<div class="example">
+<p><b>A 10,000 Hz whistle reaches a recorder that samples at 16,000 Hz. What is recorded?</b></p>
+<ol>
+<li>Find the limit: 16,000 ÷ 2 = 8,000 Hz.</li>
+<li>Compare: 10,000 Hz is above 8,000 Hz, so the tone will alias.</li>
+<li>False tone = 16,000 − 10,000 = 6,000 Hz.</li>
+<li>Check with the experiment: set 16,000 Hz and 10,000 Hz and read the verdict.</li>
+</ol>
+</div>
+
+<h3>The wagon wheel</h3>
+<p>The movie camera in the hook is sampling too: it samples the wheel’s position 24 times a second. Here is a wheel with one orange spoke, photographed six times. Choose how far the wheel turns between photos.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · the wagon wheel</small>
+<svg viewBox="0 0 680 150" width="680" role="img" aria-label="Six photos of a wheel with one marked spoke, showing where the spoke is in each photo">
+<g id="smp-wheels"></g>
+</svg>
+<label>The wheel really turns <input id="smp-deg" type="range" min="0" max="360" step="10" value="30"> <output id="smp-dego"></output></label>
+<p id="smp-wverdict" class="readout" aria-live="polite"></p>
+<p><small>Look along the row from left to right, as if the photos were being shown one after another.</small></p>
+</section>
+
+<p>Try 30°, then 180°, then 330°, then 360°. A wheel turning 330° forward between photos looks exactly like a wheel turning 30° <em>backward</em>. The photos cannot tell the two apart, and your brain picks the smaller movement. One full turn (360°) is one cycle, so turning 180° per photo means two photos per cycle. That is the same half-rate limit again.</p>
+
+<h3>How real recorders stay safe</h3>
+<p>Once a false tone is in the samples, nothing can remove it, because its numbers look just like those of a real low tone. So the fix has to come <em>before</em> sampling. A circuit called a <b>filter</b> removes the frequencies above the limit, and only then are the samples taken. The microphone part in your radio has such a filter built in.</p>
+
+<div class="q">
+<p>Quick check. A recorder samples at 10,000 Hz. Which of these tones will it record correctly?</p>
+<ul class="choices">
+<li data-ok>4,000 Hz</li>
+<li data-say="The limit is 10,000 ÷ 2 = 5,000 Hz. 6,000 Hz is above it, so it would come out as a false 4,000 Hz tone.">6,000 Hz</li>
+<li data-say="That is one sample per cycle. Every sample would land on the same point of the wave.">10,000 Hz</li>
+</ul>
+<p class="why">The limit is half the sample rate: 10,000 ÷ 2 = 5,000 Hz. Only 4,000 Hz is below it.</p>
+</div>
+
+<h2>5 · Why 16,000?</h2>
+<p>Choosing a sample rate is a trade. A higher rate captures higher frequencies, but it makes more numbers every second, and every one of them has to be sent by radio.</p>
+
+<div class="scroll"><table>
+<tr><th>Used for</th><th>Sample rate</th><th>Highest frequency captured</th><th>Sounds like</th></tr>
+<tr><td>Old telephone lines</td><td>8,000 Hz</td><td>4,000 Hz</td><td>Understandable but muffled. “S” and “F” are hard to tell apart.</td></tr>
+<tr><td><b>Your walkie-talkie</b></td><td><b>16,000 Hz</b></td><td><b>8,000 Hz</b></td><td>Clear speech</td></tr>
+<tr><td>Music CD</td><td>44,100 Hz</td><td>22,050 Hz</td><td>Everything a human can hear</td></tr>
+</table></div>
+
+<p>In <a href="s03-voice-shape.html">the lesson on the shape of a voice</a> you learned that speech can be understood with frequencies from about 300 to 3,400 Hz, and that hissing sounds like “s” reach higher. A limit of 8,000 Hz covers all of that with room to spare. A CD goes up to 22,050 Hz because music matters right up to the top of human hearing, near 20,000 Hz. But a CD’s rate would make nearly three times as many numbers as your radio’s for no gain in understanding speech.</p>
+
+<div class="try">
+<p><b>Catch aliasing on camera.</b> With an adult, film something that spins steadily with a phone: a ceiling fan on low speed, or a bike wheel turned by hand with the bike upside down. Keep fingers, hair and the phone well away from anything that spins. Watch the video. Does the fan or wheel look slower than it really was, or even seem to go backward? Change the speed and film again. You are watching a camera’s sample rate being fooled.</p>
+</div>
+
+<div class="relay">
+<p>The sample rate is one line in your radio’s program: <code>RATE = 16000</code>.</p>
+<ul>
+<li><b>Every 62.5 microseconds</b> the microphone delivers one new number to the ESP32. The speaker side plays numbers back at exactly the same rate.</li>
+<li><b>The highest frequency</b> the radio can carry is 8,000 Hz. That is plenty for a voice, but music will sound duller than on a phone.</li>
+<li><b>One packet</b> holds 120 samples, which is 7.5 ms of sound.</li>
+<li><b>The test beep</b> is made by the program itself: 10 samples high, then 10 samples low, over and over. That is 20 samples per cycle, so its frequency is 16,000 ÷ 20 = 800 Hz.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Sample</dt><dd>One measurement of a wave at one instant, stored as a number.</dd>
+<dt>Sampling</dt><dd>Measuring a wave again and again at regular ticks.</dd>
+<dt>Sample rate</dt><dd>How many samples are taken each second, in hertz.</dd>
+<dt>Sample period</dt><dd>The time from one sample to the next. It equals 1 ÷ sample rate.</dd>
+<dt>Kilohertz (kHz)</dt><dd>One thousand hertz.</dd>
+<dt>Microsecond (µs)</dt><dd>One millionth of a second. A millisecond (ms) is one thousandth.</dd>
+<dt>Nyquist limit</dt><dd>Half the sample rate. Only frequencies below it can be captured.</dd>
+<dt>Aliasing</dt><dd>When a frequency above the limit shows up in the samples as a false lower frequency.</dd>
+<dt>Filter</dt><dd>A circuit that lets some frequencies through and blocks others.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the formula you are using each time. A calculator is fine. Read carefully which unit the answer wants.</p>
+<section class="practice">
+
+<div class="q" data-answer="32000" data-unit="samples">
+<p>Your radio samples at 16,000 Hz. How many samples does it take in 2 seconds? <span class="level">warm-up</span></p>
+<p class="hint">Number of samples = sample rate × time.</p>
+<p class="why">16,000 × 2 = 32,000 samples.</p>
+</div>
+
+<div class="q" data-answer="22050" data-unit="Hz">
+<p>A music CD is sampled at 44,100 Hz. What is the highest frequency it can capture? <span class="level">warm-up</span></p>
+<p class="hint">The limit is half the sample rate.</p>
+<p class="why">44,100 ÷ 2 = 22,050 Hz.</p>
+</div>
+
+<div class="q">
+<p>What does “a sample rate of 8,000 Hz” mean? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is the frequency of a sound. The sample rate is about how often the chip measures.">The sound vibrates 8,000 times a second</li>
+<li data-ok>The wave is measured 8,000 times a second</li>
+<li data-say="The size of each number is a separate choice. You will meet it in the next lesson.">Each sample is a number up to 8,000</li>
+</ul>
+<p class="why">Sample rate counts measurements per second. It says nothing about the sound itself or about how big the numbers are.</p>
+</div>
+
+<div class="q" data-answer="125" data-unit="µs">
+<p>A telephone samples at 8,000 Hz. What is the time between samples, in microseconds?</p>
+<p class="hint">Sample period = 1 ÷ sample rate gives seconds. Multiply by 1,000,000 for microseconds.</p>
+<p class="why">1 ÷ 8,000 = 0.000125 s. Then 0.000125 × 1,000,000 = 125 µs. Half the rate means twice the gap.</p>
+</div>
+
+<div class="q" data-answer="8" data-unit="samples">
+<p>Your radio (16,000 Hz) picks up a 2,000 Hz tone. How many samples land on each cycle?</p>
+<p class="hint">Samples per cycle = sample rate ÷ frequency.</p>
+<p class="why">16,000 ÷ 2,000 = 8 samples per cycle.</p>
+</div>
+
+<div class="q" data-answer="800" data-unit="Hz">
+<p>The radio’s test beep repeats every 20 samples. The sample rate is 16,000 Hz. What is the frequency of the beep?</p>
+<p class="hint">20 samples make one cycle. How many groups of 20 fit into 16,000?</p>
+<p class="why">Each second has 16,000 samples, and each cycle uses 20 of them. 16,000 ÷ 20 = 800 cycles per second, which is 800 Hz.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="ms">
+<p>Two packets from your radio hold 240 samples in total. How many milliseconds of sound is that?</p>
+<p class="hint">Time = number of samples ÷ sample rate. Then change seconds to milliseconds.</p>
+<p class="why">240 ÷ 16,000 = 0.015 s. Then 0.015 × 1,000 = 15 ms.</p>
+</div>
+
+<div class="q">
+<p>Your radio samples at 16,000 Hz. Which of these tones would be turned into a false tone?</p>
+<ul class="choices">
+<li data-say="500 Hz gets 32 samples per cycle. That is easy.">500 Hz</li>
+<li data-say="7,000 Hz is below the 8,000 Hz limit, so it is captured correctly, even with few samples per cycle.">7,000 Hz</li>
+<li data-ok>9,000 Hz</li>
+</ul>
+<p class="why">The limit is 16,000 ÷ 2 = 8,000 Hz. Only 9,000 Hz is above it. It would come out as 16,000 − 9,000 = 7,000 Hz.</p>
+</div>
+
+<div class="q" data-answer="5000" data-unit="Hz">
+<p>An 11,000 Hz tone is sampled at 16,000 Hz with no filter. What false tone appears in the recording?</p>
+<p class="hint">False tone = sample rate − real frequency.</p>
+<p class="why">11,000 Hz is above the 8,000 Hz limit, so it aliases. 16,000 − 11,000 = 5,000 Hz.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="degrees">
+<p>A wheel with one painted spoke turns 350° forward between each photo. The movie seems to show it turning backward. By how many degrees per photo? <span class="level stretch">stretch</span></p>
+<p class="hint">A full turn is 360°. How far short of a full turn is the wheel each time?</p>
+<p class="why">360 − 350 = 10. Each photo shows the spoke 10° short of where it was, so it seems to creep backward 10° per photo.</p>
+</div>
+
+<div class="q" data-answer="960000" data-unit="samples">
+<p>You hold the talk button and speak for one whole minute. How many samples does your radio send? <span class="level stretch">stretch</span></p>
+<p class="hint">A minute is 60 seconds.</p>
+<p class="why">16,000 × 60 = 960,000 samples. Nearly a million numbers for one minute of talking.</p>
+</div>
+
+<div class="q">
+<p>A scientist wants to record bat calls that go up to 50,000 Hz. Which sample rate is the lowest one that works? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Its limit is 22,050 Hz, far below the bat calls.">44,100 Hz</li>
+<li data-say="Its limit is 96,000 ÷ 2 = 48,000 Hz. That is still just below 50,000 Hz.">96,000 Hz</li>
+<li data-ok>192,000 Hz</li>
+</ul>
+<p class="why">The sample rate must be more than twice the highest frequency: more than 100,000 Hz. Of these, only 192,000 Hz is enough (its limit is 96,000 Hz).</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook. Squared paper helps for number 2.</p>
+<ol>
+<li><b>Sample rate table.</b> Copy and complete. Give the period in microseconds, rounded to one decimal place.
+<div class="scroll"><table>
+<tr><th>Sample rate</th><th>Time between samples</th><th>Highest frequency captured</th></tr>
+<tr><td>8,000 Hz</td><td>? µs</td><td>? Hz</td></tr>
+<tr><td>16,000 Hz</td><td>? µs</td><td>? Hz</td></tr>
+<tr><td>44,100 Hz</td><td>? µs</td><td>? Hz</td></tr>
+<tr><td>48,000 Hz</td><td>? µs</td><td>? Hz</td></tr>
+</table></div></li>
+<li><b>Aliasing on paper.</b> On squared paper draw a line 24 squares long. Draw a wave along it that takes exactly 4 squares for each cycle: it starts on the line, peaks after 1 square, crosses after 2, dips after 3, and is back after 4. You should get 6 cycles. Now sample it two ways.
+<br>(a) In one color, put a dot on the wave at every square. Join the dots.
+<br>(b) In another color, put a dot on the wave at every <em>third</em> square (0, 3, 6, 9 …). Join those dots smoothly.
+<br>How many cycles does each dotted wave have? Which one tells the truth?</li>
+<li><b>Fan or wheel video.</b> Do the “Catch aliasing on camera” activity. Write three sentences about what you saw and why it happens.</li>
+<li><b>Big number.</b> A song on a CD lasts 3 minutes. The sample rate is 44,100 Hz. How many samples is that for one channel? (A CD has two channels, left and right. What is the total?)</li>
+<li><b>Explain it.</b> Tell a family member why your walkie-talkie cannot carry a sound of 10,000 Hz. Use the words “sample” and “half”.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 8,000 Hz: 125 µs, 4,000 Hz. 16,000 Hz: 62.5 µs, 8,000 Hz. 44,100 Hz: 1 ÷ 44,100 = 0.0000227 s = 22.7 µs, 22,050 Hz. 48,000 Hz: 20.8 µs, 24,000 Hz.</p>
+<p><b>2.</b> (a) has 4 dots per cycle and shows 6 cycles, the same as the real wave. (b) has only 4 ÷ 3 ≈ 1.3 dots per cycle, which is fewer than 2. Its dots go 0, down, 0, up, 0, down … and join into a slow wave with only 2 cycles. That slow wave is an alias. It was never there.</p>
+<p><b>3.</b> A good answer says the camera takes a fixed number of photos each second, the blades move most of the way to the next blade’s position between photos, and so they look as if they moved only a little, or backward.</p>
+<p><b>4.</b> 3 minutes = 180 s. 44,100 × 180 = 7,938,000 samples for one channel. Both channels: 15,876,000.</p>
+<p><b>5.</b> A good answer: the radio takes 16,000 samples a second, and a wave needs more than two samples per cycle, so only sounds below half of 16,000, which is 8,000 Hz, can be captured.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Sampling</b> measures a wave at regular ticks and keeps only the numbers.</li>
+<li><b>Sample period = 1 ÷ sample rate.</b> At 16,000 Hz it is 62.5 µs.</li>
+<li><b>Samples per cycle = sample rate ÷ frequency.</b></li>
+<li>Only frequencies <b>below half the sample rate</b> (the Nyquist limit) can be captured. For your radio: 8,000 Hz.</li>
+<li>Higher frequencies <b>alias</b> into false lower tones, so they are filtered out before sampling.</li>
+<li>16,000 Hz is enough for clear speech without making more numbers than the radio needs to send.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, TAU = 2 * Math.PI;
+
+  // ----- figure: a wave and its list of numbers -----
+  (function () {
+    var s = '', d = '', i, x, y;
+    for (i = 0; i <= 288; i++) { x = 40 + i * 2; y = 110 - 70 * Math.sin(TAU * i / 288 * 1.5); d += (i ? 'L' : 'M') + x + ' ' + y.toFixed(1); }
+    s += '<path d="' + d + '" fill="none" stroke="#00796b" stroke-width="3.5"/>';
+    for (i = 0; i <= 12; i++) {
+      x = 40 + i * 48; var v = Math.round(100 * Math.sin(TAU * i / 8)); y = 110 - 0.7 * v;
+      s += '<path d="M' + x + ' ' + y.toFixed(1) + 'V186" stroke="#df8537" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+        '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="6" fill="#bb4c13"/>' +
+        '<text x="' + x + '" y="240" text-anchor="middle" font-size="15" font-weight="bold" fill="#00564d">' + String(v).replace('-', '−') + '</text>';
+    }
+    $('smp-fig').innerHTML = s;
+  })();
+
+  // ----- lab 1: sampling and aliasing -----
+  var X0 = 40, W = 640, Y0 = 120, A = 88, T = 0.002;
+  function path(freq) {
+    var d = '', i, n = 1280;
+    for (i = 0; i <= n; i++) d += (i ? 'L' : 'M') + (X0 + W * i / n).toFixed(1) + ' ' + (Y0 - A * Math.sin(TAU * freq * T * i / n)).toFixed(1);
+    return d;
+  }
+  function alias(f, fs) {            // signed frequency of the slowest wave through the samples
+    if (Math.abs(2 * f - fs) < 1e-6) return 0;
+    return f - Math.round(f / fs) * fs;
+  }
+  function draw() {
+    var f = Number($('smp-freq').value), fs = Number($('smp-rate').value), fa = alias(f, fs), n, dots = '', stems = '';
+    $('smp-freqo').textContent = fmt(f, 0) + ' Hz';
+    $('smp-rateo').textContent = fmt(fs, 0) + ' Hz';
+    $('smp-true').setAttribute('d', path(f));
+    $('smp-rec').setAttribute('d', path(fa));
+    for (n = 0; n / fs <= T + 1e-9; n++) {
+      var x = X0 + W * (n / fs) / T, y = Y0 - A * Math.sin(TAU * fa * n / fs);
+      stems += '<path d="M' + x.toFixed(1) + ' ' + Y0 + 'V' + y.toFixed(1) + '"/>';
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5"/>';
+    }
+    $('smp-stems').innerHTML = stems; $('smp-dots').innerHTML = dots;
+    var spc = fs / f;
+    $('smp-calc').textContent = 'Time between samples = 1 ÷ ' + fmt(fs, 0) + ' = ' + fmt(1e6 / fs, 1) + ' µs   ·   Samples per cycle = ' +
+      fmt(fs, 0) + ' ÷ ' + fmt(f, 0) + ' = ' + fmt(spc, 2) + '   ·   Limit = ' + fmt(fs, 0) + ' ÷ 2 = ' + fmt(fs / 2, 0) + ' Hz';
+    var v;
+    if (Math.abs(2 * f - fs) < 1e-6) v = '<b>Right on the limit.</b> Exactly 2 samples per cycle. Here every sample lands where the wave crosses zero, so the samples show silence. With different timing they might catch part of the wave. On the limit is not safe.';
+    else if (f < fs / 2) v = '<b>Good.</b> ' + fmt(f, 0) + ' Hz is below the limit. The wave rebuilt from the samples matches the real one.';
+    else if (Math.abs(fa) < 1e-6) v = '<b>Aliasing.</b> A whole number of cycles fits between samples. Every sample lands on the same point of the wave, so the tone disappears completely.';
+    else v = '<b>Aliasing.</b> ' + fmt(f, 0) + ' Hz is above the limit. The samples fit a false tone of ' + fmt(Math.abs(fa), 0) + ' Hz' +
+      (f < fs ? ' (' + fmt(fs, 0) + ' − ' + fmt(f, 0) + ').' : '.') + ' That is what a speaker would play.';
+    $('smp-verdict').innerHTML = v;
+  }
+  $('smp-freq').oninput = $('smp-rate').oninput = draw;
+  draw();
+
+  // quiet tones, only after a button press
+  var ctx = null, osc = null, timer = null;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (osc) { try { osc.stop(); } catch (e) {} osc.disconnect(); osc = null; }
+  }
+  function play(freq) {
+    stop();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || freq < 20) return;
+    try {
+      ctx = ctx || new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+      var g = ctx.createGain(); g.gain.value = 0.07;
+      osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+      osc.connect(g); g.connect(ctx.destination); osc.start();
+      timer = setTimeout(stop, 1500);
+    } catch (e) { osc = null; }
+  }
+  $('smp-play1').onclick = function () { play(Number($('smp-freq').value)); };
+  $('smp-play2').onclick = function () { play(Math.abs(alias(Number($('smp-freq').value), Number($('smp-rate').value)))); };
+  $('smp-stop').onclick = stop;
+
+  // ----- lab 2: wagon wheel -----
+  function wheels() {
+    var deg = Number($('smp-deg').value), s = '', i;
+    for (i = 0; i < 6; i++) {
+      var cx = 62 + i * 111, cy = 62, a = (deg * i - 90) * Math.PI / 180;
+      var x = cx + 46 * Math.cos(a), y = cy + 46 * Math.sin(a);
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="50" fill="#e7f5f1" stroke="#193649" stroke-width="4"/>' +
+        '<path d="M' + cx + ' ' + cy + 'L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="#df8537" stroke-width="7" stroke-linecap="round"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#193649"/>' +
+        '<text x="' + cx + '" y="140" text-anchor="middle" font-size="15" fill="#173a43">photo ' + (i + 1) + '</text>';
+    }
+    $('smp-wheels').innerHTML = s;
+    $('smp-dego').textContent = deg + '° clockwise between photos';
+    var t;
+    if (deg === 0 || deg === 360) t = deg === 0 ? 'The wheel is not turning.' : 'A full turn between photos. The spoke is in the same place every time, so the wheel looks as if it is standing still. One photo per cycle.';
+    else if (deg < 180) t = 'It looks like ' + deg + '° clockwise per photo. That is the truth. Photos per turn: 360 ÷ ' + deg + ' = ' + fmt(360 / deg, 1) + '.';
+    else if (deg === 180) t = 'Half a turn between photos: 2 photos per turn. The spoke just flips up and down. You cannot tell which way the wheel is turning. This is the limit.';
+    else t = 'It looks like ' + (360 - deg) + '° BACKWARD per photo (360 − ' + deg + '). Fewer than 2 photos per turn, so the photos are telling a lie.';
+    $('smp-wverdict').textContent = t;
+  }
+  $('smp-deg').oninput = wheels;
+  wheels();
+})();
+</script>
+</body>
+</html>

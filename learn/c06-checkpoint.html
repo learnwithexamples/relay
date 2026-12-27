@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: the program • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="c6">
+<main>
+<h1>Checkpoint: the program</h1>
+
+<p class="hook">Five lessons ago, a line like <code>for(int i=0;i&lt;N;i++)</code> may have looked as if a cat had walked across the keyboard. Now you can say what every mark in it does. Before you open a whole project sketch and read it from top to bottom, check that you can <em>be the chip</em>: follow code one statement at a time and say exactly what it will do.</p>
+
+<div class="goals"><ul>
+<li>test yourself on every lesson in Unit 6, with no new material</li>
+<li>predict what a piece of code prints, and what value ends up in a variable</li>
+<li>find the bug in code that looks almost right</li>
+<li>find out which lesson, if any, you should redo before the project sketch tours</li>
+</ul></div>
+
+<h2>What you now know</h2>
+<ul>
+<li><b>Programs.</b> A program is a list of exact statements, run in order. The compiler turns your sketch into machine code, and uploading stores it on the chip. <code>setup()</code> runs once, then <code>loop()</code> repeats forever. <code>Serial.println</code> sends text to the serial monitor. (<a href="c01-what-is-a-program.html">Lesson 1</a>)</li>
+<li><b>Variables.</b> A variable is a named box with a type that sets its size. <code>=</code> stores and <code>==</code> asks. A value that is too big overflows and wraps around. <code>constexpr</code> makes a constant. Integer division drops the remainder, and <code>%</code> gives the remainder. (<a href="c02-variables.html">Lesson 2</a>)</li>
+<li><b>Decisions and loops.</b> <code>if</code>/<code>else</code> runs exactly one of two blocks. <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> join and flip true/false values. A <code>for</code> loop repeats a counted number of times, and a trace table shows what it really does. The debounce counter believes a button only after two readings in a row. (<a href="c03-decisions-loops.html">Lesson 3</a>)</li>
+<li><b>Functions, arrays and structs.</b> A function is defined once and called by name. Parameters carry values in, and <code>return</code> hands one back. An array is a row of boxes with indexes starting at 0. A struct groups named members, reached with a dot. <code>sizeof</code> counts bytes. (<a href="c04-functions-arrays.html">Lesson 4</a>)</li>
+<li><b>Libraries and objects.</b> <code>#include</code> brings in a library. An object keeps its own data and has methods, called with a dot. A reference parameter (<code>&amp;</code>) is the caller’s real variable, not a copy. <code>millis()</code> times things by subtraction. <code>switch</code>/<code>case</code> needs <code>break</code>, and <code>a ? b : c</code> picks a value. (<a href="c05-libraries-objects.html">Lesson 5</a>)</li>
+</ul>
+
+<h2>How to use this checkpoint</h2>
+<p>There are 22 questions. Work on paper. For every piece of code, draw the boxes or a trace table and step through it. Do not answer from a feeling. Keep a tally of how many you get right <b>on your first try</b>. Nobody else is marking this, so be honest with yourself.</p>
+<ul>
+<li><b>18 or more first-try (about 80%):</b> you are ready to read a real project sketch.</li>
+<li><b>Fewer than 18:</b> look at which group your misses were in. Go back and redo that lesson, then come back here. That is not failing. Reading code is a skill, and skills grow by practice.</li>
+</ul>
+<p>Unless a question says otherwise, the constants are the ones from the walkie-talkie sketch: <code>N</code> is 120, <code>GAIN_MIC</code> is 8 and <code>DIV_SPEAKER</code> is 4.</p>
+
+<section class="practice">
+
+<h3>What is a program? (lesson 1)</h3>
+
+<div class="q" data-text="CD">
+<p>Predict the output. What is on the <b>second line</b> of the serial monitor? <span class="level">warm-up</span></p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.print("A");
+  Serial.println("B");
+  Serial.print("C");
+}
+
+void loop() {
+  Serial.println("D");
+  delay(1000);
+}</code></pre>
+<p class="hint"><code>print</code> stays on the same line. <code>println</code> prints and then ends the line.</p>
+<p class="why">Line 1 is <code>AB</code>, because <code>println("B")</code> ends that line. Then <code>print("C")</code> starts line 2 and stays on it. The first pass of <code>loop()</code> adds <code>D</code> and ends the line. So line 2 is <code>CD</code>, and every line after that is just <code>D</code>.</p>
+</div>
+
+<div class="q" data-answer="5" data-tol="0" data-unit="times">
+<p>This sketch starts at time 0. How many times has <code>tick</code> been printed when 2.25 seconds have passed? (Printing takes almost no time.)</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println("tick");
+  delay(500);
+}</code></pre>
+<p class="hint">Write down the time of each print: the first is at 0 seconds, and 500 milliseconds is half a second.</p>
+<p class="why">Prints happen at 0, 0.5, 1.0, 1.5 and 2.0 seconds. The next one is at 2.5 seconds, which is too late. That makes 5.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. The compiler refuses this code. Which line has the mistake?</p>
+<pre><code>int peak = 0;                  <span class="c">// line A</span>
+Serial.println("READY")        <span class="c">// line B</span>
+peak = 412;                    <span class="c">// line C</span></code></pre>
+<ul class="choices">
+<li data-say="Type, name, equals, value, semicolon. Nothing is missing here.">Line A</li>
+<li data-ok>Line B</li>
+<li data-say="This is a correct assignment. Look at how each statement ends.">Line C</li>
+</ul>
+<p class="why">Line B has no semicolon at the end. The compiler often reports the error on the <em>next</em> line, because that is where it notices something is wrong. When an error message points at a line that looks fine, check the line above it.</p>
+</div>
+
+<h3>Variables, types and constants (lesson 2)</h3>
+
+<div class="q" data-answer="49" data-tol="0">
+<p>What value is in <code>x</code> now? <span class="level">warm-up</span></p>
+<pre><code>int x = 4;
+x = x + 3;
+x = x * x;</code></pre>
+<p class="hint">Do one statement at a time. Work out the right-hand side with the old value, then store it.</p>
+<p class="why">After the second line, x is 4 + 3 = 7. After the third, x is 7 × 7 = 49.</p>
+</div>
+
+<div class="q" data-answer="32" data-tol="0">
+<p>What value is in <code>c</code> now?</p>
+<pre><code>int a = 17 / 5;
+int b = 17 % 5;
+int c = a * 10 + b;</code></pre>
+<p class="hint">17 ÷ 5 is 3 remainder 2. Which operator gives which part?</p>
+<p class="why"><code>a</code> is 3 (integer division drops the rest). <code>b</code> is the remainder, 2. Then c = 3 × 10 + 2 = 32.</p>
+</div>
+
+<div class="q" data-answer="4" data-tol="0">
+<p>What value is in <code>n</code> now?</p>
+<pre><code>uint8_t n = 250;
+n = n + 10;</code></pre>
+<p class="hint">A <code>uint8_t</code> holds 0 to 255. After 255 it wraps around to 0.</p>
+<p class="why">250 + 10 = 260, which does not fit in 8 bits. It wraps around: 260 − 256 = 4. Counting it out: 251, 252, 253, 254, 255, 0, 1, 2, 3, 4.</p>
+</div>
+
+<div class="q" data-answer="3" data-tol="0">
+<p>What value is in <code>ms</code> now?</p>
+<pre><code>int ms = 1000 * 60 / 16000;</code></pre>
+<p class="hint"><code>*</code> and <code>/</code> are done from left to right. And this is integer division.</p>
+<p class="why">Left to right: 1000 × 60 = 60,000. Then 60,000 / 16,000 = 3.75 on a calculator, and integer division drops the .75, leaving 3. It does not round up to 4.</p>
+</div>
+
+<h3>Decisions and loops (lesson 3)</h3>
+
+<div class="q" data-text="seven">
+<p>Predict the output. <code>x</code> holds 7. What word is printed? <span class="level">warm-up</span></p>
+<pre><code>if (x > 7) Serial.println("big");
+else if (x == 7) Serial.println("seven");
+else Serial.println("small");</code></pre>
+<p class="hint">Is 7 greater than 7? If not, move on to the next question in the chain.</p>
+<p class="why">7 &gt; 7 is false, so the first branch is skipped. 7 == 7 is true, so it prints <code>seven</code>. The last <code>else</code> is never reached.</p>
+</div>
+
+<div class="q">
+<p>Nobody is touching the BOOT button, so its pin reads HIGH. The extra button is pressed, so its pin reads LOW. What is stored in <code>down</code>?</p>
+<pre><code>bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);</code></pre>
+<ul class="choices">
+<li data-ok>true</li>
+<li data-say="|| is OR. It needs only one side to be true.">false</li>
+<li data-say="A bool can only be true or false. Work out each side of the ||.">It depends on which button was pressed first</li>
+</ul>
+<p class="why">HIGH is 1 and LOW is 0. <code>!1</code> is false and <code>!0</code> is true. So the line is <code>false || true</code>, which is true. Either button is enough.</p>
+</div>
+
+<div class="q" data-answer="30" data-tol="0">
+<p>What value is in <code>total</code> when the loop has finished?</p>
+<pre><code>int total = 0;
+for (int i = 1; i &lt;= 4; i++) {
+  total = total + i * i;
+}</code></pre>
+<p class="hint">Make a trace table with a row for each pass: i, i * i, total. Notice where i starts and what the test is.</p>
+<p class="why">The passes have i = 1, 2, 3, 4. The squares are 1, 4, 9, 16. The total goes 1, 5, 14, 30. When i becomes 5, the test <code>i &lt;= 4</code> is false and the loop ends.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. This line is meant to print <code>silent</code> when <code>peak</code> is 0. What does it really do?</p>
+<pre><code>if (peak = 0) Serial.println("silent");</code></pre>
+<ul class="choices">
+<li data-say="The compiler accepts it, perhaps with a warning. That is what makes this bug famous.">It does not compile</li>
+<li data-say="The value stored is 0, and 0 counts as false.">It always prints silent</li>
+<li data-ok>It never prints, and it also wipes out the value in peak</li>
+</ul>
+<p class="why">One equals sign <em>stores</em>. So 0 is stored in <code>peak</code>, destroying what was there. Then the <code>if</code> looks at that 0, which counts as false, so nothing is ever printed. The fix is <code>if (peak == 0)</code>.</p>
+</div>
+
+<div class="q" data-answer="4" data-tol="0">
+<p>The debounce code below runs once per pass. The handset is listening, so <code>speaking</code> is false, and <code>changes</code> is 0. The next four passes read <code>down</code> as: true, false, true, true. On which pass (1, 2, 3 or 4) does <code>speaking</code> become true?</p>
+<pre><code>static int changes=0;
+if(down==speaking) changes=0;
+else if(++changes>=2){
+  changes=0; speaking=down;
+}</code></pre>
+<p class="hint">Trace <code>changes</code> pass by pass. A reading that agrees with <code>speaking</code> resets it to 0.</p>
+<p class="why">Pass 1: true disagrees with false, so changes = 1. Pass 2: false agrees, so changes = 0. Pass 3: disagrees, changes = 1. Pass 4: disagrees, changes = 2, which is ≥ 2, so <code>speaking</code> becomes true. The single early blip was ignored.</p>
+</div>
+
+<h3>Functions, arrays and structs (lesson 4)</h3>
+
+<div class="q" data-answer="62" data-tol="0">
+<p>What value is in <code>x</code> now?</p>
+<pre><code>int quieter(int v) {
+  return v / DIV_SPEAKER;
+}
+
+int x = quieter(quieter(1000));</code></pre>
+<p class="hint">The inside call is worked out first. Its answer becomes the argument of the outside call. Remember what kind of division this is.</p>
+<p class="why">Inside call: 1000 / 4 = 250. Outside call: 250 / 4 = 62.5 on a calculator, and integer division drops the .5, leaving 62.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. What is wrong with the second line?</p>
+<pre><code>int16_t a[4] = {5, 10, 15, 20};
+a[4] = 25;</code></pre>
+<ul class="choices">
+<li data-say="25 fits easily. An int16_t holds values up to 32,767.">25 is too big for an int16_t</li>
+<li data-ok>There is no a[4]. The four elements are a[0] to a[3].</li>
+<li data-say="Changing an element after the array is made is fine, as long as the element exists.">You may not change an array once it has values</li>
+</ul>
+<p class="why">Indexes start at 0, so an array of 4 ends at <code>a[3]</code>. Writing to <code>a[4]</code> goes past the end and scribbles on whatever memory comes next. C++ does not stop you, which makes this bug dangerous.</p>
+</div>
+
+<div class="q" data-answer="208" data-unit="bytes">
+<p>Suppose you changed the constant <code>N</code> from 120 to 100. What would <code>sizeof(Frame)</code> be?</p>
+<pre><code>struct Frame {
+  uint32_t group;
+  uint32_t seq;
+  int16_t sample[N];
+};</code></pre>
+<p class="hint">How many bytes is a <code>uint32_t</code>? How many is one <code>int16_t</code>? Add up all the members.</p>
+<p class="why">4 + 4 + (100 × 2) = 208 bytes. That still fits in a 250-byte packet. But the sketch’s <code>static_assert(sizeof(Frame)==248, …)</code> would now be false, so the compiler would stop and make you think about it.</p>
+</div>
+
+<h3>Libraries and objects (lesson 5)</h3>
+
+<div class="q" data-answer="2" data-tol="0">
+<p>What value is in <code>y</code> now? <span class="level">warm-up</span></p>
+<pre><code>int x = 12;
+int y = x > 10 ? x - 10 : x + 10;</code></pre>
+<p class="hint">Condition first. Then pick the value before the colon (true) or after it (false).</p>
+<p class="why">12 &gt; 10 is true, so the value before the colon is picked: 12 − 10 = 2.</p>
+</div>
+
+<div class="q" data-answer="12" data-tol="0">
+<p>Predict the output. <code>c</code> holds the character <code>'a'</code>. What appears on the serial monitor? Type the digits.</p>
+<pre><code>switch (c) {
+  case 'a': Serial.print("1");
+  case 'b': Serial.print("2"); break;
+  case 'c': Serial.print("3"); break;
+}</code></pre>
+<p class="hint">Look hard at the end of the <code>'a'</code> line. What is missing?</p>
+<p class="why">The chip jumps to <code>case 'a'</code> and prints 1. That line has no <code>break</code>, so it falls through into the <code>'b'</code> line and prints 2. There it meets a <code>break</code> and leaves. The monitor shows <code>12</code>.</p>
+</div>
+
+<div class="q" data-answer="412" data-tol="0">
+<p>Find the bug by tracing. What value is in <code>peak</code> after the last line?</p>
+<pre><code>void reset(int n) {
+  n = 0;
+}
+
+int peak = 412;
+reset(peak);</code></pre>
+<p class="hint">Is <code>n</code> a copy of <code>peak</code>, or a second name for it? Look for an <code>&amp;</code>.</p>
+<p class="why">There is no <code>&amp;</code>, so <code>n</code> is a copy. The function sets the copy to 0 and the copy is thrown away. <code>peak</code> is still 412. To make it work, write <code>void reset(int &amp;n)</code>.</p>
+</div>
+
+<div class="q">
+<p>A tuning button on the FM/AM radio is held for 700 ms and then let go. <code>HOLD_MS</code> is 600. Which values, apart from all the zeros, does <code>check()</code> return?</p>
+<pre><code>if (now &amp;&amp; !k.down) { k.since = millis(); k.held = false; }
+if (now &amp;&amp; k.down &amp;&amp; !k.held &amp;&amp; millis() - k.since >= HOLD_MS) { k.held = true; event = 2; }
+if (!now &amp;&amp; k.down &amp;&amp; !k.held) event = 1;</code></pre>
+<ul class="choices">
+<li data-say="The third line needs !k.held, and k.held became true at 600 ms.">A 2 at 600 ms, then a 1 at the release</li>
+<li data-ok>A single 2, at 600 ms</li>
+<li data-say="A 1 is only for a press that ends before it becomes a hold.">A single 1, at the release</li>
+</ul>
+<p class="why">At 600 ms the second line fires: <code>k.held</code> becomes true and the function returns 2. After that <code>!k.held</code> is false, so the second line cannot fire again, and at the release the third line cannot fire either. One hold, one report.</p>
+</div>
+
+<h3>Putting lessons together</h3>
+
+<div class="q" data-answer="150" data-unit="ms">
+<p>The walkie-talkie’s test beep is played by this line. Each call of <code>play(f)</code> sends one packet of <code>N</code> = 120 samples to the amplifier, and the samples are used up at 16,000 per second. How long does the whole beep last, in milliseconds? <span class="level stretch">stretch</span></p>
+<pre><code>for(int k=0;k&lt;20;k++) play(f);</code></pre>
+<p class="hint">First: how many times does the body run? Then: how many samples is that in total, and how long do they last at 16,000 per second?</p>
+<p class="why">k goes from 0 to 19, so <code>play</code> is called 20 times. That is 20 × 120 = 2,400 samples. 2,400 ÷ 16,000 = 0.15 seconds = 150 ms.</p>
+</div>
+
+<div class="q" data-answer="9" data-tol="0">
+<p>What value is in <code>big</code> when the loop has finished? <span class="level stretch">stretch</span></p>
+<pre><code>int a[5] = {3, 8, 1, 9, 4};
+int big = 0;
+for (int i = 0; i &lt; 5; i++) {
+  if (a[i] > big) big = a[i];
+}</code></pre>
+<p class="hint">Trace table: i, a[i], “is a[i] &gt; big?”, big.</p>
+<p class="why">Pass by pass, <code>big</code> goes 3, 8, 8 (1 is not bigger), 9, 9 (4 is not bigger). The loop finds the largest element. The walkie-talkie finds <code>peak</code> in the same way, using <code>max</code>.</p>
+</div>
+
+<div class="q" data-answer="9" data-tol="0">
+<p>What value is in <code>k.n</code> after the last line? <span class="level stretch">stretch</span></p>
+<pre><code>struct Counter {
+  int n;
+};
+
+void bump(Counter &amp;c) {
+  c.n = c.n + 2;
+}
+
+Counter k = {5};
+bump(k);
+bump(k);</code></pre>
+<p class="hint">Look at the parameter: <code>Counter &amp;c</code>. Does <code>bump</code> work on a copy or on the real <code>k</code>?</p>
+<p class="why">The <code>&amp;</code> makes <code>c</code> a second name for the real <code>k</code>. The first call changes <code>k.n</code> from 5 to 7 and the second from 7 to 9. Without the <code>&amp;</code>, the answer would still be 5.</p>
+</div>
+
+</section>
+
+<section class="homework">
+<h2>Mini project: be the chip</h2>
+<p>This is bigger than normal homework. Give it two pages of your notebook. Below is a complete small sketch that you have never seen. It counts button presses. It uses something from every lesson in this unit. Copy it out by hand, leaving a wide margin.</p>
+<pre><code>constexpr int PIN_KEY = 32, GOAL = 3;
+
+struct Tally {
+  int taps;
+  int best;
+};
+Tally tally = {0, 0};
+bool wasDown = false;
+
+void add(Tally &amp;t) {
+  t.taps++;
+  if (t.taps > t.best) t.best = t.taps;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_KEY, INPUT_PULLUP);     <span class="c">// switch on the pin's pull-up resistor</span>
+  Serial.println("READY");
+}
+
+void loop() {
+  bool down = !digitalRead(PIN_KEY);
+  if (down &amp;&amp; !wasDown) {
+    add(tally);
+    Serial.printf("taps=%d %s\n", tally.taps, tally.taps >= GOAL ? "GOAL" : "keep going");
+  }
+  wasDown = down;
+  switch (Serial.read()) {
+    case 'r': tally.taps = 0; Serial.println("reset"); break;
+    case 'b': Serial.printf("best=%d\n", tally.best); break;
+  }
+  delay(20);
+}</code></pre>
+<ol>
+<li><b>Label it.</b> In the margin, label at least twelve things with their proper names and the lesson they come from. Hunt for: a constant, a struct, a member, a function definition, a reference parameter, a function call, a method call on an object, a pull-up, a logic operator, an <code>if</code>, a ternary, a format code, a <code>switch</code>, a <code>break</code>, a character, a string.</li>
+<li><b>Run it by hand.</b> Make a trace table with the columns: pass, down, wasDown (before), typed, tally.taps, tally.best, printed. Trace these ten passes of <code>loop()</code>, then write out everything the serial monitor shows, starting from power-on.
+<div class="scroll"><table>
+<tr><th>Pass</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+<tr><th>Button pressed?</th><td>no</td><td>yes</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><th>Character typed</th><td></td><td></td><td></td><td></td><td></td><td>b</td><td></td><td>r</td><td></td><td>b</td></tr>
+</table></div></li>
+<li><b>Break it on purpose.</b> Predict what the monitor would show for the same ten passes after each of these changes, one at a time. (a) The <code>&amp;</code> is deleted from <code>void add(Tally &amp;t)</code>. (b) The <code>break;</code> is deleted from the <code>'r'</code> line. (c) The line <code>wasDown = down;</code> is deleted.</li>
+<li><b>Improve it.</b> On paper, add a third keyboard command, <code>g</code>, that prints the goal in the form <code>goal=3</code>. Then change the sketch so that reaching the goal also sets <code>tally.taps</code> back to 0.</li>
+<li><b>Teach it.</b> Walk someone at home through your trace table for passes 1 to 5. Ask them which line was hardest to follow, and write a one-sentence comment for that line.</li>
+</ol>
+<details><summary>Check your mini project</summary>
+<p><b>1.</b> Some of the labels: <code>PIN_KEY</code> and <code>GOAL</code> are constants (lesson 2). <code>Tally</code> is a struct with members <code>taps</code> and <code>best</code> (lesson 4). <code>void add(Tally &amp;t)</code> is a function definition with a reference parameter (lessons 4 and 5). <code>add(tally);</code> is a call (lesson 4). <code>Serial.begin(115200);</code> is a method call on the object <code>Serial</code> (lessons 1 and 5). <code>!</code> and <code>&amp;&amp;</code> are logic operators (lesson 3). <code>tally.taps >= GOAL ? "GOAL" : "keep going"</code> is a ternary (lessons 3 and 5). <code>%d</code> and <code>%s</code> are format codes (lesson 5). <code>'r'</code> is a character and <code>"reset"</code> is a string (lessons 1 and 5).</p>
+<p><b>2.</b> Pass 1: nothing. Pass 2: a new press, taps 1, best 1. Pass 3: still down, and wasDown is true, so nothing. Pass 4: nothing. Pass 5: taps 2, best 2. Pass 6: <code>b</code> prints the best. Pass 7: taps 3, best 3, and 3 ≥ 3 is true. Pass 8: <code>r</code> sets taps to 0. Pass 9: taps 1, best stays 3. Pass 10: <code>b</code> prints the best. The monitor shows:</p>
+<pre><code>READY
+taps=1 keep going
+taps=2 keep going
+best=2
+taps=3 GOAL
+reset
+taps=1 keep going
+best=3</code></pre>
+<p><b>3.</b> (a) <code>add</code> now changes a copy, so the real <code>tally</code> never moves from 0. Every new press prints <code>taps=0 keep going</code>, and both <code>b</code> commands print <code>best=0</code>. (b) Typing <code>r</code> falls through into the <code>'b'</code> line, so pass 8 prints <code>reset</code> and then <code>best=3</code>. Everything else is the same. (c) <code>wasDown</code> stays false forever, so <em>every</em> pass with the button down counts as a new press. Pass 3 now counts too: the lines become taps=1, taps=2, taps=3 GOAL on passes 2, 3 and 5, then best=3, then taps=4 GOAL, reset, taps=1 keep going, best=4. On a real board, where a finger stays down for many passes, the count would race upward.</p>
+<p><b>4.</b> One good answer. The new case: <code>case 'g': Serial.printf("goal=%d\n", GOAL); break;</code> For the automatic reset, add this line just after the <code>Serial.printf</code> inside the <code>if</code> block: <code>if (tally.taps >= GOAL) tally.taps = 0;</code></p>
+<p><b>5.</b> A good comment says <em>why</em>, not just what. For example, beside <code>if (down &amp;&amp; !wasDown)</code>: “only count the moment the button goes down, not every pass while it stays down”.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>To understand code, <b>be the chip</b>: one statement at a time, with the boxes drawn on paper.</li>
+<li><code>setup()</code> once, <code>loop()</code> forever. <code>=</code> stores, <code>==</code> asks. Integer division drops the remainder.</li>
+<li><code>if</code>/<code>else</code> chooses, <code>for</code> repeats, and a trace table tells the truth about both.</li>
+<li>Functions name a job, arrays count from 0, and structs group members behind a dot.</li>
+<li>Libraries give you objects with methods. A <code>&amp;</code> parameter is the real thing, not a copy. A <code>switch</code> needs its <code>break</code>s.</li>
+<li>Most bugs are small: a missing semicolon, one <code>=</code> too few, an index one too far, a forgotten <code>break</code> or <code>&amp;</code>.</li>
+<li>Next, each project has a sketch tour that walks through its real program, line by line. You now have every tool you need to follow it.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

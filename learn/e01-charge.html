@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charge: the stuff that moves • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e1">
+<main>
+<h1>Charge: the stuff that moves</h1>
+
+<p class="hook">Rub a balloon on your hair and it will stick to a wall. There is no glue and no tape. So what is holding it there? The answer is the same stuff that will carry your voice through your walkie-talkie.</p>
+
+<div class="goals"><ul>
+<li>describe what an atom is made of</li>
+<li>predict whether two charges pull together or push apart</li>
+<li>explain static electricity as electrons moving from one thing to another</li>
+<li>sort materials into conductors and insulators, and say why metals conduct</li>
+</ul></div>
+
+<h2>1 · Everything is made of atoms</h2>
+<p>Take a piece of copper wire and cut it in half. Cut a half in half again. If you could keep going millions of times, you would reach a piece so small it cannot be cut and still be copper. That piece is an <b>atom</b>. Everything you can touch is built from atoms: wire, air, water, you.</p>
+<p>Atoms are far too small to see. A few million of them in a row would be as wide as the dot on this letter i. But each atom is itself built from three even smaller kinds of particle:</p>
+<ul>
+<li><b>Protons</b> sit packed together in the middle of the atom. The middle is called the <b>nucleus</b>.</li>
+<li><b>Neutrons</b> sit in the nucleus too.</li>
+<li><b>Electrons</b> are much lighter. They move around the outside of the nucleus.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 600 270" width="600" role="img" aria-label="Model of a lithium atom: a nucleus of three protons and four neutrons, with three electrons moving around it">
+<g fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 6"><circle cx="170" cy="135" r="62"/><circle cx="170" cy="135" r="112"/></g>
+<g stroke="#193649" stroke-width="2">
+<circle cx="158" cy="124" r="13" fill="#df8537"/><circle cx="183" cy="128" r="13" fill="#cfd8dc"/><circle cx="170" cy="148" r="13" fill="#df8537"/><circle cx="150" cy="146" r="13" fill="#cfd8dc"/><circle cx="172" cy="112" r="13" fill="#cfd8dc"/><circle cx="190" cy="148" r="13" fill="#cfd8dc"/><circle cx="170" cy="131" r="13" fill="#df8537"/>
+<circle cx="170" cy="73" r="10" fill="#00796b"/><circle cx="170" cy="197" r="10" fill="#00796b"/><circle cx="267" cy="79" r="10" fill="#00796b"/>
+</g>
+<g font-size="15" font-weight="bold" fill="#fff" text-anchor="middle"><text x="158" y="129">+</text><text x="170" y="136">+</text><text x="170" y="153">+</text><text x="170" y="78">−</text><text x="170" y="202">−</text><text x="267" y="84">−</text></g>
+<g stroke="#193649" stroke-width="2" fill="none"><path d="M279 76H345M198 120L345 135M232 196L345 196"/></g>
+<g font-size="17" fill="#173a43"><text x="352" y="74" font-weight="bold">Electron</text><text x="352" y="94">negative charge (−)</text><text x="352" y="133" font-weight="bold">Nucleus</text><text x="352" y="153">protons (+) and neutrons</text><text x="352" y="194" font-weight="bold">Mostly empty space</text><text x="352" y="214">the electrons move here</text></g>
+</svg>
+<figcaption>A model of a lithium atom: 3 protons, 4 neutrons and 3 electrons. This picture is a simplification. Real electrons do not travel in neat circles. They buzz around in a fuzzy cloud. The neat circles are just easy to draw.</figcaption>
+</figure>
+
+<p>Different materials have different atoms. A copper atom has 29 protons. A carbon atom has 6. The number of protons decides what the material is.</p>
+
+<h2>2 · Two kinds of charge</h2>
+<p>Protons and electrons have a property called <b>charge</b>. You already know a property like this from magnets, which have two kinds of end. Charge also comes in two kinds. We call them <b>positive</b> (+) and <b>negative</b> (−).</p>
+<ul>
+<li>Every proton has one unit of positive charge.</li>
+<li>Every electron has one unit of negative charge. It is exactly as strong as a proton’s charge, but the opposite kind.</li>
+<li>Neutrons have no charge at all.</li>
+</ul>
+<p>Charges push and pull on each other without touching. The rule is short, and all of electronics grows from it:</p>
+<span class="math">Opposite charges attract. &nbsp; Like charges repel.</span>
+<p><b>Attract</b> means pull together. <b>Repel</b> means push apart. A proton and an electron attract. Two electrons repel. Two protons repel. This is why electrons stay near the nucleus: the protons pull on them.</p>
+<p>Try it. Flip the charges, then slide them closer and farther apart. Watch the arrows. Each arrow shows the force on that charge.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · charge playground</small>
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="Two charges, A and B, with arrows showing the force on each">
+<defs><marker id="chg-head" viewBox="0 0 10 10" refX="1" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#193649"/></marker></defs>
+<line x1="20" y1="115" x2="580" y2="115" stroke="#9caeb7" stroke-width="2" stroke-dasharray="4 7"/>
+<line id="chg-fa" x1="0" y1="55" x2="0" y2="55" stroke="#193649" stroke-width="6" marker-end="url(#chg-head)"/>
+<line id="chg-fb" x1="0" y1="178" x2="0" y2="178" stroke="#193649" stroke-width="6" marker-end="url(#chg-head)"/>
+<circle id="chg-a" cx="200" cy="115" r="27" stroke="#193649" stroke-width="3"/>
+<circle id="chg-b" cx="400" cy="115" r="27" stroke="#193649" stroke-width="3"/>
+<g font-size="34" font-weight="bold" fill="#fff" text-anchor="middle"><text id="chg-sa" x="200" y="127"></text><text id="chg-sb" x="400" y="127"></text></g>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text id="chg-la" x="200" y="30">Force on A</text><text id="chg-lb" x="400" y="212">Force on B</text></g>
+</svg>
+<button type="button" id="chg-flipa">Flip charge A</button>
+<button type="button" id="chg-flipb">Flip charge B</button><br>
+<label>Distance apart <input id="chg-d" type="range" min="2" max="10" step="1" value="5"> <output id="chg-do"></output></label>
+<p id="chg-say" class="readout"></p>
+<p><small>Force strength is compared with the force at 10 cm, which we call 1.</small></p>
+</section>
+
+<p>Did you spot these two things?</p>
+<ul>
+<li>The two arrows are always the same length. A pulls on B exactly as hard as B pulls on A.</li>
+<li>Distance matters a lot. At 10 cm the strength is 1. At 5 cm it is 4. Halving the distance makes the force four times stronger.</li>
+</ul>
+
+<h3>Neutral means balanced</h3>
+<p>A normal atom has the same number of electrons as protons. The plus charges and minus charges cancel out, so from outside the atom seems to have no charge. We say it is <b>neutral</b>. Almost everything around you is neutral, which is why you do not feel electric forces all day long.</p>
+<p>Things get interesting when the numbers do not match:</p>
+<ul>
+<li>More electrons than protons: the object is <b>negatively charged</b>.</li>
+<li>Fewer electrons than protons: the object is <b>positively charged</b>.</li>
+</ul>
+
+<div class="example">
+<p><b>A speck of dust has 1,000 protons and 1,004 electrons. What is its charge?</b></p>
+<ol>
+<li>Compare the two numbers. There are more electrons than protons.</li>
+<li>Find the difference: 1,004 − 1,000 = 4 extra electrons.</li>
+<li>Extra electrons means negative. The speck has a charge of 4 negative units.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="3">
+<p>Quick check. An object has 50 protons and 47 electrons. How many electrons must it gain to become neutral?</p>
+<p class="hint">Neutral means the number of electrons equals the number of protons.</p>
+<p class="why">50 − 47 = 3. It is missing 3 electrons, so right now it is positively charged. Gaining 3 electrons makes it neutral.</p>
+</div>
+
+<h2>3 · Static electricity: moving electrons by rubbing</h2>
+<p>Protons are locked inside the nucleus. They do not go anywhere. Electrons are on the outside, and some of them can be pulled off. When two different materials rub together, electrons can move from one to the other.</p>
+<p>Now the balloon makes sense. Rubber holds on to electrons more strongly than hair does. When you rub, electrons move from your hair to the balloon.</p>
+<ul>
+<li>The balloon has extra electrons. It is negatively charged.</li>
+<li>Your hair has lost electrons. It is positively charged.</li>
+<li>Opposite charges attract, so your hair reaches toward the balloon.</li>
+<li>Every hair is positive, and like charges repel, so the hairs push away from each other and stand up.</li>
+</ul>
+<p>A charge that builds up on something and stays there is called <b>static electricity</b>. Static means “staying still”.</p>
+<p>Notice what did <em>not</em> happen. No charge was made. The electrons the balloon gained are exactly the ones the hair lost. Charge is never created and never destroyed. It only moves from place to place. Scientists have tested this rule for over 200 years and it has never failed.</p>
+
+<h3>So why does the balloon stick to a neutral wall?</h3>
+<p>The wall has equal numbers of protons and electrons. But the negative balloon repels the wall’s electrons a tiny bit, so they shift slightly away from it. That leaves the nearest part of the wall slightly positive. Positive wall surface, negative balloon: they attract. The force is small, but a balloon is very light.</p>
+
+<div class="try">
+<p>You need a balloon (or a plastic comb), dry hair or a wool sweater, and some paper.</p>
+<ol>
+<li>Tear a bit of paper into pieces smaller than a fingernail.</li>
+<li>Rub the balloon on your hair about ten times.</li>
+<li>Hold it just above the paper bits. What do they do?</li>
+<li>Rub again, then hold the balloon near a very thin stream of water from a tap. Do not let it touch. Watch the stream.</li>
+</ol>
+<p>This works best on a dry day. On a damp day, water in the air lets the extra electrons leak away.</p>
+</div>
+
+<p>Sometimes a built-up charge escapes all at once. That is the tiny snap you feel when you touch a door handle after walking on carpet. The jump of charge through the air is a <b>spark</b>. Lightning is the same thing on a giant scale.</p>
+
+<div class="q">
+<p>Quick check. You rub two balloons on your hair, then hang them side by side on threads. What do the balloons do?</p>
+<ul class="choices">
+<li data-say="They would attract only if they had opposite charges. Both balloons took electrons from your hair.">They swing toward each other</li>
+<li data-ok>They swing away from each other</li>
+<li data-say="Both balloons are charged, so there must be a force between them.">Nothing</li>
+</ul>
+<p class="why">Both balloons gained electrons, so both are negative. Like charges repel.</p>
+</div>
+
+<h2>4 · Conductors and insulators</h2>
+<p>On a balloon, the extra electrons stay where you put them. In a metal, charge can travel. The difference is in how tightly the atoms hold their outermost electrons.</p>
+<p>In a metal such as copper, each atom holds its outermost electron very loosely. So loosely that the electron does not belong to any one atom. It wanders through the whole piece of metal, from atom to atom. These wandering electrons are called <b>free electrons</b>. A piece of copper is like a crowd of atoms fixed in place with a sea of free electrons sloshing between them.</p>
+<p>A material that lets charge move through it easily is a <b>conductor</b>. A material that holds its electrons tightly, so charge cannot move through it, is an <b>insulator</b>.</p>
+
+<figure>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="Left: a metal with fixed atoms and free electrons wandering between them. Right: an insulator where every electron stays attached to its own atom">
+<defs>
+<g id="chg-ion"><circle r="17" fill="#df8537" stroke="#193649" stroke-width="2"/><text y="6" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">+</text></g>
+<g id="chg-held"><circle r="17" fill="#cfd8dc" stroke="#193649" stroke-width="2"/><circle cx="15" cy="-13" r="6" fill="#00796b" stroke="#193649" stroke-width="1.5"/></g>
+<circle id="chg-e" r="6" fill="#00796b" stroke="#193649" stroke-width="1.5"/>
+</defs>
+<rect x="15" y="45" width="270" height="165" rx="12" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<rect x="315" y="45" width="270" height="165" rx="12" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<g font-size="18" font-weight="bold" fill="#173a43" text-anchor="middle"><text x="150" y="30">Metal (conductor)</text><text x="450" y="30">Plastic (insulator)</text></g>
+<use href="#chg-ion" x="60" y="85"/><use href="#chg-ion" x="120" y="85"/><use href="#chg-ion" x="180" y="85"/><use href="#chg-ion" x="240" y="85"/>
+<use href="#chg-ion" x="60" y="130"/><use href="#chg-ion" x="120" y="130"/><use href="#chg-ion" x="180" y="130"/><use href="#chg-ion" x="240" y="130"/>
+<use href="#chg-ion" x="60" y="175"/><use href="#chg-ion" x="120" y="175"/><use href="#chg-ion" x="180" y="175"/><use href="#chg-ion" x="240" y="175"/>
+<g class="chg-wander"><use href="#chg-e" x="90" y="70"/><use href="#chg-e" x="152" y="100"/><use href="#chg-e" x="212" y="72"/><use href="#chg-e" x="88" y="118"/><use href="#chg-e" x="150" y="150"/><use href="#chg-e" x="210" y="112"/></g>
+<g class="chg-wander chg-w2"><use href="#chg-e" x="34" y="108"/><use href="#chg-e" x="92" y="160"/><use href="#chg-e" x="148" y="196"/><use href="#chg-e" x="208" y="158"/><use href="#chg-e" x="262" y="105"/><use href="#chg-e" x="264" y="192"/></g>
+<use href="#chg-held" x="360" y="85"/><use href="#chg-held" x="420" y="85"/><use href="#chg-held" x="480" y="85"/><use href="#chg-held" x="540" y="85"/>
+<use href="#chg-held" x="360" y="130"/><use href="#chg-held" x="420" y="130"/><use href="#chg-held" x="480" y="130"/><use href="#chg-held" x="540" y="130"/>
+<use href="#chg-held" x="360" y="175"/><use href="#chg-held" x="420" y="175"/><use href="#chg-held" x="480" y="175"/><use href="#chg-held" x="540" y="175"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="150" y="235">free electrons wander</text><text x="450" y="235">electrons stay with their atoms</text></g>
+</svg>
+<figcaption>Small green dots are electrons. In the metal, each atom has let one electron go, so the atoms left behind are positive (+) and the freed electrons drift everywhere. The metal as a whole is still neutral: count 12 plus signs and 12 free electrons.</figcaption>
+</figure>
+
+<p>Free electrons are never still. Even in a wire lying on your desk they jiggle in every direction. Because the directions are random, nothing flows overall. In the next lessons you will give them all a push in the <em>same</em> direction. That organized movement is what we call electricity.</p>
+
+<p>Now test yourself. Decide where each item belongs. Think about what it is made of.</p>
+
+<section class="lab"><small class="tag">Game · conductor or insulator?</small>
+<p id="srt-item" style="font-size:1.5em;font-weight:800;text-align:center;margin:10px 0"></p>
+<p style="text-align:center"><button type="button" id="srt-c">Conductor</button> <button type="button" id="srt-i">Insulator</button> <button type="button" id="srt-next" class="ghost" hidden>Next item</button></p>
+<p id="srt-say" class="readout" aria-live="polite"></p>
+<p><b>Conductors:</b> <span id="srt-cl"></span></p>
+<p><b>Insulators:</b> <span id="srt-il"></span></p>
+<p id="srt-score"></p>
+<button type="button" id="srt-again" class="ghost">Shuffle and start again</button>
+</section>
+
+<p>Real life is not quite two neat boxes. Some materials are in between, and you will meet one very important in-between group, the semiconductors, in <a href="p03-transistors.html">Unit 2</a>. For now, two boxes are enough.</p>
+
+<div class="q">
+<p>Quick check. Why is copper a good conductor?</p>
+<ul class="choices">
+<li data-say="Every material has electrons. What matters is whether they can move.">It has more electrons than plastic</li>
+<li data-ok>Some of its electrons are free to move from atom to atom</li>
+<li data-say="Protons are locked in the nucleus. They do not travel through a wire.">Its protons can slide along the wire</li>
+</ul>
+<p class="why">Each copper atom holds one outer electron so loosely that it can wander through the metal. Charge that can move is what makes a conductor.</p>
+</div>
+
+<div class="relay">
+<p>Conductors and insulators are working together all over your radio.</p>
+<ul>
+<li><b>Jumper wires.</b> Inside each one is a bundle of thin copper strands, the conductor. Outside is a colored plastic coat, the insulator. The plastic lets two wires lie against each other without their charges mixing.</li>
+<li><b>The circuit boards.</b> The board itself is an insulator. The thin shiny lines on it are copper paths that guide charge from one part to the next.</li>
+<li><b>The antenna.</b> The zig-zag copper line at the end of the ESP32 board is where free electrons get shaken back and forth more than two billion times each second. That shaking is what sends out the radio wave. You will see how in <a href="r03-antennas.html">Unit 5</a>.</li>
+<li><b>Static.</b> The spark from your finger is harmless to you, but it can damage the tiny parts inside a chip. Before you handle your boards, touch a metal table leg or a metal tap to let any built-up charge escape.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Atom</dt><dd>The smallest piece of a material that is still that material.</dd>
+<dt>Nucleus</dt><dd>The tiny center of an atom, where the protons and neutrons are.</dd>
+<dt>Proton</dt><dd>A particle in the nucleus with one unit of positive charge.</dd>
+<dt>Neutron</dt><dd>A particle in the nucleus with no charge.</dd>
+<dt>Electron</dt><dd>A very light particle with one unit of negative charge. It moves around the nucleus.</dd>
+<dt>Charge</dt><dd>The property that makes protons and electrons push and pull on each other. It comes in two kinds, positive (+) and negative (−).</dd>
+<dt>Attract and repel</dt><dd>Attract means pull together. Repel means push apart.</dd>
+<dt>Neutral</dt><dd>Having equal amounts of positive and negative charge, so they cancel.</dd>
+<dt>Static electricity</dt><dd>Charge that has built up on something and is staying there.</dd>
+<dt>Spark</dt><dd>A sudden jump of charge through the air.</dd>
+<dt>Free electron</dt><dd>An electron in a metal that is not tied to one atom and can wander.</dd>
+<dt>Conductor</dt><dd>A material that lets charge move through it easily. Metals are conductors.</dd>
+<dt>Insulator</dt><dd>A material that does not let charge move through it. Plastic, rubber and glass are insulators.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Answer each question, then read the explanation. If you get stuck on a typed answer, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Two electrons are placed near each other. What happens? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="They have the same kind of charge. Check the rule for like charges.">They attract</li>
+<li data-ok>They repel</li>
+<li data-say="Charges always push or pull on each other.">Nothing</li>
+</ul>
+<p class="why">Both are negative. Like charges repel.</p>
+</div>
+
+<div class="q">
+<p>A proton and an electron are placed near each other. What happens? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>They attract</li>
+<li data-say="A proton is positive and an electron is negative. Those are opposite kinds.">They repel</li>
+<li data-say="Charges always push or pull on each other.">Nothing</li>
+</ul>
+<p class="why">Positive and negative are opposite charges, and opposite charges attract.</p>
+</div>
+
+<div class="q" data-answer="6">
+<p>A carbon atom has 6 protons. How many electrons does a neutral carbon atom have? <span class="level">warm-up</span></p>
+<p class="hint">Neutral means the positive and negative charges balance exactly.</p>
+<p class="why">6. Each electron cancels one proton, so a neutral atom has the same number of each.</p>
+</div>
+
+<div class="q" data-text="electron|electrons|the electron|the electrons|an electron|free electrons|free electron">
+<p>Which particle moves from your hair to the balloon when you rub them together? Type one word.</p>
+<p class="hint">Protons and neutrons are locked in the nucleus. Which particle is on the outside?</p>
+<p class="why">Electrons. They are on the outside of atoms and some can be rubbed off. Protons stay put.</p>
+</div>
+
+<div class="q">
+<p>After rubbing, the balloon has extra electrons. What is the charge on your hair?</p>
+<ul class="choices">
+<li data-ok>Positive, because it lost electrons</li>
+<li data-say="The balloon is negative. The hair gave electrons away, so it now has fewer electrons than protons.">Negative, because it touched a negative balloon</li>
+<li data-say="The hair started neutral and then lost electrons, so it cannot still be neutral.">Neutral</li>
+</ul>
+<p class="why">The hair lost electrons, so it has more protons than electrons. That makes it positive.</p>
+</div>
+
+<div class="q" data-answer="500">
+<p>A balloon gains 500 electrons from a wool sweater. How many electrons did the sweater lose?</p>
+<p class="hint">Is charge ever created or destroyed?</p>
+<p class="why">500. Charge only moves. Every electron the balloon gained came from the sweater.</p>
+</div>
+
+<div class="q" data-answer="5">
+<p>A tiny plastic bead has 200 protons and 205 electrons. How many units of negative charge does it have overall?</p>
+<p class="hint">Find the difference between the two numbers.</p>
+<p class="why">205 − 200 = 5 extra electrons, so 5 units of negative charge.</p>
+</div>
+
+<div class="q">
+<p>A jumper wire has copper inside and plastic outside. To connect it to a metal pin on your ESP32 board, which part must touch the pin?</p>
+<ul class="choices">
+<li data-ok>The copper (the metal tip)</li>
+<li data-say="Plastic is an insulator. Charge cannot pass through it to reach the pin.">The plastic coat</li>
+<li data-say="Only a conductor can carry charge to the pin.">Either one works</li>
+</ul>
+<p class="why">Charge can only move through the conductor. The plastic is there to stop charge going where it should not.</p>
+</div>
+
+<div class="q">
+<p>In the charge playground, two charges are 10 cm apart. You move them to 5 cm apart. What happens to the force?</p>
+<ul class="choices">
+<li data-say="It does get stronger, but by more than double. Try 10 cm and 5 cm in the playground.">It doubles</li>
+<li data-ok>It becomes four times stronger</li>
+<li data-say="Closer charges push or pull harder, not weaker.">It halves</li>
+</ul>
+<p class="why">Halving the distance makes the force 4 times stronger. The playground shows strength 1 at 10 cm and strength 4 at 5 cm.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Kai says: “Rubbing a balloon makes new electrons, and that is why it becomes charged.” <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The balloon does become negative. The mistake is somewhere else.">The balloon becomes positive, not negative</li>
+<li data-ok>No electrons are made. They move from the hair to the balloon</li>
+<li data-say="Kai’s sentence does contain a mistake. Think about where the electrons come from.">There is no mistake</li>
+</ul>
+<p class="why">Charge is never created or destroyed. Rubbing only moves electrons that already existed from one object to the other.</p>
+</div>
+
+<div class="q" data-answer="28">
+<p>A copper atom has 29 protons. In a copper wire, each atom lets 1 electron wander free. How many electrons stay with each atom? <span class="level stretch">stretch</span></p>
+<p class="hint">A neutral copper atom starts with the same number of electrons as protons. Then one leaves.</p>
+<p class="why">A neutral copper atom has 29 electrons. One becomes a free electron, so 29 − 1 = 28 stay. The atom left behind has 29 protons and 28 electrons, so it is positive by one unit.</p>
+</div>
+
+<div class="q">
+<p>A negatively charged balloon sticks to a neutral wall. Why? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The wall stays neutral overall. No electrons jump across in this case.">The wall takes electrons from the balloon and becomes negative too</li>
+<li data-ok>The wall’s electrons shift slightly away, leaving the near surface a little positive</li>
+<li data-say="A neutral object has plenty of charges inside. They are just balanced.">A neutral wall has no charges in it, so nothing pushes the balloon away</li>
+</ul>
+<p class="why">The balloon repels the electrons in the wall a little. The surface nearest the balloon is left slightly positive, and opposite charges attract.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in a notebook. This is the first page of your Relay notebook, so write the date and the lesson name at the top.</p>
+<ol>
+<li><b>Draw an atom.</b> Draw a model of a helium atom: 2 protons, 2 neutrons and 2 electrons. Label the nucleus, a proton, a neutron and an electron. Write + or − or “no charge” beside each label. Under the drawing, write whether the atom is neutral and how you know.</li>
+<li><b>Balloon lab.</b> Do the balloon experiment from this lesson. Test whether the charged balloon attracts each of these: paper bits, a thin stream of water, a strand of your hair, an empty aluminum can lying on its side on a table. Make a table with three columns: object, what I predicted, what happened.</li>
+<li><b>Sort your home.</b> Find ten objects and write each one in a “conductor” or “insulator” column by thinking about its material. Do not test anything with a wall socket or a battery. Put a star next to any you are unsure about.</li>
+<li><b>Charge sums.</b> Work out the overall charge of each object and write “positive”, “negative” or “neutral” plus the number of units:
+<div class="scroll"><table>
+<tr><th>Object</th><th>Protons</th><th>Electrons</th></tr>
+<tr><td>A</td><td>12</td><td>12</td></tr>
+<tr><td>B</td><td>80</td><td>83</td></tr>
+<tr><td>C</td><td>1,000</td><td>990</td></tr>
+<tr><td>D</td><td>26</td><td>24</td></tr>
+</table></div></li>
+<li><b>Explain it.</b> Tell a family member why your hair stands up after you rub a balloon on it. Use the words electron, positive and repel. Write down what they asked you.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Your drawing should show 2 protons (+) and 2 neutrons (no charge) together in the middle, and 2 electrons (−) outside. It is neutral because 2 positive charges and 2 negative charges cancel.</p>
+<p><b>2.</b> All four should be attracted. The paper bits jump up, the water stream bends toward the balloon, the hair reaches for it and the can rolls toward it. The paper, the water and the can were not charged to begin with. Like the wall, the charges inside them shift a little, and the near side is pulled. The hair is different. It is positive from the rubbing, so it is pulled strongly toward the negative balloon.</p>
+<p><b>3.</b> Metal things (spoon, key, foil, coin, tap) are conductors. Plastic, rubber, glass, dry wood, paper and cloth are insulators. Keep your starred items. You will be able to test them safely with a meter in <a href="e10-measuring-safety.html">lesson 10</a>.</p>
+<p><b>4.</b> A: neutral, 0 units. B: negative, 3 units (83 − 80). C: positive, 10 units (1,000 − 990). D: positive, 2 units (26 − 24).</p>
+<p><b>5.</b> A good explanation: rubbing moves electrons from the hair to the balloon. Each hair is left positive. Like charges repel, so the hairs push each other apart.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Atoms have positive <b>protons</b> in the nucleus and negative <b>electrons</b> outside.</li>
+<li><b>Opposite charges attract. Like charges repel.</b> Closer means stronger.</li>
+<li>Equal numbers of protons and electrons make an object neutral.</li>
+<li>Charge is never made or destroyed. Electrons just move from place to place.</li>
+<li><b>Conductors</b> (metals) have free electrons that can travel. <b>Insulators</b> (plastic, rubber, glass) do not.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---- charge playground ----
+  var sa = 1, sb = -1;
+  function drawCharges() {
+    var d = Number($('chg-d').value);
+    var xa = 300 - d * 20, xb = 300 + d * 20;
+    var strength = (10 / d) * (10 / d), len = 4 * strength;
+    var attract = sa !== sb, dir = attract ? 1 : -1;
+    $('chg-a').setAttribute('cx', xa); $('chg-b').setAttribute('cx', xb);
+    $('chg-a').setAttribute('fill', sa > 0 ? '#df8537' : '#00796b');
+    $('chg-b').setAttribute('fill', sb > 0 ? '#df8537' : '#00796b');
+    $('chg-sa').setAttribute('x', xa); $('chg-sb').setAttribute('x', xb);
+    $('chg-sa').textContent = sa > 0 ? '+' : '−';
+    $('chg-sb').textContent = sb > 0 ? '+' : '−';
+    $('chg-fa').setAttribute('x1', xa); $('chg-fa').setAttribute('x2', xa + dir * len);
+    $('chg-fb').setAttribute('x1', xb); $('chg-fb').setAttribute('x2', xb - dir * len);
+    $('chg-la').setAttribute('x', Math.max(60, xa)); $('chg-lb').setAttribute('x', Math.min(540, xb));
+    $('chg-do').textContent = d + ' cm';
+    var name = function (s) { return s > 0 ? 'positive' : 'negative'; };
+    $('chg-say').textContent = 'A is ' + name(sa) + ' and B is ' + name(sb) + '. ' +
+      (attract ? 'Opposite charges attract.' : 'Like charges repel.') +
+      ' Force strength: ' + Relay.fmt(strength, 1) + '.';
+  }
+  $('chg-flipa').onclick = function () { sa = -sa; drawCharges(); };
+  $('chg-flipb').onclick = function () { sb = -sb; drawCharges(); };
+  $('chg-d').oninput = drawCharges;
+  drawCharges();
+
+  // ---- conductor / insulator sorter ----
+  var ITEMS = [
+    ['Copper wire', 1, 'Copper is a metal. Each atom lets one electron wander free.'],
+    ['Aluminum foil', 1, 'Aluminum is a metal, so it has free electrons.'],
+    ['Steel key', 1, 'Steel is mostly iron, a metal. Metals conduct.'],
+    ['Gold ring', 1, 'Gold is a metal and a very good conductor. Some connector pins are coated with it.'],
+    ['Silver spoon', 1, 'Silver is a metal. It is the best conductor of all the metals.'],
+    ['Salt water', 1, 'A surprise. Salt dissolved in water breaks into charged particles that can move, so salt water conducts. Keep your boards dry.'],
+    ['Plastic wire coating', 0, 'Plastic holds its electrons tightly. That is why wires are wrapped in it.'],
+    ['Rubber band', 0, 'Rubber holds its electrons tightly. It is an insulator.'],
+    ['Glass', 0, 'Glass is an insulator. Its electrons stay with their atoms.'],
+    ['Dry wood', 0, 'Dry wood is an insulator. (Wet wood is not safe to rely on, because water with things dissolved in it conducts.)'],
+    ['Air', 0, 'Air is an insulator. That is why charge normally stays in a wire. A spark happens only when the push is big enough to force a way through.'],
+    ['Dry paper', 0, 'Paper is an insulator. Its electrons are held in place.']
+  ];
+  var order, pos, right, waiting;
+  function showItem() {
+    waiting = false;
+    $('srt-next').hidden = true;
+    $('srt-c').disabled = $('srt-i').disabled = false;
+    if (pos >= order.length) {
+      $('srt-item').textContent = 'All sorted!';
+      $('srt-c').disabled = $('srt-i').disabled = true;
+      $('srt-say').textContent = 'You got ' + right + ' of ' + order.length + ' right on the first try.' +
+        (right === order.length ? ' Perfect.' : ' Shuffle and try for a full score.');
+    } else {
+      $('srt-item').textContent = order[pos][0];
+    }
+    $('srt-score').textContent = 'Item ' + Math.min(pos + 1, order.length) + ' of ' + order.length + ' · Score: ' + right;
+  }
+  function answer(isConductor) {
+    if (waiting || pos >= order.length) return;
+    var it = order[pos], ok = (it[1] === 1) === isConductor;
+    if (ok) right++;
+    $('srt-say').textContent = (ok ? 'Correct. ' : 'Not this time. It is ' + (it[1] ? 'a conductor. ' : 'an insulator. ')) + it[2];
+    var list = $(it[1] ? 'srt-cl' : 'srt-il');
+    list.textContent += (list.textContent ? ', ' : '') + it[0].toLowerCase();
+    pos++; waiting = true;
+    $('srt-c').disabled = $('srt-i').disabled = true;
+    $('srt-next').hidden = false;
+    $('srt-next').textContent = pos >= order.length ? 'See my score' : 'Next item';
+    $('srt-score').textContent = 'Item ' + pos + ' of ' + order.length + ' · Score: ' + right;
+    $('srt-next').focus();
+  }
+  function start() {
+    order = ITEMS.slice();
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    pos = 0; right = 0;
+    $('srt-cl').textContent = ''; $('srt-il').textContent = ''; $('srt-say').textContent = '';
+    showItem();
+  }
+  $('srt-c').onclick = function () { answer(true); };
+  $('srt-i').onclick = function () { answer(false); };
+  $('srt-next').onclick = showItem;
+  $('srt-again').onclick = start;
+  start();
+})();
+</script>
+<style>
+@keyframes chgwander{0%{transform:translate(0,0)}25%{transform:translate(7px,-5px)}50%{transform:translate(-4px,6px)}75%{transform:translate(-7px,-3px)}100%{transform:translate(0,0)}}
+.chg-wander{animation:chgwander 2.6s ease-in-out infinite}
+.chg-w2{animation-duration:3.4s;animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.chg-wander{animation:none}}
+</style>
+</body>
+</html>

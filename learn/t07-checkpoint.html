@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: receivers • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="t7">
+<main>
+<h1>Checkpoint: receivers</h1>
+
+<p class="hook">Six lessons ago a radio was a box with a dial. Now you can follow a song from the station’s mast, through the air, down an antenna wire, through a mixer and a stream of numbers, and out as a voltage strong enough to shake a speaker. Before you build one, find out how much of that journey you can retrace on your own.</p>
+
+<div class="goals"><ul>
+<li>look back over the six ideas of Unit 7</li>
+<li>answer 22 mixed questions, including some that need two or three lessons at once</li>
+<li>find out which lessons, if any, are worth a second visit</li>
+<li>draw “the journey of a song” as a mini project</li>
+</ul></div>
+
+<h2>What you now know</h2>
+<ul>
+<li><a href="t01-broadcast-bands.html"><b>Broadcast bands.</b></a> AM stations sit between 530 and 1700 kHz, 10 kHz apart. FM stations sit between 87.5 and 108 MHz, 0.2 MHz apart in the Americas. FM uses more bandwidth, sounds better and shrugs off noise. AM can travel much farther, especially at night.</li>
+<li><a href="t02-inductors-resonance.html"><b>Inductors and resonance.</b></a> A coil and a capacitor together have one favorite frequency. That tuned circuit picks one station. A bigger coil or a bigger capacitor means a lower frequency.</li>
+<li><a href="t03-demodulation.html"><b>Demodulation.</b></a> For AM, a diode and a smoothing capacitor follow the outline of the wave, and a coupling capacitor removes the steady part. For FM, the receiver turns changes of frequency into changes of voltage, after a limiter has flattened the amplitude.</li>
+<li><a href="t04-receiver-chips.html"><b>Inside a receiver.</b></a> A mixer makes sum and difference frequencies. A superhet moves every station to one fixed intermediate frequency. A modern chip does the same and then finishes with an ADC, a DSP and a DAC. RSSI and SNR say how good the signal is.</li>
+<li><a href="t05-i2c.html"><b>I²C.</b></a> Two shared wires, SDA and SCL, with pull-up resistors. Every chip has a 7-bit address. Start, address, ACK, data, stop. No ACK means chip not found.</li>
+<li><a href="t06-analog-audio.html"><b>Analog audio.</b></a> A DAC turns numbers into a voltage. A coupling capacitor blocks the DC level. Line level has no muscle, so a power amplifier drives the speaker. Volume can be a knob or a number.</li>
+</ul>
+
+<h2>How to use this checkpoint</h2>
+<p>Work on paper with a calculator, and write the formula before the numbers. Do not look back at the lessons on your first try. Keep a tally on paper: put a mark beside each question you get right <em>on the first try</em>.</p>
+<p>There are 22 questions. If you score 18 or more on the first try, that is about 80%, and you are ready to move on. If you score less, that is useful news, not bad news. Each group of questions names its lesson. Go back and redo the lessons where you slipped, then try those questions again.</p>
+
+<section class="practice">
+
+<h3>Broadcast bands (lesson 1)</h3>
+
+<div class="q" data-answer="118" data-unit="channels">
+<p>In the Americas, AM channels run from 530 kHz to 1700 kHz in steps of 10 kHz. How many channels is that, counting both ends?</p>
+<p class="hint">Find the number of steps from the first to the last. Then remember that the number of fence posts is one more than the number of gaps.</p>
+<p class="why">1700 − 530 = 1170 kHz. 1170 ÷ 10 = 117 steps. Counting both ends gives 117 + 1 = 118 channels.</p>
+</div>
+
+<div class="q">
+<p>During a thunderstorm an AM radio crackles with every flash. An FM radio nearby stays clean. Why?</p>
+<ul class="choices">
+<li data-say="Both kinds of radio wave travel at the speed of light.">FM waves travel faster than lightning</li>
+<li data-ok>Lightning adds sudden changes of amplitude. AM carries the sound in the amplitude, but an FM receiver ignores amplitude.</li>
+<li data-say="FM stations are not especially powerful. What matters is where the sound is carried.">FM stations are always more powerful</li>
+</ul>
+<p class="why">Most noise changes the size of a wave, not its frequency. FM hides the sound in the frequency, where that noise cannot easily reach it.</p>
+</div>
+
+<div class="q">
+<p>At night you can sometimes hear an AM station from a city hundreds of kilometers away. An FM station from that city never reaches you. Why?</p>
+<ul class="choices">
+<li data-ok>AM-band waves can be bent back down from high in the atmosphere, especially at night. FM-band waves go in nearly straight lines and are blocked by the curve of the Earth.</li>
+<li data-say="Wires do not come into it. Both are broadcast through the air.">AM signals travel through telephone wires</li>
+<li data-say="FM uses more bandwidth, but that is not what stops it at the horizon.">FM stations switch off at night</li>
+</ul>
+<p class="why">The skywave carries AM far beyond the horizon after dark. FM is a line-of-sight service.</p>
+</div>
+
+<h3>Inductors and resonance (lesson 2)</h3>
+
+<div class="q">
+<p>You swap the capacitor in a tuned circuit for a bigger one. What happens to the frequency it picks out?</p>
+<ul class="choices">
+<li data-say="Bigger parts take longer to fill and empty, so they swing more slowly.">It goes up</li>
+<li data-ok>It goes down</li>
+<li data-say="The resonant frequency depends on both the coil and the capacitor.">It stays the same</li>
+</ul>
+<p class="why">A bigger capacitor (or a bigger coil) gives a lower resonant frequency. That is how a tuning capacitor moves you along the dial.</p>
+</div>
+
+<div class="q" data-text="henry|henries|henrys|the henry|H">
+<p>What is the unit of inductance called? Type the word.</p>
+<p class="hint">It is named after the American scientist Joseph ___. The loopstick in the radio is a few hundred millionths of one.</p>
+<p class="why">The henry (H). Small coils are measured in microhenries (µH).</p>
+</div>
+
+<div class="q">
+<p>What two jobs does a ferrite loopstick do in an AM radio?</p>
+<ul class="choices">
+<li data-say="Demodulating and amplifying come later, in other parts.">It demodulates and amplifies</li>
+<li data-ok>It is the antenna, and it is the coil of a tuned circuit</li>
+<li data-say="It has nothing to do with the power supply.">It stores energy for the speaker and smooths the supply</li>
+</ul>
+<p class="why">The coil on its ferrite rod catches the magnetic part of the wave, and its inductance is part of the tuned circuit that favors one station.</p>
+</div>
+
+<h3>Demodulation (lesson 3)</h3>
+
+<div class="q">
+<p>In an AM envelope detector, what is the diode for?</p>
+<ul class="choices">
+<li data-ok>It lets current through one way only, so only one half of the wave gets past</li>
+<li data-say="A diode does not make a signal bigger.">It amplifies the signal</li>
+<li data-say="Choosing the station is the tuned circuit’s job.">It selects the station</li>
+</ul>
+<p class="why">The carrier swings equally up and down, so its average is zero. Cutting off one half leaves something whose average follows the outline, the envelope.</p>
+</div>
+
+<div class="q">
+<p>After the diode comes a small capacitor to ground. What does it do?</p>
+<ul class="choices">
+<li data-say="That is the coupling capacitor, which comes afterward and sits in series.">It blocks the steady DC level</li>
+<li data-ok>It fills in the gaps between the fast carrier peaks, leaving the slow outline</li>
+<li data-say="A capacitor cannot add energy. It only stores a little between peaks.">It makes the sound louder</li>
+</ul>
+<p class="why">The capacitor charges on each peak and sags only slightly before the next one. The fast carrier is smoothed away and the slow audio shape is left.</p>
+</div>
+
+<div class="q">
+<p>An FM receiver has a limiter before its detector. What does a limiter do?</p>
+<ul class="choices">
+<li data-say="The limiter works on the radio signal, not on the loudness of the sound.">It stops the speaker from getting too loud</li>
+<li data-ok>It flattens the amplitude of the signal, so that noise riding on the amplitude is removed</li>
+<li data-say="Stopping a seek is done by measuring RSSI and SNR.">It limits how far a seek can go</li>
+</ul>
+<p class="why">In FM the amplitude carries nothing useful. Clipping it flat throws away amplitude noise before the detector can turn it into sound.</p>
+</div>
+
+<h3>Inside a receiver (lesson 4)</h3>
+
+<div class="q" data-answer="1705" data-unit="kHz">
+<p>A classic AM superhet has a 455 kHz IF and its oscillator above the station. It is tuned to 1250 kHz. What is the oscillator frequency?</p>
+<p class="hint">Oscillator = station + IF.</p>
+<p class="why">1250 + 455 = 1705 kHz.</p>
+</div>
+
+<div class="q" data-answer="94.3" data-unit="MHz" data-tol="0.05">
+<p>A classic FM superhet has a 10.7 MHz IF and its oscillator above the station. The oscillator is at 105.0 MHz. Which station is it tuned to?</p>
+<p class="hint">The station is one IF below the oscillator.</p>
+<p class="why">105.0 − 10.7 = 94.3 MHz.</p>
+</div>
+
+<div class="q" data-answer="1000" data-unit="µV">
+<p>A radio chip reports an RSSI of 60 dBµV. How many microvolts is that?</p>
+<p class="hint">0 dBµV is 1 µV. Every 20 dB multiplies the voltage by 10.</p>
+<p class="why">60 dB is three steps of 20 dB. 1 × 10 × 10 × 10 = 1,000 µV, which is 1 mV.</p>
+</div>
+
+<div class="q">
+<p>When does a seek stop?</p>
+<ul class="choices">
+<li data-say="A seek does not know anything about the program. It only measures the signal.">When it finds music instead of talking</li>
+<li data-ok>When the signal strength and the signal-to-noise ratio on a channel are both at or above their thresholds</li>
+<li data-say="It measures each channel as it goes. It does not need to visit them all first.">After it has visited every channel once</li>
+</ul>
+<p class="why">Step, measure, compare with the thresholds. If the channel passes, stop. If not, step again.</p>
+</div>
+
+<h3>I²C (lesson 5)</h3>
+
+<div class="q" data-answer="61">
+<p>Some screens can be set to the I²C address 0x3D. What is that in decimal?</p>
+<p class="hint">3 sixteens, plus D. The hex digit D stands for thirteen.</p>
+<p class="why">3 × 16 + 13 = 48 + 13 = 61.</p>
+</div>
+
+<div class="q">
+<p>The controller sends an address. On the ninth clock tick, SDA stays HIGH. What does that tell the controller?</p>
+<ul class="choices">
+<li data-say="A chip that is there pulls SDA LOW on the ninth tick.">A chip has answered and is ready</li>
+<li data-ok>No chip answered at that address</li>
+<li data-say="Two chips answering would both pull LOW, so the line would be LOW.">Two chips share that address</li>
+</ul>
+<p class="why">HIGH on the ninth tick is a NACK. Nobody pulled the line LOW, so nobody is listening at that address.</p>
+</div>
+
+<div class="q" data-answer="360" data-unit="µs">
+<p>An I²C bus runs at 100 kHz, so one tick lasts 10 µs. A message has an address byte and three data bytes. Each byte needs 9 ticks. How long does the message take, ignoring the start and stop?</p>
+<p class="hint">Count the bytes, multiply by 9 to get ticks, then multiply by 10 µs.</p>
+<p class="why">4 bytes × 9 = 36 ticks. 36 × 10 = 360 µs.</p>
+</div>
+
+<h3>Analog audio (lesson 6)</h3>
+
+<div class="q" data-answer="1024" data-unit="levels">
+<p>How many different output voltages can a 10-bit DAC make?</p>
+<p class="hint">2¹⁰. Keep doubling from 2: 4, 8, 16, 32, 64 …</p>
+<p class="why">2¹⁰ = 1,024.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="W">
+<p>An amplifier puts 2 V across an 8 Ω speaker. How much power goes to the speaker?</p>
+<p class="hint">First the current, I = V ÷ R. Then P = V × I.</p>
+<p class="why">I = 2 ÷ 8 = 0.25 A. P = 2 × 0.25 = 0.5 W.</p>
+</div>
+
+<div class="q">
+<p>Why is there a capacitor in series between a radio chip’s audio output and the amplifier’s input?</p>
+<ul class="choices">
+<li data-say="That is the job of the big capacitor across the amplifier’s power pins, not this one.">To supply the amplifier’s gulps of current</li>
+<li data-ok>To block the steady DC level that the audio rides on, while letting the audio through</li>
+<li data-say="A capacitor cannot make a signal bigger.">To make the signal bigger</li>
+</ul>
+<p class="why">It is a coupling capacitor. DC is blocked, AC passes.</p>
+</div>
+
+<h3>Putting lessons together</h3>
+
+<div class="q" data-answer="75" data-unit="cm">
+<p>An FM station broadcasts on 100 MHz. Radio waves travel at 300,000,000 m/s. A good simple antenna is a wire one quarter of a wavelength long. How long is that wire, in centimeters?</p>
+<p class="hint">Wavelength = speed ÷ frequency, with the frequency in hertz. 100 MHz = 100,000,000 Hz. Then take a quarter, and change meters to centimeters.</p>
+<p class="why">300,000,000 ÷ 100,000,000 = 3 m. A quarter of 3 m is 0.75 m = 75 cm. Do the same for an AM station at 1000 kHz and the wire would be 75 m long, which is why AM radios use a small coil on a ferrite rod instead.</p>
+</div>
+
+<div class="q">
+<p>Which list follows an FM program through a single-chip radio in the right order?</p>
+<ul class="choices">
+<li data-say="The DAC comes after the DSP. You cannot turn numbers back into a voltage before the numbers have been filtered and demodulated.">Antenna, DAC, DSP, mixer, ADC, power amplifier, coupling capacitor, speaker</li>
+<li data-ok>Antenna, amplifier, mixer, ADC, DSP filter and demodulator, DAC, coupling capacitor, power amplifier, speaker</li>
+<li data-say="The power amplifier is the last stage before the speaker, and it works on audio, not on the radio signal.">Antenna, power amplifier, coupling capacitor, mixer, DSP, ADC, DAC, speaker</li>
+</ul>
+<p class="why">Catch, amplify, mix down, turn into numbers, select and demodulate with arithmetic, turn back into a voltage, remove the DC level, then give it the muscle to drive a speaker.</p>
+</div>
+
+<div class="q">
+<p>In a radio built from a microcontroller, a single-chip receiver and an amplifier, does the <em>sound</em> pass through the microcontroller?</p>
+<ul class="choices">
+<li data-say="I²C carries short commands and readings. It is far too slow and stop-start for a stream of sound.">Yes, it travels over the I²C bus</li>
+<li data-ok>No. The microcontroller only sends commands and reads measurements over I²C. The sound goes from the radio chip straight to the amplifier as an analog voltage.</li>
+<li data-say="The buttons only tell the microcontroller what you want.">Yes, it travels through the buttons</li>
+</ul>
+<p class="why">Two separate paths. Control: buttons to microcontroller to radio chip, over I²C. Sound: antenna to radio chip to capacitor to amplifier to speaker.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Mini project: the journey of a song</h2>
+<p>This one is bigger than normal homework. Give it a large sheet of paper and an hour or so. It will be the map you build your radio from.</p>
+<ol>
+<li><b>Draw the journey.</b> Across the page, draw every stage a song passes through, from the station to your ear: the station’s antenna, the air, your antenna, amplifier, mixer and oscillator, ADC, DSP filter, DSP demodulator, DAC, coupling capacitor, power amplifier, speaker, air, ear. Draw a box around the stages that are inside one radio chip.</li>
+<li><b>Label what the signal is.</b> Under each arrow between stages, write what the song is at that point. Choose from: a radio wave, a tiny radio-frequency voltage, a lower-frequency voltage, numbers, a line-level audio voltage riding on DC, a line-level audio voltage around 0 V, a speaker-level voltage, a sound wave. Color the analog parts in one color and the digital parts in another.</li>
+<li><b>Add the control path.</b> In a different color, draw the buttons, the microcontroller, the screen and the two I²C wires. Label SDA, SCL, the pull-up resistors and each chip’s address. Draw an arrow for a command (“tune to 99.1”) and an arrow for a measurement coming back (“rssi 42”).</li>
+<li><b>Do the sums for a real station.</b> Pick one FM station and one AM station you know, or use 99.1 MHz and 1010 kHz. For each, work out: the wavelength, a quarter of the wavelength, and the oscillator frequency a classic superhet would use (IF 10.7 MHz for FM, 455 kHz for AM).</li>
+<li><b>Lesson tags.</b> Beside every stage, write the name of the lesson that explains it. If there is a stage you cannot explain out loud in two sentences, that is the lesson to read again.</li>
+</ol>
+<details><summary>Check your mini project</summary>
+<p><b>1 and 2.</b> Station antenna → <em>radio wave</em> → your antenna → <em>tiny radio-frequency voltage</em> (microvolts) → amplifier → mixer, fed by the oscillator → <em>lower-frequency voltage</em> → ADC → <em>numbers</em> → DSP filter → <em>numbers</em> → DSP demodulator → <em>numbers</em> → DAC → <em>line-level audio riding on DC</em> → coupling capacitor → <em>line-level audio around 0 V</em> → power amplifier → <em>speaker-level voltage</em> → speaker → <em>sound wave</em> → ear. The box for the chip goes around everything from the first amplifier to the DAC. Only the stretch from the ADC to the DAC is digital. Everything else is analog.</p>
+<p><b>3.</b> Buttons go to the microcontroller’s pins. SDA and SCL run from the microcontroller to both the radio chip and the screen, each line with a pull-up resistor to 3.3 V. The screen’s address is 0x3C and the radio chip’s is 0x11 or 0x63. No arrow for sound touches the microcontroller.</p>
+<p><b>4.</b> For 99.1 MHz: wavelength = 300,000,000 ÷ 99,100,000 ≈ 3.03 m, a quarter is about 0.76 m, and the oscillator is 99.1 + 10.7 = 109.8 MHz. For 1010 kHz: wavelength = 300,000,000 ÷ 1,010,000 ≈ 297 m, a quarter is about 74 m, and the oscillator is 1010 + 455 = 1465 kHz.</p>
+<p><b>5.</b> Bands and how waves travel: lesson 1. Antenna coil and tuning: lesson 2. Demodulating: lesson 3. Mixer, oscillator, ADC, DSP, RSSI and SNR: lesson 4. Commands and addresses: lesson 5. DAC, coupling capacitor, amplifier and volume: lesson 6. Antennas and wavelength come from the radio unit.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A receiver must <b>catch, select, amplify, demodulate</b> and <b>amplify the audio</b>. Every part in a radio does one of those jobs.</li>
+<li>Selecting is done by <b>resonance</b>, and in a superhet by <b>mixing</b> the station to a fixed frequency: oscillator = station + IF.</li>
+<li>A radio chip does the hard part with <b>numbers</b>: ADC, DSP, DAC. It reports <b>RSSI</b> and <b>SNR</b>.</li>
+<li><b>I²C</b> carries commands on two shared wires. Each chip has an address, and an <b>ACK</b> proves it is there.</li>
+<li>The sound leaves the chip as a small <b>analog</b> voltage. A <b>coupling capacitor</b> and a <b>power amplifier</b> get it to the speaker.</li>
+<li>Control and sound take <b>two separate paths</b>. Keep them apart in your head and on your breadboard.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

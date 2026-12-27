@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soldering and workshop safety • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.b2-j{cursor:pointer}
+.b2-j:focus{outline:none}
+.b2-j .b2-sel{fill:#fff;fill-opacity:0;stroke:none}
+.b2-j:hover .b2-sel,.b2-j:focus .b2-sel{stroke:#9caeb7;stroke-width:2}
+.b2-j[aria-pressed=true] .b2-sel{fill:#fff3e4;fill-opacity:1;stroke:#df8537;stroke-width:4;stroke-dasharray:8 5}
+#b2-result ul{padding-left:20px}
+</style>
+</head>
+<body data-lesson="b2">
+<main>
+<h1>Soldering and workshop safety</h1>
+
+<p class="hook">A jumper wire pushed onto a pin can wiggle loose. A soldered joint can last for fifty years. Yet the metal that makes that joint melts at a temperature lower than a kitchen oven can reach. How does a soft, easily melted metal make a connection that strong, and why do some joints that <em>look</em> finished not work at all?</p>
+
+<div class="goals"><ul>
+<li>explain what solder and flux do, and why you heat the parts and not the solder</li>
+<li>follow the workshop safety rules for heat, fumes, eyes and electricity</li>
+<li>make a joint in eight steps, with an adult</li>
+<li>tell a good joint from a cold joint, a starved joint and a solder bridge, and know how each is fixed</li>
+<li>solder header pins straight, and handle capacitors and chips without damaging them</li>
+</ul></div>
+
+<h2>1 · What a solder joint really is</h2>
+<p><b>Solder</b> is a soft metal, mostly tin, sold as thin wire. It melts at about 220 °C. A <b>soldering iron</b> is a pen-shaped heater whose metal tip is kept at roughly 350 °C. That is hot enough to melt solder in a second, and hot enough to burn skin instantly.</p>
+<p>Soldering is not gluing. Glue sits between two things. Melted solder does something cleverer. When it touches clean, hot copper, the tin mixes with the very surface of the copper. Engineers say the solder <b>wets</b> the metal, the way water wets a clean plate and spreads out instead of standing in beads. When it cools, the pin, the solder and the copper <b>pad</b> on the board have become one piece of metal.</p>
+<p>That gives a joint two jobs at once:</p>
+<ul>
+<li><b>It holds.</b> The part cannot fall out or wiggle.</li>
+<li><b>It conducts.</b> Metal is a conductor (<a href="e01-charge.html">Charge</a>), so current crosses the joint with almost no resistance (<a href="e05-ohms-law.html">Ohm’s law</a>).</li>
+</ul>
+<p>Two things stop solder from wetting. One is dirt: metal in air grows a thin dull skin called oxide, and solder will not stick to it. So solder wire has a core of <b>flux</b>, a cleaning chemical that melts first and strips the oxide away. The smoke you see when soldering is burning flux, not metal.</p>
+<p>The other is cold. Solder only wets metal that is itself hot enough to melt solder. If you melt solder on the iron and dab it onto a cold pin, it freezes on contact and just sits there like a raindrop on a waxed car. This is the single most important idea in the lesson:</p>
+<span class="math">Heat the pad and the pin. Let THEM melt the solder.</span>
+
+<figure>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="Side view of a pin through a circuit board. The iron tip touches the pad and the pin together from the left, and solder wire is fed in from the right.">
+<rect x="150" y="160" width="300" height="18" fill="#fff3e4" stroke="#193649" stroke-width="2"/>
+<rect x="268" y="154" width="64" height="6" fill="#df8537"/>
+<rect x="295" y="60" width="10" height="150" fill="#9caeb7" stroke="#193649" stroke-width="1.5"/>
+<path d="M70 28L98 8L296 146L288 156Z" fill="#9caeb7" stroke="#193649" stroke-width="2"/>
+<path d="M70 28L98 8L60 -18L32 2Z" fill="#00796b" stroke="#193649" stroke-width="2"/>
+<path d="M530 20L310 146" stroke="#9caeb7" stroke-width="6" stroke-linecap="round"/>
+<g font-size="16" fill="#173a43">
+<text x="62" y="112">Iron tip</text><text x="455" y="102">Solder wire</text>
+<text x="340" y="152">Pad</text><text x="312" y="80">Pin</text><text x="458" y="174">Board</text>
+<text x="20" y="212">1. The iron heats the pad and</text><text x="20" y="232">the pin together.</text>
+<text x="330" y="212">2. Solder touches the hot joint,</text><text x="330" y="232">not the iron.</text></g>
+</svg>
+<figcaption>The iron goes on one side and touches both the pad and the pin. The solder comes in from the other side.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. Why does solder wire have flux inside it?</p>
+<ul class="choices">
+<li data-say="Flux does not add strength. Think about what stops solder from sticking to metal.">To make the joint stronger, like fibers in concrete</li>
+<li data-ok>To clean the dull oxide skin off the metal so the solder can wet it</li>
+<li data-say="Flux does not cool anything. It melts first and cleans.">To cool the joint down faster</li>
+</ul>
+<p class="why">Solder cannot wet oxidized metal. Flux melts just before the solder does, removes the oxide and lets the solder flow onto clean copper.</p>
+</div>
+
+<h2>2 · Workshop safety</h2>
+<p>Read these rules out loud with your adult before the iron is plugged in. Every one of them exists because of a real accident.</p>
+
+<div class="warn">
+<ul>
+<li><b>An adult is with you</b> whenever the iron is on, and for all cutting and drilling.</li>
+<li><b>The iron lives in its stand.</b> It is either in your hand or in the stand. Never on the table. Hold it only by the handle. If it falls, let it fall. Never try to catch it.</li>
+<li><b>Eye protection on.</b> Molten solder can spit, and snipped wire ends fly.</li>
+<li><b>Fresh air.</b> Open a window or run a small fan that blows the smoke away from your face. Flux smoke irritates your lungs. Do not lean over the joint.</li>
+<li><b>USB unplugged.</b> Never solder, cut or rewire anything that is connected to power.</li>
+<li><b>Clear, heatproof space.</b> No paper, sleeves or dangling hair near the iron. Tie long hair back. Know where the iron’s cord is so nobody snags it.</li>
+<li><b>Wash your hands</b> when you finish, and never eat or drink at the bench. Use lead-free solder.</li>
+<li><b>Switch off and unplug the iron</b> when you stop, even for a short break. It stays hot for several minutes.</li>
+<li><b>If you get burned</b>, tell your adult and hold the burn under cool running water straight away, for a long time (about 20 minutes).</li>
+</ul>
+</div>
+
+<p>The rules from <a href="e10-measuring-safety.html">Measuring and staying safe</a> still apply too: only sealed 5 V USB power, never mains, never open a battery or power bank, and never join + to − with a bare wire.</p>
+
+<div class="q">
+<p>Quick check. You have finished one joint and want to pick up the cutters. Where does the iron go?</p>
+<ul class="choices">
+<li data-say="A hot iron on a table rolls, burns the table and waits for an elbow.">On the table, tip pointing away from you</li>
+<li data-ok>Back in its stand</li>
+<li data-say="Never hand a hot iron to someone. Put it in the stand and let them pick it up by the handle.">Into your adult’s hand</li>
+</ul>
+<p class="why">The iron is always either in your hand or in its stand. The stand shields the hot tip and stops the iron rolling.</p>
+</div>
+
+<h2>3 · One joint in eight steps</h2>
+<p>Read all eight steps first. The actual heating part, steps 3 to 5, takes only about four seconds.</p>
+<ol class="steps">
+<li><b>Get ready.</b> Adult beside you, glasses on, window open, hair back. USB unplugged. Hold the work still with tape, a clip or a lump of poster putty, on a surface that does not mind heat. If the part can move, the joint will fail.</li>
+<li><b>Clean and tin the tip.</b> Wipe the hot tip on brass wool or a damp sponge. Melt a tiny bit of solder onto it so that it looks shiny. This is called <b>tinning</b>. A shiny, wet tip passes heat well. A dull, crusty tip does not.</li>
+<li><b>Heat the pad and the pin together.</b> Rest the tip in the corner where the pin meets the pad, touching both. Count slowly: “one, two”.</li>
+<li><b>Feed the solder into the joint.</b> Touch the solder wire to the pad and pin on the side opposite the iron. It should melt and run around the pin by itself. Feed in 2 or 3 mm of wire. That is all.</li>
+<li><b>Solder away first, then the iron.</b> Pull the wire back. Keep the iron there for one more second so the solder settles. Then lift the iron straight up along the pin.</li>
+<li><b>Hold still.</b> Do not move or blow on the joint for about three seconds while it sets. Moving it now makes a cracked, grainy joint.</li>
+<li><b>Inspect.</b> Look closely, with a magnifying glass if you have one. You want a small smooth cone, like a tiny tent around the pin, with the whole pad covered. Compare it with the pictures in the next section.</li>
+<li><b>Iron back in the stand.</b> Trim extra-long leads with cutters. Hold the end you are cutting off so that it cannot fly, and keep your glasses on.</li>
+</ol>
+<p>Lead-free solder sets with a slightly satin look, not a mirror shine. So judge a joint mostly by its <em>shape</em>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · build a joint</small>
+<p>Change one thing at a time and watch what kind of joint you get. Can you find settings that make a good one? Then find three different ways to spoil it.</p>
+<svg id="b2-one" viewBox="0 0 320 200" width="320" role="img" aria-label="Side view of the joint your settings would make"></svg>
+<label><input type="checkbox" id="b2-both" checked> Iron touches the pad <em>and</em> the pin</label><br>
+<label>Heating time <input id="b2-heat" type="range" min="0" max="6" step="0.5" value="0.5"> <output id="b2-heato"></output></label>
+<label>Solder fed in <input id="b2-amt" type="range" min="0" max="8" step="1" value="0"> <output id="b2-amto"></output></label>
+<p id="b2-verdict" class="readout" aria-live="polite"></p>
+<p><small>This is a simplified model for the screen. Real timings depend on the iron, the solder and the size of the pad. Big pads, such as a screw terminal’s, need a little longer.</small></p>
+</section>
+
+<h2>4 · Good joints and bad joints</h2>
+<p>Almost every “my radio does not work” story ends at one of the three bad joints below. Learn their shapes now and you will save hours later.</p>
+
+<figure>
+<svg viewBox="0 0 700 236" width="700" role="img" aria-label="Four side views of solder joints: a good cone-shaped joint, a cold joint shaped like a ball, a joint with too little solder, and a solder bridge joining two pins">
+<rect x="20" y="150" width="660" height="18" fill="#fff3e4" stroke="#193649" stroke-width="2"/>
+<g fill="#df8537"><rect x="68" y="144" width="44" height="6"/><rect x="228" y="144" width="44" height="6"/><rect x="388" y="144" width="44" height="6"/><rect x="518" y="144" width="44" height="6"/><rect x="598" y="144" width="44" height="6"/></g>
+<g fill="#9caeb7" stroke="#193649" stroke-width="1.5"><rect x="85" y="70" width="10" height="120"/><rect x="245" y="70" width="10" height="120"/><rect x="405" y="70" width="10" height="120"/><rect x="535" y="70" width="10" height="120"/><rect x="615" y="70" width="10" height="120"/></g>
+<g stroke="#193649" stroke-width="2">
+<path d="M70 144Q83 138 85 96L95 96Q97 138 110 144Z" fill="#dfe6ea"/>
+<circle cx="250" cy="126" r="18" fill="#a9b3b9"/>
+<path d="M405 144L405 128Q401 142 396 144Z" fill="#dfe6ea"/>
+<path d="M520 144Q532 118 552 120L608 120Q628 118 640 144Z" fill="#dfe6ea"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="90" y="40" font-weight="bold">Good</text><text x="90" y="212">smooth cone,</text><text x="90" y="230">pad covered</text>
+<text x="250" y="40" font-weight="bold">Cold joint</text><text x="250" y="212">dull ball, sits</text><text x="250" y="230">on top</text>
+<text x="410" y="40" font-weight="bold">Too little</text><text x="410" y="212">pad still</text><text x="410" y="230">showing</text>
+<text x="580" y="40" font-weight="bold">Solder bridge</text><text x="580" y="212">two pins joined</text><text x="580" y="230">by accident</text></g>
+</svg>
+<figcaption>Side views. The orange strips are copper pads. The gray posts are pins.</figcaption>
+</figure>
+
+<div class="scroll"><table>
+<tr><th>Joint</th><th>What went wrong</th><th>What it does to a radio</th><th>The fix</th></tr>
+<tr><td><b>Cold joint</b></td><td>The pad or the pin was not hot enough, or the joint moved while setting. The solder never wetted the metal.</td><td>It may conduct, then stop when a wire is nudged. Sound crackles, a signal disappears, or the board restarts.</td><td>Reheat the pad and pin together until the solder flows. Add a touch of fresh solder for its flux.</td></tr>
+<tr><td><b>Too little solder</b></td><td>The wire was pulled away too soon.</td><td>A weak joint that works today and cracks next week.</td><td>Reheat and feed in a little more.</td></tr>
+<tr><td><b>Solder bridge</b></td><td>Too much solder, or the iron dragged sideways. Two pads that should be separate are now connected.</td><td>Two signals are tied together. If the bridge joins a power pin to GND it is a short circuit: a large current flows and parts get hot.</td><td>An adult wipes the tip clean and draws it between the two pins so that the extra solder follows the iron away.</td></tr>
+</table></div>
+<p>A <b>solder bridge</b> is the dangerous one, because it can be a <a href="e05-ohms-law.html">short circuit</a>. That is why you inspect every row of pins before power is ever connected. A big round blob is also a warning sign. It may be a cold joint hiding under extra solder, and it is the easiest way to start a bridge.</p>
+
+<section class="lab"><small class="tag">Game · spot the bad joint</small>
+<p>You are the inspector. Here is a row of six freshly soldered pins. Click or tap every joint that needs to be redone, then press Check. Good joints should be left alone.</p>
+<svg id="b2-board" viewBox="0 0 640 206" width="640" role="group" aria-label="A row of six solder joints seen from the side. Select the bad ones."></svg>
+<button type="button" id="b2-check">Check my inspection</button>
+<button type="button" id="b2-new" class="ghost">New board</button>
+<p class="readout" id="b2-score" aria-live="polite"></p>
+<div id="b2-result" aria-live="polite"></div>
+</section>
+
+<div class="q">
+<p>Quick check. Which description fits a good joint?</p>
+<ul class="choices">
+<li data-say="A ball means the solder did not wet the pad. That is a cold joint.">A round ball of solder sitting on the pin</li>
+<li data-ok>A small smooth cone that covers the whole pad and climbs a little way up the pin</li>
+<li data-say="Solder should stay on one pad. If it reaches the next one, that is a bridge.">A wide puddle that reaches across to the next pad</li>
+</ul>
+<p class="why">A cone shape shows that the solder wetted both the pad and the pin and was pulled into the corner between them. A ball shows it stuck to only one of them.</p>
+</div>
+
+<h2>5 · Practice first, then header pins</h2>
+<p>Do not make your first ever joint on a real module. Practice on spare parts first: the walkie-talkie’s capacitor pack has 18 spares, and a scrap of perfboard with a few header pins is ideal for any project.</p>
+<div class="try">
+<p><b>Practice board.</b> With your adult, push the legs of a spare capacitor through two holes of a piece of perfboard, bend them slightly so it stays put, turn the board over and solder both legs. Trim them. Repeat until you have ten joints. Grade each one against the pictures above. When eight out of ten are good cones, you are ready for the real boards. No perfboard? Ask the person who lent you the iron for an old scrap circuit board to practice on.</p>
+</div>
+
+<p><b>Header pins</b> are the rows of metal pins that the jumper wires push onto. Small modules, such as the walkie-talkie’s microphone and amplifier boards, usually arrive with the headers loose in the bag. Here is how to fit them so that they stand straight.</p>
+<ol class="steps">
+<li><b>Plan which way things face.</b> The microphone’s sound hole must end up pointing out toward your mouth, not buried against the base. The printed pin names should stay readable. Keep USB and the BOOT button on the ESP32 reachable.</li>
+<li><b>Fit the header.</b> Push the <em>short</em> ends of the pins through the holes. You solder the short ends to the pads. The long pins are left free for the jumper sockets.</li>
+<li><b>Hold it square.</b> Rest the board so that the header sits flat and at a right angle. A lump of putty or a strip of tape helps. Do not hold a pin with your finger: heat travels along metal fast.</li>
+<li><b>Tack one end pin.</b> Solder just one pin at the end of the row. Look from the side. Is the header straight? If not, reheat that one joint while your adult nudges the plastic part of the header straight, then let it set.</li>
+<li><b>Solder the other end, then the rest.</b> Take your time. These boards are tiny, so pause for a few seconds between joints to let the board cool.</li>
+<li><b>Fit the amplifier’s screw terminal.</b> The wire openings face outward, off the edge of the board. Solder its two pins. They are thicker, so they need a little more heat and solder.</li>
+<li><b>Inspect for solder bridges.</b> Look along the row from the side and from above. Every pin should have its own separate cone with a clear gap between neighbors. With the board unpowered, you can also touch the multimeter probes to two neighboring pins in continuity mode. If it beeps, look hard for a bridge and ask your adult to check.</li>
+</ol>
+<p>The same skill covers the other soldered parts of the radio: the capacitor at the amplifier, an optional short bridge on the microphone board and any jumper wire you choose to cut and solder. You will do those in <a href="../projects/walkie-talkie/w07-wiring.html">the wiring lesson</a>.</p>
+
+<h2>6 · Parts that need extra care</h2>
+<h3>The electrolytic capacitor has a right way round</h3>
+<p>Most parts in your kit do not mind which way round they go. The 470 µF capacitor does. It has <b>polarity</b>: one leg is positive and one is negative. In <a href="e08-capacitors.html">Capacitors</a> you saw how to tell them apart. The <b>stripe</b> on the can marks the <b>negative</b> leg, and on a new capacitor the negative leg is the shorter one.</p>
+<p>The negative leg goes to GND. Always. A reversed electrolytic capacitor can heat up, swell, leak or burst. Check the stripe before you solder, and have your adult check it again before power is connected. If a capacitor has been powered backward, throw it away and use a new one.</p>
+
+<h3>Chips do not like too much heat</h3>
+<p>Keep the iron on a joint for only a few seconds. If a joint is not working, lift off, let the board cool for ten seconds and try again. Keep the iron, the solder and the flux well away from the microphone’s tiny sound hole. A blocked hole means a deaf radio.</p>
+
+<h3>Chips do not like static</h3>
+<p>In <a href="e01-charge.html">Charge</a> you built up static electricity by rubbing things together. A spark that you can barely feel is thousands of volts. It has very little energy, so it does not hurt you, but the transistors inside a chip are so small that it can damage them.</p>
+<ul>
+<li>Before you pick up a board, touch a large metal object, such as a metal table leg, to let any charge drain away.</li>
+<li>Hold boards by their edges. Try not to touch the pins or the chips.</li>
+<li>Leave each board in its bag until you need it.</li>
+<li>Do not work on a carpet in socks or in a fluffy sweater.</li>
+</ul>
+
+<div class="relay">
+<p>Count the solder joints in one handset, if your boards are like most:</p>
+<ul>
+<li>6 header pins on the INMP441 microphone</li>
+<li>7 header pins on the MAX98357A amplifier (LRC, BCLK, DIN, GAIN, SD, GND and VIN)</li>
+<li>2 pins on the amplifier’s screw terminal, where the speaker wires clamp</li>
+<li>2 capacitor legs, across the amplifier’s VIN and GND</li>
+</ul>
+<p>That is about 17 joints per radio, 34 for the pair. Every one of them carries either power or part of your voice as a stream of bits. One cold joint on the microphone’s data pin and the radio hears nothing. One bridge between VIN and GND and the radio will not even start. Count the pins on your own boards, because not every maker uses the same layout.</p>
+</div>
+<div class="relay" data-project="fm-radio">
+<p>The FM/AM radio is built on a solderless breadboard, so it needs far fewer joints. You only solder where a module arrives with loose header pins, typically the Si4732 radio-chip board, the screen and the small amplifier board. Many screens come with their headers already fitted. The same rules apply: a cold joint on SDA or SCL and the ESP32 reports that it cannot find the chip, and a bridge between the 3.3 V pin and GND stops everything. If your loopstick antenna has thin enameled wire, an adult should scrape the coating off the ends before you tin them, because solder will not stick to the coating.</p>
+</div>
+
+<dl class="vocab">
+<dt>Solder</dt><dd>A soft metal, mostly tin, that melts at about 220 °C and joins metal parts.</dd>
+<dt>Soldering iron</dt><dd>A hand tool with a tip heated to about 350 °C, used to melt solder.</dd>
+<dt>Flux</dt><dd>A cleaning chemical inside solder wire that removes oxide so that the solder can stick.</dd>
+<dt>Wetting</dt><dd>Molten solder spreading over hot, clean metal and bonding to it.</dd>
+<dt>Pad</dt><dd>A small area of bare copper on a circuit board where a part is soldered.</dd>
+<dt>Tinning</dt><dd>Coating the iron’s tip, or a wire, with a thin layer of solder.</dd>
+<dt>Cold joint</dt><dd>A bad joint where the solder did not wet the metal. It looks like a dull ball.</dd>
+<dt>Solder bridge</dt><dd>Unwanted solder that connects two pads that should be separate.</dd>
+<dt>Polarity</dt><dd>Having a positive and a negative end that must go the right way round.</dd>
+<dt>Header</dt><dd>A row of pins held in a plastic strip.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These questions are about <em>why</em> each step is done. Think about heat, wetting and what a joint has to do in the finished radio.</p>
+<section class="practice">
+
+<div class="q">
+<p>When you make a joint, what should the tip of the iron touch? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Then the pad stays cold and the solder will not wet it.">Only the pin</li>
+<li data-say="Melting solder on the iron and carrying it over burns away the flux and leaves the joint cold.">Only the solder wire</li>
+<li data-ok>The pad and the pin together</li>
+</ul>
+<p class="why">Solder wets only metal that is hot. Both the pad and the pin must be hot enough to melt solder, so the iron touches both.</p>
+</div>
+
+<div class="q">
+<p>The solder has flowed around the pin. What do you take away first? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>The solder wire, then the iron a moment later</li>
+<li data-say="If the iron leaves first, the wire freezes into the joint and you have to pull at it.">The iron, then the solder wire</li>
+<li data-say="You only have two hands, and the order matters.">Both at exactly the same time</li>
+</ul>
+<p class="why">Removing the wire first stops more solder going in. The extra second of heat lets the solder settle into a smooth cone before the iron leaves.</p>
+</div>
+
+<div class="q" data-answer="130" data-unit="°C">
+<p>The iron’s tip is at 350 °C. The solder melts at 220 °C. How many degrees hotter than the melting point is the tip? <span class="level">warm-up</span></p>
+<p class="hint">Subtract the smaller temperature from the larger.</p>
+<p class="why">350 − 220 = 130 °C hotter. The tip needs that extra heat because the pad and pin carry heat away, and they must be brought above 220 °C quickly.</p>
+</div>
+
+<div class="q" data-text="flux">
+<p>What is the name of the cleaning chemical inside solder wire? <span class="level">warm-up</span></p>
+<p class="hint">It is a four-letter word. Its smoke is the reason you need fresh air.</p>
+<p class="why">Flux. It strips the oxide skin from the metal so that the solder can wet it.</p>
+</div>
+
+<div class="q">
+<p>A finished radio crackles, and the sound comes and goes when you nudge the amplifier’s DIN wire. On the back of the board, the DIN joint is a dull ball perched on the pin. What is it, and what is the fix?</p>
+<ul class="choices">
+<li data-say="A bridge joins two pins. This joint is a single ball on one pin.">A solder bridge. Scrape it with a knife.</li>
+<li data-ok>A cold joint. Unplug, then reheat the pad and pin together until the solder flows into a cone.</li>
+<li data-say="More solder on a cold pad only makes a bigger ball. The heat is what was missing.">Too little solder. Melt more solder on the iron and dab it on top.</li>
+</ul>
+<p class="why">A ball means the solder never wetted the pad. The pin is only resting against solder, so the connection comes and goes. Heat both parts properly and it will flow.</p>
+</div>
+
+<div class="q" data-answer="34" data-unit="joints">
+<p>Suppose each radio needs 6 microphone pins, 7 amplifier pins, 2 screw-terminal pins and 2 capacitor legs soldered. How many joints is that for the pair of radios?</p>
+<p class="hint">Add up one radio first, then double it.</p>
+<p class="why">One radio: 6 + 7 + 2 + 2 = 17 joints. Two radios: 17 × 2 = 34 joints.</p>
+</div>
+
+<div class="q" data-answer="8.5" data-unit="minutes">
+<p>You take about 15 seconds for each joint, counting the heating, the waiting and the inspection. How many minutes do 34 joints take?</p>
+<p class="hint">Find the total seconds, then divide by 60.</p>
+<p class="why">34 × 15 = 510 seconds. 510 ÷ 60 = 8.5 minutes. The soldering itself is quick. Getting ready and checking are what take the afternoon.</p>
+</div>
+
+<div class="q">
+<p>A blob of solder joins the amplifier’s VIN pin to its GND pin. Nobody notices, and USB is plugged in. What happens?</p>
+<ul class="choices">
+<li data-say="A bridge has almost no resistance. It does not make anything work better.">The amplifier gets extra power and plays louder.</li>
+<li data-ok>It is a short circuit from 5 V to ground. A large current flows, the supply voltage collapses and things can get hot.</li>
+<li data-say="The capacitor sits across the same two pins, but a blob of solder is a wire, not a capacitor.">Nothing. The capacitor is connected across those pins anyway.</li>
+</ul>
+<p class="why">Solder is metal, so the bridge is a path of nearly zero resistance between + and −. Ohm’s law says the current tries to be huge. The board will not start, and the power bank may shut off. Unplug at once. This is why you inspect before you power.</p>
+</div>
+
+<div class="q">
+<p>Why must you have moving air or an open window when soldering with lead-free solder?</p>
+<ul class="choices">
+<li data-say="The solder barely evaporates at these temperatures. The smoke comes from something else.">Because the tin boils into a gas</li>
+<li data-ok>Because the burning flux makes smoke that irritates your lungs</li>
+<li data-say="Air on the joint is not the aim. In fact you should not blow on a joint while it sets.">Because the joint needs air to cool it quickly</li>
+</ul>
+<p class="why">The smoke is burnt flux. It is an irritant, so you keep your face out of the plume and let moving air carry it away.</p>
+</div>
+
+<div class="q">
+<p>You solder the capacitor to the amplifier and then notice that its stripe faces VIN. USB has not been connected yet. What should happen next? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="A reversed electrolytic can heat up, swell, leak or burst. Never try it.">Plug in briefly to see whether it works anyway.</li>
+<li data-ok>Leave the power off. An adult removes the capacitor and refits it with the stripe toward GND.</li>
+<li data-say="The other radio has nothing to do with it. Each handset has its own capacitor and its own ground.">Reverse the capacitor on the other radio so that the two match.</li>
+</ul>
+<p class="why">The stripe marks the negative leg, and negative goes to GND. Because it was never powered backward, the capacitor is unharmed and can be refitted the right way round. If it had been powered, you would replace it with a new one.</p>
+</div>
+
+<div class="q" data-answer="16.2" data-unit="cm">
+<p>Each joint uses about 3 mm of solder wire. You make 20 practice joints and then the 34 real ones. How many centimeters of solder wire is that? <span class="level stretch">stretch</span></p>
+<p class="hint">Count all the joints, multiply by 3 mm, then change millimeters to centimeters by dividing by 10.</p>
+<p class="why">20 + 34 = 54 joints. 54 × 3 = 162 mm. 162 ÷ 10 = 16.2 cm. That is about the length of a pencil, so a small coil of solder is plenty.</p>
+</div>
+
+<div class="q">
+<p>You walk across a carpet in socks, then pick up the microphone board by its chip. Later the board never produces any sound numbers, even though every joint is perfect. What is the most likely cause? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-ok>A static spark from your finger damaged the tiny transistors inside the chip.</li>
+<li data-say="Carpets do not affect radio channels, and the microphone is not a radio.">The carpet changed the Wi-Fi channel.</li>
+<li data-say="Body heat is far too low to harm a chip that survives soldering.">Your hand was too warm.</li>
+</ul>
+<p class="why">Walking on carpet charges your body to thousands of volts. Touching a chip’s pins lets that charge jump through transistors that are far too small to survive it. Touch a large metal object first and hold boards by their edges.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>The first task is on paper. The rest are at the bench with your adult and the soldering iron. Keep notes: they will help when you troubleshoot.</p>
+<ol>
+<li><b>Write your workshop rules.</b> In your notebook, write the nine safety rules from section 2 in your own words. Read them to your adult. Both of you sign the page. Tape a copy near the place where you will solder.</li>
+<li><b>Make a practice board.</b> Do the practice activity in section 5: ten joints on perfboard or a scrap board. For each joint, draw its side-view shape in your notebook and label it good, cold, too little or bridge. Write your score out of ten.</li>
+<li><b>Fix your worst joint.</b> Pick the worst joint on the practice board. Write what is wrong and what you think caused it. Then repair it with your adult and draw the result.</li>
+<li><b>Solder the real headers</b> for your project. For the walkie-talkie: when your practice score is at least eight out of ten and your adult agrees, fit the header pins to both microphones and both amplifiers, and the screw terminals to both amplifiers, following the seven steps in section 5. Label the sets A and B. For the FM/AM radio: fit headers only to the modules that need them. Record in your notebook: how many joints you made on each board, and the result of the bridge inspection.</li>
+<li><b>Explain it.</b> Tell a family member why you heat the pad and the pin instead of melting solder onto the iron and carrying it over. Write down their best question.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good set of rules mentions: adult present, iron in the stand, eye protection, fresh air, power unplugged, a clear heatproof space with hair tied back, hand washing, unplugging the iron, and cool running water for burns.</p>
+<p><b>2.</b> Good joints are drawn as small cones that cover the pad. If most of yours are balls, you are not heating the pad for long enough, or the tip is dirty. If most are too thin, feed solder for a moment longer.</p>
+<p><b>3.</b> A good note names the fault and its cause, for example: “Cold joint. I touched only the pin, so the pad stayed cold.” The repair is nearly always to reheat both parts and add a touch of fresh solder.</p>
+<p><b>4.</b> Each microphone has 6 pins. Each amplifier usually has 7 pins plus 2 for the terminal. The headers should stand straight, every pin should have its own cone, and no two neighbors should be joined. If the meter beeps between neighbors, look for a bridge before going on.</p>
+<p><b>5.</b> A good explanation: solder only bonds to metal that is hot enough to melt it, and the flux has to do its cleaning on the joint itself. Solder carried over on the iron has already lost its flux and freezes on the cold pin without bonding.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Solder <b>wets</b> clean, hot metal and makes the pin and pad one piece. It both holds and conducts.</li>
+<li><b>Heat the pad and the pin together</b>, then feed solder into the joint. Solder away first, iron second, then hold still.</li>
+<li>A good joint is a small smooth <b>cone</b>. A ball is a cold joint. A bridge between pads can be a short circuit.</li>
+<li>Adult present, iron in its stand, glasses on, fresh air, <b>USB unplugged</b>, hands washed.</li>
+<li>The capacitor’s <b>stripe is negative</b> and goes to GND. Never reverse it.</li>
+<li>Practice on spares first. Keep heat short, keep the microphone hole clear and drain static before touching boards.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, INK = '#193649', SOL = '#dfe6ea', DULL = '#a9b3b9';
+
+  // One joint seen from the side. x = pin center, base = y of the top of the board.
+  function joint(x, base, type) {
+    var p = base - 6, s = '';
+    s += '<rect x="' + (x - 22) + '" y="' + p + '" width="44" height="6" fill="' + (type === 'burnt' ? '#6b4423' : '#df8537') + '"/>';
+    s += '<rect x="' + (x - 5) + '" y="' + (base - 80) + '" width="10" height="120" fill="#9caeb7" stroke="' + INK + '" stroke-width="1.5"/>';
+    var a = ' stroke="' + INK + '" stroke-width="2"/>';
+    if (type === 'good' || type === 'burnt' || type === 'bridge')
+      s += '<path d="M' + (x - 20) + ' ' + p + 'Q' + (x - 7) + ' ' + (p - 6) + ' ' + (x - 5) + ' ' + (p - 48) + 'L' + (x + 5) + ' ' + (p - 48) + 'Q' + (x + 7) + ' ' + (p - 6) + ' ' + (x + 20) + ' ' + p + 'Z" fill="' + SOL + '"' + a;
+    if (type === 'cold') s += '<circle cx="' + x + '" cy="' + (p - 18) + '" r="18" fill="' + DULL + '"' + a;
+    if (type === 'little') s += '<path d="M' + (x - 5) + ' ' + p + 'L' + (x - 5) + ' ' + (p - 16) + 'Q' + (x - 9) + ' ' + (p - 2) + ' ' + (x - 14) + ' ' + p + 'Z" fill="' + SOL + '"' + a;
+    if (type === 'blob') s += '<path d="M' + (x - 22) + ' ' + p + 'Q' + (x - 38) + ' ' + (p - 46) + ' ' + (x - 5) + ' ' + (p - 56) + 'L' + (x + 5) + ' ' + (p - 56) + 'Q' + (x + 38) + ' ' + (p - 46) + ' ' + (x + 22) + ' ' + p + 'Z" fill="' + SOL + '"' + a;
+    return s;
+  }
+  function board(x, w, base) {
+    return '<rect x="' + x + '" y="' + base + '" width="' + w + '" height="18" fill="#fff3e4" stroke="' + INK + '" stroke-width="2"/>';
+  }
+
+  // ---------- build a joint ----------
+  function build() {
+    var h = Number($('b2-heat').value), a = Number($('b2-amt').value), both = $('b2-both').checked, type, msg;
+    $('b2-heato').textContent = Relay.fmt(h, 1) + ' s';
+    $('b2-amto').textContent = a + ' mm of wire';
+    if (a === 0) { type = 'none'; msg = 'No solder yet. The pin is only resting in its hole. Feed some solder in.'; }
+    else if (!both) { type = 'cold'; msg = 'Cold joint. Only the pin got hot, so the solder clings to the pin as a ball and never wets the cold pad.'; }
+    else if (h < 1) { type = 'cold'; msg = 'Cold joint. The parts were not hot yet, so the solder froze into a dull ball instead of flowing.'; }
+    else if (h > 4) { type = 'burnt'; msg = 'Too long. The solder flowed, but this much heat can cook the board until the copper pad lifts off, and it can damage the chip nearby.'; }
+    else if (a <= 1) { type = 'little'; msg = 'Too little solder. Part of the pad is bare, so the joint is weak. Feed in a little more.'; }
+    else if (a <= 4) { type = 'good'; msg = 'Good joint. A smooth cone that covers the pad and hugs the pin. Hold still while it sets.'; }
+    else { type = 'blob'; msg = 'Too much solder. This fat blob can hide a bad joint and may spill over to the next pin as a bridge.'; }
+    $('b2-one').innerHTML = board(60, 200, 140) + joint(160, 140, type);
+    $('b2-verdict').textContent = msg;
+  }
+  $('b2-heat').oninput = $('b2-amt').oninput = $('b2-both').onchange = build;
+  build();
+
+  // ---------- spot the bad joint ----------
+  var INFO = {
+    good: 'good. A smooth cone that covers the pad. Leave it alone.',
+    cold: 'a cold joint. The dull ball shows the solder did not wet the pad. Reheat the pad and pin together.',
+    little: 'short of solder. Part of the pad is bare. Reheat and feed in a little more.',
+    bridge: 'part of a solder bridge. It is joined to its neighbor, which could be a short circuit. The extra solder must be drawn away.'
+  };
+  var types = [], starts = [], picked = [], locked = false, rounds = 0, perfect = 0, BASE = 130;
+  function deal() {
+    var i, r, bad;
+    do {
+      types = []; starts = [];
+      for (i = 0; i < 6; i++) {
+        if (types[i]) continue;
+        r = Math.random();
+        if (r < 0.45) types[i] = 'good';
+        else if (r < 0.65) types[i] = 'cold';
+        else if (r < 0.85) types[i] = 'little';
+        else if (i < 5) { types[i] = 'bridge'; types[i + 1] = 'bridge'; starts.push(i); }
+        else types[i] = 'good';
+      }
+      bad = types.filter(function (t) { return t !== 'good'; }).length;
+    } while (bad === 0 || bad === 6);
+    picked = [false, false, false, false, false, false]; locked = false;
+    $('b2-result').innerHTML = ''; $('b2-check').disabled = false;
+    paint();
+  }
+  function paint(marks) {
+    var s = board(15, 610, BASE), i, x, p = BASE - 6;
+    for (i = 0; i < 6; i++) {
+      x = 70 + i * 100;
+      s += '<g class="b2-j" data-i="' + i + '" tabindex="0" role="button" aria-label="Joint ' + (i + 1) + '" aria-pressed="' + (picked[i] ? 'true' : 'false') + '">' +
+        '<rect class="b2-sel" x="' + (x - 46) + '" y="30" width="92" height="150" rx="8"/>' +
+        '<text x="' + x + '" y="22" text-anchor="middle" font-size="16" fill="#173a43">' + (i + 1) + '</text>' + joint(x, BASE, types[i]) +
+        (marks ? '<text x="' + x + '" y="200" text-anchor="middle" font-size="18" font-weight="bold" fill="' + (marks[i] ? '#00796b' : '#bb4c13') + '">' + (marks[i] ? '✓' : '✗') + '</text>' : '') + '</g>';
+    }
+    for (i = 0; i < 5; i++) if (starts.indexOf(i) >= 0) {
+      x = 70 + i * 100;
+      s += '<path pointer-events="none" d="M' + (x - 20) + ' ' + p + 'Q' + (x - 8) + ' ' + (p - 26) + ' ' + (x + 12) + ' ' + (p - 24) + 'L' + (x + 88) + ' ' + (p - 24) + 'Q' + (x + 108) + ' ' + (p - 26) + ' ' + (x + 120) + ' ' + p + 'Z" fill="' + SOL + '" stroke="' + INK + '" stroke-width="2"/>';
+    }
+    $('b2-board').innerHTML = s;
+  }
+  function toggle(i, focus) {
+    if (locked) return;
+    picked[i] = !picked[i]; paint();
+    if (focus) { var g = $('b2-board').querySelector('[data-i="' + i + '"]'); if (g) g.focus(); }
+  }
+  function target(e) { var t = e.target; while (t && t !== $('b2-board')) { if (t.getAttribute && t.getAttribute('data-i') != null) return Number(t.getAttribute('data-i')); t = t.parentNode; } return -1; }
+  $('b2-board').addEventListener('click', function (e) { var i = target(e); if (i >= 0) toggle(i, false); });
+  $('b2-board').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var i = target(e); if (i >= 0) { e.preventDefault(); toggle(i, true); }
+  });
+  $('b2-check').onclick = function () {
+    if (locked) return;
+    var marks = [], right = 0, html = '<ul>', i, bad;
+    for (i = 0; i < 6; i++) {
+      bad = types[i] !== 'good'; marks[i] = picked[i] === bad; if (marks[i]) right++;
+      html += '<li>' + (marks[i] ? '✓' : '✗') + ' Joint ' + (i + 1) + ' is ' + INFO[types[i]] +
+        (marks[i] ? '' : (bad ? ' <b>You let this one through.</b>' : ' <b>You flagged a good joint.</b>')) + '</li>';
+    }
+    locked = true; rounds++; if (right === 6) perfect++;
+    paint(marks); $('b2-check').disabled = true;
+    $('b2-result').innerHTML = '<p><b>' + right + ' of 6 judged correctly.</b> ' + (right === 6 ? 'A perfect inspection.' : 'Read the notes, then try a new board.') + '</p>' + html + '</ul>';
+    score();
+  };
+  function score() { $('b2-score').textContent = rounds ? 'Perfect inspections: ' + perfect + ' of ' + rounds + ' boards. Aim for three in a row.' : ''; }
+  $('b2-new').onclick = deal;
+  deal(); score();
+})();
+</script>
+</body>
+</html>

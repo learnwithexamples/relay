@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading schematics: symbols, rails and ground • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.sch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+.sch-grid>div{background:#fff;border:1px solid #d5dfda;border-radius:10px;padding:8px 10px;text-align:center;font-size:14.5px;line-height:1.35}
+.sch-grid svg{display:block;margin:0 auto 2px;width:130px}
+.sch-grid b{display:block;font-size:16px}
+.sch-sym{stroke:#193649;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch-sym text{stroke:none;fill:#173a43;font:bold 17px system-ui,sans-serif}
+.sch-sym .dot{fill:#193649}
+#sch-card{width:240px;background:#e7f5f1;border-radius:12px}
+#sch-opts button{min-width:150px}
+.sch-w{cursor:pointer;outline:none}
+.sch-w .halo{opacity:0;stroke-linecap:butt}
+.sch-w:hover .halo,.sch-w:focus .halo{opacity:.5}
+.sch-w.on .halo{opacity:.95}
+.sch-w.on .v{stroke-width:6}
+#sch-info{background:#e7f5f1;border-radius:10px;padding:12px 16px;min-height:120px}
+#sch-info h4{margin:0 0 4px;font-size:18px}
+#sch-info p{margin:.35em 0}
+</style>
+</head>
+<body data-lesson="e9">
+<main>
+<h1>Reading schematics: symbols, rails and ground</h1>
+
+<p class="hook">The complete plan for your walkie-talkie fits on one page. It has no photos and almost no words, yet an engineer in any country could build the radio from it. How can a few lines and odd little shapes say so much?</p>
+
+<div class="goals"><ul>
+<li>recognize the symbols for a battery, resistor, capacitor, switch, speaker, ground and chip</li>
+<li>explain what a net is, and why two points with the same label are connected</li>
+<li>describe the three power rails in your radio: 5V, 3V3 and GND</li>
+<li>explain what “ground” really means</li>
+<li>read the Relay wiring diagram one wire at a time and say what each wire is for</li>
+</ul></div>
+
+<h2>1 · A schematic is a map, not a photo</h2>
+<p>Think about a subway map. It does not show the real shape of the tunnels or how far apart the stations are. It shows only what a rider needs: which stations are joined to which. That makes it much easier to read than a photo taken from the sky.</p>
+<p>A <b>schematic</b> is the same kind of map for a circuit. Each part is drawn as a simple <b>symbol</b>. Each wire is drawn as a straight line. A schematic tells you <em>what is connected to what</em>. It does not tell you where the parts sit, how long the wires are, or what color they are.</p>
+
+<figure>
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="On the left, a picture of a battery, a resistor and a switch joined by curvy wires. On the right, the same circuit drawn as a neat schematic.">
+<g font-size="18" font-weight="bold" fill="#173a43" text-anchor="middle"><text x="150" y="24">Picture</text><text x="480" y="24">Schematic</text></g>
+<path d="M320 10V220" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 6"/>
+<g fill="none" stroke="#193649" stroke-width="4" stroke-linecap="round"><path d="M128 170C190 175 250 180 250 140M250 110C250 70 220 61 190 61M130 61C40 55 0 120 30 170"/></g>
+<rect x="30" y="150" width="90" height="40" rx="6" fill="#ffc36a" stroke="#193649" stroke-width="3"/><rect x="120" y="161" width="8" height="18" fill="#193649"/>
+<rect x="130" y="50" width="60" height="22" rx="10" fill="#fff3e4" stroke="#193649" stroke-width="3"/><path d="M146 50V72M158 50V72M170 50V72" stroke="#bb4c13" stroke-width="4"/>
+<rect x="225" y="110" width="50" height="30" rx="5" fill="#e7f5f1" stroke="#193649" stroke-width="3"/><rect x="243" y="118" width="14" height="14" fill="#00796b"/>
+<g font-size="16" fill="#173a43"><text x="40" y="176">−</text><text x="98" y="176">+</text><text x="40" y="212">Battery</text><text x="132" y="42">Resistor</text><text x="218" y="131" text-anchor="end">Switch</text></g>
+<g fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round"><path d="M380 104V50H440l7-14 14 28 14-28 14 28 14-28 7 14H580V90M580 140V190H380V122M355 104H405M580 140L556 96"/><path d="M368 122H392" stroke-width="7"/><circle cx="580" cy="90" r="5" fill="#fff"/><circle cx="580" cy="140" r="5" fill="#fff"/></g>
+<g font-size="16" fill="#173a43"><text x="412" y="100">+</text><text x="412" y="136">−</text><text x="400" y="162">Battery</text><text x="444" y="88">Resistor</text><text x="500" y="122">Switch</text></g>
+</svg>
+<figcaption>The same circuit twice. The picture changes every time you move a wire. The schematic stays the same, because the connections stay the same.</figcaption>
+</figure>
+
+<p>You have already drawn simple schematics without the name. The loop in <a href="e02-circuits.html">lesson 2</a> and the battery, switch and resistor in <a href="e05-ohms-law.html">lesson 5</a> were both schematics.</p>
+
+<h2>2 · The symbols</h2>
+<p>Here are the twelve symbols you need for this course. You have met most of the parts already. Look at each one and read how to remember it.</p>
+
+<div class="sch-grid" id="sch-grid">
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Battery symbol" data-name="Battery" data-tip="A long thin line and a short fat line. The long line is the + side."><g class="sch-sym"><path d="M10 50H70M90 50H150M70 22V78"/><path d="M90 36V64" stroke-width="8"/><text x="46" y="30">+</text></g></svg><b>Battery</b>Long line is +, short fat line is −.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Resistor symbol" data-name="Resistor" data-tip="The zigzag looks like a hard, bumpy path for the current."><g class="sch-sym"><path d="M10 50H45l7-16 14 32 14-32 14 32 14-32 7 16H150"/></g></svg><b>Resistor</b>A zigzag: a bumpy path. Some drawings use a plain box.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Capacitor symbol" data-name="Capacitor" data-tip="Two plates facing each other with a gap, just like the real part inside."><g class="sch-sym"><path d="M10 50H72M88 50H150M72 22V78M88 22V78"/></g></svg><b>Capacitor</b>Two plates with a gap, as in <a href="e08-capacitors.html">lesson 8</a>.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Polarized capacitor symbol" data-name="Polarized capacitor" data-tip="One curved plate and a + sign. This capacitor must go in the right way round."><g class="sch-sym"><path d="M10 50H72M90 50H150M72 22V78M98 22Q82 50 98 78"/><text x="46" y="32">+</text></g></svg><b>Polarized capacitor</b>Has a + sign. It only works one way round.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Switch symbol" data-name="Switch" data-tip="A lever lifted off its contact: a gap in the loop that you can close."><g class="sch-sym"><path d="M10 50H55M105 50H150M55 50L100 26"/><circle cx="55" cy="50" r="5" fill="#fff"/><circle cx="105" cy="50" r="5" fill="#fff"/></g></svg><b>Switch</b>A lever that opens or closes a gap.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Push button symbol" data-name="Push button" data-tip="A bar held above two contacts. Pressing pushes the bar down to join them."><g class="sch-sym"><path d="M10 60H55M105 60H150M50 40H110M80 40V18"/><circle cx="55" cy="60" r="5" fill="#fff"/><circle cx="105" cy="60" r="5" fill="#fff"/></g></svg><b>Push button</b>Joins only while you press it down.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Speaker symbol" data-name="Speaker" data-tip="A small box with a cone opening out, like a megaphone seen from the side."><g class="sch-sym"><path d="M10 42H60M10 58H60"/><rect x="60" y="36" width="20" height="28"/><path d="M80 36L108 14V86L80 64"/></g></svg><b>Speaker</b>A box with a cone. Two wires.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Ground symbol" data-name="Ground" data-tip="Three lines getting shorter, like a spade point going into the earth. It marks zero volts."><g class="sch-sym"><path d="M80 10V48M52 48H108M62 62H98M72 76H88"/></g></svg><b>Ground</b>Three shrinking lines. Zero volts.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Power rail symbol" data-name="Power rail" data-tip="A wire ending in a bar with a voltage name on top. It joins to every other point with that name."><g class="sch-sym"><path d="M80 90V44M56 44H104"/><text x="80" y="32" text-anchor="middle">3V3</text></g></svg><b>Power rail</b>A bar with a voltage name on top.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Joined wires symbol" data-name="Joined wires" data-tip="The dot is a blob of solder. A dot means these wires are joined."><g class="sch-sym"><path d="M10 50H150M80 10V90"/><circle class="dot" cx="80" cy="50" r="7"/></g></svg><b>Joined wires</b>A dot means connected.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Crossing wires that are not joined" data-name="Crossing wires, not joined" data-tip="No dot, no connection. The wires just pass over each other on the page."><g class="sch-sym"><path d="M10 50H150M80 10V90"/></g></svg><b>Crossing, not joined</b>No dot means no connection.</div>
+<div><svg viewBox="0 0 160 100" role="img" aria-label="Chip symbol" data-name="Chip" data-tip="A plain box with a named line for each pin. Nobody draws what is inside."><g class="sch-sym"><rect x="50" y="14" width="60" height="72"/><path d="M20 34H50M20 66H50M110 34H140M110 66H140"/></g></svg><b>Chip</b>A box with one line for each pin.</div>
+</div>
+
+<p>A <b>chip</b> is a tiny slab of silicon with a whole circuit built into it, sealed inside a plastic case. You will open that idea up in <a href="p04-chips-esp32.html">Unit 2</a>. Each metal leg or pad of a chip is called a <b>pin</b>. On a schematic nobody draws the inside of a chip. It is just a box, and every pin gets a short name, such as <b>VIN</b> for “voltage in”.</p>
+
+<section class="lab"><small class="tag">Game · name that symbol</small>
+<p>Ten symbols, one at a time. Pick the right name. Try not to peek at the chart above.</p>
+<svg id="sch-card" viewBox="0 0 160 100" width="240" role="img" aria-label="The symbol to name"></svg>
+<div id="sch-opts"></div>
+<p id="sch-fb" class="readout" aria-live="polite"></p>
+<button type="button" id="sch-next">Start the game</button>
+<p id="sch-score"><small>Score: 0 of 0</small></p>
+</section>
+
+<div class="q">
+<p>Quick check. On a schematic, two lines cross and there is no dot where they meet. Are the two wires connected?</p>
+<ul class="choices">
+<li data-say="A connection is always marked with a dot. With no dot, the lines only cross on the paper.">Yes, any lines that touch are connected</li>
+<li data-ok>No, with no dot they just pass over each other</li>
+<li data-say="The rule does not depend on the parts. A dot means joined, no dot means not joined.">It depends on which parts they go to</li>
+</ul>
+<p class="why">A dot stands for a real join. No dot means the wires pass each other without touching, like a bridge going over a road.</p>
+</div>
+
+<h2>3 · Nets, labels and power rails</h2>
+<p>Pick any point on a wire. Now find every other point you can reach from it by following wire only, without passing through a part. That whole set of joined-up wire is called a <b>net</b>.</p>
+<p>A net matters because of one fact: <b>every point on a net is at the same voltage</b>. In <a href="e05-ohms-law.html">lesson 5</a> you saw that a jumper wire has almost no resistance. So almost no voltage is lost along it, and one end is at the same voltage as the other. (This is a small simplification. A thin wire carrying a big current does lose a tiny bit.)</p>
+<h3>Labels save ink</h3>
+<p>Some nets go nearly everywhere. If you drew every one of those wires, the page would look like spaghetti. So engineers use a trick. They give the net a name, called a <b>label</b>, and just write the name wherever the net is needed.</p>
+<span class="math">Same label = same net = connected, even with no line drawn between them</span>
+<p>The nets that carry power to every part are called <b>power rails</b>. Your radio has three.</p>
+<div class="scroll"><table>
+<tr><th>Label</th><th>Voltage</th><th>Where it comes from</th><th>Who uses it</th></tr>
+<tr><td><b>5V</b> (also called VIN)</td><td>about 5 V</td><td>The USB cable from the power bank</td><td>The amplifier, and the regulator</td></tr>
+<tr><td><b>3V3</b></td><td>3.3 V</td><td>The regulator on the ESP32 board</td><td>The ESP32 chip and the microphone</td></tr>
+<tr><td><b>GND</b></td><td>0 V</td><td>The other USB power wire</td><td>Everything</td></tr>
+</table></div>
+<p>“3V3” is how engineers write 3.3 V on a crowded board. The letter V sits where the decimal point would be, because a tiny printed dot is easy to miss.</p>
+<p>A <b>regulator</b> is a small chip with one job. It takes a higher voltage in and gives a steady lower voltage out. The one on your board takes the 5 V from USB and makes 3.3 V. The extra 1.7 V is not saved anywhere. The regulator turns that energy into a little heat.</p>
+
+<figure>
+<svg viewBox="0 0 600 290" width="600" role="img" aria-label="Schematic of the power rails. USB feeds the 5V rail. The amplifier hangs between 5V and ground. A regulator joins the 5V rail to the 3V3 rail. The ESP32 chip and the microphone hang between 3V3 and ground.">
+<g fill="none" stroke-width="4"><path d="M70 120V60H250M170 60V120" stroke="#bb4c13"/><path d="M340 60H515V120M405 60V120" stroke="#df8537"/><path d="M40 250H560M70 200V250M170 200V250M295 80V250M405 200V250M515 200V250" stroke="#193649"/></g>
+<g fill="#fff" stroke="#193649" stroke-width="3"><rect x="30" y="120" width="80" height="80" rx="8"/><rect x="130" y="120" width="80" height="80" rx="8"/><rect x="250" y="40" width="90" height="40" rx="6" fill="#e7f5f1"/><rect x="365" y="120" width="80" height="80" rx="8"/><rect x="475" y="120" width="80" height="80" rx="8"/></g>
+<g fill="#193649"><circle cx="170" cy="60" r="6"/><circle cx="405" cy="60" r="6"/><circle cx="70" cy="250" r="6"/><circle cx="170" cy="250" r="6"/><circle cx="295" cy="250" r="6"/><circle cx="405" cy="250" r="6"/><circle cx="515" cy="250" r="6"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="70" y="156">USB</text><text x="70" y="178">power</text><text x="170" y="166">Amp</text><text x="295" y="66">Regulator</text><text x="405" y="156">ESP32</text><text x="405" y="178">chip</text><text x="515" y="166">Mic</text>
+<text x="150" y="42" font-weight="bold" fill="#bb4c13">5V rail</text><text x="460" y="42" font-weight="bold" fill="#9a4f10">3V3 rail</text><text x="300" y="278" font-weight="bold">GND rail (0 V)</text></g>
+</svg>
+<figcaption>The power map of one handset. Every part sits between a power rail and GND, so the parts are in parallel, just as you saw in <a href="e06-series-parallel.html">lesson 6</a>.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. A schematic shows the label 3V3 next to a pin on the microphone and the label 3V3 next to a pin on the ESP32. No line is drawn between them. What does that tell you?</p>
+<ul class="choices">
+<li data-say="The label is the connection. The drawing is finished, and you must join those two pins with a wire.">The drawing is unfinished</li>
+<li data-ok>The two pins are connected, and you must join them when you build</li>
+<li data-say="They are the same voltage because they are the same net. They are joined, not separate.">Each pin has its own separate 3.3 V supply</li>
+</ul>
+<p class="why">Same label means same net. When you build the circuit, a real wire must join every point that carries that label.</p>
+</div>
+
+<h2>4 · What “ground” really means</h2>
+<p>Ground is the most used word in electronics, and the most confusing. It means two things at once.</p>
+<p><b>Job 1: ground is the zero mark.</b> In <a href="e03-voltage.html">lesson 3</a> you learned that voltage is always measured <em>between two points</em>. Saying “this pin is at 3.3 V” is only half a sentence. 3.3 V higher than what? To save words, engineers pick one net, call it <b>ground</b> (GND), and agree that it is 0 V. Every other voltage on the schematic is measured from there.</p>
+<p>It works like sea level. When a map says a hill is 300 meters high, it means 300 meters above the sea. Nobody writes that part down. In the same way, “3V3” means 3.3 V above ground.</p>
+
+<div class="example">
+<p><b>The amplifier’s power pin is on the 5V rail. The microphone’s power pin is on the 3V3 rail. What is the voltage between those two pins?</b></p>
+<ol>
+<li>Both numbers are measured from the same zero mark, GND.</li>
+<li>So the voltage between them is just the difference: 5 − 3.3 = 1.7 V.</li>
+<li>Check with the sea-level idea: a 500 m hill is 170 m taller than a 330 m hill.</li>
+</ol>
+</div>
+
+<p><b>Job 2: ground is the way back.</b> In <a href="e02-circuits.html">lesson 2</a> you learned that current needs a complete loop. Current leaves the power bank on the 5 V wire, passes through a part, and must return. The GND net is the shared return road for every part in the handset. That is why every module has a GND pin, and why a radio with one loose GND wire does not work at all.</p>
+<p>The name is old. Early telegraphs really did use the earth itself, through a metal rod in the soil, as their return wire. Your radio’s ground touches no soil. It is just the net joined to the minus side of the power bank. And it belongs to one handset only: radio A’s ground and radio B’s ground are not connected to each other in any way.</p>
+
+<div class="q" data-answer="3" data-unit="wires">
+<p>Quick check. In one handset the microphone has a GND pin, the amplifier has a GND pin, and the microphone’s L/R pin is also wired to GND. How many wires end on the GND net of the ESP32 board?</p>
+<p class="hint">Count one wire for each pin in the list.</p>
+<p class="why">Three: mic GND, mic L/R and amp GND. They may plug into different GND pins on the board, but all the board’s GND pins are one net.</p>
+</div>
+
+<h2>5 · Read the Relay wiring diagram</h2>
+<p>Now for the real thing. The drawing below is the wiring diagram for one handset. A wiring diagram is a close cousin of a schematic. Each module is a box, like the chip symbol, and each pin is a name. Three kinds of line run between the boxes:</p>
+<ul>
+<li><b style="color:#bb4c13">Power</b> wires bring 5 V or 3.3 V to a module.</li>
+<li><b style="color:#193649">Ground</b> wires are the way back, and the zero mark.</li>
+<li><b style="color:#00796b">Signal</b> wires carry information. A <b>signal</b> is a voltage that changes to carry a message. On these wires the voltage flips quickly between 0 V and 3.3 V. They carry almost no power.</li>
+</ul>
+<p>The numbers on the ESP32 box are <b>GPIO</b> numbers. GPIO stands for “general-purpose input/output”: a pin that the program can use to send or read a signal.</p>
+
+<section class="lab"><small class="tag">Explore · the Relay wiring diagram</small>
+<p>Click or tap any wire, or anything else that lights up. With a keyboard, press Tab to move and Enter to choose. Can you explore all 16?</p>
+<svg viewBox="0 0 700 440" width="700" role="group" aria-label="Wiring diagram of one Relay handset: microphone on the left, ESP32 in the middle, amplifier and speaker on the right" id="sch-wiring" font-size="16" fill="#173a43">
+<g fill="#fff" stroke="#9caeb7" stroke-width="2"><rect x="10" y="40" width="140" height="270" rx="10"/><rect x="255" y="40" width="190" height="270" rx="10"/><rect x="550" y="40" width="140" height="270" rx="10"/></g>
+<g font-weight="bold" text-anchor="middle"><text x="80" y="66">INMP441</text><text x="350" y="66">ESP32</text><text x="620" y="66">MAX98357A</text></g>
+<g text-anchor="middle" font-size="15" fill="#3d5a66"><text x="80" y="85">microphone</text><text x="620" y="85">amplifier</text></g>
+<g text-anchor="end"><text x="142" y="116">VDD</text><text x="142" y="151">GND</text><text x="142" y="186">SCK</text><text x="142" y="221">WS</text><text x="142" y="256">SD</text><text x="142" y="291">L/R</text>
+<text x="437" y="116">5V / VIN</text><text x="437" y="151">GND</text><text x="437" y="186">14</text><text x="437" y="221">27</text><text x="437" y="256">22</text></g>
+<text x="263" y="116">3V3</text><text x="263" y="151">GND</text><text x="263" y="186">26</text><text x="263" y="221">25</text><text x="263" y="256">33</text><text x="263" y="291">GND</text>
+<text x="558" y="116">VIN</text><text x="558" y="151">GND</text><text x="558" y="186">BCLK</text><text x="558" y="221">LRC</text><text x="558" y="256">DIN</text>
+<g fill="none" stroke-linecap="round">
+<g class="sch-w" data-k="usb" tabindex="0" role="button" aria-label="USB power into the ESP32"><rect class="halo" x="336" y="2" width="124" height="36" rx="8" fill="#ffc36a" stroke="none"/><path class="v" d="M350 8V40" stroke="#bb4c13" stroke-width="4"/><text x="362" y="26" fill="#173a43">USB 5 V in</text></g>
+<g class="sch-w" data-k="vdd" tabindex="0" role="button" aria-label="Wire from microphone VDD to ESP32 3V3"><path class="halo" d="M150 110H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 110H255" stroke="#bb4c13" stroke-width="4"/></g>
+<g class="sch-w" data-k="mgnd" tabindex="0" role="button" aria-label="Wire from microphone GND to ESP32 GND"><path class="halo" d="M150 145H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 145H255" stroke="#193649" stroke-width="4"/></g>
+<g class="sch-w" data-k="sck" tabindex="0" role="button" aria-label="Wire from microphone SCK to ESP32 pin 26"><path class="halo" d="M150 180H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 180H255" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="ws" tabindex="0" role="button" aria-label="Wire from microphone WS to ESP32 pin 25"><path class="halo" d="M150 215H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 215H255" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="sd" tabindex="0" role="button" aria-label="Wire from microphone SD to ESP32 pin 33"><path class="halo" d="M150 250H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 250H255" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="lr" tabindex="0" role="button" aria-label="Wire from microphone L/R to ESP32 GND"><path class="halo" d="M150 285H255" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M150 285H255" stroke="#193649" stroke-width="4"/></g>
+<g class="sch-w" data-k="vin" tabindex="0" role="button" aria-label="Wire from ESP32 5V or VIN to amplifier VIN"><path class="halo" d="M445 110H550" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M445 110H550" stroke="#bb4c13" stroke-width="4"/></g>
+<g class="sch-w" data-k="agnd" tabindex="0" role="button" aria-label="Wire from ESP32 GND to amplifier GND"><path class="halo" d="M445 145H550" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M445 145H550" stroke="#193649" stroke-width="4"/></g>
+<g class="sch-w" data-k="bclk" tabindex="0" role="button" aria-label="Wire from ESP32 pin 14 to amplifier BCLK"><path class="halo" d="M445 180H550" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M445 180H550" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="lrc" tabindex="0" role="button" aria-label="Wire from ESP32 pin 27 to amplifier LRC"><path class="halo" d="M445 215H550" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M445 215H550" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="din" tabindex="0" role="button" aria-label="Wire from ESP32 pin 22 to amplifier DIN"><path class="halo" d="M445 250H550" stroke="#ffc36a" stroke-width="22"/><path class="v" d="M445 250H550" stroke="#00796b" stroke-width="4"/></g>
+<g class="sch-w" data-k="boot" tabindex="0" role="button" aria-label="The BOOT button on the ESP32 board"><rect class="halo" x="338" y="272" width="104" height="28" rx="8" fill="#ffc36a" stroke="none"/><text x="437" y="291" text-anchor="end" font-weight="bold" fill="#173a43">BOOT = talk</text></g>
+<g class="sch-w" data-k="spk" tabindex="0" role="button" aria-label="The two speaker wires from OUT plus and OUT minus"><path class="halo" d="M590 312V350M650 312V350" stroke="#ffc36a" stroke-width="22"/><rect class="halo" x="536" y="346" width="160" height="52" rx="10" fill="#ffc36a" stroke="none"/><path class="v" d="M590 312V350M650 312V350" stroke="#00796b" stroke-width="4"/><rect x="540" y="350" width="152" height="44" rx="8" fill="#e7f5f1" stroke="#9caeb7" stroke-width="2"/><text x="620" y="378" text-anchor="middle" fill="#173a43">Speaker 4 Ω / 3 W</text></g>
+<g class="sch-w" data-k="c1" tabindex="0" role="button" aria-label="Capacitor C1 across the amplifier's VIN and GND"><rect class="halo" x="4" y="360" width="196" height="50" rx="8" fill="#ffc36a" stroke="none"/><path class="v" d="M48 386H95M95 368V404M107 368V404M107 386H150" stroke="#193649" stroke-width="4"/><text x="10" y="392" fill="#173a43">VIN</text><text x="156" y="392" fill="#173a43">GND</text><text x="74" y="378" fill="#173a43">+</text><text x="116" y="378" fill="#173a43">−</text></g>
+<g class="sch-w" data-k="btn" tabindex="0" role="button" aria-label="Optional talk button between GPIO32 and GND"><rect class="halo" x="250" y="360" width="226" height="50" rx="8" fill="#ffc36a" stroke="none"/><path class="v" d="M322 386H356L394 366M398 386H430" stroke="#193649" stroke-width="4"/><text x="255" y="392" fill="#173a43">GPIO32</text><text x="436" y="392" fill="#173a43">GND</text></g>
+</g>
+<text x="590" y="302" text-anchor="middle">OUT+</text><text x="650" y="302" text-anchor="middle">OUT−</text>
+<g font-weight="bold"><text x="10" y="350">C1, at the amplifier</text><text x="255" y="350">Optional talk button</text></g>
+<text x="10" y="430" font-size="15">470 µF, stripe to GND</text><text x="255" y="430" font-size="15">Open until pressed</text>
+</svg>
+<div id="sch-info" aria-live="polite"><h4>Nothing chosen yet</h4><p>Pick a wire to see what it carries and why it is there.</p></div>
+<p id="sch-count" class="readout">Explored 0 of 16</p>
+</section>
+
+<p>Did you notice the pattern? The microphone and the amplifier each need the same three things: power, ground, and a small set of signal wires. Almost every module you will ever wire up follows that pattern.</p>
+
+<h2>6 · Follow pin names, not positions</h2>
+<p>On the diagram, pin 26 sits just below GND on the ESP32 box. On your real board it may be somewhere else entirely. Different makers put the pins in different places, and some boards have 30 pins while others have 38.</p>
+<p>That is fine, because a schematic never promised positions. It only promises connections. So when you build:</p>
+<ol>
+<li>Find the pin name on the diagram, for example <b>26</b>.</li>
+<li>Find the same name printed in tiny white letters on your board. It may say 26, D26, IO26 or GPIO26. They all mean the same pin.</li>
+<li>Connect to that pin, wherever it is.</li>
+</ol>
+<p>Never count pins from a corner because a photo or video did. One pin off, and a signal wire could land on a power pin.</p>
+
+<div class="relay">
+<p>One handset has 13 wires between its modules, and the diagram sorts them for you:</p>
+<ul>
+<li><b>2 power wires.</b> Mic VDD to 3V3, and amp VIN to 5V. The mic is built for 3.3 V only. The amp gets 5 V because the speaker needs more power than the small regulator should supply.</li>
+<li><b>3 ground wires.</b> Mic GND, amp GND, and mic L/R, which is tied to ground to choose a setting.</li>
+<li><b>6 signal wires.</b> Three for the microphone (26, 25, 33) and three for the amplifier (14, 27, 22).</li>
+<li><b>2 speaker wires.</b> From OUT+ and OUT−. Neither one is ground.</li>
+</ul>
+<p>Add one capacitor across the amp’s power pins and a USB cable, and that is the whole radio. No wire at all runs between radio A and radio B.</p>
+</div>
+
+<div class="try"><p>Find a flashlight or a toy with a battery cover you are allowed to open (ask first). Do not open the battery itself. Look for the battery, the switch and the lamp or motor. Trace the metal strips with your eyes: can you find the complete loop? Draw it as a schematic. A lamp is drawn as a circle with an X inside.</p></div>
+
+<dl class="vocab">
+<dt>Schematic</dt><dd>A map of a circuit that shows which parts are connected, using symbols and lines.</dd>
+<dt>Symbol</dt><dd>A simple drawing that stands for one kind of part.</dd>
+<dt>Chip</dt><dd>A whole circuit built into a tiny slab of silicon inside a plastic case. Drawn as a box.</dd>
+<dt>Pin</dt><dd>One metal leg or pad of a chip or module, where a wire connects.</dd>
+<dt>Net</dt><dd>All the points joined together by wire. Every point on a net is at the same voltage.</dd>
+<dt>Label</dt><dd>A name written on a net. Points with the same label are connected.</dd>
+<dt>Power rail</dt><dd>A net that carries a supply voltage to many parts, such as 5V or 3V3.</dd>
+<dt>Ground (GND)</dt><dd>The net we call 0 V. All other voltages are measured from it, and all current returns through it.</dd>
+<dt>Regulator</dt><dd>A chip that turns a higher voltage into a steady lower one. Yours turns 5 V into 3.3 V.</dd>
+<dt>Signal</dt><dd>A changing voltage that carries information rather than power.</dd>
+<dt>GPIO</dt><dd>General-purpose input/output: a numbered ESP32 pin that the program can use for a signal.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use the symbol chart and the wiring diagram above whenever a question needs them. That is not cheating. Reading the diagram is the skill.</p>
+<section class="practice">
+
+<div class="q">
+<p>A symbol shows a wire, then two straight lines of the same length facing each other with a gap between them, then a wire. Which part is it? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A battery has one long line and one short fat line. Here both lines are the same.">Battery</li>
+<li data-ok>Capacitor</li>
+<li data-say="A resistor is a zigzag or a plain box, with no gap.">Resistor</li>
+<li data-say="A switch has a lever lifted at an angle.">Switch</li>
+</ul>
+<p class="why">Two equal plates with a gap is a capacitor. The symbol looks like what is inside the real part.</p>
+</div>
+
+<div class="q" data-text="GND|ground|gnd.|the ground|ground net|gnd net">
+<p>What is the three-letter label for the net that is called 0 V? <span class="level">warm-up</span></p>
+<p class="hint">It is short for the word that also means the soil under your feet.</p>
+<p class="why">GND, short for ground. Every other voltage on the schematic is measured from it.</p>
+</div>
+
+<div class="q" data-answer="33" data-unit="GPIO number">
+<p>Look at the wiring diagram. Which ESP32 pin number does the microphone’s SD pin connect to? <span class="level">warm-up</span></p>
+<p class="hint">Find SD on the microphone box and follow its line to the right.</p>
+<p class="why">SD goes to GPIO33. SCK goes to 26 and WS goes to 25.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="wires">
+<p>How many wires run between the microphone and the ESP32?</p>
+<p class="hint">Count the lines leaving the microphone box.</p>
+<p class="why">Six: VDD, GND, SCK, WS, SD and L/R. That is one power, two ground and three signal.</p>
+</div>
+
+<div class="q">
+<p>A schematic has the GND symbol in five different places, with no lines joining them. What does this mean?</p>
+<ul class="choices">
+<li data-say="There is only one ground net in a handset. The symbols all name the same net.">There are five separate grounds</li>
+<li data-ok>All five points are connected to each other</li>
+<li data-say="Ground is the return path for current. It is one of the most important connections.">Those five points are left unconnected</li>
+</ul>
+<p class="why">Same symbol, same net. Drawing the symbol five times saves drawing a long wire that visits five places.</p>
+</div>
+
+<div class="q">
+<p>A friend builds a handset and connects the microphone’s VDD pin to the ESP32 pin marked 5V. What is wrong?</p>
+<ul class="choices">
+<li data-say="5 V is higher than 3.3 V, not lower. The problem is too much voltage.">The microphone will not get enough voltage</li>
+<li data-ok>The microphone is built for 3.3 V only, so 5 V could damage it</li>
+<li data-say="The diagram shows VDD going to 3V3. Only the amplifier's VIN goes to 5V.">Nothing. That is what the diagram shows</li>
+</ul>
+<p class="why">The diagram says VDD goes to 3V3. A power wire on the wrong rail is one of the few mistakes that can destroy a part, so check power wires twice.</p>
+</div>
+
+<div class="q">
+<p>Your ESP32 board has the pin marked D26 in a different place from the drawing. What should you do?</p>
+<ul class="choices">
+<li data-say="The position in a drawing means nothing. Only the name matters.">Use whichever pin is in the same position as on the drawing</li>
+<li data-ok>Connect to the pin with 26 printed beside it, wherever it is</li>
+<li data-say="Boards from different makers put pins in different places. The board is fine.">Return the board, because it is the wrong one</li>
+</ul>
+<p class="why">A schematic shows connections, not positions. Follow the printed pin name.</p>
+</div>
+
+<div class="q">
+<p>On the diagram, neither speaker wire goes to GND. A friend says “one side of a speaker is always ground” and wants to move OUT− to a GND pin. Should they?</p>
+<ul class="choices">
+<li data-say="Then the diagram would show it. The diagram is the plan: OUT− goes only to the speaker.">Yes, it saves a wire</li>
+<li data-ok>No. The diagram shows both wires going only to the speaker, so that is how it must be built</li>
+<li data-say="It matters a lot. Joining an amplifier output to ground can damage this amplifier.">It makes no difference either way</li>
+</ul>
+<p class="why">This amplifier pushes and pulls on both speaker wires. Tying one to ground would short one of its outputs. You will see how it works in <a href="p05-amplifiers.html">Unit 2</a>. For now the rule is simple: build what the diagram shows.</p>
+</div>
+
+<div class="q" data-answer="3.3" data-unit="V">
+<p>The button pin GPIO32 sits at 3.3 V when the button is not pressed. The optional button connects GPIO32 to GND when you press it. A wire has almost no resistance. How many volts does the pin drop by when you press? </p>
+<p class="hint">After pressing, the pin is on the GND net. What voltage is GND?</p>
+<p class="why">Pressing puts the pin on the GND net, so it reads 0 V. It fell from 3.3 V to 0 V, a drop of 3.3 V. The ESP32 notices that change and starts talking.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="V">
+<p>Three 1.5 V cells are stacked in series. If you call the bottom of the stack ground, the top is at 4.5 V. Now you change your mind and call the join between the first and second cell ground instead. What is the voltage at the top of the stack now? <span class="level stretch">stretch</span></p>
+<p class="hint">How many cells are there between your new zero mark and the top?</p>
+<p class="why">Two cells sit above the new ground, so the top is 2 × 1.5 = 3 V. Nothing in the circuit changed. Only the place we measure from moved. (The bottom of the stack would now be called −1.5 V.)</p>
+</div>
+
+<div class="q" data-answer="0.34" data-unit="W" data-tol="0.01">
+<p>The regulator takes in 5 V and gives out 3.3 V. Suppose 0.2 A flows through it to the ESP32 chip. In this kind of regulator the same current flows in and out. How much power does the regulator turn into heat? <span class="level stretch">stretch</span></p>
+<p class="hint">First find the voltage across the regulator: 5 − 3.3. Then use P = V × I from lesson 7.</p>
+<p class="why">Voltage across the regulator = 5 − 3.3 = 1.7 V. Power = 1.7 × 0.2 = 0.34 W. That is why the little regulator chip feels warm, and why the hungry amplifier is not fed through it.</p>
+</div>
+
+<div class="q" data-answer="11" data-unit="wires">
+<p>You have already connected the two speaker wires. Counting only the jumper wires between the three modules, how many more do you need for one handset? <span class="level stretch">stretch</span></p>
+<p class="hint">Count the lines on the left of the ESP32 box, then the lines on the right.</p>
+<p class="why">6 on the microphone side plus 5 on the amplifier side = 11. With the two speaker wires that makes the 13 wires of one handset.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen. Use a ruler for the wires. Neat schematics are much easier to check.</p>
+<ol>
+<li><b>Symbol sheet.</b> From memory, draw the symbols for a battery, resistor, capacitor, polarized capacitor, switch, push button, speaker and ground. Then check against the chart and fix any you got wrong.</li>
+<li><b>Flashlight schematic.</b> Draw the schematic of a flashlight with two 1.5 V cells in series, a switch and a lamp (a circle with an X inside). Mark + and − on each cell. Write the total voltage beside the battery. Add a GND symbol at the place you choose to call 0 V.</li>
+<li><b>Wire table.</b> Make a table with 13 rows, one for each wire in a handset, and three columns: “from pin”, “to pin” and “kind” (power, ground, signal or speaker). Fill it in from the wiring diagram. Keep this page. It becomes your checklist when you build a project.</li>
+<li><b>Labels instead of lines.</b> Redraw just the microphone and its six connections, but do not draw any wires to the ESP32. Instead, write a label at the end of each microphone pin (for example “3V3” or “GPIO26”). Which version is quicker to draw? Which is easier to follow?</li>
+<li><b>Explain ground.</b> Tell a family member what “ground” means, using the sea-level idea. Then ask them: “If a hill is 300 m high and another is 500 m high, how much taller is the second?” and show how that matches 3V3 and 5V.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Compare with the chart in section 2. The usual slips: forgetting that the battery’s long line is +, and drawing the capacitor’s plates with different lengths.</p>
+<p><b>2.</b> One loop: cell, cell, switch, lamp, and back. The cells are drawn nose to tail, each with its long line toward the + end. Total voltage 1.5 + 1.5 = 3 V. Most people put GND at the − end of the battery, which makes the other end +3 V.</p>
+<p><b>3.</b> Microphone: VDD to 3V3 (power), GND to GND (ground), SCK to 26 (signal), WS to 25 (signal), SD to 33 (signal), L/R to GND (ground). Amplifier: VIN to 5V/VIN (power), GND to GND (ground), BCLK to 14 (signal), LRC to 27 (signal), DIN to 22 (signal). Speaker: OUT+ to one speaker terminal, OUT− to the other (speaker). Totals: 2 power, 3 ground, 6 signal, 2 speaker.</p>
+<p><b>4.</b> Labels: VDD “3V3”, GND “GND”, SCK “GPIO26”, WS “GPIO25”, SD “GPIO33”, L/R “GND”. The label version is quicker to draw and stays tidy on a big schematic. The line version is easier for a beginner to follow with a finger. Real schematics mix both.</p>
+<p><b>5.</b> A good explanation says: voltage is always between two points, so we agree on one point to call zero, and we call it ground. It is also the shared path that all current uses to get back to the power bank. The second hill is 200 m taller, just as 5V is 1.7 V above 3V3.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>schematic</b> shows connections, not positions. Each part is a symbol and each wire is a line.</li>
+<li>A dot means wires are joined. No dot means they only cross.</li>
+<li>A <b>net</b> is everything joined by wire, all at one voltage. The same <b>label</b> in two places means the same net.</li>
+<li>Your radio has three <b>power rails</b>: 5V from USB, 3V3 from the regulator, and GND.</li>
+<li><b>Ground</b> is the agreed zero for measuring voltage, and the shared way back for current.</li>
+<li>Every module needs power, ground and signals. Follow <b>pin names</b>, never pin positions.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---------- symbol game ----------
+  var syms = [].slice.call(document.querySelectorAll('#sch-grid svg')).map(function (s) {
+    return { name: s.getAttribute('data-name'), tip: s.getAttribute('data-tip'), art: s.innerHTML };
+  });
+  var ROUND = 10, asked = 0, score = 0, order = [], current = null, answered = true;
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function showScore() { $('sch-score').innerHTML = '<small>Score: ' + score + ' of ' + asked + '</small>'; }
+  function ask() {
+    if (!order.length || asked >= ROUND) { order = shuffle(syms.slice()); asked = 0; score = 0; }
+    current = order.pop(); answered = false;
+    $('sch-card').innerHTML = current.art;
+    var names = shuffle(syms.filter(function (s) { return s !== current; })).slice(0, 3).map(function (s) { return s.name; });
+    names.push(current.name); shuffle(names);
+    var box = $('sch-opts'); box.innerHTML = '';
+    names.forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = n;
+      b.onclick = function () { answer(n, b); };
+      box.appendChild(b);
+    });
+    $('sch-fb').textContent = 'Symbol ' + (asked + 1) + ' of ' + ROUND + '. What is it?';
+    $('sch-next').hidden = true;
+    showScore();
+  }
+  function answer(n, btn) {
+    if (answered) return;
+    answered = true; asked++;
+    var right = n === current.name;
+    if (right) score++;
+    [].slice.call($('sch-opts').children).forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === current.name) b.className = '';
+    });
+    $('sch-fb').textContent = (right ? 'Yes. ' : 'Not this time. It is: ' + current.name + '. ') + current.tip;
+    showScore();
+    var nx = $('sch-next'); nx.hidden = false;
+    if (asked >= ROUND) {
+      $('sch-fb').textContent += ' Round over: you scored ' + score + ' of ' + ROUND + '.' + (score >= 9 ? ' You can read symbols.' : ' Play again and try to beat it.');
+      nx.textContent = 'Play again';
+    } else nx.textContent = 'Next symbol';
+    nx.focus();
+  }
+  $('sch-next').onclick = ask;
+
+  // ---------- clickable wiring diagram ----------
+  var info = {
+    usb: ['USB 5 V in', 'Power for the whole handset: 5 V and GND, from the power bank.',
+      'This cable is the only power source. Its 5 V goes to the 5V/VIN pin and into the regulator, which makes the 3V3 rail. Its other power wire becomes the GND net.'],
+    vdd: ['Mic VDD to ESP32 3V3', 'Power: a steady 3.3 V.',
+      'VDD is a chip maker’s name for “positive supply”. The microphone is built for 3.3 V only, so it must go on the 3V3 rail. Putting it on 5V could destroy it.'],
+    mgnd: ['Mic GND to ESP32 GND', 'Ground: the way back for the microphone’s current, and its 0 V mark.',
+      'Current that goes in through VDD must return, or there is no loop (lesson 2). Sharing ground also means the mic and the ESP32 agree on what “0 V” and “3.3 V” mean on the signal wires.'],
+    sck: ['Mic SCK to ESP32 pin 26', 'Signal: a clock. The ESP32 flips this wire between 0 V and 3.3 V 1,024,000 times each second.',
+      'SCK means “serial clock”. Each tick tells the microphone “send me the next bit now”. The message goes from the ESP32 to the mic. You will learn how clocks work in Unit 4.'],
+    ws: ['Mic WS to ESP32 pin 25', 'Signal: “word select”. It goes through one full low-then-high cycle for every measurement of sound, 16,000 times each second.',
+      'It tells the microphone when a new number starts, and whether the left or the right time slot is being sent. The message goes from the ESP32 to the mic.'],
+    sd: ['Mic SD to ESP32 pin 33', 'Signal: “serial data”. Your voice, as a stream of high and low voltages that spell out numbers.',
+      'This is the only wire on this side where information flows from the microphone to the ESP32. If it is loose, the radio hears silence.'],
+    lr: ['Mic L/R to ESP32 GND', 'Not a message at all. It is a setting, held at 0 V the whole time.',
+      'Tying L/R to ground tells the microphone to send its numbers in the left time slot, which is where the program listens. It counts as a ground wire.'],
+    vin: ['ESP32 5V / VIN to amp VIN', 'Power: 5 V straight from USB, before the regulator.',
+      'The speaker takes big gulps of current, over an amp at loud peaks (lesson 5). That is more than the small 3.3 V regulator should give. A higher voltage also lets the amp make a louder sound (lesson 7).'],
+    agnd: ['ESP32 GND to amp GND', 'Ground: the way back for the amplifier’s current.',
+      'This wire carries the biggest current in the radio, because it returns everything the speaker used. A loose one gives crackles, resets or silence.'],
+    bclk: ['ESP32 pin 14 to amp BCLK', 'Signal: “bit clock”. A fast, steady tick from the ESP32, hundreds of thousands of times each second.',
+      'It does the same job as SCK on the microphone side, with a different name. Each tick tells the amplifier “read the next bit now”.'],
+    lrc: ['ESP32 pin 27 to amp LRC', 'Signal: “left/right clock”. One full cycle for every sound measurement.',
+      'It is the amplifier maker’s name for word select, the same job as WS. It marks where each number begins.'],
+    din: ['ESP32 pin 22 to amp DIN', 'Signal: “data in”. The sound to be played, as a stream of numbers.',
+      'Information flows from the ESP32 to the amplifier. The amp turns these numbers into the strong current that moves the speaker.'],
+    boot: ['BOOT button (GPIO0)', 'One bit of information: pressed or not pressed.',
+      'This button is already built onto the board, joined between GPIO0 and GND, so it needs no wire. The program reads it as the talk button.'],
+    spk: ['Amp OUT+ and OUT− to the speaker', 'The sound itself, as a strong current that rushes back and forth.',
+      'These are the only two wires carrying real audio power. The amplifier drives both of them, so neither is ground. Never connect either one to GND.'],
+    c1: ['Capacitor C1, 470 µF', 'Stored charge, sitting right beside the amplifier.',
+      'It is the charge bucket from lesson 8. When the speaker suddenly needs a gulp of current, C1 supplies it for an instant so the 5 V rail does not dip. It is polarized: + to VIN, striped side to GND.'],
+    btn: ['Optional talk button, GPIO32 to GND', 'One bit of information: pressed or not pressed.',
+      'A resistor inside the ESP32 holds GPIO32 at 3.3 V. Pressing the button joins the pin to GND, so it drops to 0 V, and the program starts talking. Unit 2 explains the trick.']
+  };
+  var seen = {}, wires = [].slice.call(document.querySelectorAll('#sch-wiring .sch-w'));
+  function pick(g) {
+    var d = info[g.getAttribute('data-k')]; if (!d) return;
+    wires.forEach(function (w) { w.classList.toggle('on', w === g); });
+    $('sch-info').innerHTML = '<h4>' + d[0] + '</h4><p><b>Carries:</b> ' + d[1] + '</p><p><b>Why:</b> ' + d[2] + '</p>';
+    seen[g.getAttribute('data-k')] = 1;
+    var n = Object.keys(seen).length;
+    $('sch-count').textContent = 'Explored ' + n + ' of ' + wires.length + (n === wires.length ? '. You have read the whole diagram.' : '');
+  }
+  wires.forEach(function (g) {
+    g.addEventListener('click', function () { pick(g); });
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

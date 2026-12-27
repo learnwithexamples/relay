@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire it on a breadboard • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#f5-bb rect.h{fill:#fff;stroke:#9caeb7;stroke-width:1.5;cursor:pointer}
+#f5-bb rect.h.on{fill:#00a27e;stroke:#00564d}
+#f5-bb rect.h.pick{fill:#df8537;stroke:#bb4c13}
+#f5-wiring g.on path{stroke-width:8}
+#f5-wiring g.on text{font-weight:bold}
+#f5-wiring g.done path{opacity:.3}
+.f5-list{list-style:none;padding:0;margin:8px 0}
+.f5-list li{display:flex;gap:8px;align-items:center;margin:0 0 5px}
+.f5-list button{background:#eef4f2;color:var(--ink);text-align:left;margin:0;font-weight:550;border:1.5px solid transparent;flex:1}
+.f5-list button[aria-pressed=true]{background:#d5f0e6;border-color:var(--teal)}
+.f5-list li.ok button{text-decoration:line-through;color:var(--soft)}
+#f5-why{background:var(--mint);border-radius:8px;padding:10px 14px;margin:10px 0;min-height:4.5em}
+.f5-sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+</style>
+</head>
+<body data-lesson="f5">
+<main>
+<h1>Wire it on a breadboard</h1>
+
+<p class="hook">Your radio has about 26 connections. If 25 are right and one is wrong, it may stay silent, or a chip may be damaged the moment you plug in. How do builders get all of them right the first time? They do not trust luck. They build a little, check a little, and only then build more.</p>
+
+<div class="goals"><ul>
+<li>explain which holes of a breadboard are joined inside, and which are not</li>
+<li>set up three power rails: 3V3, 5V and GND, and prove them with a meter before any module is connected</li>
+<li>read the Tuner wiring diagram and make every connection by pin name</li>
+<li>build in six stages, with a check after each stage</li>
+<li>place the two antennas well, and do a final short-circuit check before the first real power-up</li>
+</ul></div>
+
+<p>This page is long because the job is careful, not because it is hard. Take two sittings if you like. You need the parts from <a href="f02-parts-tools.html">Plan, parts and tools</a>, a multimeter, and an adult nearby. Any header pins must already be soldered on (see <a href="../../learn/b02-soldering-safety.html">Soldering and workshop safety</a>).</p>
+
+<div class="warn"><p><b>The rule for this whole page: unplug the USB cable before you add, move or remove any wire.</b> Plug in only when a step tells you to measure. Use only sealed 5 V USB power: a computer port or a power bank. Never mains. And the big one for this radio: <b>the radio chip and the screen run on 3.3 V only. Never connect either of them to 5 V.</b></p></div>
+
+<h2>1 · What is inside a breadboard</h2>
+<p>A <b>breadboard</b> is a plastic block full of holes. Under the holes are springy metal clips. Push a wire into a hole and a clip grips it. Each clip is a long strip that runs under several holes, so every wire pushed into the same strip is joined together, as if you had twisted the wires together. Because nothing is melted or glued, it is called <b>solderless</b>. You can pull a wire out and try again.</p>
+<p>The trick is knowing which way the strips run. You cannot see them, so here is the board with its skin removed.</p>
+
+<figure>
+<svg viewBox="0 0 640 300" width="640" role="img" aria-label="A breadboard seen from above on the left and with the hidden metal strips drawn on the right. Short strips of five holes run across the board on each side of a center gap. Long strips run along the two edges.">
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="160" y="22" font-weight="bold">What you see</text><text x="480" y="22" font-weight="bold">The metal underneath</text></g>
+<rect x="20" y="34" width="280" height="236" rx="8" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<rect x="340" y="34" width="280" height="236" rx="8" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<g id="f5-fig-a"></g>
+<g id="f5-fig-b"></g>
+<rect x="20" y="146" width="280" height="12" fill="#d5dfda"/><rect x="340" y="146" width="280" height="12" fill="#d5dfda"/>
+<g font-size="15" fill="#173a43"><text x="480" y="292" text-anchor="middle">Gray band: the center gap.</text><text x="160" y="292" text-anchor="middle">Every hole looks the same.</text></g>
+</svg>
+<figcaption>Left: the top of a breadboard. Right: the same piece with the strips drawn in. Green strips are the short <b>rows</b> of five holes. Red and dark blue strips are the long <b>rails</b>.</figcaption>
+</figure>
+
+<p>There are three things to remember.</p>
+<ul>
+<li><b>Rows.</b> In the middle area the strips are short. Each one joins <b>five holes</b>. The rows have numbers (1, 2, 3 …) and the five holes have letters (a b c d e on one side, f g h i j on the other). So a7, b7, c7, d7 and e7 are all one piece of metal.</li>
+<li><b>The center gap.</b> A groove runs down the middle of the board. No strip crosses it. So e7 and f7 are <em>not</em> joined, even though they are neighbors. The gap is there so that a chip or a module can sit across it, with each of its pins getting its own private row.</li>
+<li><b>Rails.</b> Along each long edge are two long strips, usually marked with a red line (+) and a blue or black line (−). Each <b>rail</b> joins dozens of holes. Rails carry power to the whole board. In <a href="../../learn/e09-schematics.html">Reading schematics</a> you met power rails as lines on a drawing. Here they are real strips of metal.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · click a hole</small>
+<p>Click any hole. Every hole joined to it lights up green. Then answer the two puzzles under the board.</p>
+<svg id="f5-bb" viewBox="0 0 620 392" width="620" role="img" aria-label="A piece of breadboard with 20 numbered rows. Click a hole to see which other holes are connected to it."></svg>
+<label>Or pick a hole with the keyboard <select id="f5-bb-pick">
+<option value="2:5">c5 (a row hole)</option>
+<option value="7:5">h5 (same number, other side of the gap)</option>
+<option value="4:12">e12</option>
+<option value="5:12">f12</option>
+<option value="-2:3">top + rail</option>
+<option value="-1:3">top − rail</option>
+<option value="10:16">bottom + rail</option>
+<option value="11:16">bottom − rail</option>
+</select></label>
+<label><input type="checkbox" id="f5-bb-split"> My rails have a break in the middle</label>
+<p id="f5-bb-say" class="readout"></p>
+<p><small>Puzzle 1: find two holes that are right next to each other but not connected. Puzzle 2: tick the “break in the middle” box and click a rail. Many full-size breadboards really are built this way. What would happen to a module powered from the far half?</small></p>
+</section>
+
+<div class="warn"><p><b>Check your own rails.</b> On many 830-hole breadboards each rail is split into two halves at the middle of the board. Sometimes the printed red and blue lines have a small gap there, and sometimes there is no clue at all. With nothing plugged in, set your meter to continuity (the beep setting from <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter</a>) and test from one end of a rail to the other, using two jumper wires as probes. No beep means the rail is split. Join the two halves with a short jumper wire.</p></div>
+
+<div class="q">
+<p>Quick check. You push the pins of a 4-pin screen module into holes a10, b10, c10 and d10. What have you done?</p>
+<ul class="choices">
+<li data-say="Those four holes share one strip, so the pins are not separate at all.">Given each pin its own row, ready to wire</li>
+<li data-ok>Joined all four pins together, including power and ground</li>
+<li data-say="The gap is between e and f. All four holes are on the same side.">Put two pins on each side of the gap</li>
+</ul>
+<p class="why">a10 to e10 are one strip of metal. All four pins would be shorted together, and VCC would touch GND. A row of pins must lie <em>along</em> the board, one pin in each numbered row: for example a10, a11, a12, a13.</p>
+</div>
+
+<h2>2 · The plan: three rails and a layout</h2>
+<p>Every module needs power and a way back, so the first job is the rails. This radio uses <b>two different supply voltages</b>, and mixing them up is the one mistake that can destroy parts. So we give each voltage its own rail on opposite edges of the board.</p>
+
+<div class="scroll"><table>
+<tr><th>Rail</th><th>Where</th><th>Fed from</th><th>Who uses it</th></tr>
+<tr><td><b>3V3</b></td><td>The + rail on the <em>far</em> edge. Stick a label on it: “3V3”.</td><td>ESP32 pin 3V3 (its regulator output, see <a href="../../learn/e03-voltage.html">Voltage</a>)</td><td>Radio chip, screen</td></tr>
+<tr><td><b>5V</b></td><td>The + rail on the <em>near</em> edge. Label it “5V”.</td><td>ESP32 pin 5V or VIN (straight from USB)</td><td>Amplifier only</td></tr>
+<tr><td><b>GND</b></td><td>Both − rails, joined to each other by one jumper.</td><td>ESP32 GND pins</td><td>Everything</td></tr>
+</table></div>
+
+<p>The two + rails must <b>never</b> be joined to each other. The two − rails <b>must</b> be joined, because ground is the shared zero that every voltage is measured from and the path every current takes home (see <a href="../../learn/e02-circuits.html">The loop</a>). If you have red tape and a marker, label the rails now. It takes one minute and prevents the worst mistake.</p>
+
+<figure>
+<svg viewBox="0 0 680 330" width="680" role="img" aria-label="Layout plan. The ESP32 sits at the left end of the breadboard with its USB socket hanging over the edge. Then come four buttons, the screen and, at the far right end, the radio chip with its two antennas leading away. The amplifier and speaker sit off the board at the left, next to the 5 volt rail.">
+<rect x="60" y="40" width="600" height="170" rx="8" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<path d="M70 52H650" stroke="#bd4925" stroke-width="4"/><path d="M70 64H650" stroke="#254454" stroke-width="4"/>
+<path d="M70 186H650" stroke="#254454" stroke-width="4"/><path d="M70 198H650" stroke="#bd4925" stroke-width="4"/>
+<rect x="60" y="121" width="600" height="8" fill="#d5dfda"/>
+<g font-size="15" fill="#173a43"><text x="64" y="30">3V3 rail (red) and GND rail: far edge</text><text x="330" y="232">GND rail and 5V rail (red): near edge</text></g>
+<rect x="74" y="78" width="150" height="94" rx="6" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/><rect x="40" y="108" width="34" height="34" rx="4" fill="#9caeb7"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="149" y="131" font-weight="bold">ESP32</text><text x="46" y="98" font-size="15">USB</text></g>
+<g fill="#ffc36a" stroke="#bb4c13" stroke-width="2"><rect x="246" y="110" width="26" height="30" rx="4"/><rect x="284" y="110" width="26" height="30" rx="4"/><rect x="322" y="110" width="26" height="30" rx="4"/><rect x="360" y="110" width="26" height="30" rx="4"/></g>
+<text x="316" y="100" font-size="15" fill="#173a43" text-anchor="middle">4 buttons</text>
+<rect x="408" y="78" width="78" height="38" rx="5" fill="#103b42"/><text x="447" y="103" font-size="15" fill="#fff" text-anchor="middle">Screen</text>
+<rect x="520" y="84" width="118" height="82" rx="6" fill="#fff3e4" stroke="#df8537" stroke-width="3"/><text x="579" y="122" font-size="16" fill="#173a43" text-anchor="middle" font-weight="bold">Si4732</text><text x="579" y="142" font-size="15" fill="#173a43" text-anchor="middle">radio chip</text>
+<path d="M638 100C668 96 672 60 676 8" stroke="#067e75" stroke-width="3" fill="none"/>
+<path d="M638 140H660V264M638 154H650V264" stroke="#067e75" stroke-width="3" fill="none"/><rect x="470" y="264" width="200" height="16" rx="6" fill="#9caeb7"/><path d="M560 262v20M572 262v20M584 262v20M596 262v20M608 262v20" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="400" y="304">AM loopstick, as far from the amplifier</text><text x="400" y="322">and USB cable as its leads reach</text><text x="664" y="16" text-anchor="end">FM wire, 75 cm, straight</text></g>
+<rect x="84" y="250" width="120" height="50" rx="6" fill="#fff" stroke="#193649" stroke-width="3"/><text x="144" y="281" font-size="16" fill="#173a43" text-anchor="middle" font-weight="bold">Amplifier</text>
+<path d="M120 250V200M150 250V188" stroke="#193649" stroke-width="3"/>
+<circle cx="290" cy="275" r="26" fill="#e7f5f1" stroke="#193649" stroke-width="3"/><circle cx="290" cy="275" r="9" fill="#193649"/><path d="M204 268H264M204 284H264" stroke="#df8537" stroke-width="3"/>
+<text x="330" y="281" font-size="15" fill="#173a43">Speaker</text>
+</svg>
+<figcaption>A layout that works. Noisy, power-hungry parts (ESP32, USB cable, amplifier, speaker) are at one end. The radio chip and its antennas are at the other. The exact row numbers do not matter. The pin names do.</figcaption>
+</figure>
+
+<p>Why spread things out like this? The amplifier switches its output on and off hundreds of thousands of times a second (the class-D idea from <a href="../../learn/p05-amplifiers.html">Amplifiers</a>), and the ESP32 is a small computer full of fast signals. Both leak a little radio noise. Your antennas are trying to catch signals of a few millionths of a volt. Distance is the cheapest noise filter there is, which you saw in <a href="../../learn/r06-range.html">Range</a>: signal strength drops quickly as you move away from its source.</p>
+
+<h3>Will the ESP32 leave any holes free?</h3>
+<p>A classic ESP32 board is wide. Pushed across the center gap, it hides most of each row underneath itself. Depending on your board, you get one free hole beside each pin, or one free hole on one side and <em>none</em> on the other. Test this now with power unplugged: line the pins up over the holes without pressing, and count.</p>
+<ul>
+<li><b>One free hole on both sides:</b> good. Press the board in gently and evenly with an adult. It needs a firm push.</li>
+<li><b>No free holes on one side:</b> use two breadboards side by side with the ESP32 bridging them, one line of pins in each board. If you only have one board, ask an adult to help choose a narrower “breadboard friendly” classic ESP32 board or an ESP32 breakout base. Do not bend the pins.</li>
+</ul>
+<p>With only one free hole per pin, two wires cannot share an ESP32 pin directly. That matters for pins 21 and 22, which must reach both the screen and the radio chip. The fix is easy: go from the ESP32 to the screen’s row, and then from the screen’s row on to the radio chip’s row. A row has five holes, so there is room. Electrically it is the same as if all three met at one point.</p>
+
+<div class="q">
+<p>Quick check. Which pair of rails must be connected to each other with a jumper?</p>
+<ul class="choices">
+<li data-say="Never. That would join the 3.3 V supply to the 5 V supply and put about 5 V on the radio chip and screen.">The 3V3 rail and the 5V rail</li>
+<li data-ok>The two GND rails</li>
+<li data-say="That is a short circuit: + joined straight to − with no resistance in between.">The 5V rail and a GND rail</li>
+</ul>
+<p class="why">All grounds are one connection. The two supply rails stay separate forever, and a supply rail joined to ground would be a short circuit (see <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>).</p>
+</div>
+
+<h2>3 · The wiring diagram and the wire-by-wire checklist</h2>
+<p>This is the full diagram. It is a <b>schematic-style</b> drawing: it shows what joins to what, not where things sit on your board. You learned to read drawings like this in <a href="../../learn/e09-schematics.html">Reading schematics</a>. Print the <a href="wiring.svg">full-size wiring diagram</a> if you can, and cross off each wire in pencil as you fit it.</p>
+<ul>
+<li><span class="f5-sw" style="background:#bd4925"></span><b>Red-brown</b> lines are power (3V3 or 5V).</li>
+<li><span class="f5-sw" style="background:#254454"></span><b>Dark blue</b> lines are ground.</li>
+<li><span class="f5-sw" style="background:#067e75"></span><b>Teal</b> lines are signals: the I²C bus, reset, buttons and antennas.</li>
+<li><span class="f5-sw" style="background:#df8537"></span><b>Orange</b> lines carry analog audio.</li>
+</ul>
+
+<h3>Your modules may use different names</h3>
+<p>Sellers print different names for the same pin. Before you wire anything, look at your real modules, find each pin below, and write the name <em>your</em> board uses in your notebook. If a pin you need is not there, or you cannot tell which is which, stop and ask an adult to help you find the seller’s pin drawing. Never guess a power pin.</p>
+<div class="scroll"><table>
+<tr><th>Diagram name</th><th>Other names you may see</th><th>What it is</th></tr>
+<tr><td>VCC</td><td>3V3, 3.3V, VDD, VIN, +</td><td>The module’s supply pin</td></tr>
+<tr><td>GND</td><td>G, −, ⏚</td><td>Ground</td></tr>
+<tr><td>SDA</td><td>SDIO, DATA, D</td><td>I²C data</td></tr>
+<tr><td>SCL</td><td>SCLK, SCK, CLK, C</td><td>I²C clock</td></tr>
+<tr><td>RST</td><td>RESET, RSTB, RES</td><td>Reset input of the radio chip</td></tr>
+<tr><td>FM</td><td>FMI, ANT, FM ANT</td><td>FM antenna input</td></tr>
+<tr><td>AM</td><td>AMI, AM ANT</td><td>AM antenna input</td></tr>
+<tr><td>LOUT</td><td>L, AUDIO-L, OUT-L</td><td>Left audio output of the radio chip</td></tr>
+<tr><td>5V / VIN (ESP32)</td><td>5V, VIN, V5, USB</td><td>The ESP32 pin that carries USB power</td></tr>
+<tr><td>L in (amplifier)</td><td>L, LIN, INL</td><td>Left audio input of the amplifier</td></tr>
+<tr><td>L+ and L− (amplifier)</td><td>LOUT+, LOUT−, L OUT</td><td>Left speaker outputs of the amplifier</td></tr>
+</table></div>
+<p>Two traps. The radio module’s <b>LOUT</b> is an output for sound, and the amplifier may also print “L OUT” for its speaker terminals. They are different things. And a screen module’s pin <em>order</em> differs between sellers: some go GND, VCC, SCL, SDA and others go VCC, GND, SCL, SDA. Power the wrong way round can destroy the screen. Read the printing, every time.</p>
+
+<section class="lab"><small class="tag">Build checklist · wire by wire</small>
+<p>Click a connection to see it on the diagram and to read why it is needed. Tick it when the wire is in <em>and</em> you have checked both ends against the pin names. Ticks are saved on this device.</p>
+<div id="f5-wiring"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 680" width="940" role="img" aria-label="Wiring diagram of the Tuner radio. The ESP32 is in the middle. The Si4732 radio module is on the left, the OLED screen and the PAM8403 amplifier with its speaker are on the right, four buttons are below, and the two antennas hang from the radio module." font-family="Arial,sans-serif" font-size="17" fill="#142f41">
+<rect width="940" height="680" fill="#f3f7f6"/>
+<text x="26" y="36" font-weight="bold" font-size="22">Tuner  /  FM and AM radio</text>
+<text x="909" y="35" text-anchor="end">Follow pin names, not positions</text>
+<rect x="25" y="62" width="188" height="274" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="119" y="94" text-anchor="middle" font-weight="bold">Si4732 radio</text>
+<text x="119" y="112" text-anchor="middle" font-size="13">3.3 V only</text>
+<rect x="348" y="62" width="238" height="382" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="467" y="94" text-anchor="middle" font-weight="bold">ESP32</text>
+<rect x="721" y="62" width="194" height="200" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="818" y="94" text-anchor="middle" font-weight="bold">OLED screen</text>
+<text x="818" y="112" text-anchor="middle" font-size="13">3.3 V only</text>
+<rect x="721" y="304" width="194" height="140" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="818" y="336" text-anchor="middle" font-weight="bold">PAM8403 amp</text>
+<g id="f5w-si-vcc"><path stroke="#bd4925" stroke-width="3" fill="none" d="M213 130H348"/><text x="201" y="136" text-anchor="end">VCC</text><text x="360" y="136">3V3</text></g>
+<g id="f5w-si-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M213 166H348"/><text x="201" y="172" text-anchor="end">GND</text><text x="360" y="172">GND</text></g>
+<g id="f5w-si-sda"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 202H348"/><text x="201" y="208" text-anchor="end">SDA</text><text x="360" y="208">21</text></g>
+<g id="f5w-si-scl"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 238H348"/><text x="201" y="244" text-anchor="end">SCL</text><text x="360" y="244">22</text></g>
+<g id="f5w-si-rst"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 274H348"/><text x="201" y="280" text-anchor="end">RST</text><text x="360" y="280">27</text></g>
+<g id="f5w-ol-vcc"><path stroke="#bd4925" stroke-width="3" fill="none" d="M586 130H721"/><text x="574" y="136" text-anchor="end">3V3</text><text x="733" y="136">VCC</text></g>
+<g id="f5w-ol-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M586 166H721"/><text x="574" y="172" text-anchor="end">GND</text><text x="733" y="172">GND</text></g>
+<g id="f5w-ol-sda"><path stroke="#067e75" stroke-width="3" fill="none" d="M586 202H721"/><text x="574" y="208" text-anchor="end">21</text><text x="733" y="208">SDA</text></g>
+<g id="f5w-ol-scl"><path stroke="#067e75" stroke-width="3" fill="none" d="M586 238H721"/><text x="574" y="244" text-anchor="end">22</text><text x="733" y="244">SCL</text></g>
+<g id="f5w-amp-5v"><path stroke="#bd4925" stroke-width="3" fill="none" d="M586 362H721"/><text x="574" y="368" text-anchor="end">5V / VIN</text><text x="733" y="368">5V</text></g>
+<g id="f5w-amp-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M586 392H721"/><text x="574" y="398" text-anchor="end">GND</text><text x="733" y="398">GND</text></g>
+<text x="467" y="300" text-anchor="middle" font-size="14">21 = SDA · 22 = SCL</text><text x="467" y="318" text-anchor="middle" font-size="14">one I²C bus, shared by the</text><text x="467" y="336" text-anchor="middle" font-size="14">radio chip and the screen</text>
+<g id="f5w-b-up"><path stroke="#067e75" stroke-width="3" fill="none" d="M378 444V476M378 502V524M378 502L393 479"/><circle cx="378" cy="476" r="3.5" fill="#067e75"/><circle cx="378" cy="502" r="3.5" fill="#067e75"/><text x="378" y="434" text-anchor="middle">32</text><text x="397" y="498" font-size="13">UP</text></g>
+<g id="f5w-b-down"><path stroke="#067e75" stroke-width="3" fill="none" d="M438 444V476M438 502V524M438 502L453 479"/><circle cx="438" cy="476" r="3.5" fill="#067e75"/><circle cx="438" cy="502" r="3.5" fill="#067e75"/><text x="438" y="434" text-anchor="middle">33</text><text x="457" y="498" font-size="13">DOWN</text></g>
+<g id="f5w-b-band"><path stroke="#067e75" stroke-width="3" fill="none" d="M498 444V476M498 502V524M498 502L513 479"/><circle cx="498" cy="476" r="3.5" fill="#067e75"/><circle cx="498" cy="502" r="3.5" fill="#067e75"/><text x="498" y="434" text-anchor="middle">25</text><text x="517" y="498" font-size="13">BAND</text></g>
+<g id="f5w-b-vol"><path stroke="#067e75" stroke-width="3" fill="none" d="M558 444V476M558 502V524M558 502L573 479"/><circle cx="558" cy="476" r="3.5" fill="#067e75"/><circle cx="558" cy="502" r="3.5" fill="#067e75"/><text x="558" y="434" text-anchor="middle">26</text><text x="577" y="498" font-size="13">VOL</text></g>
+<path stroke="#254454" stroke-width="3" d="M378 524H558"/><text x="468" y="546" text-anchor="middle" font-size="15">Four buttons · each closes its pin to GND</text>
+<g id="f5w-fm"><path stroke="#067e75" stroke-width="3" fill="none" d="M55 336V436"/><circle cx="55" cy="440" r="4" fill="none" stroke="#067e75" stroke-width="2"/><text x="55" y="326" text-anchor="middle" font-size="15">FM</text><text x="27" y="462" font-size="15">FM antenna</text><text x="27" y="480" font-size="15">75 cm wire</text></g>
+<g id="f5w-am"><path stroke="#067e75" stroke-width="3" fill="none" d="M100 336V372a7.5 7.5 0 0 0 15 0a7.5 7.5 0 0 0 15 0a7.5 7.5 0 0 0 15 0V336"/><rect x="92" y="366" width="61" height="9" rx="3" fill="#9caeb7"/><text x="100" y="326" text-anchor="middle" font-size="15">AM</text><text x="145" y="326" text-anchor="middle" font-size="15">GND</text><text x="78" y="410" font-size="15">AM loopstick</text></g>
+<g id="f5w-audio"><path stroke="#df8537" stroke-width="3" fill="none" d="M190 336V580H290M290 562V598M301 562V598M301 580H690V422H721"/><text x="190" y="326" text-anchor="middle" font-size="15">LOUT</text><text x="733" y="428">L in</text><text x="320" y="604" font-size="15">4.7 µF ceramic (marked 475) · fits either way round</text></g>
+<g id="f5w-spk"><path stroke="#df8537" stroke-width="3" fill="none" d="M810 444V484M858 444V484"/><rect x="723" y="484" width="190" height="48" rx="8" fill="#d8ede9"/><text x="818" y="514" text-anchor="middle">Speaker · 4 Ω / 3 W</text><text x="810" y="434" text-anchor="middle" font-size="15">L+</text><text x="858" y="434" text-anchor="middle" font-size="15">L−</text></g>
+<g id="f5w-c470"><path stroke="#254454" stroke-width="3" fill="none" d="M762 580H806M806 562V598M817 562V598M817 580H861"/><text x="727" y="586">5V</text><text x="868" y="586">GND</text><text x="786" y="570">+</text><text x="826" y="570">−</text><text x="727" y="556" font-size="15">At the amp: 470 µF</text><text x="727" y="618" font-size="15">stripe to GND</text></g>
+<text x="27" y="646" font-size="15">Power via ESP32 USB only. 3.3 V only for the radio chip and screen. All GND labels share one connection.</text>
+<text x="27" y="665" font-size="15">Neither speaker lead goes to GND. Your modules may print different pin names (VDD, RESET, FMI, AMI, L, AUDIO-L).</text>
+</svg></div>
+<div id="f5-why" aria-live="polite"></div>
+<p class="readout" id="f5-count"></p>
+<div id="f5-lists"></div>
+<button type="button" class="ghost" id="f5-clear">Clear all ticks</button>
+</section>
+
+<h2>4 · Build it in six stages</h2>
+<p>Do the stages in order. Each stage ends with a <b>check</b>. Do not start the next stage until the check passes. If something goes wrong later, you will know the fault is in the newest stage, because everything before it was proven. Engineers call this <b>incremental building</b>.</p>
+<p>Most checks use the meter’s continuity beep with the <b>USB unplugged</b>. Continuity mode sends its own tiny test current, and it must never be used on a powered circuit. To probe a pin on a module, touch the meter tip to the top of the pin or its solder joint.</p>
+
+<h3>Stage 1 · Power rails, and the meter check</h3>
+<ol class="steps">
+<li><b>Seat the ESP32.</b> USB unplugged. Place the ESP32 across the center gap at one end of the board, with its USB socket hanging over the edge so the cable can reach. Press it down evenly.</li>
+<li><b>Find four pins by name:</b> <code>3V3</code>, <code>5V</code> (or <code>VIN</code>), and two pins marked <code>GND</code>, ideally one on each side of the board. Pin numbers are printed labels. Never count pins from a corner.</li>
+<li><b>Wire the rails.</b> A jumper from the row of <code>3V3</code> to the far + rail (your “3V3” rail). A jumper from a <code>GND</code> row to the far − rail. A jumper from the row of <code>5V/VIN</code> to the near + rail (your “5V” rail). A jumper from the other <code>GND</code> row to the near − rail. If your board has only one reachable GND pin, wire it to one − rail and add a jumper from that − rail to the other − rail. Either way, finish with one jumper joining the two − rails so ground is one connection even if a wire works loose.</li>
+<li><b>Bridge split rails</b> if your test in section 1 found a break in the middle.</li>
+<li><b>Check, power on.</b> Nothing else is on the board. Plug in the USB cable. Set the meter to DC volts (the 20 V range if it has ranges), black lead in COM. Hold black on the GND rail and red on the 3V3 rail. You can push a spare jumper into each rail and clip or touch the probes to those. Write down the reading. Then move red to the 5V rail and write that down too.</li>
+<li><b>Compare.</b> The 3V3 rail should read about <b>3.3 V</b> (3.2 to 3.4 is fine). The 5V rail should read roughly <b>4.5 to 5.2 V</b>. It is often a little under 5 because of a protection part on the board. Test both ends of each rail. Then <b>unplug the USB</b>.</li>
+</ol>
+<p>If the 3V3 rail reads about 5 V, your jumper is on the wrong pin: fix it now. If either rail reads 0 V, check the jumper is in the right row and try the other half of the rail. If the 5V pin really gives nothing, stop: some boards do not bring USB power to that pin, and an adult should check the board’s pin drawing before you go on. This is exactly the check from <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter, and staying safe</a>: voltage mode, probes <em>across</em> the two points, and never the current sockets.</p>
+
+<div class="q">
+<p>Quick check. Why measure the rails <em>before</em> the radio chip and screen are plugged in?</p>
+<ul class="choices">
+<li data-say="The meter works the same either way. Think about what a wrong rail would do to a 3.3 V chip.">The meter reads more accurately on an empty board</li>
+<li data-ok>If a rail is wrong, nothing delicate is connected yet, so nothing can be damaged</li>
+<li data-say="The modules draw very little current. The readings would hardly change.">The modules would use up the voltage</li>
+</ul>
+<p class="why">A mistake found now costs one moved jumper. The same mistake found after the 3.3 V parts are connected could cost a radio chip.</p>
+</div>
+
+<h3>Stage 2 · The screen</h3>
+<ol class="steps">
+<li><b>USB unplugged.</b> Push the screen’s 4-pin header into four <em>different</em> numbered rows (for example a40, a41, a42, a43), so it stands up facing you.</li>
+<li><b>Read its four names.</b> Then wire by name: <code>VCC</code> row to the <b>3V3 rail</b>. <code>GND</code> row to a GND rail. <code>SDA</code> row to ESP32 <code>21</code>. <code>SCL</code> row to ESP32 <code>22</code>.</li>
+<li><b>Check, power off.</b> Continuity beep between the screen’s VCC pin and the ESP32’s 3V3 pin: <b>beep</b>. Between the screen’s VCC pin and the 5V rail: <b>silent</b>. Screen GND pin to ESP32 GND pin: beep. Screen SDA pin to ESP32 pin 21: beep. Screen SCL pin to ESP32 pin 22: beep. SDA to SCL: silent.</li>
+</ol>
+<p>The screen stays dark until the sketch runs, which happens on the <a href="f06-upload.html">next page</a>. Dark is correct for now.</p>
+
+<h3>Stage 3 · The radio chip</h3>
+<ol class="steps">
+<li><b>USB unplugged.</b> Hold the Si4732 module by its edges. Seat it at the far end of the board from the ESP32. If it has two lines of pins, it sits across the center gap. If it has one line, give each pin its own row.</li>
+<li><b>Power first, and slowly.</b> <code>VCC</code> to the <b>3V3 rail</b>. Say it out loud: “three-volt-three rail”. <code>GND</code> to a GND rail.</li>
+<li><b>The bus.</b> A jumper from the screen’s <code>SDA</code> row to the radio module’s <code>SDA</code> row. A jumper from the screen’s <code>SCL</code> row to the radio module’s <code>SCL</code> row. Now ESP32 pin 21, the screen’s SDA and the radio chip’s SDA are all one connection, and the same for pin 22 and SCL. That is the whole idea of a bus from <a href="../../learn/t05-i2c.html">I²C: two wires, many chips</a>.</li>
+<li><b>Reset.</b> <code>RST</code> to ESP32 <code>27</code>.</li>
+<li><b>Leave alone</b> any pins this project does not use, such as ROUT (right audio), SEN or others. The sketch works out the chip’s address by itself, whichever way your module sets SEN.</li>
+<li><b>Check, power off.</b> Beep between the radio module’s VCC pin and the ESP32 3V3 pin. <b>Silent</b> between its VCC pin and the 5V rail. Beep from its SDA to ESP32 pin 21, from its SCL to pin 22 and from its RST to pin 27. Silent between SDA and SCL.</li>
+<li><b>Check, power on, ten seconds.</b> Plug in USB. Measure DC volts from the GND rail to the VCC pin of the radio module, then of the screen. Both should read about 3.3 V. Lightly touch each module: nothing should feel warm. Unplug.</li>
+</ol>
+<p>If you are curious, this is a good moment to jump ahead to <a href="f06-upload.html">Install the libraries and upload</a>, load the sketch, and see whether it reports that it found the chips. Then come back here and unplug before stage 4. This is optional. The stages work either way.</p>
+
+<h3>Stage 4 · Four buttons</h3>
+<p>A small push button has four legs but only two connections: the legs are joined in pairs inside. To be sure you never pick two legs that are already joined, <b>always use two legs that are diagonally opposite each other</b>. That works whichever way round the button sits.</p>
+<ol class="steps">
+<li><b>USB unplugged.</b> Press each button across the center gap, so two legs are on each side. Leave a row or two between buttons. Write a tiny label for each: UP, DOWN, BAND, VOL.</li>
+<li><b>Wire each button</b> from one leg to its ESP32 pin, and from the diagonally opposite leg to a GND rail. <code>UP → 32</code>, <code>DOWN → 33</code>, <code>BAND → 25</code>, <code>VOL → 26</code>.</li>
+<li><b>Check, power off.</b> Continuity between ESP32 pin 32 and the GND rail: <b>silent</b>. Press and hold UP: <b>beep</b>. Release: silent. Repeat for 33, 25 and 26 with their own buttons.</li>
+</ol>
+<p>There are no resistors here, and no connection to 3V3. That is not a mistake. The sketch switches on a pull-up resistor inside the ESP32 for each of these pins, so a pin rests HIGH and goes LOW when its button joins it to ground. You worked through this in <a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors</a>. If a button beeps all the time, you have used two legs from the same joined pair. Turn the button a quarter turn or move one wire to the other leg on that side.</p>
+
+<h3>Stage 5 · Amplifier, two capacitors and the speaker</h3>
+<p>Many PAM8403 boards do not fit a breadboard. The usual answer is for an adult to solder header pins or short wires to the pads you need (5V, GND, the left input, the input ground, and the left speaker outputs), and for the speaker’s two leads to be soldered to the L+ and L− pads or clamped in a screw terminal if your board has one. Then the amplifier rests on the table beside the board, on something that does not conduct, such as cardboard.</p>
+
+<p>This stage uses two very different capacitors. The big can-shaped 470 µF one is an <b>electrolytic</b> capacitor, and it has a right way round. The small 4.7 µF one is a <b>ceramic</b> capacitor, a little blob or disc often marked “475”. It is <b>non-polarized</b>: it has no + or − and works either way round.</p>
+<div class="warn"><p><b>The 470 µF electrolytic capacitor has a right way round.</b> The stripe printed down the side, usually with minus signs, marks the <b>negative</b> leg. It is also the shorter leg on a new part. An electrolytic connected backwards across a power supply can heat up, swell and burst. Check it twice and ask an adult to look before any power-up. If a capacitor ever gets warm, unplug at once. The reason is in <a href="../../learn/e08-capacitors.html">Capacitors: tiny charge buckets</a>.</p></div>
+
+<ol class="steps">
+<li><b>USB unplugged. Amplifier power.</b> Amplifier <code>5V</code> (or VCC, +) to the <b>5V rail</b>. Amplifier power <code>GND</code> (or −) to the GND rail next to it. Keep these two wires short. They carry the largest current in the radio.</li>
+<li><b>Input ground.</b> The amplifier’s input has three pads, often marked <code>L G R</code>. Wire the middle one (G, or ⏚) to a GND rail. Leave <code>R</code> empty. Only the left channel is used.</li>
+<li><b>The 470 µF capacitor.</b> Push its long leg into the 5V rail and its striped leg into the GND rail, right beside the amplifier’s two power wires. It is now “across” the amplifier’s supply, in parallel with it. Say it: “stripe to ground”.</li>
+<li><b>The 4.7 µF ceramic capacitor.</b> Push one leg into the same row as the radio module’s <code>LOUT</code> pin. Push the other leg into an <em>empty</em> row. Either way round is fine. Run a jumper from that empty row to the amplifier’s <code>L</code> input. The audio now has to pass through the capacitor to get from the radio chip to the amplifier.</li>
+<li><b>The speaker.</b> One lead on the amplifier’s <code>L+</code>, the other on <code>L−</code>. Tug each gently. Make sure no loose strand touches anything else. <b>Neither speaker lead goes to GND.</b></li>
+<li><b>Check, power off.</b> Beep between the amplifier’s 5V pad and the 5V rail. <b>Silent</b> between the amplifier’s 5V pad and the 3V3 rail. Then put the probes on the two speaker leads: the meter reads a few ohms and will probably beep. That is correct: a speaker coil is only about 4 Ω of wire. Look at the 470 µF capacitor’s stripe once more, and check that the two legs of the small capacitor are in two <em>different</em> rows.</li>
+</ol>
+<p>Why each part is there:</p>
+<ul>
+<li>The <b>470 µF</b> capacitor is a little reserve tank beside the amplifier. A loud bass note makes the amplifier gulp current for an instant. The tank supplies the gulp so the 5 V line does not dip and reset the ESP32. It is the same job it does in the walkie-talkie.</li>
+<li>The <b>4.7 µF</b> capacitor is a <b>coupling capacitor</b>. The radio chip’s output is a small wobbling audio voltage sitting on top of a steady voltage. A capacitor blocks the steady part and lets the wobble through, so each chip keeps its own steady level. This is from <a href="../../learn/t06-analog-audio.html">Analog audio: DACs, line level and volume</a>. The steady levels on the two sides depend on which modules you bought, so the design uses a ceramic capacitor that does not care which side is higher.</li>
+<li>The speaker gets <b>two driven wires</b> because the PAM8403 has a bridge output, like the amplifier in <a href="../../learn/p05-amplifiers.html">Amplifiers</a>: when one wire is pushed up the other is pulled down. Connecting either one to ground would short out half of the amplifier.</li>
+</ul>
+
+<h3>Stage 6 · Antennas</h3>
+<ol class="steps">
+<li><b>USB unplugged. FM.</b> Cut about 75 cm of plain insulated wire. Strip about 6 mm at one end only and push it into the row of the radio module’s <code>FM</code> pin. The other end connects to nothing. Leave its insulation on.</li>
+<li><b>AM.</b> The ferrite loopstick has two thin leads (if yours has more, use the two ends of the largest coil, which your parts page or the seller’s notes identify). One lead goes to the row of the <code>AM</code> pin. The other goes to a GND rail, or to the module’s own GND pin next to it if it has one. The leads are very thin enameled wire: handle them gently, and the bare tinned ends are the only part that conducts.</li>
+<li><b>Check, power off.</b> Continuity from the far, cut end of the FM wire (touch the copper at the cut) to the FM pin: beep. Continuity from the AM pin to GND: <b>beep</b>. That beep is correct. The coil is one long piece of copper wire, so for the meter’s steady test current it is just a wire. It only behaves like an antenna for fast-changing signals, as you saw in <a href="../../learn/t02-inductors-resonance.html">Inductors and resonance</a>.</li>
+</ol>
+
+<h2>5 · Where to put the antennas</h2>
+<p>An antenna only works if the wave can reach it and noise cannot. A few minutes spent here is worth more than any amount of fiddling with code.</p>
+<ul>
+<li><b>FM wire: straight, high and away.</b> 75 cm is a quarter of the wavelength of a station near 100 MHz, the size idea from <a href="../../learn/r03-antennas.html">Antennas</a> and <a href="../../learn/r02-frequency-wavelength.html">Frequency, wavelength and the speed of light</a>. A quarter-wave only works stretched out. Coiled on the table, it is a much worse antenna. Tape it up a wall, along a window frame or over the back of a chair. Lead it away from the USB cable and the speaker wires.</li>
+<li><b>Loopstick: far from the noise, and free to turn.</b> Let it lie on the table as far from the amplifier, the speaker and its wires, the screen, the ESP32 and the USB cable as its leads allow. A ferrite rod picks up magnetic fields, and all of those make small ones. Keep the speaker’s magnet away from the rod too. A loopstick is also directional, so you will turn it to find the best position. You will measure this properly in <a href="f08-experiments.html">Experiments</a>.</li>
+<li><b>Location.</b> Radio waves are weakened by walls, as in <a href="../../learn/r06-range.html">Range</a>. Near a window is usually better. Computers, chargers and LED lamps are noisy neighbors, especially for AM.</li>
+</ul>
+<div class="warn"><p>Keep the antenna wire indoors and well away from wall sockets, lamps’ wiring and anything plugged into the mains. Never poke it into anything. Never run an antenna wire outdoors or out of a window.</p></div>
+<p>This design has not been bench-tested yet, so nobody can promise how many stations you will receive. Reception depends on where you live and on your building. Good antenna placement gives you the best chance.</p>
+
+<div class="q" data-answer="75" data-unit="cm">
+<p>Quick check. An FM station broadcasts at 100 MHz. Its wavelength is 300 ÷ 100 = 3 m. How long is a quarter of that wavelength, in centimeters?</p>
+<p class="hint">Divide 3 m by 4, then change meters to centimeters (× 100).</p>
+<p class="why">3 ÷ 4 = 0.75 m = 75 cm. That is why the FM wire is 75 cm long.</p>
+</div>
+
+<h2>6 · The final short-circuit check</h2>
+<p>Everything is wired. Before the first real power-up, hunt for the one fault that can do harm: a <b>short circuit</b> between a supply and ground, or between the two supplies. This is the last check from <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter, and staying safe</a>.</p>
+<ol class="steps">
+<li><b>USB unplugged.</b> Meter on continuity. Touch the probes together to hear the beep, so you know the meter works.</li>
+<li><b>3V3 rail to GND rail.</b> A very short chirp is allowed. A <b>steady beep is a short</b>.</li>
+<li><b>5V rail to GND rail.</b> A chirp of a second or so is normal here: the meter is charging the 470 µF capacitor, and while it charges, current flows. Then silence. A steady beep that never stops is a short.</li>
+<li><b>3V3 rail to 5V rail.</b> Must be silent. A beep means the two supplies are joined somewhere, and 5 V would reach the radio chip.</li>
+<li><b>Eyes.</b> Look along the board from the side for bare wire ends touching, stray strands at the speaker, and pins in the wrong row. Check the stripe on the 470 µF capacitor. Ask your adult to do the same look, separately.</li>
+<li><b>First power-up.</b> Speaker on the table, away from ears. Plug in the USB cable. Watch and sniff for ten seconds. Nothing should get warm. Nothing will play yet, because the ESP32 has no sketch. A faint hiss or a soft click from the speaker is fine. Unplug.</li>
+</ol>
+<p><b>If you find a steady beep:</b> do not plug in. Pull out one module’s power wire at a time and test again. When the beep stops, the fault is on the part you just disconnected. That is the same “change one thing” idea as a fair test, used for fault-finding.</p>
+<p>In-circuit readings can look strange. If you use the resistance setting instead of the beep, you will not see “infinite” between a supply rail and ground, because the chips themselves let a little current through. What matters is that the reading is not close to 0 Ω.</p>
+
+<dl class="vocab">
+<dt>Breadboard</dt><dd>A plastic board of holes with metal strips underneath, for building circuits without solder.</dd>
+<dt>Row</dt><dd>A short strip under the middle of a breadboard that joins five holes.</dd>
+<dt>Rail</dt><dd>A long strip along the edge of a breadboard, used to carry power or ground to the whole board.</dd>
+<dt>Center gap</dt><dd>The groove down the middle of a breadboard. No metal crosses it.</dd>
+<dt>Jumper wire</dt><dd>A short wire with a stiff pin on each end, made for breadboard holes.</dd>
+<dt>Continuity</dt><dd>An unbroken path for current. The meter’s continuity setting beeps when it finds one.</dd>
+<dt>Incremental building</dt><dd>Adding a small part of a circuit, testing it, and only then adding the next part.</dd>
+<dt>Coupling capacitor</dt><dd>A capacitor placed in the path of a signal to block a steady voltage and pass the changing part.</dd>
+<dt>Electrolytic capacitor</dt><dd>A can-shaped capacitor with a large value and a fixed polarity. Its stripe marks the negative leg.</dd>
+<dt>Ceramic capacitor</dt><dd>A small non-polarized capacitor. It can be fitted either way round.</dd>
+<dt>Loopstick</dt><dd>An AM antenna made of a coil of fine wire wound on a ferrite rod.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These questions are about the reasons behind the build. If you can answer them, you can fix your own wiring mistakes.</p>
+<section class="practice">
+
+<div class="q">
+<p>One jumper ends in hole a7 and another in hole e7. Are they connected? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Yes, both are on the same five-hole strip</li>
+<li data-say="The gap is between e and f. Holes a to e are all on one side.">No, the center gap separates them</li>
+<li data-say="Rows join holes with the same number, not the same letter.">Only if they are in the same lettered line</li>
+</ul>
+<p class="why">Holes a, b, c, d and e of row 7 are one strip of metal.</p>
+</div>
+
+<div class="q">
+<p>One jumper ends in hole d12 and another in hole g12. Are they connected? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Same number, but look at the letters. d is on one side of the gap and g is on the other.">Yes, they are both in row 12</li>
+<li data-ok>No, the center gap separates them</li>
+</ul>
+<p class="why">Row 12 is two separate strips: a to e, and f to j. Nothing crosses the gap.</p>
+</div>
+
+<div class="q" data-text="stripe|the stripe|striped|striped leg|the striped leg|short|shorter|short leg|the short leg|negative|minus">
+<p>Which leg of the 470 µF capacitor goes to the GND rail: the leg next to the printed stripe, or the long leg? Type <em>stripe</em> or <em>long</em>. <span class="level">warm-up</span></p>
+<p class="hint">The stripe has little minus signs printed in it.</p>
+<p class="why">The stripe marks the negative leg, and negative goes to ground. The long leg is positive and goes to the 5V rail.</p>
+</div>
+
+<div class="q">
+<p>You have just finished stage 3. The meter beeps between the radio module’s VCC pin and the <em>5V</em> rail. What should you do?</p>
+<ul class="choices">
+<li data-say="Plugging in would put about 5 V on a 3.3 V chip. That is the one thing this page is built to prevent.">Plug in the USB cable and measure the voltage to be sure</li>
+<li data-ok>Leave USB unplugged and find the wire that joins VCC to the wrong rail</li>
+<li data-say="The beep is telling you something real. A meter beeps only when there is a path.">Ignore it, because meters often beep by accident</li>
+</ul>
+<p class="why">A beep means a metal path from VCC to the 5 V supply. The power-off check has done its job: it caught the mistake while it was still harmless.</p>
+</div>
+
+<div class="q">
+<p>Pins 21 and 22 each have to reach two modules. Why is it fine to run a wire from ESP32 pin 21 to the screen’s SDA row, and a second wire from the screen’s SDA row to the radio chip’s SDA row?</p>
+<ul class="choices">
+<li data-say="Nothing is passed along by the screen. It is just metal joined to metal.">The screen passes the messages on to the radio chip</li>
+<li data-ok>Wires joined in one row are a single connection, so all three pins end up on the same wire</li>
+<li data-say="Each device has its own address, but they still need to share the same two wires.">The radio chip has a different address so it needs a different wire</li>
+</ul>
+<p class="why">A row is one piece of metal. Pin 21, the screen’s SDA and the radio chip’s SDA become one net. On an I²C bus every chip sits on the same two wires and answers only to its own address.</p>
+</div>
+
+<div class="q">
+<p>At the final check, the meter gives a one-second chirp between the 5V rail and GND, then goes silent. What is the best explanation?</p>
+<ul class="choices">
+<li data-say="A short would beep for as long as the probes are held on.">A short circuit that fixed itself</li>
+<li data-ok>The meter’s test current was charging the 470 µF capacitor</li>
+<li data-say="The speaker is not connected between 5V and GND. It is between the amplifier’s two outputs.">Current flowing through the speaker</li>
+</ul>
+<p class="why">An empty capacitor lets current flow while it fills, then stops it. The meter sees a path for a moment, then none. A real short never goes silent.</p>
+</div>
+
+<div class="q">
+<p>A friend wires a button using two legs on the <em>same side</em> of the center gap, and the meter beeps between pin 32 and GND without anyone pressing. What will the ESP32 read on pin 32?</p>
+<ul class="choices">
+<li data-say="HIGH is the resting state when the pin is NOT connected to ground.">HIGH all the time, so the button never seems pressed</li>
+<li data-ok>LOW all the time, as if the button were held down forever</li>
+<li data-say="A floating pin is one connected to nothing. This one is firmly connected to ground.">A random mix, because the pin is floating</li>
+</ul>
+<p class="why">Those two legs happen to be a joined pair, so the pin is tied to ground permanently. LOW means pressed. Using diagonally opposite legs avoids this.</p>
+</div>
+
+<div class="q">
+<p>Why is the AM loopstick placed as far as possible from the amplifier and the speaker wires?</p>
+<ul class="choices">
+<li data-say="The loopstick uses no power of its own. It only picks up fields.">So it does not take power away from the amplifier</li>
+<li data-ok>The amplifier’s fast switching makes small magnetic fields that the loopstick would pick up as noise</li>
+<li data-say="Sound waves in air do not affect a coil of wire in any way that matters here.">So the speaker’s sound does not shake it</li>
+</ul>
+<p class="why">A class-D amplifier switches large currents very quickly. The loopstick is built to pick up tiny changing magnetic fields, and it cannot tell a station from nearby electrical noise.</p>
+</div>
+
+<div class="q" data-answer="85" data-unit="cm" data-tol="1">
+<p>A station at the bottom of the FM band broadcasts at 88 MHz. How long is a quarter-wave antenna for it, to the nearest centimeter? Use wavelength in meters = 300 ÷ frequency in MHz. <span class="level stretch">stretch</span></p>
+<p class="hint">First 300 ÷ 88. Then divide by 4. Then × 100 for centimeters.</p>
+<p class="why">300 ÷ 88 ≈ 3.41 m. 3.41 ÷ 4 ≈ 0.85 m = 85 cm. So 75 cm is a compromise that suits the middle of the band.</p>
+</div>
+
+<div class="q" data-answer="0.7" data-unit="mA" data-tol="0.02">
+<p>Some builders add a 4.7 kΩ pull-up resistor from SDA to 3V3. When a chip pulls SDA LOW, the full 3.3 V is across that resistor. What current flows through it, in milliamps? <span class="level stretch">stretch</span></p>
+<p class="hint">4.7 kΩ = 4,700 Ω. I = V ÷ R gives amps. Multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 4,700 ≈ 0.0007 A = 0.7 mA. Small enough for any chip on the bus to pull LOW easily.</p>
+</div>
+
+<div class="q">
+<p>You finish all six stages in one go without doing any checks, plug in, and nothing works. Compared with building stage by stage, what is the main thing you have lost? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The parts are the same either way.">Nothing. The radio either works or it does not</li>
+<li data-ok>You no longer know which stage holds the fault, so every one of the 26 connections is a suspect</li>
+<li data-say="Checks take a few minutes. Searching 26 connections blind takes far longer.">Only a little time</li>
+</ul>
+<p class="why">A check after each stage shrinks the search. When a check fails, the fault is in the handful of wires you just added.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>The homework is the build itself, plus the records a real engineer would keep. Use your paper notebook.</p>
+<ol>
+<li><b>Name table.</b> Before wiring, copy the first column of the names table in section 3 and write beside each one the name printed on <em>your</em> module. Note the order of the four pins on your screen.</li>
+<li><b>Build stages 1 to 6.</b> After each stage, write the date, the stage number and “check passed”, or what went wrong and how you fixed it.</li>
+<li><b>Meter log.</b> Record these readings with units: the 3V3 rail and the 5V rail on the bare board (stage 1), VCC at the radio module and at the screen (stage 3), and what the meter did for each of the three tests in the final short-circuit check.</li>
+<li><b>Layout sketch.</b> Draw your real breadboard from above. Mark where each module sits, which rail is which, and the path of the audio from LOUT to the speaker in a different color.</li>
+<li><b>Second pair of eyes.</b> Ask your adult to check four things without your help: that the 470 µF capacitor’s stripe is on the GND rail, that nothing but the amplifier is on the 5V rail, that the two + rails are not joined, and that neither speaker lead touches ground. Have them sign your notebook page.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Every pin you need should have a matching printed name. If one does not, find the seller’s pin drawing before wiring.</p>
+<p><b>3.</b> Good readings: 3V3 rail about 3.3 V (3.2 to 3.4). 5V rail roughly 4.5 to 5.2 V. VCC at both modules about 3.3 V, the same as the rail. Final check: 3V3 to GND silent or a tiny chirp, 5V to GND a short chirp then silent, 3V3 to 5V silent.</p>
+<p><b>4.</b> A good sketch shows the audio leaving LOUT, passing through the 4.7 µF ceramic capacitor, running to the amplifier’s L input, and then leaving on two wires to the speaker, with the antennas at the opposite end from the amplifier.</p>
+<p><b>5.</b> If your adult found something, that is the system working. Fix it, redo that stage’s check and write down what it was.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>On a breadboard, each numbered <b>row</b> joins five holes on one side of the center gap. <b>Rails</b> run the length of the board and may be split in the middle.</li>
+<li>Three rails: <b>3V3</b> for the radio chip and screen, <b>5V</b> for the amplifier only, and <b>GND</b> shared by everything. The two supply rails are never joined.</li>
+<li>Wire by the <b>names printed on your modules</b>, never by position.</li>
+<li><b>Build a stage, check a stage.</b> Unplug USB before touching any wire.</li>
+<li>The 470 µF electrolytic has a polarity: <b>stripe to GND</b>. The 4.7 µF ceramic coupling capacitor fits either way round.</li>
+<li>Finish with the short-circuit check: no steady beep between 3V3, 5V and GND in any pairing.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; }
+
+  // ---------- static figure: holes and strips ----------
+  (function () {
+    var a = $('f5-fig-a'), b = $('f5-fig-b'), r, c, x, y;
+    function hole(g, x, y) { sv('rect', { x: x - 5, y: y - 5, width: 10, height: 10, rx: 2, fill: '#fff', stroke: '#9caeb7', 'stroke-width': 1.5 }, g); }
+    var ys = [50, 66, 90, 104, 118, 132, 172, 186, 200, 214, 240, 256];   // 2 rails, a-e (4 shown), f-j (4 shown), 2 rails
+    for (c = 0; c < 10; c++) {
+      x = 44 + c * 26;
+      // strips on the right-hand picture
+      sv('rect', { x: 320 + x - 7, y: 83, width: 14, height: 56, rx: 4, fill: '#00a27e', opacity: .55 }, b);
+      sv('rect', { x: 320 + x - 7, y: 165, width: 14, height: 56, rx: 4, fill: '#00a27e', opacity: .55 }, b);
+    }
+    [[50, '#bd4925'], [66, '#254454'], [240, '#254454'], [256, '#bd4925']].forEach(function (p) {
+      sv('rect', { x: 357, y: p[0] - 6, width: 246, height: 12, rx: 4, fill: p[1], opacity: .6 }, b);
+    });
+    for (r = 0; r < ys.length; r++) for (c = 0; c < 10; c++) { x = 44 + c * 26; y = ys[r]; hole(a, x, y); hole(b, 320 + x, y); }
+  })();
+
+  // ---------- breadboard explorer ----------
+  var bb = $('f5-bb'), holes = [], N = 20;
+  var ROWY = { '-2': 30, '-1': 52, 0: 96, 1: 120, 2: 144, 3: 168, 4: 192, 5: 232, 6: 256, 7: 280, 8: 304, 9: 328, 10: 356, 11: 378 };
+  var LET = 'abcdefghij';
+  sv('rect', { x: 4, y: 12, width: 612, height: 378, rx: 10, fill: '#fbfaf5', stroke: '#9caeb7', 'stroke-width': 2 }, bb);
+  sv('rect', { x: 4, y: 205, width: 612, height: 14, fill: '#d5dfda' }, bb);
+  sv('path', { d: 'M34 20H586', stroke: '#bd4925', 'stroke-width': 2 }, bb);
+  sv('path', { d: 'M34 64H586', stroke: '#254454', 'stroke-width': 2 }, bb);
+  sv('path', { d: 'M34 344H586', stroke: '#bd4925', 'stroke-width': 2 }, bb);
+  function label(x, y, t) { var e = sv('text', { x: x, y: y, 'font-size': 15, fill: '#173a43', 'text-anchor': 'middle' }, bb); e.textContent = t; }
+  Object.keys(ROWY).forEach(function (k) {
+    var r = Number(k), y = ROWY[k];
+    label(18, y + 5, r === -2 || r === 10 ? '+' : r === -1 || r === 11 ? '−' : LET[r]);
+    for (var c = 1; c <= N; c++) {
+      var h = sv('rect', { x: 34 + (c - 1) * 28, y: y - 7, width: 14, height: 14, rx: 3, 'class': 'h' }, bb);
+      h._r = r; h._c = c; holes.push(h);
+      h.onclick = (function (r, c) { return function () { pick(r, c); }; })(r, c);
+    }
+  });
+  for (var c5 = 5; c5 <= N; c5 += 5) label(34 + (c5 - 1) * 28 + 7, 216, String(c5));
+  function strip(r, c) {
+    var split = $('f5-bb-split').checked;
+    if (r < 0 || r > 9) return 'rail' + r + (split ? (c <= N / 2 ? 'L' : 'R') : '');
+    return (r < 5 ? 'top' : 'bot') + c;
+  }
+  var cur = [2, 5];
+  function pick(r, c) {
+    cur = [r, c];
+    var s = strip(r, c), n = 0, split = $('f5-bb-split').checked, say;
+    holes.forEach(function (h) {
+      var on = strip(h._r, h._c) === s, me = h._r === r && h._c === c;
+      h.setAttribute('class', 'h' + (me ? ' pick' : on ? ' on' : ''));
+      if (on) n++;
+    });
+    if (r < 0 || r > 9) {
+      var plus = r === -2 || r === 10;
+      say = 'You picked a hole in a ' + (plus ? '+' : '−') + ' rail. It is joined to ' + (n - 1) + ' other holes along the edge of the board' +
+        (split ? ', but only as far as the middle. The other half of this rail is a separate piece of metal. A module plugged in there would get no power until you bridge the break with a jumper.' : '. A rail carries power or ground to every part of the board.') +
+        ' It is not joined to the other rail next to it.';
+    } else {
+      var side = r < 5 ? 'a to e' : 'f to j', other = r < 5 ? 'f to j' : 'a to e';
+      say = 'You picked hole ' + LET[r] + c + '. It is joined to the other ' + (n - 1) + ' holes of row ' + c + ' on this side of the gap (' + side + '). It is NOT joined to ' + other + ' of the same row, and not to rows ' + (c > 1 ? c - 1 : c + 2) + ' or ' + (c + 1) + ' beside it.';
+    }
+    $('f5-bb-say').textContent = say;
+  }
+  $('f5-bb-pick').onchange = function () { var p = this.value.split(':'); pick(Number(p[0]), Number(p[1])); };
+  $('f5-bb-split').onchange = function () { pick(cur[0], cur[1]); };
+  pick(2, 5);
+
+  // ---------- wire-by-wire checklist ----------
+  function L(file, text) { return '<a href="' + file + '">' + text + '</a>'; }
+  var T = '../../learn/';
+  var lSch = L(T + 'e09-schematics.html', 'Reading schematics'), lVolt = L(T + 'e03-voltage.html', 'Voltage: the push'),
+      lLoop = L(T + 'e02-circuits.html', 'The loop'), lPow = L(T + 'e07-power-energy.html', 'Power, energy and battery life'),
+      lI2C = L(T + 't05-i2c.html', 'I²C: two wires, many chips'), lBtn = L(T + 'p01-buttons-pullups.html', 'Buttons, HIGH and LOW, and pull-up resistors'),
+      lCap = L(T + 'e08-capacitors.html', 'Capacitors: tiny charge buckets'), lAud = L(T + 't06-analog-audio.html', 'Analog audio'),
+      lAmp = L(T + 'p05-amplifiers.html', 'Amplifiers'), lSpk = L(T + 's05-speakers.html', 'Speakers'),
+      lAnt = L(T + 'r03-antennas.html', 'Antennas'), lRes = L(T + 't02-inductors-resonance.html', 'Inductors and resonance'),
+      lChip = L(T + 't04-receiver-chips.html', 'Inside a receiver'), lTour = L('f03-tour-setup.html', 'Sketch tour 1');
+  var STAGES = ['Stage 1 · Power rails', 'Stage 2 · Screen', 'Stage 3 · Radio chip', 'Stage 4 · Buttons', 'Stage 5 · Amplifier, capacitors, speaker', 'Stage 6 · Antennas'];
+  var W = [
+    { k: 'p1', s: 0, t: 'ESP32 3V3 → far + rail (the 3V3 rail)', g: ['si-vcc', 'ol-vcc'], why: 'Brings the regulator’s 3.3 V to a rail so the radio chip and screen can both reach it. They are 3.3 V parts.', l: lVolt },
+    { k: 'p2', s: 0, t: 'ESP32 GND → far − rail', g: ['si-gnd', 'ol-gnd'], why: 'Every current needs a way back, and every voltage is measured from ground.', l: lLoop },
+    { k: 'p3', s: 0, t: 'ESP32 5V / VIN → near + rail (the 5V rail)', g: ['amp-5v'], why: 'USB power for the amplifier. More volts means more power for the speaker. Only the amplifier uses this rail.', l: lPow },
+    { k: 'p4', s: 0, t: 'ESP32 GND → near − rail, and a jumper joining the two − rails', g: ['amp-gnd'], why: 'All grounds must be one connection, or the parts would not agree on what 0 V is.', l: lSch },
+    { k: 'o1', s: 1, t: 'Screen VCC → 3V3 rail', g: ['ol-vcc'], why: 'The screen’s supply. In this project the screen runs from 3.3 V, never 5 V.', l: lVolt },
+    { k: 'o2', s: 1, t: 'Screen GND → GND rail', g: ['ol-gnd'], why: 'Return path and shared zero for the screen.', l: lLoop },
+    { k: 'o3', s: 1, t: 'Screen SDA → ESP32 21', g: ['ol-sda'], why: 'The I²C data wire. Every pixel the sketch draws travels down this one wire as bits.', l: lI2C },
+    { k: 'o4', s: 1, t: 'Screen SCL → ESP32 22', g: ['ol-scl'], why: 'The I²C clock wire. The ESP32 ticks it to say when each bit on SDA is ready.', l: lI2C },
+    { k: 'r1', s: 2, t: 'Radio VCC → 3V3 rail', g: ['si-vcc'], why: 'The radio chip’s supply. The Si4732 is a 3.3 V part. 5 V can destroy it.', l: lVolt },
+    { k: 'r2', s: 2, t: 'Radio GND → GND rail', g: ['si-gnd'], why: 'Return path and shared zero. The tiny antenna signals are measured against this ground too.', l: lLoop },
+    { k: 'r3', s: 2, t: 'Radio SDA → screen’s SDA row (so it reaches ESP32 21)', g: ['si-sda'], why: 'Same data wire as the screen. Two chips can share it because each answers only to its own address (the screen at 0x3C, the radio chip at 0x11 or 0x63).', l: lI2C },
+    { k: 'r4', s: 2, t: 'Radio SCL → screen’s SCL row (so it reaches ESP32 22)', g: ['si-scl'], why: 'Same clock wire as the screen. One clock keeps every chip on the bus in step.', l: lI2C },
+    { k: 'r5', s: 2, t: 'Radio RST → ESP32 27', g: ['si-rst'], why: 'Lets the sketch restart the radio chip cleanly at power-up before talking to it. See the line with PIN_RESET in ' + lTour + '.', l: lChip },
+    { k: 'b1', s: 3, t: 'TUNE UP button: one leg → ESP32 32, opposite leg → GND', g: ['b-up'], why: 'Pressing joins pin 32 to ground. The pin’s internal pull-up holds it HIGH until then, so LOW means pressed.', l: lBtn },
+    { k: 'b2', s: 3, t: 'TUNE DOWN button: one leg → ESP32 33, opposite leg → GND', g: ['b-down'], why: 'Same circuit on pin 33. A tap steps down. A hold searches down.', l: lBtn },
+    { k: 'b3', s: 3, t: 'BAND button: one leg → ESP32 25, opposite leg → GND', g: ['b-band'], why: 'Same circuit on pin 25. A tap swaps between FM and AM.', l: lBtn },
+    { k: 'b4', s: 3, t: 'VOL button: one leg → ESP32 26, opposite leg → GND', g: ['b-vol'], why: 'Same circuit on pin 26. Each tap is louder, then it wraps round to quiet.', l: lBtn },
+    { k: 'a1', s: 4, t: 'Amplifier 5V → 5V rail', g: ['amp-5v'], why: 'The power that ends up moving the speaker cone comes from here, not from the radio chip’s tiny signal.', l: lAmp },
+    { k: 'a2', s: 4, t: 'Amplifier power GND → GND rail', g: ['amp-gnd'], why: 'Return path for the amplifier’s large current. Keep it short.', l: lLoop },
+    { k: 'a3', s: 4, t: 'Amplifier input ground (G, between L and R) → GND rail', g: ['amp-gnd'], why: 'The audio signal is a voltage measured against ground. The amplifier needs the same ground as the radio chip to measure it correctly.', l: lAud },
+    { k: 'c1', s: 4, t: '470 µF capacitor: long leg in 5V rail, stripe in GND rail, beside the amplifier', g: ['c470'], why: 'A reserve tank that supplies sudden gulps of current on loud sounds, so the 5 V line does not dip and reset the ESP32.', l: lCap },
+    { k: 'c2', s: 4, t: '4.7 µF ceramic capacitor (either way round): one leg at radio LOUT, other leg → amplifier L input', g: ['audio'], why: 'A coupling capacitor. It blocks the steady voltage on LOUT and passes the wobbling audio through to the amplifier. It is a non-polarized ceramic part, so there is no + or − to get wrong.', l: lAud },
+    { k: 's1', s: 4, t: 'Amplifier L+ → one speaker lead', g: ['spk'], why: 'One half of the bridge output. It pushes while the other pulls.', l: lAmp },
+    { k: 's2', s: 4, t: 'Amplifier L− → other speaker lead (not GND)', g: ['spk'], why: 'The other half of the bridge. The current through the speaker’s coil moves the cone. Neither lead is ground.', l: lSpk },
+    { k: 'n1', s: 5, t: 'FM pin → 75 cm wire, stretched out', g: ['fm'], why: 'A quarter-wave antenna for the middle of the FM band. Passing waves push the electrons in it back and forth a tiny amount.', l: lAnt },
+    { k: 'n2', s: 5, t: 'AM pin → loopstick lead. Other loopstick lead → GND', g: ['am'], why: 'AM waves are hundreds of meters long, so a wire antenna would be huge. A coil on a ferrite rod collects the wave’s magnetic field instead, and its inductance helps the chip tune.', l: lRes }
+  ];
+  var KEY = 'relay.f5.wires', done = {}, sel = null;
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  var box = $('f5-lists'), lis = {};
+  STAGES.forEach(function (name, s) {
+    var h = document.createElement('h4'); h.textContent = name; h.style.marginTop = '14px'; box.appendChild(h);
+    var ul = document.createElement('ul'); ul.className = 'f5-list'; box.appendChild(ul);
+    W.filter(function (w) { return w.s === s; }).forEach(function (w) {
+      var li = document.createElement('li'), cb = document.createElement('input'), b = document.createElement('button');
+      cb.type = 'checkbox'; cb.checked = !!done[w.k]; cb.setAttribute('aria-label', 'Done: ' + w.t);
+      b.type = 'button'; b.textContent = w.t; b.setAttribute('aria-pressed', 'false');
+      cb.onchange = function () { if (cb.checked) done[w.k] = 1; else delete done[w.k]; store(); paint(); };
+      b.onclick = function () { sel = w; paint(); };
+      li.appendChild(cb); li.appendChild(b); ul.appendChild(li); lis[w.k] = { li: li, cb: cb, b: b };
+    });
+  });
+  function paint() {
+    var groups = {}, n = 0;
+    W.forEach(function (w) {
+      var d = !!done[w.k]; if (d) n++;
+      lis[w.k].li.className = d ? 'ok' : ''; lis[w.k].cb.checked = d;
+      lis[w.k].b.setAttribute('aria-pressed', sel === w ? 'true' : 'false');
+      w.g.forEach(function (g) { groups[g] = (groups[g] === undefined ? true : groups[g]) && d; });
+    });
+    Object.keys(groups).forEach(function (g) {
+      var e = document.getElementById('f5w-' + g); if (!e) return;
+      e.setAttribute('class', (groups[g] ? 'done' : '') + (sel && sel.g.indexOf(g) >= 0 ? ' on' : ''));
+    });
+    $('f5-count').textContent = n + ' of ' + W.length + ' connections ticked' + (n === W.length ? '. All wired. Now do the final short-circuit check in section 6.' : '.');
+    $('f5-why').innerHTML = sel ? '<b>' + sel.t + '</b><br>' + sel.why + '<br>Explained in: ' + sel.l + '.' : 'Click a connection in the lists below. Its wire gets thicker on the diagram and the reason appears here. Wires you have ticked fade out, so what is left is what you still have to do.';
+  }
+  $('f5-clear').onclick = function () { if (confirm('Clear every tick on this checklist?')) { done = {}; store(); paint(); } };
+  paint();
+})();
+</script>
+</body>
+</html>

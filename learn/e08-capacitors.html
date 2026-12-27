@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capacitors: tiny charge buckets • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e8">
+<main>
+<h1>Capacitors: tiny charge buckets</h1>
+
+<p class="hook">Your parts list has one part that looks like a tiny tin can with two legs. The sketch never mentions it. No sound or data passes through it. Yet without it, a loud shout from the speaker might make the whole radio restart. What is it doing?</p>
+
+<div class="goals"><ul>
+<li>describe what is inside a capacitor and how it stores charge</li>
+<li>read capacitor values in farads and microfarads</li>
+<li>predict the shape of the voltage curve as a capacitor charges and discharges</li>
+<li>calculate how far a voltage dips with <b>ΔV = I × t ÷ C</b></li>
+<li>connect an electrolytic capacitor the right way round, and say why it matters</li>
+</ul></div>
+
+<h2>1 · Two plates and a gap</h2>
+<p>A <b>capacitor</b> is one of the simplest parts there is. It is two metal sheets, called <b>plates</b>, held very close together with a thin layer of insulator between them. A wire goes to each plate. That is all.</p>
+<p>The gap is an insulator, so charge cannot cross it. That sounds useless. Here is why it is not.</p>
+<p>Connect a battery across the two plates. The battery is a charge pump (<a href="e02-circuits.html">lesson 2</a>). It pulls electrons off one plate, through the wires, and pushes them onto the other plate. One plate ends up with extra electrons, so it is negative. The other plate is missing electrons, so it is positive. Opposite charges attract (<a href="e01-charge.html">lesson 1</a>), so the two sets of charge hold each other in place across the gap.</p>
+<p>Now take the battery away. The charges stay. The capacitor is <b>charged</b>, and it holds a voltage between its plates, like a tiny battery. Join the plates with a wire through a lamp and the electrons rush back round to where they came from. For a moment, current flows and the lamp flashes. The capacitor has <b>discharged</b>.</p>
+
+<figure>
+<svg viewBox="0 0 600 214" width="600" role="img" aria-label="Left: an empty capacitor, two plates with a gap and no charge. Right: a charged capacitor with plus signs on one plate and minus signs on the other.">
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M40 105H105M195 105H260M340 105H405M495 105H560"/></g>
+<g fill="#00796b"><rect x="105" y="50" width="12" height="110"/><rect x="183" y="50" width="12" height="110"/><rect x="405" y="50" width="12" height="110"/><rect x="483" y="50" width="12" height="110"/></g>
+<g font-size="20" font-weight="bold" text-anchor="middle"><g fill="#bb4c13"><text x="432" y="72">+</text><text x="432" y="94">+</text><text x="432" y="116">+</text><text x="432" y="138">+</text><text x="432" y="160">+</text></g>
+<g fill="#193649"><text x="468" y="72">−</text><text x="468" y="94">−</text><text x="468" y="116">−</text><text x="468" y="138">−</text><text x="468" y="160">−</text></g></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="150" y="100">insulating</text><text x="150" y="120">gap</text><text x="150" y="36">two metal plates</text>
+<text x="150" y="196" font-weight="bold">Empty: 0 V</text><text x="450" y="196" font-weight="bold">Charged: 5 V between the plates</text></g>
+</svg>
+<figcaption>Charging moves electrons from one plate round to the other through the wires. Nothing crosses the gap. The plate that lost electrons is positive and the plate that gained them is negative.</figcaption>
+</figure>
+
+<p>A handy picture is a <b>bucket</b>. Pouring water in is like charging. The water level is like the voltage. Tipping it out is like discharging.</p>
+<p>The bucket picture breaks down in one place. A bucket gains water from outside. A capacitor gains nothing overall. Every electron added to one plate was taken from the other. What it really stores is <em>separated</em> charge, and the energy it took to separate it.</p>
+
+<div class="q">
+<p>Quick check. While a capacitor is charging, how do electrons get from one plate to the other?</p>
+<ul class="choices">
+<li data-say="The gap is an insulator. Charge cannot cross it.">They jump straight across the gap</li>
+<li data-ok>They travel the long way round, through the wires and the battery</li>
+<li data-say="The battery does not make electrons. It only pumps the ones already in the metal.">The battery makes new electrons for the negative plate</li>
+</ul>
+<p class="why">The battery pumps electrons off one plate, round the outside circuit, and onto the other plate. The insulating gap stays uncrossed.</p>
+</div>
+
+<h2>2 · Capacitance: how big is the bucket?</h2>
+<p>Pour one cup of water into a narrow glass and the level shoots up. Pour the same cup into a wide bowl and the level barely rises. The bowl has more capacity for each centimeter of level.</p>
+<p>Capacitors differ in the same way. <b>Capacitance</b> tells you how much charge a capacitor stores for each volt across it. Its letter is <b>C</b> and its unit is the <b>farad</b> (F).</p>
+<span class="math">charge stored = capacitance × voltage &nbsp;&nbsp;&nbsp; Q = C × V</span>
+<p>Q is the letter for an amount of charge. It is counted in coulombs, the unit you met briefly in <a href="e04-current.html">lesson 4</a>. One amp is one coulomb flowing past every second.</p>
+<p>One farad is enormous. Everyday capacitors are measured in millionths of a farad. A millionth of a farad is a <b>microfarad</b>, written <b>µF</b>. (µ is the Greek letter mu. It means “one millionth”.)</p>
+<span class="math">1 µF = 0.000001 F &nbsp;&nbsp;&nbsp; to change µF to F, divide by 1,000,000</span>
+<p>Your capacitor is 470 µF. In farads that is 470 ÷ 1,000,000 = 0.00047 F. Slide the decimal point six places to the left.</p>
+<p>What makes a capacitor bigger? More plate area gives more room for charge. A thinner gap lets the opposite charges pull on each other more strongly, so more will stay. Remember that second fact. It comes back in the microphone.</p>
+
+<div class="example">
+<p><b>How much charge does your 470 µF capacitor hold when it is charged to 5 V?</b></p>
+<ol>
+<li>Change to farads: 470 µF = 0.00047 F.</li>
+<li>Q = C × V = 0.00047 × 5 = 0.00235 coulombs.</li>
+<li>What does that mean? A current of 1 A is 1 coulomb each second. So this charge could supply 1 A for only about two thousandths of a second. A capacitor is for short bursts, not for running things all day.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="0.001" data-unit="F">
+<p>Quick check. Change 1,000 µF into farads.</p>
+<p class="hint">Divide by 1,000,000. Slide the decimal point six places left.</p>
+<p class="why">1,000 ÷ 1,000,000 = 0.001 F.</p>
+</div>
+
+<h2>3 · Charging and discharging take time</h2>
+<p>A capacitor connected straight to a supply charges almost instantly. Put a resistor in series and you can watch it happen. The resistor limits the current, like filling a bucket through a thin straw.</p>
+<p>In this experiment, <b>Charge</b> connects the capacitor to a 5 V supply through the resistor. <b>Discharge</b> removes the supply and joins the two plates together through the same resistor. The graph draws the capacitor’s voltage as time passes. Before you press anything, guess: will the line be straight?</p>
+
+<section class="lab"><small class="tag">Virtual experiment · charge and discharge</small>
+<svg viewBox="0 0 620 292" width="620" role="img" aria-label="A capacitor whose plates fill with plus and minus signs as it charges, beside a graph of its voltage against time">
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M14 130H58M132 130H176"/></g>
+<rect x="58" y="60" width="12" height="140" fill="#00796b"/><rect x="120" y="60" width="12" height="140" fill="#00796b"/>
+<g id="cap-plus" font-size="19" font-weight="bold" fill="#bb4c13" text-anchor="middle"><text x="83" y="196">+</text><text x="83" y="176">+</text><text x="83" y="156">+</text><text x="83" y="136">+</text><text x="83" y="116">+</text><text x="83" y="96">+</text><text x="83" y="76">+</text></g>
+<g id="cap-minus" font-size="19" font-weight="bold" fill="#193649" text-anchor="middle"><text x="108" y="196">−</text><text x="108" y="176">−</text><text x="108" y="156">−</text><text x="108" y="136">−</text><text x="108" y="116">−</text><text x="108" y="96">−</text><text x="108" y="76">−</text></g>
+<g fill="#173a43" text-anchor="middle"><text x="95" y="40" font-size="16">Capacitor</text><text id="cap-v" x="95" y="236" font-size="24" font-weight="bold"></text><text x="95" y="258" font-size="15">across the plates</text></g>
+<g stroke="#d5dfda" stroke-width="1"><path d="M250 200H600M250 160H600M250 120H600M250 80H600"/></g>
+<path d="M250 40H600" stroke="#bb4c13" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M250 30V240H604" stroke="#193649" stroke-width="3" fill="none"/>
+<g stroke="#193649" stroke-width="2"><path d="M337.5 240v6M425 240v6M512.5 240v6M600 240v6"/></g>
+<path id="cap-tau" d="M318.5 40V240" stroke="#df8537" stroke-width="2" stroke-dasharray="4 4"/>
+<text id="cap-taut" x="318" y="26" font-size="15" fill="#bb4c13" text-anchor="middle">R × C</text>
+<polyline id="cap-trace" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round" points=""/>
+<g font-size="15" fill="#173a43"><text x="242" y="45" text-anchor="end">5 V</text><text x="242" y="125" text-anchor="end">3 V</text><text x="242" y="205" text-anchor="end">1 V</text><text x="242" y="245" text-anchor="end">0</text>
+<g text-anchor="middle"><text x="250" y="262">0</text><text x="337" y="262">3</text><text x="425" y="262">6</text><text x="512" y="262">9</text><text x="596" y="262">12</text><text x="425" y="284">time in seconds</text></g>
+<text x="596" y="58" text-anchor="end" fill="#bb4c13">supply: 5 V</text></g>
+</svg>
+<button type="button" id="cap-charge">Charge</button><button type="button" id="cap-dis">Discharge</button><button type="button" id="cap-stop" class="ghost">Pause</button><br>
+<label>Resistor <input id="cap-r" type="range" min="1" max="10" value="5"> <output id="cap-ro"></output></label>
+<label>Capacitor <input id="cap-c" type="range" min="100" max="1000" step="10" value="470"> <output id="cap-co"></output></label>
+<p id="cap-now" class="readout"></p>
+<p id="cap-rc"></p>
+<p><small>The graph runs in real time for 12 seconds, then stops. Things to try. Charge with a small resistor, then with a big one. Charge fully, then discharge. Press Discharge halfway through a charge.</small></p>
+</section>
+
+<p>The line is a curve. It starts steep and then flattens out. Here is why, using what you already know.</p>
+<ul>
+<li>The resistor and capacitor are in series, so they share the supply voltage (<a href="e06-series-parallel.html">lesson 6</a>).</li>
+<li>At the start the capacitor is at 0 V, so the resistor has the whole 5 V across it. Ohm’s law gives a big current. The capacitor fills fast.</li>
+<li>As the capacitor’s voltage climbs, less is left across the resistor. Less voltage means less current. The filling slows down.</li>
+<li>When the capacitor reaches 5 V, nothing is left across the resistor. The current is zero. Charging has stopped.</li>
+</ul>
+<p>Discharging is the mirror image. A full capacitor pushes a big current at first. As it empties, its voltage falls, the current falls, and it empties more and more slowly.</p>
+<p>How long does it take? Multiply the resistance (in ohms) by the capacitance (in farads). The answer comes out in seconds and is called the <b>time constant</b>. After one time constant the capacitor has gone about two thirds of the way. After five, it is as good as finished. A bigger resistor or a bigger capacitor makes everything slower.</p>
+
+<div class="example">
+<p><b>What is the time constant for a 10 kΩ resistor and a 470 µF capacitor?</b></p>
+<ol>
+<li>Change the units: 10 kΩ = 10,000 Ω. 470 µF = 0.00047 F.</li>
+<li>Time constant = R × C = 10,000 × 0.00047 = 4.7 seconds.</li>
+<li>So it is about two thirds charged after 4.7 s, and practically full after 5 × 4.7 = 23.5 s.</li>
+</ol>
+</div>
+
+<div class="q">
+<p>Quick check. A capacitor has finished charging to 5 V on a 5 V supply. How much current is flowing into it now?</p>
+<ul class="choices">
+<li data-say="That was true at the very start, when the capacitor was empty.">The most it ever was</li>
+<li data-ok>None</li>
+<li data-say="A steady current would keep adding charge, and the voltage would keep rising past the supply. It cannot.">A small steady current, to keep it full</li>
+</ul>
+<p class="why">Once the capacitor’s voltage equals the supply, there is no voltage left to push current through the resistor. A full capacitor blocks steady current. (Real capacitors leak a tiny bit, but far too little to matter here.)</p>
+</div>
+
+<h2>4 · Smoothing out a supply dip</h2>
+<p>Now for the tin can on your amplifier.</p>
+<p>When the speaker makes a sudden loud sound, the amplifier needs a big gulp of current, right now. That current has to come all the way from the power bank, through a long thin USB cable and the board. In lesson 6 you saw that a cable has resistance in series with everything, so a big current means a voltage drop. The power bank’s own circuits also take a moment to react. For a few thousandths of a second, the voltage at the amplifier sags below 5 V. If it sags too far, the ESP32 can lose its steady 3.3 V and restart.</p>
+<p>A capacitor connected right across the amplifier’s power pins is a local reserve. Think of a water tower in a town. When everyone turns on a tap at once, the tower supplies the rush, and the faraway pumping station refills it afterward. The capacitor supplies the first gulp of current from a centimeter away, then refills during the quiet moments.</p>
+
+<h3>How far does the voltage dip?</h3>
+<p>Suppose the capacitor has to supply a surge all by itself. Two steps tell you how much its voltage falls.</p>
+<ul>
+<li>Charge taken out = current × time. (Current is charge per second, so amps times seconds gives coulombs.)</li>
+<li>Voltage lost = charge taken ÷ capacitance. (This is Q = C × V turned around.)</li>
+</ul>
+<p>Put the two steps together:</p>
+<span class="math">ΔV = I × t ÷ C</span>
+<p>The symbol <b>Δ</b> is the Greek letter delta. Scientists use it to mean “the change in”. So ΔV is the change in voltage. In words: <b>the voltage dip equals current times time, divided by capacitance</b>. Use amps, seconds and farads. A thousandth of a second is a <b>millisecond</b> (ms), so 1 ms = 0.001 s.</p>
+
+<div class="example">
+<p><b>Your 470 µF capacitor supplies 0.1 A for 1 ms on its own. How far does its voltage dip?</b></p>
+<ol>
+<li>Change the units: 470 µF = 0.00047 F. 1 ms = 0.001 s.</li>
+<li>Top of the sum: I × t = 0.1 × 0.001 = 0.0001.</li>
+<li>Divide by C: 0.0001 ÷ 0.00047 = about 0.21 V.</li>
+<li>The voltage goes from 5 V to about 4.79 V. That is a small dip, and the radio keeps running.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · supply dip simulator</small>
+<svg viewBox="0 0 620 290" width="620" role="img" aria-label="A graph of the voltage at the amplifier over ten milliseconds, dipping during a current surge and recovering afterward">
+<rect x="70" y="67" width="520" height="163" fill="#fff3e4"/>
+<rect id="dip-band" x="174" y="40" width="52" height="190" fill="#ffc36a" opacity=".45"/>
+<g stroke="#d5dfda" stroke-width="1"><path d="M70 78H590M70 116H590M70 154H590M70 192H590"/></g>
+<path d="M70 67H590" stroke="#bb4c13" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M70 30V230H594" stroke="#193649" stroke-width="3" fill="none"/>
+<polyline id="dip-line" fill="none" stroke="#00796b" stroke-width="4" stroke-linejoin="round" points=""/>
+<circle id="dip-dot" cx="226" cy="60" r="6" fill="#bb4c13"/>
+<g font-size="15" fill="#173a43"><g text-anchor="end"><text x="62" y="45">5 V</text><text x="62" y="83">4 V</text><text x="62" y="121">3 V</text><text x="62" y="159">2 V</text><text x="62" y="197">1 V</text><text x="62" y="235">0</text></g>
+<g text-anchor="middle"><text x="70" y="252">0</text><text x="174" y="252">2</text><text x="278" y="252">4</text><text x="382" y="252">6</text><text x="486" y="252">8</text><text x="586" y="252">10</text><text x="330" y="278">time in milliseconds</text>
+<text id="dip-bt" x="200" y="24" fill="#96701a" font-weight="bold">surge</text></g>
+<text x="586" y="222" text-anchor="end" fill="#bb4c13">below about 4.3 V: the ESP32’s 3.3 V supply is at risk</text>
+<text id="dip-min" x="240" y="60" font-weight="bold" fill="#bb4c13"></text></g>
+</svg>
+<label>Surge current <input id="dip-i" type="range" min="0.1" max="1.5" step="0.05" value="0.2"> <output id="dip-io"></output></label>
+<label>Surge lasts <input id="dip-t" type="range" min="0.5" max="5" step="0.5" value="1"> <output id="dip-to"></output></label>
+<label>Capacitor <select id="dip-c"><option value="10">10 µF (very small)</option><option value="100">100 µF</option><option value="470" selected>470 µF (yours)</option><option value="1000">1,000 µF</option><option value="2200">2,200 µF</option></select></label>
+<p id="dip-calc" class="readout"></p>
+<p id="dip-say"></p>
+<p><small>This is a worst-case model. It pretends the power bank gives no help at all during the surge, so the capacitor does everything alone. In the real radio the power bank helps, so real dips are smaller. The way the line climbs back afterward is only a sketch. The 4.3 V line is a rough guide: the regulator on a typical board needs about a volt more coming in than the 3.3 V going out.</small></p>
+</section>
+
+<p>Play with the simulator until you can answer these. What does a ten times smaller capacitor do to the dip? What happens with a long 1 A surge, even with 470 µF?</p>
+<details><summary>Compare with what we found</summary>
+<p>A smaller capacitor gives a bigger dip: C is on the bottom of the sum, so ten times less capacitance means ten times more dip. And a long, heavy surge is too much for any small capacitor. It is a helper for short gulps. It cannot fix a weak power bank or a bad cable. If your radio restarts when it gets loud, the cures are a better cable, a better power bank or lower volume.</p></details>
+
+<h2>5 · Polarity and the voltage rating</h2>
+<p>To pack a lot of capacitance into a small can, your capacitor uses a trick. Its insulating layer is an extremely thin coating grown by a chemical process, with a conducting liquid or paste called an electrolyte inside. That is why it is called an <b>electrolytic capacitor</b>.</p>
+<p>The trick has a price. The coating only survives if the voltage is the right way round. An electrolytic capacitor has <b>polarity</b>: one leg must be the positive one and the other the negative one.</p>
+
+<figure>
+<svg viewBox="0 0 540 236" width="540" role="img" aria-label="An electrolytic capacitor: a can with a stripe of minus signs down one side, a short negative leg below the stripe and a longer positive leg">
+<path d="M88 150V222M128 150V198" stroke="#9caeb7" stroke-width="5" fill="none"/>
+<rect x="60" y="24" width="96" height="128" rx="9" fill="#103b42"/>
+<rect x="118" y="24" width="26" height="128" fill="#9caeb7"/>
+<g font-size="20" font-weight="bold" fill="#103b42" text-anchor="middle"><text x="131" y="56">−</text><text x="131" y="94">−</text><text x="131" y="132">−</text></g>
+<g stroke="#df8537" stroke-width="2" fill="none"><path d="M146 50H196M100 96H196M132 190H196M92 218H196"/></g>
+<g font-size="16" fill="#173a43"><text x="202" y="55">Stripe with − signs marks the negative side</text><text x="202" y="101">Printed on the can: 470 µF 10 V</text><text x="202" y="195">Shorter leg: negative, goes to GND</text><text x="202" y="223">Longer leg: positive, goes to VIN (5 V)</text></g>
+</svg>
+<figcaption>Two clues show the negative leg: the stripe on the can, and the shorter leg. Once the legs are trimmed, only the stripe is left, so always check the stripe.</figcaption>
+</figure>
+
+<p>The can also has a <b>voltage rating</b> printed on it. That is the most voltage the thin coating can stand. Yours says 10 V. It sits on the 5 V rail, so there is a comfortable safety margin. A capacitor rated for less than the voltage it is connected to will fail.</p>
+
+<div class="warn"><p>An electrolytic capacitor connected backward, or to more than its rated voltage, can heat up, swell and burst with a pop, spraying hot electrolyte. Always check the stripe goes to GND before you plug in. If you ever find you powered one up backward, unplug, let it cool, and throw it away. Do not reuse it. And never open any device that plugs into the wall: capacitors inside can hold a dangerous charge long after it is unplugged.</p></div>
+
+<div class="relay">
+<ul>
+<li><b>Where it goes.</b> One 470 µF, 10 V electrolytic capacitor is soldered across the amplifier’s VIN and GND pads. The stripe (negative) side goes to GND.</li>
+<li><b>Why there.</b> It is in parallel with the amplifier’s power pins, so it always sits at the same voltage as the amplifier (lesson 6). And it is as close to the amplifier as possible, so the surge current has only a centimeter of wire to travel.</li>
+<li><b>What it does.</b> It charges to about 5 V within a moment of plugging in. Each time the speaker needs a gulp of current, it supplies the first part and refills between gulps.</li>
+<li><b>A second capacitor, hidden.</b> Your microphone has a capacitor inside it too. One of its plates is a thin skin that moves when sound hits it. When the plates get closer, the capacitance goes up. A chip measures those tiny changes. That is how your voice becomes electricity. The full story is in <a href="s04-microphones.html">Unit 3</a>.</li>
+</ul>
+</div>
+
+<div class="try"><p>Find something with a small power light, such as a monitor, a TV or a charger with an LED. With an adult’s OK, switch it off at its own switch or at the wall and watch the light closely. On many devices the light does not snap off. It fades over a second or so. You are watching capacitors inside discharge through the light. Try three devices and time each fade.</p></div>
+
+<dl class="vocab">
+<dt>Capacitor</dt><dd>A part that stores separated charge on two plates with an insulating gap between them.</dd>
+<dt>Plate</dt><dd>One of the two metal sheets inside a capacitor.</dd>
+<dt>Charged / discharged</dt><dd>Charged means holding separated charge and a voltage. Discharged means the charge has flowed back and the voltage is zero.</dd>
+<dt>Capacitance (C)</dt><dd>How much charge a capacitor stores for each volt across it. Measured in farads.</dd>
+<dt>Farad (F)</dt><dd>The unit of capacitance. One farad stores one coulomb for each volt.</dd>
+<dt>Microfarad (µF)</dt><dd>One millionth of a farad.</dd>
+<dt>Time constant</dt><dd>Resistance times capacitance, in seconds. It tells you how quickly a capacitor charges or discharges through a resistor.</dd>
+<dt>Delta (Δ)</dt><dd>A symbol meaning “the change in”. ΔV is a change in voltage.</dd>
+<dt>Millisecond (ms)</dt><dd>One thousandth of a second.</dd>
+<dt>Electrolytic capacitor</dt><dd>A can-shaped capacitor with a large capacitance. It must be connected the right way round.</dd>
+<dt>Polarity</dt><dd>Having a positive side and a negative side that must not be swapped.</dd>
+<dt>Voltage rating</dt><dd>The highest voltage a part can safely have across it.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>For every calculation, change the units first: µF to farads (÷ 1,000,000), ms to seconds (÷ 1,000), kΩ to ohms (× 1,000). Then write the formula.</p>
+<section class="practice">
+
+<div class="q" data-answer="0.00047" data-unit="F">
+<p>Change 470 µF into farads. <span class="level">warm-up</span></p>
+<p class="hint">Divide by 1,000,000. That moves the decimal point six places left.</p>
+<p class="why">470 ÷ 1,000,000 = 0.00047 F.</p>
+</div>
+
+<div class="q">
+<p>Which leg of an electrolytic capacitor goes to GND? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The longer leg is the positive one.">The longer leg</li>
+<li data-ok>The leg on the side with the stripe</li>
+<li data-say="Polarity matters for this kind of capacitor. Backward, it can burst.">Either one. It does not matter</li>
+</ul>
+<p class="why">The stripe, printed with − signs, marks the negative leg. Negative goes to GND, the 0 V rail.</p>
+</div>
+
+<div class="q">
+<p>Two capacitors are charged to the same voltage. One is 100 µF and the other is 1,000 µF. Which holds more charge? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Think of the narrow glass and the wide bowl filled to the same level.">The 100 µF one</li>
+<li data-ok>The 1,000 µF one</li>
+<li data-say="Charge = capacitance × voltage. The voltages match but the capacitances do not.">They hold the same</li>
+</ul>
+<p class="why">Q = C × V. With the same voltage, ten times the capacitance stores ten times the charge.</p>
+</div>
+
+<div class="q" data-answer="0.01" data-unit="coulombs">
+<p>A 2,000 µF capacitor is charged to 5 V. How much charge does it store?</p>
+<p class="hint">Change 2,000 µF to farads first. Then Q = C × V.</p>
+<p class="why">2,000 µF = 0.002 F. Q = 0.002 × 5 = 0.01 coulombs.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="seconds">
+<p>What is the time constant of a 10 kΩ resistor with a 100 µF capacitor?</p>
+<p class="hint">Change to ohms and farads, then multiply R × C.</p>
+<p class="why">10 kΩ = 10,000 Ω. 100 µF = 0.0001 F. 10,000 × 0.0001 = 1 second.</p>
+</div>
+
+<div class="q">
+<p>Why does a capacitor charge more and more slowly as it fills up?</p>
+<ul class="choices">
+<li data-say="The supply stays at 5 V the whole time. Something else is shrinking.">The supply gets tired</li>
+<li data-ok>As its voltage rises, less voltage is left across the resistor, so less current flows</li>
+<li data-say="The resistor’s resistance does not change. The voltage across it does.">The resistor’s resistance goes up</li>
+</ul>
+<p class="why">The resistor and capacitor share the supply voltage. The more the capacitor has, the less the resistor has, and Ohm’s law says less voltage across a resistor means less current.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="V">
+<p>A 1,000 µF capacitor supplies 0.5 A for 2 ms on its own. How far does its voltage dip?</p>
+<p class="hint">ΔV = I × t ÷ C, with 0.002 s and 0.001 F.</p>
+<p class="why">I × t = 0.5 × 0.002 = 0.001. Then 0.001 ÷ 0.001 = 1 V.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="V">
+<p>Your 470 µF capacitor supplies 0.47 A to the amplifier for 1 ms on its own. How far does its voltage dip?</p>
+<p class="hint">470 µF = 0.00047 F and 1 ms = 0.001 s. Work out I × t first.</p>
+<p class="why">I × t = 0.47 × 0.001 = 0.00047. Then 0.00047 ÷ 0.00047 = 1 V. The amplifier’s supply would sag from 5 V to 4 V if the power bank gave no help.</p>
+</div>
+
+<div class="q">
+<p>You swap the capacitor for one with twice the capacitance. The surge stays the same. What happens to the dip?</p>
+<ul class="choices">
+<li data-say="C is on the bottom of the sum. A bigger bottom number gives a smaller answer.">It doubles</li>
+<li data-ok>It halves</li>
+<li data-say="The dip depends on C. Changing C must change it.">It stays the same</li>
+</ul>
+<p class="why">ΔV = I × t ÷ C. Dividing by a number twice as big gives an answer half as big. A bigger bucket’s level falls less when you take out the same amount.</p>
+</div>
+
+<div class="q" data-answer="4.5" data-unit="V">
+<p>A 2,000 µF capacitor sits at 5 V. It then supplies 0.2 A for 5 ms on its own. What is its voltage at the end of the surge? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the dip with ΔV = I × t ÷ C. Then take it away from 5 V.</p>
+<p class="why">2,000 µF = 0.002 F and 5 ms = 0.005 s. ΔV = 0.2 × 0.005 ÷ 0.002 = 0.001 ÷ 0.002 = 0.5 V. The voltage ends at 5 − 0.5 = 4.5 V.</p>
+</div>
+
+<div class="q">
+<p>You work out the dip for a 470 µF capacitor supplying 1 A for 4.7 ms, and get ΔV = 10 V. But the capacitor only started at 5 V. What does that answer really tell you? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="A capacitor only gives back charge it was given. With no supply, its voltage stops at zero.">The voltage goes down to −5 V</li>
+<li data-ok>The capacitor would run empty partway through, so it cannot supply this surge alone</li>
+<li data-say="The sum is right: 1 × 0.0047 ÷ 0.00047 = 10. The surprise is in what it means.">The formula must have been used wrongly</li>
+</ul>
+<p class="why">A dip bigger than the starting voltage means the surge needs more charge than the capacitor holds. Most of a surge that long has to come from the power bank. The capacitor only covers short gulps.</p>
+</div>
+
+<div class="q">
+<p>Three builders each fit a capacitor across the amplifier’s 5 V supply. Who did it safely? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The rating must be higher than the voltage the capacitor is connected to. 4 V is less than 5 V.">Ada: 470 µF rated 4 V, stripe to GND</li>
+<li data-say="The stripe marks the negative leg. It must go to GND, not to the positive supply.">Ben: 470 µF rated 10 V, stripe to VIN</li>
+<li data-ok>Cam: 470 µF rated 10 V, stripe to GND</li>
+</ul>
+<p class="why">Two things must both be right: the voltage rating must be above the supply voltage, and the negative (striped) leg must go to GND.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Dip table.</b> Copy the table. Change each value into farads and seconds, then work out the dip with ΔV = I × t ÷ C.
+<div class="scroll"><table>
+<tr><th>Capacitor</th><th>Current</th><th>Time</th><th>Dip ΔV</th></tr>
+<tr><td>1,000 µF</td><td>0.2 A</td><td>1 ms</td><td>? V</td></tr>
+<tr><td>100 µF</td><td>0.2 A</td><td>1 ms</td><td>? V</td></tr>
+<tr><td>470 µF</td><td>0.94 A</td><td>1 ms</td><td>? V</td></tr>
+<tr><td>2,200 µF</td><td>1.1 A</td><td>2 ms</td><td>? V</td></tr>
+</table></div></li>
+<li><b>Glass and bowl.</b> Pour one cup of water into a narrow glass and mark the level. Pour the same amount into a wide bowl and measure its level. Write down both heights. Then write which container is like a small capacitor and which is like a big one, and what the water, the level and the width each stand for.</li>
+<li><b>Draw the curves.</b> Without looking at the screen, sketch a graph of voltage against time for a capacitor charging to 5 V through a resistor. On the same axes, sketch it again for a bigger resistor. Then write two sentences explaining why the line is steep at the start and flat at the end.</li>
+<li><b>Draw and label your capacitor.</b> Draw the 470 µF electrolytic capacitor. Label the stripe, the negative leg, the positive leg and the printed values. Write which leg connects to which amplifier pad. Keep this page for build day.</li>
+<li><b>Explain it.</b> Tell a family member what the capacitor on the amplifier is for. Use the water tower idea. Write down one question they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: 0.2 × 0.001 ÷ 0.001 = 0.2 V. Row 2: 0.2 × 0.001 ÷ 0.0001 = 2 V. Row 3: 0.94 × 0.001 ÷ 0.00047 = 2 V. Row 4: 1.1 × 0.002 ÷ 0.0022 = 1 V. Compare rows 1 and 2: ten times less capacitance gave ten times more dip.</p>
+<p><b>2.</b> The level in the narrow glass is much higher. The narrow glass is the small capacitor and the wide bowl is the big one. Water is charge, level is voltage and width is capacitance. The same charge makes a bigger voltage in a smaller capacitor.</p>
+<p><b>3.</b> Both curves start at 0 V, rise steeply, bend over and flatten out just under 5 V. The bigger-resistor curve is lower at every moment and takes longer to flatten. Steep at the start because the whole 5 V is across the resistor, giving the biggest current. Flat at the end because almost no voltage is left across the resistor, so almost no current flows.</p>
+<p><b>4.</b> Stripe and shorter leg: negative, to the amplifier’s GND pad. Longer leg: positive, to the amplifier’s VIN pad (5 V). The can says 470 µF and 10 V.</p>
+<p><b>5.</b> A good answer: loud sounds need sudden gulps of current. The power bank is far away down a thin cable and cannot deliver them instantly, so the voltage would dip. The capacitor is a small local store, like a water tower, that supplies the gulp and then refills.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>capacitor</b> is two plates with an insulating gap. It stores separated charge, and no charge crosses the gap.</li>
+<li><b>Q = C × V.</b> Capacitance is measured in farads. 1 µF is a millionth of a farad, and 470 µF = 0.00047 F.</li>
+<li>Through a resistor, a capacitor charges and discharges along a curve: fast at first, then slower. The time constant is R × C.</li>
+<li>A capacitor across a supply smooths out short dips. <b>ΔV = I × t ÷ C</b>, using amps, seconds and farads.</li>
+<li>A bigger capacitor gives a smaller dip, but no capacitor can make up for a weak supply.</li>
+<li>Electrolytic capacitors have polarity. Stripe to GND, and a voltage rating above the supply voltage.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---- charge / discharge ----
+  var v = 0, target = 5, t = 0, last = 0, running = false, raf = 0, pts = [], mode = '';
+  var plus = $('cap-plus').children, minus = $('cap-minus').children;
+  function rc() { return Number($('cap-r').value) * 1000 * Number($('cap-c').value) / 1e6; }
+  function capDraw() {
+    var r = Number($('cap-r').value), c = Number($('cap-c').value), tau = rc(), n = Math.round(v / 5 * 7), k;
+    for (k = 0; k < 7; k++) { plus[k].style.visibility = minus[k].style.visibility = k < n ? 'visible' : 'hidden'; }
+    $('cap-ro').textContent = r + ' kΩ'; $('cap-co').textContent = fmt(c) + ' µF';
+    $('cap-v').textContent = v.toFixed(2) + ' V';
+    $('cap-trace').setAttribute('points', pts.join(' '));
+    var x = 250 + 350 * tau / 12;
+    $('cap-tau').setAttribute('d', 'M' + x + ' 40V240'); $('cap-taut').setAttribute('x', Math.max(275, x));
+    var ma = mode === 'charge' ? (5 - v) / r : mode === 'discharge' ? v / r : 0;
+    $('cap-now').textContent = mode === 'charge'
+      ? 'Charging. Voltage left across the resistor = 5 − ' + v.toFixed(2) + ' = ' + (5 - v).toFixed(2) + ' V, so current = ' + (5 - v).toFixed(2) + ' V ÷ ' + r + ' kΩ = ' + ma.toFixed(2) + ' mA'
+      : mode === 'discharge'
+      ? 'Discharging. The capacitor’s own ' + v.toFixed(2) + ' V is across the resistor, so current = ' + v.toFixed(2) + ' V ÷ ' + r + ' kΩ = ' + ma.toFixed(2) + ' mA'
+      : 'Press Charge to begin.';
+    $('cap-rc').textContent = 'Time constant = R × C = ' + fmt(r * 1000) + ' Ω × ' + fmt(c / 1e6, 6) + ' F = ' + fmt(tau, 2) + ' seconds (the dashed orange line). About two thirds of the way after that long, practically finished after ' + fmt(5 * tau, 1) + ' seconds.';
+  }
+  function step(now) {
+    if (!running) return;
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    v += (target - v) * (1 - Math.exp(-dt / rc())); t += dt;
+    pts.push((250 + 350 * Math.min(t, 12) / 12).toFixed(1) + ',' + (240 - 40 * v).toFixed(1));
+    capDraw();
+    if (t >= 12) { running = false; return; }
+    raf = requestAnimationFrame(step);
+  }
+  function start(m) {
+    mode = m; target = m === 'charge' ? 5 : 0; t = 0;
+    pts = ['250,' + (240 - 40 * v).toFixed(1)];
+    cancelAnimationFrame(raf); running = true; last = performance.now(); raf = requestAnimationFrame(step);
+    $('cap-stop').textContent = 'Pause';
+  }
+  $('cap-charge').onclick = function () { start('charge'); };
+  $('cap-dis').onclick = function () { start('discharge'); };
+  $('cap-stop').onclick = function () {
+    if (running) { running = false; cancelAnimationFrame(raf); this.textContent = 'Resume'; }
+    else if (mode && t < 12) { running = true; last = performance.now(); raf = requestAnimationFrame(step); this.textContent = 'Pause'; }
+  };
+  $('cap-r').oninput = $('cap-c').oninput = capDraw;
+
+  // ---- supply dip ----
+  function dip() {
+    var i = Number($('dip-i').value), ms = Number($('dip-t').value), uf = Number($('dip-c').value);
+    var c = uf / 1e6, dv = i * (ms / 1000) / c, low = Math.max(0, 5 - dv);
+    var X = function (m) { return 70 + 52 * m; }, Y = function (vv) { return 230 - 38 * vv; };
+    var p = [X(0) + ',' + Y(5), X(2) + ',' + Y(5)], tEmpty = dv > 5 ? ms * 5 / dv : ms, m;
+    p.push(X(2 + tEmpty).toFixed(1) + ',' + Y(low).toFixed(1));
+    if (dv > 5) p.push(X(2 + ms) + ',' + Y(0));
+    for (m = 2 + ms; m <= 10.001; m += 0.25) p.push(X(m).toFixed(1) + ',' + Y(5 - (5 - low) * Math.exp(-(m - 2 - ms) / 0.8)).toFixed(1));
+    $('dip-line').setAttribute('points', p.join(' '));
+    $('dip-band').setAttribute('width', 52 * ms); $('dip-bt').setAttribute('x', X(2 + ms / 2));
+    $('dip-dot').setAttribute('cx', X(2 + ms)); $('dip-dot').setAttribute('cy', Y(low));
+    $('dip-min').setAttribute('x', X(2 + ms) + 12); $('dip-min').setAttribute('y', Math.min(210, Math.max(58, Y(low) + (low > 4.4 ? 22 : -8))));
+    $('dip-min').textContent = low > 0 ? 'dips to ' + low.toFixed(2) + ' V' : 'empty: 0 V';
+    $('dip-io').textContent = i.toFixed(2) + ' A'; $('dip-to').textContent = ms + ' ms';
+    $('dip-calc').textContent = 'ΔV = I × t ÷ C = ' + i.toFixed(2) + ' A × ' + fmt(ms / 1000, 4) + ' s ÷ ' + fmt(c, 6) + ' F = ' + fmt(dv, 2) + ' V';
+    $('dip-say').textContent =
+      dv >= 5 ? 'The sum gives more than the 5 V the capacitor started with. That cannot happen: the capacitor would be completely empty before the surge ended. A surge like this has to come mostly from the power bank.' :
+      low < 4.3 ? 'The voltage falls from 5 V to ' + low.toFixed(2) + ' V, below the 4.3 V line. This capacitor alone is not enough for this surge. The radio would depend on the power bank and cable keeping up.' :
+      'The voltage falls from 5 V to ' + low.toFixed(2) + ' V and stays above the 4.3 V line. This capacitor can carry this surge on its own.';
+  }
+  $('dip-i').oninput = $('dip-t').oninput = dip; $('dip-c').onchange = dip;
+
+  capDraw(); dip();
+})();
+</script>
+</body>
+</html>

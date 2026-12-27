@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install the libraries and upload • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.f6-term{background:#0f2b33;color:#e6f3ef;border-radius:10px;padding:12px 14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:8.5em;margin:10px 0}
+.f6-term .dim{color:#8fb8ad}.f6-term .bad{color:#ffc36a}
+#f6-dec-out{background:var(--mint);border-radius:8px;padding:10px 14px;margin:10px 0}
+#f6-dec-out code{background:#fff}
+#f6-dec-msg{max-width:100%}
+</style>
+</head>
+<body data-lesson="f6">
+<main>
+<h1>Install the libraries and upload</h1>
+
+<p class="hook">Your breadboard is wired, but the ESP32 on it knows nothing about radio. The sketch you toured is 150 lines long. The code that actually talks to the radio chip and draws letters on the screen is thousands of lines more, written by other people. How do all those pieces get into one small chip, and how will you know it worked?</p>
+
+<div class="goals"><ul>
+<li>install the Arduino IDE, the ESP32 board package and the three libraries the Tuner sketch needs</li>
+<li>open, verify and upload <code>Tuner.ino</code>, using the BOOT and EN buttons if the upload gets stuck</li>
+<li>open the Serial Monitor and say what each possible first message means</li>
+<li>read a compile error calmly and decide whether it is a missing library, a typing slip, or a problem to report</li>
+</ul></div>
+
+<p>You need the wired radio from <a href="f05-wiring.html">Wire it on a breadboard</a>, with its final short-circuit check passed, a computer, a USB cable that carries <b>data</b> (some cheap cables only carry power), and internet access for the installing steps. Ask your adult before installing software.</p>
+
+<h2>1 · What gets installed, and why</h2>
+<p>In <a href="../../learn/c01-what-is-a-program.html">What is a program?</a> you learned that a sketch is text for humans. A <b>compiler</b> translates it into the numbers a processor obeys, and <b>uploading</b> copies those numbers into the chip’s flash memory. To do that for this radio, the computer needs four things. Each one sits on top of the one below it.</p>
+
+<figure>
+<svg viewBox="0 0 730 330" width="730" role="img" aria-label="Four layers stacked on the computer: the Tuner sketch on top, then three libraries, then the ESP32 board package, then the Arduino IDE. An arrow shows the compiled program travelling down the USB cable into the ESP32's flash memory.">
+<g stroke="#193649" stroke-width="3">
+<rect x="20" y="20" width="480" height="56" rx="8" fill="#ffc36a"/>
+<rect x="20" y="92" width="150" height="64" rx="8" fill="#e7f5f1"/><rect x="185" y="92" width="150" height="64" rx="8" fill="#e7f5f1"/><rect x="350" y="92" width="150" height="64" rx="8" fill="#e7f5f1"/>
+<rect x="20" y="172" width="480" height="56" rx="8" fill="#fff3e4"/>
+<rect x="20" y="244" width="480" height="56" rx="8" fill="#fff"/>
+<rect x="596" y="110" width="120" height="110" rx="8" fill="#103b42"/>
+</g>
+<g font-size="17" fill="#173a43" text-anchor="middle">
+<text x="260" y="45" font-weight="bold">Tuner.ino</text><text x="260" y="65" font-size="15">your sketch: what the radio should do</text>
+<text x="95" y="118" font-weight="bold" font-size="15">PU2CLR SI4735</text><text x="95" y="140" font-size="15">radio chip</text>
+<text x="260" y="118" font-weight="bold" font-size="15">Adafruit SSD1306</text><text x="260" y="140" font-size="15">screen</text>
+<text x="425" y="118" font-weight="bold" font-size="15">Adafruit GFX</text><text x="425" y="140" font-size="15">letters, shapes</text>
+<text x="260" y="197" font-weight="bold">esp32 board package 2.0.17</text><text x="260" y="217" font-size="15">compiler, Serial, Wire, pins</text>
+<text x="260" y="269" font-weight="bold">Arduino IDE 2</text><text x="260" y="289" font-size="15">editor, Verify, Upload, Serial Monitor</text>
+</g>
+<g font-size="16" fill="#fff" text-anchor="middle"><text x="656" y="158" font-weight="bold">ESP32</text><text x="656" y="182" font-size="15">flash memory</text></g>
+<path d="M500 165H576" stroke="#00a27e" stroke-width="6" fill="none"/><path d="M572 153L594 165L572 177Z" fill="#00a27e"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="546" y="145">upload</text><text x="546" y="196">by USB</text></g>
+</svg>
+<figcaption>The compiler gathers your sketch, the library code it uses and the board package’s code, and turns them into one program. Upload sends that program down the USB cable.</figcaption>
+</figure>
+
+<ul>
+<li>The <b>Arduino IDE</b> is the program you type and click in. IDE stands for integrated development environment, which just means “editor and tools in one window”.</li>
+<li>The <b>board package</b> (also called a <b>core</b>) teaches the IDE about one family of chips. Ours is “esp32 by Espressif Systems”. It contains the compiler for the ESP32 and the code behind <code>Serial</code>, <code>pinMode</code>, <code>millis</code> and <code>Wire</code>.</li>
+<li>A <b>library</b> is code somebody else wrote and shared so you do not have to. You met libraries and their objects in <a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>. The sketch asks for each one with an <code>#include</code> line.</li>
+</ul>
+
+<div class="scroll"><table>
+<tr><th>Line in the sketch</th><th>Where it comes from</th><th>What it gives the sketch</th></tr>
+<tr><td><code>#include &lt;Arduino.h&gt;</code><br><code>#include &lt;Wire.h&gt;</code></td><td>The esp32 board package. Nothing extra to install.</td><td>Pins, timing, Serial, and the I²C bus from <a href="../../learn/t05-i2c.html">I²C: two wires, many chips</a></td></tr>
+<tr><td><code>#include &lt;SI4735.h&gt;</code></td><td>Library <b>PU2CLR SI4735</b> by Ricardo Lima Caratti</td><td>The <code>radio</code> object: setFM, seekStationUp, setVolume, getCurrentRSSI …</td></tr>
+<tr><td><code>#include &lt;Adafruit_SSD1306.h&gt;</code></td><td>Library <b>Adafruit SSD1306</b></td><td>The <code>screen</code> object: sends a picture to the OLED over I²C</td></tr>
+<tr><td><code>#include &lt;Adafruit_GFX.h&gt;</code></td><td>Library <b>Adafruit GFX Library</b></td><td>Drawing: text sizes, cursor, rectangles</td></tr>
+</table></div>
+
+<p>The Adafruit libraries also need a small helper library called <b>Adafruit BusIO</b>. The IDE offers to install it for you. Say yes.</p>
+
+<div class="q">
+<p>Quick check. The sketch has no line that says how to send a “seek up” command to the radio chip bit by bit. Where is that code?</p>
+<ul class="choices">
+<li data-say="The chip obeys commands, but something on the ESP32 still has to send the right bytes.">Inside the radio chip</li>
+<li data-ok>Inside the PU2CLR SI4735 library, which the compiler adds to your program</li>
+<li data-say="The IDE is only the editor and tools on the computer. It is not copied into the ESP32.">Inside the Arduino IDE window</li>
+</ul>
+<p class="why"><code>radio.seekStationUp()</code> is one line in the sketch. The library turns it into the exact I²C bytes the Si4732 expects. That code is compiled into your program and uploaded with it.</p>
+</div>
+
+<h2>2 · Install the IDE and the ESP32 board package</h2>
+<p>If you have already built the walkie-talkie on this computer, the IDE and board package are done. Check the version in step 4 and go to section 3.</p>
+<ol class="steps">
+<li><b>Install Arduino IDE 2.</b> With your adult, download it from <a href="https://www.arduino.cc/en/software/">arduino.cc/en/software</a> and install it like any other program. Open it.</li>
+<li><b>Tell the IDE where ESP32 boards live.</b> Open <b>File → Preferences</b> (on a Mac: <b>Arduino IDE → Settings</b>). Find the box called <b>Additional boards manager URLs</b> and paste this on its own line, then click OK:<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+<li><b>Open the Boards Manager.</b> It is the second icon down the left edge, or <b>Tools → Board → Boards Manager</b>. Type <code>esp32</code> in the search box.</li>
+<li><b>Install the right one, at the right version.</b> Find <b>esp32 by Espressif Systems</b>. In its version drop-down choose <b>2.0.17</b>, then click Install. It is a large download. Wait for “installed”.</li>
+</ol>
+<p>Why a fixed version? Board packages change over time, and a sketch that compiles with one version may not compile with another. This whole site uses 2.0.17, so your results can be compared with the instructions.</p>
+
+<h2>3 · Install the three libraries</h2>
+<ol class="steps">
+<li><b>Open the Library Manager.</b> It is the icon that looks like books on the left edge, or <b>Sketch → Include Library → Manage Libraries</b>.</li>
+<li><b>Radio chip library.</b> Search for <code>PU2CLR SI4735</code>. Install the one named exactly <b>PU2CLR SI4735</b>, by Ricardo Lima Caratti. There are similar names for other chips, so read carefully.</li>
+<li><b>Screen library.</b> Search for <code>Adafruit SSD1306</code>. Install <b>Adafruit SSD1306</b>. A box asks whether to install its dependencies too. Choose <b>Install all</b>. That brings in Adafruit GFX Library and Adafruit BusIO.</li>
+<li><b>Graphics library.</b> Search for <code>Adafruit GFX Library</code> and check it now says “installed”. If not, install it.</li>
+<li><b>Write the versions down.</b> Each installed library shows a version number. Copy all three into your notebook, with the board package version. If something does not work later, these four numbers are the first thing a helper will ask for.</li>
+</ol>
+<p>These libraries are free and open source. The radio library is published under the MIT license, which lets anyone use and study it. Thousands of hobbyists use them, which is one reason a small sketch like ours can do so much.</p>
+
+<h2>4 · Open the sketch, choose the board and the port</h2>
+<ol class="steps">
+<li><b>Get the sketch.</b> Download <a href="Firmware.zip">Firmware.zip</a> and unzip it. You get a folder called <code>Tuner</code> with one file inside, <code>Tuner.ino</code>. Keep the file inside that folder: Arduino needs a sketch to live in a folder with the same name.</li>
+<li><b>Open it.</b> In the IDE choose <b>File → Open</b> and pick <code>Tuner.ino</code>. You should recognize every part from <a href="f03-tour-setup.html">Sketch tour 1</a> and <a href="f04-tour-loop.html">Sketch tour 2</a>. Do not change anything yet.</li>
+<li><b>Plug in.</b> Speaker on the table, away from ears. Connect the ESP32 to the computer with the data cable. A small light on the board comes on.</li>
+<li><b>Choose the board.</b> <b>Tools → Board → esp32 → ESP32 Dev Module</b>.</li>
+<li><b>Choose the port.</b> <b>Tools → Port</b>. Pick the one that appeared when you plugged in. On Windows it looks like <code>COM5</code>. On a Mac it looks like <code>/dev/cu.usbserial-0001</code> or <code>/dev/cu.wchusbserial…</code>. Not sure which? Unplug the board, look at the list, plug in again, and see which name is new.</li>
+</ol>
+<p><b>No new port appears?</b> Work through these in order. Try a different cable, because power-only cables are very common. Try a different USB socket on the computer. Close any other program that might be using the port. If still nothing, your board’s USB chip may need a driver: look at the small chip near the USB socket with a magnifier. If it says CH340, an adult can install the CH340 driver from its maker, WCH. If it says CP2102, the driver comes from Silicon Labs. The USB chip was one of the stops on the board tour in <a href="../../learn/p04-chips-esp32.html">Chips and the ESP32 microcontroller</a>.</p>
+
+<h2>5 · Verify, then upload</h2>
+<p>There are two round buttons at the top left of the IDE. The tick is <b>Verify</b>: compile only, to see whether the program can be built. The arrow is <b>Upload</b>: compile, then send it to the board. Verify first. It separates “the program cannot be built” problems from “the program cannot be sent” problems.</p>
+<ol class="steps">
+<li><b>Click Verify.</b> The first time is slow, perhaps a few minutes, because the libraries are compiled too. Watch the black <b>Output</b> panel at the bottom. Success ends with a line like <code>Sketch uses … bytes (…%) of program storage space.</code> That is a report, not an error.</li>
+<li><b>If Verify stops with red text,</b> do not change the sketch. Go to section 7.</li>
+<li><b>Click Upload.</b> The Output panel shows <code>Connecting....</code> and then lines counting up: <code>Writing at 0x00010000... (12 %)</code>. The addresses are in hexadecimal, from <a href="../../learn/d02-bytes-numbers.html">Bytes, big numbers and negative numbers</a>.</li>
+<li><b>If it sticks on <code>Connecting......</code></b> with dots and underscores, use the two buttons on the ESP32. Press and <b>hold BOOT</b>. Keep holding until the “Writing at” lines begin, then let go.</li>
+<li><b>Success</b> ends with <code>Leaving...</code> and <code>Hard resetting via RTS pin...</code>. “Hard resetting” sounds alarming. It only means the computer restarted the ESP32 so the new program runs.</li>
+<li><b>If nothing seems to happen after a successful upload,</b> tap the <b>EN</b> button once with BOOT released. EN restarts the board.</li>
+</ol>
+<p>Why does holding BOOT help? The ESP32 has a tiny built-in program that decides, at the instant it starts, whether to run your sketch or to wait for a new one over USB. It decides by reading the BOOT pin, GPIO0. Held LOW at start-up means “wait for a new program”. Normally the computer wiggles that pin for you through the USB chip. On some boards that automatic trick fails, and your finger does the job instead. The four radio buttons are on other pins (32, 33, 25, 26), so they never interfere with this.</p>
+
+<div class="q">
+<p>Quick check. Verify succeeds, but Upload fails with “Failed to connect”. What does that tell you?</p>
+<ul class="choices">
+<li data-say="Verify compiled the sketch without errors, so the code can be built.">There is a mistake in the sketch</li>
+<li data-say="A missing library would have stopped Verify.">A library is missing</li>
+<li data-ok>The program was built fine. The problem is in getting it to the board: cable, port, or the BOOT trick</li>
+</ul>
+<p class="why">Verify tests building. Upload adds sending. Since building already worked, only the sending step can be at fault.</p>
+</div>
+
+<h2>6 · The Serial Monitor: the radio’s first words</h2>
+<p>Open <b>Tools → Serial Monitor</b>. At the right of its panel set the speed to <b>115200 baud</b>, to match <code>Serial.begin(115200)</code> in the sketch. Then tap <b>EN</b> on the board so the sketch starts again from the top and you see everything from the beginning.</p>
+<p>First come a few lines from the ESP32’s own start-up program. They look technical (<code>rst:0x1 (POWERON_RESET)</code>, <code>boot:0x13</code> …) and they are normal. Ignore them. Then the sketch speaks. If all is well you will see something like this:</p>
+<pre><code>Radio chip found at I2C address 0x11
+READY - keys: u d = step, U D = search, b = band, v = volume
+FM 99.1 MHz rssi=23 snr=4 volume=35
+FM 99.1 MHz rssi=22 snr=3 volume=35</code></pre>
+<p>The address may be <code>0x63</code> instead of <code>0x11</code>. Both are correct: it depends on how your module is built, and the sketch finds out by asking. The last line repeats every second. Your <code>rssi</code> and <code>snr</code> numbers will be different from these, and they will flicker. You will learn to read them on the <a href="f07-test-troubleshoot.html">next page</a>.</p>
+<p>The program below copies the decisions <code>setup()</code> makes, so you can see what it would print in each situation before you meet it for real.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · what will setup() say?</small>
+<label>Radio chip <select id="f6-sim-radio">
+<option value="11">answers at 0x11</option>
+<option value="63">answers at 0x63</option>
+<option value="0">does not answer</option>
+</select></label>
+<label>Screen <select id="f6-sim-screen">
+<option value="1">answers at 0x3C</option>
+<option value="0">does not answer</option>
+</select></label>
+<div class="f6-term" id="f6-sim-out" role="img" aria-label="Simulated Serial Monitor output"></div>
+<p id="f6-sim-say" class="readout"></p>
+<p><small>This is a model of the sketch’s logic, not a real radio. The rssi and snr numbers here are made up.</small></p>
+</section>
+
+<div class="scroll"><table>
+<tr><th>First thing you see</th><th>What it means</th><th>What to do</th></tr>
+<tr><td><code>Radio chip found at I2C address 0x11</code> (or <code>0x63</code>), then <code>READY</code></td><td>The ESP32 sent the radio chip’s address down the bus and the chip answered. Power, ground, SDA, SCL and RST are all doing their jobs.</td><td>Go on to <a href="f07-test-troubleshoot.html">Test and troubleshoot</a>.</td></tr>
+<tr><td><code>No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.</code></td><td>Nothing replied at 0x11 or at 0x63. The sketch stops here on purpose and waits forever, because without the chip there is nothing to do.</td><td>Unplug. Recheck those five wires against stage 3 of the wiring page. The next page has a step-by-step guide.</td></tr>
+<tr><td><code>No screen found at address 0x3C. Carrying on without it.</code></td><td>The ESP32 called address 0x3C on the bus and nothing answered. The radio still works from the Serial Monitor.</td><td>Carry on, and fix the screen’s four wires later.</td></tr>
+<tr><td>Nothing at all</td><td>The monitor is not hearing the board.</td><td>Check the port, tap EN, check the cable.</td></tr>
+<tr><td>Rubbish such as <code>⸮⸮x⸮⸮</code></td><td>The board is talking but the monitor is listening at the wrong speed.</td><td>Set 115200 baud.</td></tr>
+<tr><td>The start-up lines repeat over and over, perhaps with <code>Brownout detector was triggered</code></td><td>The board keeps restarting. A brownout is the supply voltage dipping too low.</td><td>Unplug. Suspect a short circuit or a weak cable. See the next page.</td></tr>
+<tr><td><code>waiting for download</code></td><td>BOOT was held down while the board started.</td><td>Let go of BOOT and tap EN.</td></tr>
+</table></div>
+
+<p>The sketch checks whether anything answers at the screen’s address, 0x3C, before it starts the screen. So if the screen is unplugged or miswired you get the “No screen found” message. If the screen is dark and there is <em>no</em> such message, something did answer at 0x3C but is not showing a picture. The next page covers both cases.</p>
+
+<div class="q" data-answer="99">
+<p>Quick check. The radio chip can answer at address 0x63. That is hexadecimal. What is it as an ordinary decimal number?</p>
+<p class="hint">The left digit counts sixteens and the right digit counts ones: 6 × 16 + 3.</p>
+<p class="why">6 × 16 = 96, and 96 + 3 = 99. In the same way 0x11 is 1 × 16 + 1 = 17.</p>
+</div>
+
+<h2>7 · Reading a compile error calmly</h2>
+<p>Sooner or later the Output panel fills with red text. Every programmer sees this many times a day. An error message is the compiler doing you a favor: it refuses to build a program it does not understand, and it tells you where it got confused.</p>
+<p>Three habits make errors easy.</p>
+<ol>
+<li><b>Scroll up to the first error.</b> One mistake can cause twenty complaints after it. Only the first is trustworthy. The last line, <code>Error compiling for board ESP32 Dev Module</code>, says nothing useful by itself.</li>
+<li><b>Read it in three parts:</b> where, what kind, and what. In <code>Tuner.ino:6:10: fatal error: SI4735.h: No such file or directory</code>, the “where” is file Tuner.ino, line 6, character 10. The kind is “fatal error”. The “what” is that a file called SI4735.h could not be found.</li>
+<li><b>Copy it exactly.</b> Write the first error line in your notebook, word for word. Exact words can be searched for and can be shown to a helper. “It didn’t work” cannot.</li>
+</ol>
+
+<div class="example">
+<p><b>Verify stops with this. What is wrong, and whose fault is it?</b></p>
+<pre><code>Tuner.ino:8:10: fatal error: Adafruit_SSD1306.h: No such file or directory
+ #include &lt;Adafruit_SSD1306.h&gt;
+          ^~~~~~~~~~~~~~~~~~~~
+compilation terminated.</code></pre>
+<ol>
+<li>Where: line 8 of Tuner.ino. Line 8 is an <code>#include</code> line.</li>
+<li>What: the compiler looked for the file Adafruit_SSD1306.h and did not find it.</li>
+<li>That file belongs to the library Adafruit SSD1306. So the library is not installed, or it was installed under a different user or on a different computer.</li>
+<li>Fix: Library Manager, search Adafruit SSD1306, install with all dependencies. Verify again.</li>
+<li>Fault: nobody’s. The sketch is fine and so are you. A step was missed, and the error message told you exactly which.</li>
+</ol>
+</div>
+
+<div class="warn"><p><b>An honest note about this sketch.</b> Tuner.ino was designed carefully on paper, but at the time this page was written it had <b>not yet been compiled or run on real hardware</b>. So if you have the right board package and all three libraries, you have not changed the sketch, and Verify still shows an error, <b>do not assume you did something wrong</b>. Libraries also change between versions. Copy the first error line exactly, write down your four version numbers, and show them to your adult so the problem can be reported and fixed. Finding the first bug in a new design is a real contribution.</p></div>
+
+<p>Pick a message below to practice. These are the ones you are most likely to meet.</p>
+
+<section class="lab"><small class="tag">Decoder · what is this message telling me?</small>
+<label>Message <select id="f6-dec-msg"></select></label>
+<div id="f6-dec-out" aria-live="polite"></div>
+</section>
+
+<dl class="vocab">
+<dt>IDE</dt><dd>Integrated development environment: the program where you edit, build and upload a sketch.</dd>
+<dt>Board package (core)</dt><dd>An add-on that teaches the IDE how to build programs for one family of chips.</dd>
+<dt>Library Manager</dt><dd>The part of the IDE that downloads and installs libraries by name.</dd>
+<dt>Dependency</dt><dd>A library that another library needs in order to work.</dd>
+<dt>Verify</dt><dd>Compile the sketch without sending it, to find out whether it can be built.</dd>
+<dt>Port</dt><dd>The name the computer gives to the USB connection to your board.</dd>
+<dt>Baud</dt><dd>The speed of a serial link in signal changes per second. Both ends must use the same number.</dd>
+<dt>Compile error</dt><dd>A message from the compiler saying it could not translate part of the sketch.</dd>
+<dt>Brownout</dt><dd>A dip in supply voltage deep enough to make a chip restart.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These questions are about what each step is for and what each message means.</p>
+<section class="practice">
+
+<div class="q" data-answer="3">
+<p>How many libraries do you search for and install by name in the Library Manager for this sketch? Do not count helper libraries the IDE adds for you. <span class="level">warm-up</span></p>
+<p class="hint">One for the radio chip, and two from Adafruit.</p>
+<p class="why">Three: PU2CLR SI4735, Adafruit SSD1306 and Adafruit GFX Library. Adafruit BusIO is installed as a dependency.</p>
+</div>
+
+<div class="q">
+<p>Which button builds the program but does not send it to the board? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Verify (the tick)</li>
+<li data-say="Upload compiles and then sends.">Upload (the arrow)</li>
+<li data-say="EN is a button on the ESP32 board. It restarts the program that is already there.">EN</li>
+</ul>
+<p class="why">Verify compiles only. It is the quick way to find out whether the code and libraries are in order.</p>
+</div>
+
+<div class="q">
+<p>The Serial Monitor shows a stream of strange symbols instead of words. What is the most likely cause? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A broken radio chip gives a clear English message from the sketch, not rubbish.">The radio chip is broken</li>
+<li data-ok>The monitor’s baud setting does not match 115200</li>
+<li data-say="A missing library stops the sketch from compiling at all. Nothing would be uploaded.">A library is missing</li>
+</ul>
+<p class="why">Both ends of a serial link must agree on the time each bit lasts. At the wrong speed the monitor slices the bits in the wrong places and prints nonsense.</p>
+</div>
+
+<div class="q" data-answer="60">
+<p>The screen lives at I²C address 0x3C. In hexadecimal, C stands for 12. What is 0x3C as a decimal number?</p>
+<p class="hint">3 sixteens plus 12 ones.</p>
+<p class="why">3 × 16 = 48, and 48 + 12 = 60.</p>
+</div>
+
+<div class="q">
+<p>Verify fails with <code>fatal error: SI4735.h: No such file or directory</code>. What do you do?</p>
+<ul class="choices">
+<li data-say="The line is correct. Deleting it would cause many more errors, because the sketch uses the radio object everywhere.">Delete line 6 of the sketch</li>
+<li data-ok>Install the library PU2CLR SI4735 in the Library Manager, then Verify again</li>
+<li data-say="The wiring has nothing to do with compiling. The compiler runs on the computer and never looks at the board.">Check the radio chip’s wiring</li>
+</ul>
+<p class="why">SI4735.h is a file inside the PU2CLR SI4735 library. “No such file” means that library is not installed where the IDE can find it.</p>
+</div>
+
+<div class="q">
+<p>The first lines say <code>Radio chip found at I2C address 0x63</code>, but the wiring page mentioned 0x11. Is something wrong?</p>
+<ul class="choices">
+<li data-say="The sketch asked both addresses and one answered. That is exactly what it is designed to do.">Yes, the chip is at the wrong address and must be rewired</li>
+<li data-ok>No. The chip has two possible addresses, set by how the module is built, and the sketch found the one in use</li>
+<li data-say="The screen is at 0x3C. This message is about the radio chip.">Yes, that is the screen’s address</li>
+</ul>
+<p class="why">The module maker ties one pin of the chip (SEN) high or low, which selects 0x63 or 0x11. <code>getDeviceI2CAddress</code> tries both.</p>
+</div>
+
+<div class="q">
+<p>The monitor shows <code>No Si473x radio chip answered.</code> and then nothing more, not even the once-a-second status line. Why does the sketch go quiet?</p>
+<ul class="choices">
+<li data-say="A crash would restart the board and print the start-up lines again.">The ESP32 has crashed</li>
+<li data-ok>The sketch enters <code>while (true) delay(1000);</code> on purpose, a loop that never ends</li>
+<li data-say="The monitor keeps listening. There is simply nothing being sent.">The Serial Monitor has disconnected</li>
+</ul>
+<p class="why">With no radio chip there is nothing useful to do, so <code>setup()</code> never finishes and <code>loop()</code> never starts. The program waits until you fix the wiring and restart it.</p>
+</div>
+
+<div class="q">
+<p>Upload shows <code>Connecting........_____....</code> for a long time and then fails. Which fix matches the cause?</p>
+<ul class="choices">
+<li data-say="The compile step already passed if you reached Connecting.">Reinstall the libraries</li>
+<li data-ok>Hold BOOT until writing starts, so the ESP32 starts up waiting for a new program</li>
+<li data-say="Baud in the Serial Monitor affects reading messages, not uploading.">Set the Serial Monitor to 115200</li>
+</ul>
+<p class="why">The uploader could not get the ESP32 into its “receive a new program” mode automatically. Holding GPIO0 LOW with the BOOT button does it by hand.</p>
+</div>
+
+<div class="q" data-answer="11520">
+<p>At 115,200 baud, each character sent to the Serial Monitor takes 10 bits on the wire (8 data bits plus a start and a stop bit). How many characters per second is that at most? <span class="level stretch">stretch</span></p>
+<p class="hint">Characters per second = bits per second ÷ bits per character.</p>
+<p class="why">115,200 ÷ 10 = 11,520 characters per second. The status line is about 40 characters, so sending it takes only a few thousandths of a second.</p>
+</div>
+
+<div class="q">
+<p>You have the right board package and all three libraries. You have not edited the sketch. Verify gives an error on a line that calls a function of the <code>radio</code> object. What is the most reasonable conclusion? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="You changed nothing, so there is no typing slip of yours to find.">You must have made a typing mistake</li>
+<li data-ok>The sketch and the library version may not match. Copy the error and versions and report it</li>
+<li data-say="Compiling happens entirely on the computer. The board is not involved.">The ESP32 board is faulty</li>
+</ul>
+<p class="why">The sketch has not been compiled before, and libraries change between versions. An error in untouched code is information for whoever maintains the sketch, not a mark against you.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>The homework is the real install and upload, with notebook records.</p>
+<ol>
+<li><b>Version record.</b> Write down: the Arduino IDE version (Help → About), the esp32 board package version, and the version of each of the three libraries.</li>
+<li><b>Port record.</b> Write the name of your port, and how you worked out which one it was.</li>
+<li><b>Upload.</b> Verify, then upload. Note how long the first Verify took, whether you needed the BOOT button, and the final two lines of the Output panel.</li>
+<li><b>First words.</b> Open the Serial Monitor at 115200, tap EN, and copy the first four lines the sketch prints (after the ESP32’s own start-up lines) exactly, including the numbers.</li>
+<li><b>Error diary.</b> If anything went wrong at any step, write the first error line exactly, what you think it meant, what you tried, and what fixed it. If nothing went wrong, make an error on purpose: click Verify with the board unplugged (what happens?), then click Upload with the board unplugged, and copy the message you get.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> The board package should read 2.0.17. The library versions will be whatever was newest on the day you installed.</p>
+<p><b>3.</b> A good upload ends with <code>Leaving...</code> and <code>Hard resetting via RTS pin...</code>.</p>
+<p><b>4.</b> A healthy start is <code>Radio chip found at I2C address 0x11</code> (or 0x63), then <code>READY - keys: u d = step, U D = search, b = band, v = volume</code>, then status lines starting <code>FM 99.1 MHz</code> with <code>volume=35</code>. Your rssi and snr numbers will be your own.</p>
+<p><b>5.</b> Verify works with the board unplugged, because compiling happens on the computer. Upload fails with a message about the port, because there is nothing to send to. That difference is the whole point of having two buttons.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Four layers: the <b>IDE</b>, the <b>esp32 board package 2.0.17</b>, three <b>libraries</b> (PU2CLR SI4735, Adafruit SSD1306, Adafruit GFX Library), and your sketch.</li>
+<li><b>Verify</b> builds. <b>Upload</b> builds and sends. Use Verify first to tell building problems from sending problems.</li>
+<li>Stuck on <code>Connecting</code>? Hold <b>BOOT</b> until writing starts. Nothing running? Tap <b>EN</b>.</li>
+<li>Serial Monitor at <b>115200</b>. “Radio chip found … READY” is the goal. 0x11 and 0x63 are both fine.</li>
+<li>For any error: find the <b>first</b> one, read where and what, copy it exactly.</li>
+<li>The sketch is new and untested. An error in code you did not change is something to <b>report</b>, not to feel bad about.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  // ---------- setup() simulator ----------
+  function sim() {
+    var r = $('f6-sim-radio').value, sc = $('f6-sim-screen').value === '1', out = [], say;
+    out.push('<span class="dim">rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\n...</span>');
+    if (!sc) out.push('<span class="bad">No screen found at address 0x3C. Carrying on without it.</span>');
+    if (r === '0') {
+      out.push('<span class="bad">No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.</span>');
+      say = 'The sketch tried address 0x11, then 0x63. Neither answered, so it printed the message' + (sc ? ', wrote “Radio chip not found” on the screen' : '') + ' and stopped in a loop that never ends. loop() never runs, so there is no status line and the buttons do nothing.';
+    } else {
+      out.push('Radio chip found at I2C address 0x' + r);
+      out.push('READY - keys: u d = step, U D = search, b = band, v = volume');
+      out.push('FM 99.1 MHz rssi=23 snr=4 volume=35');
+      out.push('FM 99.1 MHz rssi=22 snr=3 volume=35');
+      say = 'The chip answered at 0x' + r + ' (decimal ' + parseInt(r, 16) + '). setup() switched it on in FM mode at 99.1 MHz with volume 35, printed READY and handed over to loop(), which prints the status line every second.' +
+        (sc ? ' The screen shows the same information.' : ' The screen stays dark, but every control still works from the Serial Monitor keys.');
+    }
+    $('f6-sim-out').innerHTML = out.join('\n');
+    $('f6-sim-say').textContent = say;
+  }
+  $('f6-sim-radio').onchange = $('f6-sim-screen').onchange = sim;
+  sim();
+
+  // ---------- error decoder ----------
+  var T = '../../learn/';
+  var M = [
+    { m: 'fatal error: SI4735.h: No such file or directory', when: 'Verify',
+      mean: 'The compiler could not find the file SI4735.h. That file is part of the radio chip library.',
+      fix: 'Library Manager → search PU2CLR SI4735 → Install. Then Verify again.', who: 'A missed install step. The sketch is fine.', l: [T + 'c05-libraries-objects.html', 'Libraries and objects'] },
+    { m: 'fatal error: Adafruit_SSD1306.h: No such file or directory', when: 'Verify',
+      mean: 'The screen library is not installed.',
+      fix: 'Library Manager → search Adafruit SSD1306 → Install → choose “Install all” for the dependencies.', who: 'A missed install step.', l: [T + 'c05-libraries-objects.html', 'Libraries and objects'] },
+    { m: 'fatal error: Adafruit_GFX.h: No such file or directory', when: 'Verify',
+      mean: 'The graphics library that the screen library depends on is missing. The same goes for a missing Adafruit_I2CDevice.h, which belongs to Adafruit BusIO.',
+      fix: 'Library Manager → install Adafruit GFX Library (and Adafruit BusIO if it is named).', who: 'The dependencies were skipped when the screen library was installed.', l: [T + 'c05-libraries-objects.html', 'Libraries and objects'] },
+    { m: 'error: expected \';\' before ...', when: 'Verify',
+      mean: 'The compiler reached a place where a statement should have ended with a semicolon and found something else. It usually points at the line AFTER the one with the missing semicolon.',
+      fix: 'If you edited the sketch, look at the line above the one reported. If you did not mean to edit it, close it without saving and unzip a fresh copy of Firmware.zip.', who: 'Usually an accidental keypress in the editor.', l: [T + 'c01-what-is-a-program.html', 'What is a program?'] },
+    { m: 'error: \'something\' was not declared in this scope', when: 'Verify',
+      mean: 'The sketch uses a name the compiler has never heard of. Either a name was mistyped, or a library that should define it is a different version from the one the sketch expects.',
+      fix: 'If you edited the sketch, check the spelling and capital letters of that name. If you changed nothing, copy the whole first error line and your library versions, and report it.', who: 'If you changed nothing: not you. This sketch has not been compiled before.', l: [T + 'c02-variables.html', 'Variables, types and constants'] },
+    { m: 'error: \'class SI4735\' has no member named ... / no matching function for call to ...', when: 'Verify',
+      mean: 'The sketch asks the radio object to do something that this version of the library does not offer, or offers with different inputs.',
+      fix: 'Do not edit the sketch to make the error go away. Copy the first error line exactly, note the PU2CLR SI4735 version from the Library Manager, and report both.', who: 'A mismatch between the sketch and the library version. Not you.', l: [T + 'c05-libraries-objects.html', 'Libraries and objects'] },
+    { m: 'Error compiling for board ESP32 Dev Module.', when: 'Verify',
+      mean: 'This is only the last line of a failed build. It says THAT something failed, not WHAT.',
+      fix: 'Scroll up in the Output panel to the first line containing “error:”. Decode that one instead.', who: 'Nobody yet. You have not found the real message.', l: [T + 'c01-what-is-a-program.html', 'What is a program?'] },
+    { m: 'Sketch uses ... bytes (..%) of program storage space.', when: 'Verify',
+      mean: 'Not an error. The build worked, and this reports how much of the ESP32’s flash memory the program fills.',
+      fix: 'Nothing to fix. Click Upload.', who: 'Everything is fine.', l: [T + 'p04-chips-esp32.html', 'Chips and the ESP32 microcontroller'] },
+    { m: 'A fatal error occurred: Failed to connect to ESP32 ... (after Connecting......_____)', when: 'Upload',
+      mean: 'The program was built, but the uploader could not put the ESP32 into its “receive a new program” mode.',
+      fix: 'Click Upload again. When “Connecting” appears, hold BOOT until “Writing at” lines begin, then release. If it still fails, try another cable, and in Tools set Upload Speed to 115200.', who: 'A common quirk of some ESP32 boards.', l: [T + 'p04-chips-esp32.html', 'Chips and the ESP32 microcontroller'] },
+    { m: 'Could not open port / port is busy / Access is denied / No such file or directory: \'/dev/cu...\'', when: 'Upload',
+      mean: 'The computer cannot use the port. Either the wrong port is selected, the board is unplugged, or another program is holding the port.',
+      fix: 'Check Tools → Port. Unplug and replug the cable. Close any other Arduino window or serial program.', who: 'A connection problem, not a code problem.', l: [T + 'p04-chips-esp32.html', 'Chips and the ESP32 microcontroller'] },
+    { m: 'Hard resetting via RTS pin...', when: 'Upload',
+      mean: 'Not an error. The upload finished and the computer restarted the ESP32 so your program runs.',
+      fix: 'Open the Serial Monitor at 115200. If you see nothing, tap EN.', who: 'Everything is fine.', l: [T + 'c01-what-is-a-program.html', 'What is a program?'] },
+    { m: '⸮⸮x⸮⸮ (rubbish in the Serial Monitor)', when: 'Serial Monitor',
+      mean: 'The board is sending, but the monitor is reading at the wrong speed, so the bits are cut up wrongly.',
+      fix: 'Set the drop-down at the right of the Serial Monitor to 115200 baud.', who: 'A setting.', l: [T + 'd05-clocks-i2s.html', 'Bits on a wire'] },
+    { m: 'waiting for download', when: 'Serial Monitor',
+      mean: 'The ESP32 started while BOOT (GPIO0) was held LOW, so it is waiting for a new program instead of running yours.',
+      fix: 'Release BOOT and tap EN.', who: 'A finger on the wrong button.', l: [T + 'p04-chips-esp32.html', 'Chips and the ESP32 microcontroller'] },
+    { m: 'No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.', when: 'Serial Monitor',
+      mean: 'This comes from the sketch itself. Nothing on the I²C bus replied at 0x11 or 0x63.',
+      fix: 'Unplug. Check the radio module’s five wires by name. Use the wizard on the next page.', who: 'Almost always one wire.', l: [T + 't05-i2c.html', 'I²C: two wires, many chips'] },
+    { m: 'Brownout detector was triggered', when: 'Serial Monitor',
+      mean: 'The ESP32 noticed its supply voltage dip too low and restarted itself for safety.',
+      fix: 'Unplug. Check for a short circuit, check the 470 µF capacitor’s polarity, try a shorter or better USB cable and a different USB socket.', who: 'A power problem.', l: [T + 'e08-capacitors.html', 'Capacitors: tiny charge buckets'] }
+  ];
+  var selEl = $('f6-dec-msg');
+  M.forEach(function (x, i) { var o = document.createElement('option'); o.value = i; o.textContent = '[' + x.when + '] ' + x.m; selEl.appendChild(o); });
+  function dec() {
+    var x = M[Number(selEl.value)];
+    $('f6-dec-out').innerHTML = '<p><code>' + esc(x.m) + '</code></p><p><b>Appears during:</b> ' + x.when + '</p><p><b>What it means:</b> ' + esc(x.mean) + '</p><p><b>What to do:</b> ' + esc(x.fix) + '</p><p><b>Whose fault:</b> ' + esc(x.who) + '</p><p><b>Background:</b> <a href="' + x.l[0] + '">' + x.l[1] + '</a></p>';
+  }
+  selEl.onchange = dec; dec();
+})();
+</script>
+</body>
+</html>

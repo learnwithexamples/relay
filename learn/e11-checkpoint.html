@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: electricity • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e11">
+<main>
+<h1>Checkpoint: electricity</h1>
+
+<p class="hook">Ten lessons ago, a wire was just a wire. Now you can say what moves inside it, what pushes it, how much flows and where the energy goes. Before the next unit builds on all of that, find out how much has really stuck.</p>
+
+<div class="goals"><ul>
+<li>look back over the ten ideas of Unit 1</li>
+<li>answer 22 mixed questions, including some that need two or three lessons at once</li>
+<li>find out which lessons, if any, are worth a second visit</li>
+<li>draw the power map of your walkie-talkie as a mini project</li>
+</ul></div>
+
+<h2>What you now know</h2>
+<ul>
+<li><a href="e01-charge.html"><b>Charge.</b></a> Matter contains + and − charge. Like charges repel and opposite charges attract. Metals are conductors because some of their electrons are free to move.</li>
+<li><a href="e02-circuits.html"><b>The loop.</b></a> Current flows only around a complete loop. A battery is a pump for charge, and a switch opens a gap in the loop. Conventional current is drawn from + to −.</li>
+<li><a href="e03-voltage.html"><b>Voltage.</b></a> The push, measured in volts, always between two points. Cells in series add. Your board has 5 V and 3.3 V.</li>
+<li><a href="e04-current.html"><b>Current.</b></a> Charge flowing per second, in amps or milliamps. It is the same all the way around a single loop, and it is not used up.</li>
+<li><a href="e05-ohms-law.html"><b>Resistance and Ohm’s law.</b></a> I = V ÷ R, V = I × R, R = V ÷ I.</li>
+<li><a href="e06-series-parallel.html"><b>Series and parallel.</b></a> Series resistances add, and they share the voltage out. Parallel branches each get the full voltage, and their currents add.</li>
+<li><a href="e07-power-energy.html"><b>Power and energy.</b></a> P = V × I in watts. Energy = power × time. Battery size in mAh ÷ current in mA gives hours.</li>
+<li><a href="e08-capacitors.html"><b>Capacitors.</b></a> Two plates that store charge. A big one beside the amplifier fills in sudden gulps of current. ΔV = I × t ÷ C.</li>
+<li><a href="e09-schematics.html"><b>Schematics.</b></a> Symbols, nets and labels. Three rails: 5V, 3V3 and GND. Ground is the zero mark and the way back.</li>
+<li><a href="e10-measuring-safety.html"><b>Measuring and safety.</b></a> Volts across, with power on. Continuity with power off. Never amps mode across power pins.</li>
+</ul>
+
+<h2>How to use this checkpoint</h2>
+<p>Work on paper with a calculator, and write the formula before the numbers. Do not look back at the lessons on your first try. On paper, keep a tally: put a mark beside each question you get right <em>on the first try</em>.</p>
+<p>There are 22 questions. If you score 18 or more on the first try, that is about 80%, and you are ready for Unit 2. If you score less, that is useful news, not bad news. Each group of questions names its lessons. Go back and redo the lessons where you slipped, then try those questions again.</p>
+
+<section class="practice">
+
+<h3>Charge and circuits (lessons 1 and 2)</h3>
+
+<div class="q">
+<p>Two electrons are brought close together. What do they do?</p>
+<ul class="choices">
+<li data-say="Opposite charges attract. Two electrons have the same kind of charge.">Pull toward each other</li>
+<li data-ok>Push each other apart</li>
+<li data-say="Charges always push or pull on each other.">Nothing</li>
+</ul>
+<p class="why">Both electrons carry negative charge, and like charges repel.</p>
+</div>
+
+<div class="q">
+<p>A battery, a switch and a resistor are in one loop. The switch is open. Which statement is true?</p>
+<ul class="choices">
+<li data-say="Current needs a complete loop. It cannot flow up to a gap and stop.">Current flows from the battery as far as the switch</li>
+<li data-ok>No current flows anywhere in the loop, but the battery still has its voltage</li>
+<li data-say="The battery keeps its push whether or not anything is flowing.">No current flows, and the battery’s voltage drops to zero</li>
+</ul>
+<p class="why">An open switch is a gap, so there is no complete loop and no current anywhere. The battery’s push is still there, waiting.</p>
+</div>
+
+<div class="q">
+<p>On a circuit drawing, an arrow shows conventional current leaving the + end of the battery. Which way are the electrons in the wire actually drifting?</p>
+<ul class="choices">
+<li data-say="Electrons are negative, so they are pushed away from the − end and toward the + end.">The same way as the arrow</li>
+<li data-ok>The opposite way to the arrow</li>
+<li data-say="In a metal wire, it is the electrons that move.">They do not move. Only protons move</li>
+</ul>
+<p class="why">Conventional current is drawn from + around to −. Electrons are negative, so they drift the other way, from − around to +. Both descriptions give the same answers in calculations.</p>
+</div>
+
+<h3>Voltage and current (lessons 3 and 4)</h3>
+
+<div class="q" data-answer="6" data-unit="V">
+<p>Four 1.5 V cells are connected in series, all facing the same way. What is the total voltage?</p>
+<p class="hint">Cells in series add.</p>
+<p class="why">1.5 + 1.5 + 1.5 + 1.5 = 6 V. Or 4 × 1.5 = 6 V.</p>
+</div>
+
+<div class="q" data-answer="180" data-unit="mA">
+<p>An ESP32 draws 0.18 A while it transmits. What is that in milliamps?</p>
+<p class="hint">Multiply by 1,000.</p>
+<p class="why">0.18 × 1,000 = 180 mA.</p>
+</div>
+
+<div class="q">
+<p>In a single loop, 20 mA flows into a resistor. How much current flows out of the other end of the resistor?</p>
+<ul class="choices">
+<li data-say="Current is not used up. The resistor takes energy from the charge, not the charge itself.">Less than 20 mA, because the resistor uses some up</li>
+<li data-ok>Exactly 20 mA</li>
+<li data-say="Charge cannot be created inside a resistor.">More than 20 mA</li>
+</ul>
+<p class="why">The current is the same all the way around a single loop. Charge is not used up. What the resistor takes is energy, which leaves as heat.</p>
+</div>
+
+<h3>Ohm’s law (lesson 5)</h3>
+
+<div class="q" data-answer="3.3" data-unit="mA">
+<p>A 3.3 V pin is connected across a 1 kΩ resistor. What current flows, in milliamps?</p>
+<p class="hint">1 kΩ = 1,000 Ω. Find amps with I = V ÷ R, then multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 1,000 = 0.0033 A = 3.3 mA.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="Ω">
+<p>You want exactly 10 mA to flow from a 5 V supply through one resistor. What resistance do you need?</p>
+<p class="hint">Change 10 mA into amps first. Then R = V ÷ I.</p>
+<p class="why">10 mA = 0.01 A. R = 5 ÷ 0.01 = 500 Ω.</p>
+</div>
+
+<h3>Series, parallel and dividers (lesson 6)</h3>
+
+<div class="q" data-answer="1.65" data-unit="V" data-tol="0.05">
+<p>Two equal 10 kΩ resistors are in series between 3.3 V and GND. What is the voltage at the point where they join?</p>
+<p class="hint">Equal resistors share the voltage equally.</p>
+<p class="why">Two equal resistors split the voltage in half: 3.3 ÷ 2 = 1.65 V. This is a voltage divider.</p>
+</div>
+
+<div class="q" data-answer="400" data-unit="mA">
+<p>Three parts are connected in parallel across the same supply. They draw 150 mA, 240 mA and 10 mA. What total current leaves the supply?</p>
+<p class="hint">In parallel, the branch currents add.</p>
+<p class="why">150 + 240 + 10 = 400 mA.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="Ω">
+<p>Two 8 Ω speakers are connected in parallel. What is their combined resistance?</p>
+<p class="hint">Two equal resistances in parallel give two equal paths. Is it easier or harder for current to get through?</p>
+<p class="why">Two equal resistances in parallel give half the resistance of one: 8 ÷ 2 = 4 Ω.</p>
+</div>
+
+<h3>Power and energy (lesson 7)</h3>
+
+<div class="q" data-answer="1.5" data-unit="W">
+<p>A handset draws 0.3 A from the 5 V supply. What power is it using?</p>
+<p class="hint">P = V × I.</p>
+<p class="why">P = 5 × 0.3 = 1.5 W.</p>
+</div>
+
+<div class="q" data-answer="25" data-unit="hours">
+<p>A power bank is marked 5,000 mAh. A handset draws 200 mA on average. In a perfect world, for how many hours would it run?</p>
+<p class="hint">Hours = mAh ÷ mA.</p>
+<p class="why">5,000 ÷ 200 = 25 hours. A real power bank gives less, because some energy is lost as heat inside it.</p>
+</div>
+
+<h3>Capacitors (lesson 8)</h3>
+
+<div class="q">
+<p>What is the job of the 470 µF capacitor soldered across the amplifier’s VIN and GND pins?</p>
+<ul class="choices">
+<li data-say="A capacitor does not make the sound louder. The amplifier does that.">It makes the sound louder</li>
+<li data-ok>It stores charge and gives it back for an instant when the speaker suddenly needs a gulp of current</li>
+<li data-say="The regulator on the ESP32 board makes 3.3 V. The capacitor does not change one voltage into another.">It turns 5 V into 3.3 V</li>
+</ul>
+<p class="why">It is a small charge bucket right beside the amplifier. It fills in short dips in the 5 V rail when the speaker demands a burst of current.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="V">
+<p>A 470 µF capacitor (0.00047 F) has to supply 0.47 A all by itself for 0.001 s. By how many volts does its voltage fall? Use ΔV = I × t ÷ C.</p>
+<p class="hint">Multiply the current by the time first. Then divide by 0.00047.</p>
+<p class="why">I × t = 0.47 × 0.001 = 0.00047. Then 0.00047 ÷ 0.00047 = 1 V. In the real radio the power bank helps too, so the dip is smaller.</p>
+</div>
+
+<h3>Schematics and measuring (lessons 9 and 10)</h3>
+
+<div class="q">
+<p>On a schematic, the label 3V3 appears beside two different pins, with no line between them. What does that mean?</p>
+<ul class="choices">
+<li data-ok>The two pins are on the same net, so they are connected</li>
+<li data-say="A label is a connection. The same name means the same net.">The two pins are not connected</li>
+<li data-say="It names a net. Each pin does not get its own supply.">Each pin needs its own 3.3 V battery</li>
+</ul>
+<p class="why">Same label, same net. When you build, a wire must join them.</p>
+</div>
+
+<div class="q">
+<p>You want to check that the 3V3 rail is working. Which setup is right?</p>
+<ul class="choices">
+<li data-say="Continuity is for an unpowered circuit, and it cannot show a voltage.">Continuity mode, USB plugged in, probes on 3V3 and GND</li>
+<li data-ok>DC volts, USB plugged in, black probe on GND and red probe on 3V3</li>
+<li data-say="With USB unplugged there is no voltage to measure.">DC volts, USB unplugged, black probe on GND and red probe on 3V3</li>
+<li data-say="Amps mode across two power pins is a short circuit.">Amps mode, USB plugged in, probes on 3V3 and GND</li>
+</ul>
+<p class="why">Voltage is measured with the power on, across two points, with black on ground. You should read about 3.3 V.</p>
+</div>
+
+<div class="q">
+<p>Why must a meter in amps mode never be connected between 5V and GND?</p>
+<ul class="choices">
+<li data-say="The reading is not the problem. Think about the meter's resistance in amps mode.">The reading would be too small to see</li>
+<li data-ok>In amps mode the meter has almost no resistance, so it makes a short circuit</li>
+<li data-say="In amps mode a meter has a very LOW resistance. That is the danger.">In amps mode the meter has a huge resistance and blocks the circuit</li>
+</ul>
+<p class="why">Almost zero resistance between + and − is a short circuit. Ohm’s law gives a very large current, and something gets hot or a fuse blows.</p>
+</div>
+
+<h3>Putting it all together</h3>
+
+<div class="q" data-answer="15" data-unit="mA">
+<p>Three 1.5 V cells in series are connected across a 100 Ω resistor and a 200 Ω resistor in series. What current flows, in milliamps? <span class="level stretch">stretch</span></p>
+<p class="hint">Three steps: total voltage, total resistance, then Ohm’s law.</p>
+<p class="why">Voltage: 3 × 1.5 = 4.5 V. Resistance: 100 + 200 = 300 Ω. Current: 4.5 ÷ 300 = 0.015 A = 15 mA.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="V">
+<p>In that same circuit, what is the voltage across the 200 Ω resistor? <span class="level stretch">stretch</span></p>
+<p class="hint">You know the current through it. Use V = I × R with the current in amps.</p>
+<p class="why">V = 0.015 × 200 = 3 V. Check: the 100 Ω resistor gets 0.015 × 100 = 1.5 V, and 3 + 1.5 = 4.5 V, the whole battery voltage. The bigger resistor takes the bigger share.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="W">
+<p>At one moment there is 2 V across your 4 Ω speaker. How much power is going into the speaker at that moment? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the current with Ohm’s law first. Then use P = V × I.</p>
+<p class="why">I = 2 ÷ 4 = 0.5 A. P = 2 × 0.5 = 1 W.</p>
+</div>
+
+<div class="q">
+<p>A finished radio hears nothing. USB is plugged in and the meter is on DC volts with the black probe on GND. The ESP32’s 3V3 pin reads 3.30 V. The microphone’s VDD pin reads 0.00 V. What is the most likely fault? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The 3V3 pin reads 3.30 V, so the regulator is doing its job.">The regulator is broken</li>
+<li data-ok>The wire from 3V3 to the microphone’s VDD is loose or broken</li>
+<li data-say="A short would drag the 3V3 pin itself down toward 0 V. It still reads 3.30 V.">There is a short between 3V3 and GND</li>
+<li data-say="Then the 3V3 pin would read 0 V too.">The power bank is off</li>
+</ul>
+<p class="why">Both ends of a good wire are on one net, so they must show the same voltage. Here they differ by 3.3 V, so the wire between them is not doing its job. With USB unplugged, a continuity check on that wire would confirm it.</p>
+</div>
+</section>
+
+<h2>How did you do?</h2>
+<div class="scroll"><table>
+<tr><th>First-try score</th><th>What to do next</th></tr>
+<tr><td>18 to 22</td><td>You are ready for Unit 2. Do the mini project first.</td></tr>
+<tr><td>13 to 17</td><td>Redo the lessons for the groups where you missed questions, then try those questions again.</td></tr>
+<tr><td>12 or fewer</td><td>Take your time. Go through the unit again from <a href="e03-voltage.html">lesson 3</a>, doing every practice question on paper. This unit is the base for all the others.</td></tr>
+</table></div>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>This is a mini project, bigger than normal homework. Spread it over two or three sittings. Use a full page for each part and keep the pages. You will use them when you build.</p>
+<ol>
+<li><b>Draw the power map.</b> On a full page, draw a schematic of how power flows in one handset. Use boxes for the USB power bank, the regulator, the ESP32 chip, the microphone and the amplifier, and proper symbols for the speaker and the 470 µF capacitor. Draw the 5V rail in red, the 3V3 rail in orange and GND in black or blue. Label every rail with its voltage. Mark + on the capacitor.</li>
+<li><b>Put numbers on it.</b> Use these rough, made-up working currents: ESP32 chip 150 mA, microphone 2 mA, amplifier 250 mA while a loud sound is playing. Work out and write on your map:
+<ul>
+<li>the current through the regulator (it feeds the ESP32 chip and the microphone)</li>
+<li>the total current drawn from USB (in this kind of regulator, the current going in equals the current coming out)</li>
+<li>the total power drawn from USB at 5 V</li>
+<li>the power the regulator turns into heat (it has 5 − 3.3 = 1.7 V across it)</li>
+<li>how many hours a 5,000 mAh power bank would last at that total current, in a perfect world</li>
+</ul></li>
+<li><b>Plan your measurements.</b> Make a table with four rows for the four checks you will do on your real radio: 3V3 rail, 5V rail, short on 3V3, short on 5V. Give it columns for meter mode, USB plugged in or not, where each probe goes, and the healthy result. Leave one more empty column headed “My reading” to fill in when you build a project.</li>
+<li><b>Teach it.</b> Use your power map to explain to a family member, in about three minutes, how power gets from the power bank to the speaker and back. Use these six words correctly: voltage, current, resistance, power, ground, capacitor. Ask them to give you a mark out of 6, one for each word used correctly.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good map has: USB feeding the 5V rail; the amplifier and the capacitor both between 5V and GND, side by side; the regulator joining the 5V rail to the 3V3 rail, with its own connection to GND; the ESP32 chip and the microphone between 3V3 and GND; the speaker on the amplifier’s two outputs, with neither speaker wire going to GND. Compare it with the power map figure in <a href="e09-schematics.html">lesson 9</a>.</p>
+<p><b>2.</b> Regulator current: 150 + 2 = 152 mA. Total from USB: 152 + 250 = 402 mA. Power: 402 mA = 0.402 A, and 5 × 0.402 = 2.01 W, about 2 W. Regulator heat: 1.7 × 0.152 = 0.2584 W, about 0.26 W. Battery life: 5,000 ÷ 402 ≈ 12.4 hours. (The real radio is not playing a loud sound all the time, so its average current is lower and it lasts longer. A real power bank also loses some energy as heat.)</p>
+<p><b>3.</b> 3V3 rail: DC V, plugged in, black on GND, red on 3V3, about 3.3 V. 5V rail: DC V, plugged in, black on GND, red on VIN/5V, roughly 4.5 to 5 V. Short on 3V3: continuity, unplugged, probes on 3V3 and GND, no steady beep. Short on 5V: continuity, unplugged, probes on 5V and GND, no steady beep (one brief blip from the capacitor is fine).</p>
+<p><b>4.</b> A strong explanation follows the loop: the power bank’s voltage pushes current along the 5V rail, the amplifier sends it through the speaker’s low resistance, power is delivered as sound and a little heat, and the current returns along ground. The capacitor sits beside the amplifier and fills in the sudden gulps.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Voltage</b> pushes, <b>current</b> flows, <b>resistance</b> opposes: I = V ÷ R.</li>
+<li>Current needs a complete loop and is never used up. Energy is what gets delivered.</li>
+<li>Series: resistances add and share the voltage. Parallel: same voltage, currents add.</li>
+<li><b>Power</b> = V × I. Battery hours = mAh ÷ mA.</li>
+<li>A <b>capacitor</b> is a small local store of charge that smooths out sudden demands.</li>
+<li>A schematic shows connections. <b>Ground</b> is the zero mark and the way back.</li>
+<li>Measure before you guess, and check for shorts before you power up.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

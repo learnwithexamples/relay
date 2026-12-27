@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variables, types and constants • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.c2-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.c2-wrap>div{flex:1 1 280px;min-width:0}
+.c2-wrap pre{margin:0}
+.c2-boxes{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:120px}
+.c2-box{border:3px solid #00796b;border-radius:10px;background:#e7f5f1;padding:6px 10px;min-width:92px;text-align:center;transition:background .3s}
+.c2-box small{display:block;color:#00564d;font:13px ui-monospace,Menlo,Consolas,monospace}
+.c2-box b{display:block;font:700 15px ui-monospace,Menlo,Consolas,monospace;color:#193649}
+.c2-box span{display:block;font:700 24px ui-monospace,Menlo,Consolas,monospace;color:#193649;background:#fff;border-radius:6px;margin-top:4px;padding:2px 6px}
+.c2-box.c2-new{background:#ffc36a;border-color:#bb4c13}
+.c2-box.c2-lock{border-style:dashed;border-color:#9caeb7;background:#f3f6f7}
+.c2-bits{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#193649;overflow-wrap:anywhere}
+.c2-big{font:700 40px ui-monospace,Menlo,Consolas,monospace;color:#193649;margin:6px 0}
+</style>
+</head>
+<body data-lesson="c2">
+<main>
+<h1>Variables, types and constants</h1>
+
+<p class="hook">Your walkie-talkie knows how many packets it has sent since you switched it on. It knows the loudest sound it heard in the last second. It knows whether you are holding the talk button right now. A chip has no notebook. So where does a program keep the things it needs to remember?</p>
+
+<div class="goals"><ul>
+<li>create a variable and change the value stored in it</li>
+<li>choose a type (<code>bool</code>, <code>int</code>, <code>uint8_t</code>, <code>int16_t</code>, <code>uint32_t</code>) that fits the numbers you need</li>
+<li>explain why the sketch uses named constants such as <code>N</code> and <code>GAIN_MIC</code></li>
+<li>work out what <code>+ - * / %</code> give in C++, including division that throws away the remainder</li>
+<li>tell <code>=</code> from <code>==</code>, and say what <code>++</code> does</li>
+</ul></div>
+
+<h2>1 · A variable is a named box</h2>
+<p>Think of a row of small storage boxes on a shelf. Each box has a label on the front and holds exactly one thing. You can look in a box as often as you like. You can also swap what is inside for something new.</p>
+<p>In a program, such a box is called a <b>variable</b>. It is a small piece of the chip’s memory with a name. This statement from the walkie-talkie sketch makes one:</p>
+<figure>
+<svg viewBox="0 0 640 210" width="640" role="img" aria-label="The statement int peak = 0 with its four parts labeled, next to a drawing of a box labeled peak holding the number 0">
+<rect x="20" y="70" width="330" height="62" rx="10" fill="#0f2b33"/>
+<text x="42" y="112" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="30" fill="#e6f3ef">int  peak  =  0;</text>
+<g stroke="#df8537" stroke-width="2.5" fill="none"><path d="M70 66V44"/><path d="M165 66V44"/><path d="M251 136V160"/><path d="M304 136V160"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="70" y="20">type: what</text><text x="70" y="38">kind of box</text>
+<text x="175" y="20">name: the</text><text x="175" y="38">label on it</text>
+<text x="235" y="178">= means</text><text x="235" y="196">“put in”</text>
+<text x="330" y="178">first value</text></g>
+<path d="M370 101H420M410 92l11 9-11 9" stroke="#193649" stroke-width="4" fill="none"/>
+<rect x="450" y="50" width="150" height="110" rx="10" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<rect x="470" y="92" width="110" height="52" rx="6" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<text x="525" y="80" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649">peak</text>
+<text x="525" y="130" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="32" font-weight="bold" fill="#193649">0</text>
+<text x="525" y="182" text-anchor="middle" font-size="15" fill="#173a43">a box in memory</text>
+</svg>
+<figcaption>Making a variable is called <b>declaring</b> it. You say its type, give it a name, and usually put a first value in it.</figcaption>
+</figure>
+<p>After that, you use the name on its own. To put a new value in the box, write the name, an equals sign, and the new value. This is called <b>assigning</b>.</p>
+<pre><code>int peak = 0;     <span class="c">// make a box called peak, holding 0</span>
+peak = 412;       <span class="c">// throw away the 0 and store 412</span>
+peak = 0;         <span class="c">// throw away the 412 and store 0 again</span></code></pre>
+<p>Three rules catch almost every beginner:</p>
+<ul>
+<li><b>A box holds one value.</b> Storing a new value destroys the old one.</li>
+<li><b>Reading does not empty the box.</b> <code>int v = peak;</code> <em>copies</em> the value of <code>peak</code> into <code>v</code>. <code>peak</code> still has it.</li>
+<li><b><code>=</code> is an action, not a fact.</b> In math class, “x = x + 1” is nonsense. In C++, <code>x = x + 1;</code> is fine. It means: work out the right-hand side first (the old x plus 1), then store the answer in x.</li>
+</ul>
+<p>Where the analogy breaks down: a real box can be empty. A variable never is. If you forget to give it a first value, it may hold leftover junk from whatever used that memory before. So good code, including our sketch, always writes a first value.</p>
+
+<div class="q" data-answer="7">
+<p>Quick check. What value is in <code>a</code> after these two statements? <code>int a = 5;</code> then <code>a = a + 2;</code></p>
+<p class="hint">Work out the right-hand side using the old value of <code>a</code>. Then store it.</p>
+<p class="why">The right-hand side is 5 + 2 = 7. That 7 is stored in <code>a</code>, replacing the 5.</p>
+</div>
+
+<h2>2 · Watch the boxes change</h2>
+<p>The best way to understand variables is to be the chip. Step through each small program below. Before every step, predict which box will change and what it will hold.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · variable boxes</small>
+<label>Program <select id="c2-pick"><option value="0">A · storing and copying</option><option value="1">B · arithmetic with whole numbers</option><option value="2">C · counting with ++</option></select></label>
+<div class="c2-wrap">
+<div><pre><code id="c2-code"></code></pre></div>
+<div><div class="c2-boxes" id="c2-boxes" aria-live="polite"></div></div>
+</div>
+<p><button type="button" id="c2-step">Step: run the next statement</button> <button type="button" id="c2-back" class="ghost">Start again</button></p>
+<p class="readout" id="c2-note"></p>
+<p><small>A box turns orange when the last statement changed it. Boxes with a dashed edge are constants: they can never change (section 4).</small></p>
+</section>
+
+<details><summary>Things to notice</summary>
+<p><b>Program A:</b> after <code>peak = v;</code> both boxes hold the same number, but they are still two separate boxes. Changing <code>v</code> afterward does not change <code>peak</code>.</p>
+<p><b>Program B:</b> <code>7 / 2</code> gives 3, not 3.5. And the last two lines use the same three numbers but give 7 and 0. Section 5 explains why.</p>
+<p><b>Program C:</b> <code>++sent;</code> and <code>i++;</code> and <code>i = i + 1;</code> all add one to a box.</p></details>
+
+<h2>3 · Types: how big is the box?</h2>
+<p>In <a href="d01-bits-binary.html">Unit 4</a> you learned that memory is made of bits, and that n bits can show 2ⁿ different patterns. Every variable is made of a fixed number of bits. Its <b>type</b> says how many bits it has and what they mean. A bigger type can hold bigger numbers but uses more memory.</p>
+<div class="scroll"><table>
+<tr><th>Type</th><th>Bits</th><th>Smallest value</th><th>Largest value</th><th>Used in the sketch for</th></tr>
+<tr><td><code>bool</code></td><td>8</td><td colspan="2">only <code>false</code> or <code>true</code></td><td><code>speaking</code>: are we in talk mode?</td></tr>
+<tr><td><code>uint8_t</code></td><td>8</td><td>0</td><td>255</td><td>one byte of a packet or an address</td></tr>
+<tr><td><code>int16_t</code></td><td>16</td><td>−32,768</td><td>32,767</td><td>one sound sample</td></tr>
+<tr><td><code>uint32_t</code></td><td>32</td><td>0</td><td>4,294,967,295</td><td>counters such as <code>sent</code>, and <code>GROUP</code></td></tr>
+<tr><td><code>int32_t</code></td><td>32</td><td>−2,147,483,648</td><td>2,147,483,647</td><td>raw numbers from the microphone</td></tr>
+<tr><td><code>int</code></td><td>32 on the ESP32</td><td>−2,147,483,648</td><td>2,147,483,647</td><td>everyday whole numbers such as <code>peak</code></td></tr>
+</table></div>
+<p>The odd-looking names are easy to decode once you know the code:</p>
+<ul>
+<li><b>u</b> means <b>unsigned</b>: no minus sign, so zero and up only. Without the u, the type is <b>signed</b>: half of its patterns are used for negative numbers, as you saw in <a href="d02-bytes-numbers.html">Bytes, big numbers and negative numbers</a>.</li>
+<li><b>int</b> is short for <b>integer</b>, which means a whole number. None of these types can hold 2.5.</li>
+<li>The number is how many bits: <b>8</b>, <b>16</b> or <b>32</b>.</li>
+<li><b>_t</b> just means “this is the name of a type”.</li>
+</ul>
+<p>So <code>int16_t</code> reads as “a signed whole number, 16 bits wide”. That is exactly what one sound sample is.</p>
+<p>A <code>bool</code> (named after the mathematician George Boole) holds only <code>true</code> or <code>false</code>. It uses a whole byte even though one bit would be enough, because bytes are the smallest pieces of memory the chip hands out.</p>
+<p>Here are real declarations from <code>Relay.ino</code>. You can declare several variables of the same type in one statement, with commas between them.</p>
+<pre><code>bool speaking=false;
+uint32_t sent=0,received=0,errors=0,previous=0,lastReport=0;
+int peak=0;</code></pre>
+<p><small>A simplification: in the real file the first of these lines begins with the extra word <code>volatile</code>. It warns the compiler that this box can be changed at any moment by the radio part of the program. You will meet that part in the walkie-talkie project’s sketch tour.</small></p>
+
+<h3>What if the number does not fit?</h3>
+<p>A car’s odometer with five wheels shows 99999 and then rolls over to 00000. A variable does the same thing. When a number gets too big for its bits, it wraps around. This is called <b>overflow</b>, and the program gets no warning.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · fill a box until it overflows</small>
+<label>Type <select id="c2-type"><option value="u8">uint8_t (8 bits, 0 to 255)</option><option value="i16">int16_t (16 bits, −32,768 to 32,767)</option></select></label>
+<p class="c2-big" id="c2-val"></p>
+<p class="c2-bits" id="c2-bits"></p>
+<p><button type="button" id="c2-p1">+ 1</button> <button type="button" id="c2-p10">+ 10</button> <button type="button" id="c2-m1" class="ghost">− 1</button> <button type="button" id="c2-near" class="ghost">Jump to just below the top</button> <button type="button" id="c2-zero" class="ghost">Set to 0</button></p>
+<p class="readout" id="c2-ovf"></p>
+<p><small>The row of 0s and 1s is the bit pattern stored in the box. Watch what the bits do at the moment of overflow: they simply carry on counting, and the pattern means something different.</small></p>
+</section>
+
+<p>This is why the sketch is careful with sound. A loud sample multiplied by 8 could pass 32,767. If it were stored in an <code>int16_t</code> anyway, it would wrap around to a large negative number and you would hear a nasty crack. So the sketch first does its sums in a roomy <code>int</code>, and then clamps the result (as you saw in <a href="d04-quantization.html">Quantization</a>) before storing it in the small box.</p>
+
+<div class="q">
+<p>Quick check. Which type is the best fit for a variable that counts how many of the 120 samples in a packet have been filled so far?</p>
+<ul class="choices">
+<li data-say="A bool can only hold true or false. It cannot count to 120."><code>bool</code></li>
+<li data-ok><code>uint8_t</code> or <code>int</code></li>
+<li data-say="Nothing in this list holds 2.5, and you do not need it: a count is always a whole number.">A type that can hold 2.5</li>
+</ul>
+<p class="why">The count goes from 0 to 120, which fits in a <code>uint8_t</code> (0 to 255). An <code>int</code> also works and is what the sketch uses for its counter <code>i</code>, because <code>int</code> is the chip’s natural size and there is plenty of memory.</p>
+</div>
+
+<h2>4 · Constants: boxes that are glued shut</h2>
+<p>Some values must never change while the program runs. The sample rate is one. The packet size is another. For these, the sketch uses <b>constants</b>. The word <code>constexpr</code> in front of a declaration means “this value is fixed when the sketch is compiled”. If any later statement tries to change it, the compiler refuses.</p>
+<pre><code>constexpr uint32_t GROUP = 0x524C9037;
+constexpr int RATE = 16000, N = 120, GAIN_MIC = 8, DIV_SPEAKER = 4;
+constexpr int BOOT_KEY = 0, EXTRA_KEY = 32;</code></pre>
+<div class="scroll"><table>
+<tr><th>Constant</th><th>Value</th><th>Meaning</th></tr>
+<tr><td><code>GROUP</code></td><td>0x524C9037</td><td>The 4-byte tag at the front of every packet. The <code>0x</code> means the number is written in hexadecimal.</td></tr>
+<tr><td><code>RATE</code></td><td>16000</td><td>Samples per second.</td></tr>
+<tr><td><code>N</code></td><td>120</td><td>Samples in one packet.</td></tr>
+<tr><td><code>GAIN_MIC</code></td><td>8</td><td>Multiply each microphone sample by this.</td></tr>
+<tr><td><code>DIV_SPEAKER</code></td><td>4</td><td>Divide each sample by this before the amplifier.</td></tr>
+<tr><td><code>BOOT_KEY</code>, <code>EXTRA_KEY</code></td><td>0, 32</td><td>The GPIO pin numbers of the two talk buttons.</td></tr>
+</table></div>
+<p>Why bother with names? Compare <code>v * 8</code> with <code>v * GAIN_MIC</code>. The second one tells you what the 8 is <em>for</em>. And if you want a louder microphone, you change one number at the top of the file instead of hunting through the whole sketch. By custom, constants are written in CAPITALS so you can spot them.</p>
+<p>Notice that C++ numbers have no commas: it is <code>16000</code>, never <code>16,000</code>.</p>
+
+<h2>5 · Arithmetic, and the division surprise</h2>
+<p>C++ can do sums. The symbols that do the work are called <b>operators</b>.</p>
+<div class="scroll"><table>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+<tr><td><code>+</code></td><td>add</td><td><code>250 + 6</code></td><td>256</td></tr>
+<tr><td><code>-</code></td><td>subtract</td><td><code>250 - 6</code></td><td>244</td></tr>
+<tr><td><code>*</code></td><td>multiply (×)</td><td><code>2 * N</code></td><td>240</td></tr>
+<tr><td><code>/</code></td><td>divide (÷), whole-number answer</td><td><code>7 / 2</code></td><td>3</td></tr>
+<tr><td><code>%</code></td><td>remainder after dividing</td><td><code>7 % 2</code></td><td>1</td></tr>
+</table></div>
+<p>The surprise is division. When both numbers are integers, C++ gives an integer answer and simply <b>throws away</b> whatever comes after the decimal point. It does not round. This is called <b>integer division</b>.</p>
+<span class="math">7 ÷ 2 = 3.5 on a calculator, but 7 / 2 = 3 in C++</span>
+<p>Think of sharing 7 candies between 2 people without cutting any: each gets 3, and 1 is left over. The <code>/</code> operator gives the 3. The <code>%</code> operator gives the 1 that is left over, the <b>remainder</b>.</p>
+
+<div class="example">
+<p><b>A received sample has the value 1,203. The speaker code divides it by <code>DIV_SPEAKER</code>. What number goes to the amplifier?</b></p>
+<ol>
+<li>The statement is <code>1203 / DIV_SPEAKER</code>, and <code>DIV_SPEAKER</code> is 4.</li>
+<li>On a calculator: 1,203 ÷ 4 = 300.75.</li>
+<li>Integer division drops the .75. The result is 300.</li>
+<li>Check with the remainder: 300 × 4 = 1,200, and 1,203 − 1,200 = 3. So <code>1203 % 4</code> is 3.</li>
+</ol>
+<p>Losing the .75 changes the sample by less than one part in a thousand. You cannot hear that.</p>
+</div>
+
+<p>Two more rules:</p>
+<ul>
+<li><b>Order.</b> As in math class, <code>*</code>, <code>/</code> and <code>%</code> are done before <code>+</code> and <code>-</code>. Among themselves they go left to right. Parentheses go first: <code>(2 + 3) * 4</code> is 20, but <code>2 + 3 * 4</code> is 14.</li>
+<li><b>Order matters more than usual with integer division.</b> <code>1000 * N / RATE</code> is 120,000 / 16,000 = 7. But <code>N / RATE * 1000</code> is 0 × 1,000 = 0, because 120 / 16,000 is 0.0075, and that becomes 0 straight away. Program B in the experiment shows both.</li>
+</ul>
+<p>With negative numbers, the part after the decimal point is still just dropped: <code>-7 / 2</code> is −3.</p>
+
+<div class="q" data-answer="2">
+<p>Quick check. What does <code>10 / 4</code> give in C++?</p>
+<p class="hint">A calculator says 2.5. What does integer division do with the .5?</p>
+<p class="why">10 ÷ 4 = 2.5, and integer division drops the .5, leaving 2. It does not round up.</p>
+</div>
+
+<h3>Adding one: ++</h3>
+<p>Programs count things all the time, so C++ has a shortcut. <code>++sent;</code> means “add 1 to <code>sent</code>”. It does the same job as <code>sent = sent + 1;</code>. Adding one is called <b>incrementing</b>.</p>
+<p>You can write the plus signs before the name (<code>++sent</code>) or after it (<code>i++</code>). As a statement on its own, both do the same thing. The sketch also uses <code>++</code> in the middle of a bigger statement:</p>
+<pre><code>f.seq=++sent;</code></pre>
+<p>Read it in two beats. First, <code>++sent</code> adds 1 to <code>sent</code>. Then the <em>new</em> value is stored in <code>f.seq</code>, the sequence number of the packet (<a href="r07-packets-espnow.html">Packets, addresses and ESP-NOW</a>). So the first packet gets number 1, the next 2, and so on. (The <code>f.</code> part is explained in <a href="c04-functions-arrays.html">lesson 4</a>.)</p>
+
+<h3>One equals sign or two?</h3>
+<p>You now know that <code>=</code> means “store”. To <em>ask</em> whether two values are the same, C++ uses a double equals sign, <code>==</code>. It does not change anything. It gives back <code>true</code> or <code>false</code>.</p>
+<pre><code>peak = 0;        <span class="c">// store 0 in peak</span>
+peak == 0        <span class="c">// ask: is peak equal to 0? (true or false)</span></code></pre>
+<p>Mixing these up is a classic bug. You will use <code>==</code> a lot in the <a href="c03-decisions-loops.html">next lesson</a>.</p>
+
+<div class="relay">
+<p>Once a second, your radio prints a status line like this on the serial monitor:</p>
+<pre><code>peak=412 tx=266 rx=0 errors=0 queueDrops=0</code></pre>
+<p>Each number is simply the contents of one variable from this lesson.</p>
+<ul>
+<li><code>peak</code> is an <code>int</code>. It holds the loudest sample seen in the last second. After printing, the sketch runs <code>peak=0;</code> to start fresh.</li>
+<li><code>tx</code> shows <code>sent</code>, a <code>uint32_t</code> that goes up by one (<code>++sent</code>) for every packet transmitted. <code>rx</code> shows <code>received</code>, which counts packets played.</li>
+<li><code>errors</code> and <code>queueDrops</code> count things that went wrong. On a good day they stay at 0.</li>
+</ul>
+<p>Why <code>uint32_t</code> for the counters? At about 133 packets per second, a <code>uint8_t</code> would overflow in under 2 seconds. A <code>uint32_t</code> lasts for about a year of non-stop talking.</p>
+</div>
+
+<dl class="vocab">
+<dt>Variable</dt><dd>A named box in memory that holds one value, which the program can change.</dd>
+<dt>Declare</dt><dd>To create a variable by giving its type and name.</dd>
+<dt>Assign (=)</dt><dd>To store a value in a variable, replacing what was there.</dd>
+<dt>Type</dt><dd>The kind of a variable: how many bits it has and what they mean.</dd>
+<dt>Integer (int)</dt><dd>A whole number. On the ESP32 an int has 32 bits.</dd>
+<dt>bool</dt><dd>A type that holds only true or false.</dd>
+<dt>Unsigned</dt><dd>Never negative. The u in uint8_t and uint32_t.</dd>
+<dt>Signed</dt><dd>Able to be negative or positive, like int16_t.</dd>
+<dt>Overflow</dt><dd>What happens when a value is too big for its type: it wraps around.</dd>
+<dt>Constant (constexpr)</dt><dd>A named value fixed when the sketch is compiled. It can never be changed.</dd>
+<dt>Operator</dt><dd>A symbol that does a job on values, such as + or /.</dd>
+<dt>Integer division (/)</dt><dd>Division of whole numbers that drops everything after the decimal point.</dd>
+<dt>Remainder (%)</dt><dd>What is left over after an integer division.</dd>
+<dt>Increment (++)</dt><dd>To add 1 to a variable.</dd>
+<dt>Equality test (==)</dt><dd>A question: are these two values the same? The answer is true or false.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Draw a box on paper for every variable and update it as you read each statement. Cross out old values instead of erasing them, so you can see the history.</p>
+<section class="practice">
+
+<div class="q">
+<p>A sound sample can be any whole number from −32,768 to 32,767. Which type fits exactly? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="uint8_t only reaches 255 and cannot be negative."><code>uint8_t</code></li>
+<li data-ok><code>int16_t</code></li>
+<li data-say="The u means unsigned: no negative numbers. Sound samples swing both ways."><code>uint32_t</code></li>
+</ul>
+<p class="why"><code>int16_t</code> is signed and 16 bits wide. Its range is exactly −32,768 to 32,767.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>What value is in <code>q</code> now? <span class="level">warm-up</span></p>
+<pre><code>int q = 9 / 2;</code></pre>
+<p class="hint">9 ÷ 2 on a calculator is 4.5. What happens to the .5?</p>
+<p class="why">Integer division drops the .5, so <code>q</code> is 4.</p>
+</div>
+
+<div class="q" data-answer="2">
+<p>What value is in <code>r</code> now?</p>
+<pre><code>int r = 17 % 5;</code></pre>
+<p class="hint">How many whole 5s fit in 17? What is left over?</p>
+<p class="why">Three 5s make 15. 17 − 15 = 2 left over, so <code>r</code> is 2.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>What value is in <code>y</code> now?</p>
+<pre><code>int x = 4;
+int y = x;
+x = 10;</code></pre>
+<p class="hint"><code>int y = x;</code> copies the value that <code>x</code> has at that moment.</p>
+<p class="why"><code>y</code> is 4. It received a copy of the 4. Changing <code>x</code> later does not reach back into <code>y</code>. The two boxes are separate.</p>
+</div>
+
+<div class="q" data-answer="42">
+<p>What value is in <code>seq</code> now?</p>
+<pre><code>uint32_t sent = 41;
+uint32_t seq = ++sent;</code></pre>
+<p class="hint"><code>++sent</code> adds one first. Then the new value is used.</p>
+<p class="why"><code>sent</code> becomes 42, and that new value is stored in <code>seq</code>. Both boxes now hold 42.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. Why does the compiler refuse this?</p>
+<pre><code>constexpr int N = 120;
+N = 121;</code></pre>
+<ul class="choices">
+<li data-say="121 fits easily in an int, which goes past two billion.">121 is too big for an <code>int</code></li>
+<li data-ok><code>N</code> is a constant, so it cannot be assigned a new value</li>
+<li data-say="Capital letters are allowed in names. Constants are usually written that way.">Names cannot be capital letters</li>
+</ul>
+<p class="why"><code>constexpr</code> glues the box shut. To change <code>N</code> you must edit the number in its declaration and compile again.</p>
+</div>
+
+<div class="q" data-answer="300">
+<p>A handset receives a sample with the value 1,202. The sketch computes <code>1202 / DIV_SPEAKER</code>, and <code>DIV_SPEAKER</code> is 4. What is the result?</p>
+<p class="hint">Divide on a calculator. Then drop everything after the decimal point.</p>
+<p class="why">1,202 ÷ 4 = 300.5. Integer division drops the .5, giving 300.</p>
+</div>
+
+<div class="q" data-answer="399">
+<p>The counter <code>sent</code> starts at 0. You hold the talk button for exactly 3 seconds, and the sketch runs <code>++sent</code> 133 times each second. What value is in <code>sent</code> now?</p>
+<p class="hint">Each <code>++</code> adds one. How many are there in 3 seconds?</p>
+<p class="why">133 × 3 = 399. The status line would show <code>tx=399</code>.</p>
+</div>
+
+<div class="q">
+<p>The microphone gives a loud sample of 4,500. The sketch multiplies by <code>GAIN_MIC</code> (8) in an <code>int</code> called <code>v</code>. Does the answer fit in an <code>int16_t</code> sample? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="4,500 × 8 = 36,000. Compare that with the largest int16_t value.">Yes, with room to spare</li>
+<li data-ok>No. It is 36,000, which is more than 32,767</li>
+<li data-say="An int on the ESP32 goes past two billion, so v itself is fine. The trouble comes when moving the value into the smaller box.">No, and it does not fit in the <code>int</code> either</li>
+</ul>
+<p class="why">4,500 × 8 = 36,000. That fits in the 32-bit <code>int</code> but not in a 16-bit sample. So the sketch clamps it to 32,767 before storing it. The sound is clipped, but it does not wrap around.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>What value is in <code>x</code> now? (Use the overflow experiment if you like.) <span class="level stretch">stretch</span></p>
+<pre><code>uint8_t x = 250;
+x = x + 10;</code></pre>
+<p class="hint">250 + 10 = 260. A <code>uint8_t</code> has only 256 patterns, numbered 0 to 255. Wrap around.</p>
+<p class="why">260 does not fit. Wrapping around means subtracting 256: 260 − 256 = 4.</p>
+</div>
+
+<div class="q" data-answer="0">
+<p>What value is in <code>p</code> now? <span class="level stretch">stretch</span></p>
+<pre><code>int p = 3 / 4 * 100;</code></pre>
+<p class="hint">Go left to right. What is <code>3 / 4</code> as an integer?</p>
+<p class="why"><code>3 / 4</code> is 0.75, which integer division turns into 0. Then 0 × 100 = 0. To get 75, multiply first: <code>3 * 100 / 4</code> is 300 / 4 = 75.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. A kid wants to swap the values of <code>a</code> and <code>b</code> and writes this. What do the boxes hold at the end? <span class="level stretch">stretch</span></p>
+<pre><code>int a = 1;
+int b = 2;
+a = b;
+b = a;</code></pre>
+<ul class="choices">
+<li data-say="That was the plan, but trace it: after a = b; where has the 1 gone?"><code>a</code> is 2 and <code>b</code> is 1</li>
+<li data-ok>Both are 2</li>
+<li data-say="The first assignment already changed a. Trace it box by box.">Nothing changed</li>
+</ul>
+<p class="why"><code>a = b;</code> stores 2 in <code>a</code> and the 1 is destroyed. Then <code>b = a;</code> copies that 2 back. To swap, you need a third box: <code>int t = a; a = b; b = t;</code></p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Trace table.</b> Draw four boxes labeled a, b, c and d. Run this program by hand, crossing out and rewriting values as you go. Write the four final values.
+<pre><code>int a = 12;
+int b = 5;
+int c = a / b;
+int d = a % b;
+a = a + c;
+b = a;
+++b;
+c = b / 4 * 4;</code></pre></li>
+<li><b>Sharing and remainders.</b> Take 17 small things (coins, buttons, dry pasta). Share them fairly among 5 cups without breaking any. Write the C++ expression for how many are in each cup and the one for how many are left over. Repeat for 20 things among 6 cups and 9 things among 12 cups.</li>
+<li><b>Pick the type.</b> For each of these, choose the smallest type from this lesson’s table that fits, and say why: (a) your age in years, (b) whether the hall light is on, (c) the number of seconds in a year, which is 31,536,000, (d) an outdoor temperature in whole degrees from −40 to 50.</li>
+<li><b>When does it overflow?</b> The counter <code>sent</code> is a <code>uint32_t</code> whose largest value is 4,294,967,295. At 133 packets per second, how many seconds of non-stop talking would it take to overflow? Turn that into days (one day is 86,400 seconds). Show your working.</li>
+<li><b>Explain it.</b> Tell a family member why <code>x = x + 1</code> is nonsense in math class but perfectly good in a program. Write down the sentence that made them understand.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> c = 12 / 5 = 2. d = 12 % 5 = 2. a = 12 + 2 = 14. b = 14, then 15. c = 15 / 4 * 4 = 3 * 4 = 12. Final values: a = 14, b = 15, c = 12, d = 2.</p>
+<p><b>2.</b> <code>17 / 5</code> is 3 and <code>17 % 5</code> is 2. <code>20 / 6</code> is 3 and <code>20 % 6</code> is 2. <code>9 / 12</code> is 0 and <code>9 % 12</code> is 9: nobody gets a whole one, and all 9 are left over.</p>
+<p><b>3.</b> (a) <code>uint8_t</code>: ages fit in 0 to 255 and are never negative. (b) <code>bool</code>: it is on or off. (c) <code>uint32_t</code> (or <code>int</code>): 31,536,000 is far too big for 16 bits but well under 4 billion. (d) <code>int16_t</code>: it must be signed, and −40 to 50 fits easily.</p>
+<p><b>4.</b> 4,294,967,295 ÷ 133 ≈ 32,293,000 seconds. 32,293,000 ÷ 86,400 ≈ 374 days. About a year.</p>
+<p><b>5.</b> A good explanation says that <code>=</code> in a program is an instruction (“work out the right side, then store it in the box on the left”), not a statement that two things are equal.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>variable</b> is a named box. <code>int peak = 0;</code> declares one. <code>peak = 412;</code> stores a new value and destroys the old.</li>
+<li>The <b>type</b> sets the box’s size: <code>bool</code> (true/false), <code>uint8_t</code> (0 to 255), <code>int16_t</code> (−32,768 to 32,767), <code>uint32_t</code> and <code>int</code> (32 bits).</li>
+<li>A value too big for its type <b>overflows</b> and wraps around.</li>
+<li><code>constexpr</code> makes a <b>constant</b>: <code>RATE</code>, <code>N</code>, <code>GAIN_MIC</code>, <code>DIV_SPEAKER</code>, <code>GROUP</code>.</li>
+<li>Integer <code>/</code> drops the remainder (7 / 2 is 3). <code>%</code> gives the remainder (7 % 2 is 1).</li>
+<li><code>++x</code> adds one. <code>=</code> stores. <code>==</code> asks “are these equal?”</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  // ----- lab 1: variable boxes -----
+  // each step: [code, type or '' when the box already exists, name, new value, note]
+  var progs = [
+    { consts: [], steps: [
+      ['int peak = 0;', 'int', 'peak', 0, 'A new int box called peak is made, and 0 is stored in it.'],
+      ['int v = 300;', 'int', 'v', 300, 'A second box, v, is made holding 300.'],
+      ['peak = v;', '', 'peak', 300, 'The value of v is copied into peak. v still holds 300: reading a box does not empty it.'],
+      ['v = 520;', '', 'v', 520, 'v gets a new value. peak does not follow it. They are separate boxes.'],
+      ['peak = v;', '', 'peak', 520, 'Copy again. The old 300 in peak is destroyed.'],
+      ['bool speaking = false;', 'bool', 'speaking', 'false', 'A bool box can hold only false or true.'],
+      ['speaking = true;', '', 'speaking', 'true', 'Now the program remembers that we are in talk mode.'],
+      ['peak = 0;', '', 'peak', 0, 'The sketch does exactly this once a second, to start measuring loudness afresh.']
+    ] },
+    { consts: [['int', 'RATE', 16000], ['int', 'N', 120], ['int', 'DIV_SPEAKER', 4]], steps: [
+      ['int a = 7 / 2;', 'int', 'a', 3, '7 ÷ 2 = 3.5, but integer division drops the .5, so a is 3.'],
+      ['int b = 7 % 2;', 'int', 'b', 1, '% gives the remainder. Three 2s make 6, and 7 − 6 = 1 is left over.'],
+      ['int out = 1001 / DIV_SPEAKER;', 'int', 'out', 250, '1001 ÷ 4 = 250.25. The .25 is dropped: 250.'],
+      ['int perSec = RATE / N;', 'int', 'perSec', 133, '16000 ÷ 120 = 133.33… The fraction is dropped: 133.'],
+      ['int words = 2 * N;', 'int', 'words', 240, '2 × 120 = 240. Multiplying whole numbers never loses anything.'],
+      ['int ms = 1000 * N / RATE;', 'int', 'ms', 7, 'Left to right: 1000 × 120 = 120000, then 120000 ÷ 16000 = 7.5, which becomes 7.'],
+      ['int oops = N / RATE * 1000;', 'int', 'oops', 0, 'Left to right: 120 ÷ 16000 = 0.0075, which becomes 0 at once. Then 0 × 1000 = 0. Same numbers, different order, very different answer.']
+    ] },
+    { consts: [], steps: [
+      ['uint32_t sent = 0;', 'uint32_t', 'sent', 0, 'A counter for packets sent, starting at 0.'],
+      ['uint32_t seq = 0;', 'uint32_t', 'seq', 0, 'A box for the sequence number of the current packet.'],
+      ['++sent;', '', 'sent', 1, '++ adds 1. sent goes from 0 to 1.'],
+      ['++sent;', '', 'sent', 2, 'And again: 1 becomes 2.'],
+      ['seq = ++sent;', '', 'sent', 3, 'Two beats. First sent goes up to 3. Then the new value, 3, is stored in seq.', ['seq', 3]],
+      ['int i = 0;', 'int', 'i', 0, 'A fresh counter called i.'],
+      ['i++;', '', 'i', 1, 'On its own line, i++ does the same as ++i: it adds 1.'],
+      ['i = i + 1;', '', 'i', 2, 'The long way of writing the same thing. Right side first: 1 + 1 = 2. Then store.']
+    ] }
+  ];
+  var prog, pc;
+  function build() {
+    prog = progs[Number($('c2-pick').value)];
+    var html = '';
+    prog.consts.forEach(function (c) { html += '<span class="c">constexpr ' + c[0] + ' ' + c[1] + ' = ' + c[2] + ';</span>\n'; });
+    prog.steps.forEach(function (s, i) { html += '<span id="c2-l' + i + '">' + esc(s[0]) + '</span>\n'; });
+    $('c2-code').innerHTML = html.replace(/\n$/, '');
+    pc = 0; draw();
+  }
+  function draw() {
+    var boxes = [], changed = {};
+    prog.consts.forEach(function (c) { boxes.push({ type: 'constexpr ' + c[0], name: c[1], val: c[2], lock: true }); });
+    function set(type, name, val) {
+      var b = boxes.filter(function (x) { return x.name === name; })[0];
+      if (!b) { b = { type: type, name: name }; boxes.push(b); }
+      b.val = val;
+    }
+    for (var i = 0; i < pc; i++) {
+      var s = prog.steps[i];
+      set(s[1], s[2], s[3]); if (s[5]) set('', s[5][0], s[5][1]);
+      if (i === pc - 1) { changed[s[2]] = 1; if (s[5]) changed[s[5][0]] = 1; }
+    }
+    prog.steps.forEach(function (s, i) { $('c2-l' + i).className = i === pc - 1 ? 'hl' : ''; });
+    $('c2-boxes').innerHTML = boxes.length ? boxes.map(function (b) {
+      return '<div class="c2-box' + (b.lock ? ' c2-lock' : '') + (changed[b.name] ? ' c2-new' : '') + '"><small>' + b.type + '</small><b>' + b.name + '</b><span>' + b.val + '</span></div>';
+    }).join('') : '<p>No boxes yet. Memory for a variable is set aside when its declaration runs.</p>';
+    $('c2-note').textContent = pc === 0 ? 'Nothing has run yet. Predict what the first statement will do, then press Step.'
+      : prog.steps[pc - 1][4] + (pc === prog.steps.length ? ' (End of this program.)' : '');
+    $('c2-step').disabled = pc >= prog.steps.length;
+  }
+  $('c2-step').onclick = function () { if (pc < prog.steps.length) { pc++; draw(); } };
+  $('c2-back').onclick = function () { pc = 0; draw(); };
+  $('c2-pick').onchange = build;
+  build();
+
+  // ----- lab 2: overflow -----
+  var val = 250, msg = '';
+  function T() { return $('c2-type').value === 'u8' ? { bits: 8, lo: 0, hi: 255, name: 'uint8_t' } : { bits: 16, lo: -32768, hi: 32767, name: 'int16_t' }; }
+  function show() {
+    var t = T(), size = Math.pow(2, t.bits);
+    var pattern = ((val % size) + size) % size;
+    var b = pattern.toString(2); while (b.length < t.bits) b = '0' + b;
+    $('c2-val').textContent = t.name + ' x = ' + Relay.fmt(val, 0).replace('-', '−');
+    $('c2-bits').textContent = b.replace(/(....)/g, '$1 ').trim();
+    $('c2-ovf').textContent = msg || 'This box has ' + t.bits + ' bits, so it has ' + Relay.fmt(size, 0) + ' patterns: ' + Relay.fmt(t.lo, 0).replace('-', '−') + ' to ' + Relay.fmt(t.hi, 0) + '.';
+  }
+  function add(d) {
+    var t = T(), size = Math.pow(2, t.bits), want = val + d;
+    if (want > t.hi) { val = want - size; msg = 'Overflow! ' + Relay.fmt(want, 0) + ' does not fit in ' + t.bits + ' bits. The box wrapped around: ' + Relay.fmt(want, 0) + ' − ' + Relay.fmt(size, 0) + ' = ' + Relay.fmt(val, 0).replace('-', '−') + '.'; }
+    else if (want < t.lo) { val = want + size; msg = 'Overflow the other way! ' + Relay.fmt(want, 0).replace('-', '−') + ' is below the smallest value. The box wrapped around to ' + Relay.fmt(val, 0) + '.'; }
+    else { val = want; msg = ''; }
+    show();
+  }
+  $('c2-p1').onclick = function () { add(1); };
+  $('c2-p10').onclick = function () { add(10); };
+  $('c2-m1').onclick = function () { add(-1); };
+  $('c2-near').onclick = function () { val = T().hi - 2; msg = ''; show(); };
+  $('c2-zero').onclick = function () { val = 0; msg = ''; show(); };
+  $('c2-type').onchange = function () { val = T().hi - 5; msg = ''; show(); };
+  show();
+})();
+</script>
+</body>
+</html>

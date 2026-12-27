@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 680" width="940" height="680" font-family="Arial,sans-serif" font-size="17" fill="#142f41">
+<rect width="940" height="680" fill="#f3f7f6"/>
+<text x="26" y="36" font-weight="bold" font-size="22">Tuner  /  FM and AM radio</text>
+<text x="909" y="35" text-anchor="end">Follow pin names, not positions</text>
+<rect x="25" y="62" width="188" height="274" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="119" y="94" text-anchor="middle" font-weight="bold">Si4732 radio</text>
+<text x="119" y="112" text-anchor="middle" font-size="13">3.3 V only</text>
+<rect x="348" y="62" width="238" height="382" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="467" y="94" text-anchor="middle" font-weight="bold">ESP32</text>
+<rect x="721" y="62" width="194" height="200" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="818" y="94" text-anchor="middle" font-weight="bold">OLED screen</text>
+<text x="818" y="112" text-anchor="middle" font-size="13">3.3 V only</text>
+<rect x="721" y="304" width="194" height="140" rx="10" stroke="#9caeb7" fill="white"/>
+<text x="818" y="336" text-anchor="middle" font-weight="bold">PAM8403 amp</text>
+<g id="f5w-si-vcc"><path stroke="#bd4925" stroke-width="3" fill="none" d="M213 130H348"/><text x="201" y="136" text-anchor="end">VCC</text><text x="360" y="136">3V3</text></g>
+<g id="f5w-si-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M213 166H348"/><text x="201" y="172" text-anchor="end">GND</text><text x="360" y="172">GND</text></g>
+<g id="f5w-si-sda"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 202H348"/><text x="201" y="208" text-anchor="end">SDA</text><text x="360" y="208">21</text></g>
+<g id="f5w-si-scl"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 238H348"/><text x="201" y="244" text-anchor="end">SCL</text><text x="360" y="244">22</text></g>
+<g id="f5w-si-rst"><path stroke="#067e75" stroke-width="3" fill="none" d="M213 274H348"/><text x="201" y="280" text-anchor="end">RST</text><text x="360" y="280">27</text></g>
+<g id="f5w-ol-vcc"><path stroke="#bd4925" stroke-width="3" fill="none" d="M586 130H721"/><text x="574" y="136" text-anchor="end">3V3</text><text x="733" y="136">VCC</text></g>
+<g id="f5w-ol-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M586 166H721"/><text x="574" y="172" text-anchor="end">GND</text><text x="733" y="172">GND</text></g>
+<g id="f5w-ol-sda"><path stroke="#067e75" stroke-width="3" fill="none" d="M586 202H721"/><text x="574" y="208" text-anchor="end">21</text><text x="733" y="208">SDA</text></g>
+<g id="f5w-ol-scl"><path stroke="#067e75" stroke-width="3" fill="none" d="M586 238H721"/><text x="574" y="244" text-anchor="end">22</text><text x="733" y="244">SCL</text></g>
+<g id="f5w-amp-5v"><path stroke="#bd4925" stroke-width="3" fill="none" d="M586 362H721"/><text x="574" y="368" text-anchor="end">5V / VIN</text><text x="733" y="368">5V</text></g>
+<g id="f5w-amp-gnd"><path stroke="#254454" stroke-width="3" fill="none" d="M586 392H721"/><text x="574" y="398" text-anchor="end">GND</text><text x="733" y="398">GND</text></g>
+<text x="467" y="300" text-anchor="middle" font-size="14">21 = SDA · 22 = SCL</text><text x="467" y="318" text-anchor="middle" font-size="14">one I²C bus, shared by the</text><text x="467" y="336" text-anchor="middle" font-size="14">radio chip and the screen</text>
+<g id="f5w-b-up"><path stroke="#067e75" stroke-width="3" fill="none" d="M378 444V476M378 502V524M378 502L393 479"/><circle cx="378" cy="476" r="3.5" fill="#067e75"/><circle cx="378" cy="502" r="3.5" fill="#067e75"/><text x="378" y="434" text-anchor="middle">32</text><text x="397" y="498" font-size="13">UP</text></g>
+<g id="f5w-b-down"><path stroke="#067e75" stroke-width="3" fill="none" d="M438 444V476M438 502V524M438 502L453 479"/><circle cx="438" cy="476" r="3.5" fill="#067e75"/><circle cx="438" cy="502" r="3.5" fill="#067e75"/><text x="438" y="434" text-anchor="middle">33</text><text x="457" y="498" font-size="13">DOWN</text></g>
+<g id="f5w-b-band"><path stroke="#067e75" stroke-width="3" fill="none" d="M498 444V476M498 502V524M498 502L513 479"/><circle cx="498" cy="476" r="3.5" fill="#067e75"/><circle cx="498" cy="502" r="3.5" fill="#067e75"/><text x="498" y="434" text-anchor="middle">25</text><text x="517" y="498" font-size="13">BAND</text></g>
+<g id="f5w-b-vol"><path stroke="#067e75" stroke-width="3" fill="none" d="M558 444V476M558 502V524M558 502L573 479"/><circle cx="558" cy="476" r="3.5" fill="#067e75"/><circle cx="558" cy="502" r="3.5" fill="#067e75"/><text x="558" y="434" text-anchor="middle">26</text><text x="577" y="498" font-size="13">VOL</text></g>
+<path stroke="#254454" stroke-width="3" d="M378 524H558"/><text x="468" y="546" text-anchor="middle" font-size="15">Four buttons · each closes its pin to GND</text>
+<g id="f5w-fm"><path stroke="#067e75" stroke-width="3" fill="none" d="M55 336V436"/><circle cx="55" cy="440" r="4" fill="none" stroke="#067e75" stroke-width="2"/><text x="55" y="326" text-anchor="middle" font-size="15">FM</text><text x="27" y="462" font-size="15">FM antenna</text><text x="27" y="480" font-size="15">75 cm wire</text></g>
+<g id="f5w-am"><path stroke="#067e75" stroke-width="3" fill="none" d="M100 336V372a7.5 7.5 0 0 0 15 0a7.5 7.5 0 0 0 15 0a7.5 7.5 0 0 0 15 0V336"/><rect x="92" y="366" width="61" height="9" rx="3" fill="#9caeb7"/><text x="100" y="326" text-anchor="middle" font-size="15">AM</text><text x="145" y="326" text-anchor="middle" font-size="15">GND</text><text x="78" y="410" font-size="15">AM loopstick</text></g>
+<g id="f5w-audio"><path stroke="#df8537" stroke-width="3" fill="none" d="M190 336V580H290M290 562V598M301 562V598M301 580H690V422H721"/><text x="190" y="326" text-anchor="middle" font-size="15">LOUT</text><text x="733" y="428">L in</text><text x="320" y="604" font-size="15">4.7 µF ceramic (marked 475) · fits either way round</text></g>
+<g id="f5w-spk"><path stroke="#df8537" stroke-width="3" fill="none" d="M810 444V484M858 444V484"/><rect x="723" y="484" width="190" height="48" rx="8" fill="#d8ede9"/><text x="818" y="514" text-anchor="middle">Speaker · 4 Ω / 3 W</text><text x="810" y="434" text-anchor="middle" font-size="15">L+</text><text x="858" y="434" text-anchor="middle" font-size="15">L−</text></g>
+<g id="f5w-c470"><path stroke="#254454" stroke-width="3" fill="none" d="M762 580H806M806 562V598M817 562V598M817 580H861"/><text x="727" y="586">5V</text><text x="868" y="586">GND</text><text x="786" y="570">+</text><text x="826" y="570">−</text><text x="727" y="556" font-size="15">At the amp: 470 µF</text><text x="727" y="618" font-size="15">stripe to GND</text></g>
+<text x="27" y="646" font-size="15">Power via ESP32 USB only. 3.3 V only for the radio chip and screen. All GND labels share one connection.</text>
+<text x="27" y="665" font-size="15">Neither speaker lead goes to GND. Your modules may print different pin names (VDD, RESET, FMI, AMI, L, AUDIO-L).</text>
+</svg>

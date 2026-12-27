@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkie-talkie project • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-page="project" data-project="walkie-talkie" data-path="projects/walkie-talkie/index.html">
+<main class="page">
+<p class="kicker">Project</p>
+<h1>Walkie-talkie</h1>
+<p class="hook">Two homemade handsets that carry your voice through walls by radio. No router, no phone, no internet.</p>
+<p>You will build two identical radios around the ESP32, a small computer with a radio inside. Each has a digital microphone, an amplifier and a speaker. Hold the button and talk. Your voice becomes numbers, the numbers ride radio waves, and your friend’s speaker turns them back into sound. By the end you will be able to explain every part and every line of the program.</p>
+<p><a class="cta" href="w01-big-picture.html" data-continue="walkie-talkie">Start →</a></p>
+<ol class="chain">
+<li><span>🗣</span><b>Sound</b>Your voice shakes the air.</li>
+<li><span>🎙</span><b>Microphone</b>Shaking air becomes electricity.</li>
+<li><span>🔢</span><b>Numbers</b>16,000 measurements each second.</li>
+<li><span>📦</span><b>Packets</b>Numbers are bundled and labeled.</li>
+<li><span>📡</span><b>Radio</b>Packets ride invisible waves.</li>
+<li><span>🔊</span><b>Speaker</b>Numbers become moving air again.</li>
+</ol>
+<h2>1 · Learn what it needs</h2>
+<p>These are the tutorial lessons this project uses. Lessons you have already finished for another project stay ticked. Open a unit to see its lessons.</p>
+<div data-map="needs:walkie-talkie"></div>
+<h2>2 · Build it, step by step</h2>
+<p>Read the first step, “How it works”, before you start the tutorial. It shows you where everything is heading. Come back for the rest when the lessons above are ticked.</p>
+<div data-map="pages:walkie-talkie"></div>
+<h2 id="files" style="scroll-margin-top:80px">Project files</h2>
+<div class="cards">
+<a href="Firmware.zip" download>Arduino sketch ↓<p>Unzip and open Relay/Relay.ino. Upload the same sketch to both boards. The sketch tour explains every line.</p></a>
+<a href="wiring.svg" download>Wiring diagram ↓<p>Print it once for each radio and mark each wire as you connect it.</p></a>
+<a href="Build.pdf" download>Printable build summary ↓<p>4 pages. Parts, wiring, setup and testing in short form.</p></a>
+<a href="Science.pdf" download>Printable science summary ↓<p>5 pages. A short summary from the first version of this site. The lessons go much deeper.</p></a>
+</div>
+<aside class="warn"><p>The sketch is compiled for the classic ESP32 with Arduino-ESP32 2.0.17. Hardware, audio quality and range still need bench testing. The radios are short-range and unencrypted, so anyone nearby with compatible equipment could listen. Keep the speaker away from ears. Have an adult supervise soldering.</p></aside>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

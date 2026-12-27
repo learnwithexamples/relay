@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measuring with a multimeter, and staying safe • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.mm-lcd{font:700 32px ui-monospace,Menlo,Consolas,monospace;background:#dfeee6;border:3px solid #193649;border-radius:10px;padding:6px 16px;display:inline-block;min-width:240px;text-align:right;color:#193649;margin:8px 0}
+.mm-pt{cursor:pointer;outline:none}
+.mm-pt .hit{fill:#ffc36a;opacity:0}
+.mm-pt:hover .hit,.mm-pt:focus .hit{opacity:.7}
+.mm-pt .dot{fill:#fff;stroke:#193649;stroke-width:3}
+#mm-tasks li.done{color:#00564d;font-weight:650}
+#mm-tasks li.done::after{content:"  ✓"}
+#mm-msg{min-height:3.2em}
+button[aria-pressed="true"]{outline:3px solid #df8537;outline-offset:1px}
+.mm-box{background:#e7f5f1;border-radius:10px;padding:10px 16px;margin:12px 0}
+</style>
+</head>
+<body data-lesson="e10">
+<main>
+<h1>Measuring with a multimeter, and staying safe</h1>
+
+<p class="hook">You finish wiring your radio, plug it in, and nothing happens. No light, no sound. Electricity is invisible, so staring at the wires will not help. How do you find out what is going on inside them?</p>
+
+<div class="goals"><ul>
+<li>name the parts of a multimeter and plug the leads into the right sockets</li>
+<li>measure a voltage between two points, and say what reading to expect on your ESP32</li>
+<li>use the continuity beep to check a wire, a button and a short circuit</li>
+<li>explain why amps mode must never go across power pins</li>
+<li>follow the safety rules for the whole build, and give the reason for each one</li>
+</ul></div>
+
+<h2>1 · Meet the multimeter</h2>
+<p>A doctor cannot see your heartbeat, so she uses a stethoscope. You cannot see voltage, so you use a <b>multimeter</b>: one tool that can measure several electrical things. “Multi” means many. People often just say “meter”.</p>
+<p>A basic one costs about as much as a pizza, and it is the single most useful tool for finding out why a circuit does not work. If you do not have one, you can borrow one, and you can practice on the virtual meter in this lesson.</p>
+
+<figure>
+<svg viewBox="0 0 560 330" width="560" role="img" aria-label="A multimeter with its screen, dial and three sockets labeled">
+<rect x="10" y="8" width="220" height="314" rx="20" fill="#ffc36a" stroke="#193649" stroke-width="4"/>
+<rect x="34" y="28" width="172" height="58" rx="6" fill="#dfeee6" stroke="#193649" stroke-width="3"/>
+<text x="196" y="72" text-anchor="end" font-size="36" font-weight="bold" fill="#193649" font-family="ui-monospace,Menlo,monospace">3.30</text>
+<circle cx="120" cy="178" r="46" fill="#193649"/><path d="M120 178L84 156" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<g font-size="16" font-weight="bold" fill="#193649"><text x="120" y="122" text-anchor="middle">OFF</text><text x="70" y="158" text-anchor="end">DC V</text><text x="172" y="158">Ω</text><text x="70" y="218" text-anchor="end">A</text><text x="170" y="218">•)))</text></g>
+<g fill="#193649"><circle cx="60" cy="282" r="13"/><circle cx="120" cy="282" r="13"/><circle cx="180" cy="282" r="13"/></g>
+<g fill="#fff"><circle cx="60" cy="282" r="5"/><circle cx="120" cy="282" r="5"/><circle cx="180" cy="282" r="5"/></g>
+<g font-size="15" font-weight="bold" fill="#193649" text-anchor="middle"><text x="60" y="262">10A</text><text x="120" y="262">COM</text><text x="180" y="262">VΩ</text></g>
+<g stroke="#00796b" stroke-width="2" fill="none"><path d="M206 56H262M166 178H262M60 296V312H262M120 296V306H240V268H262M193 282H232V226H262"/></g>
+<g font-size="16" fill="#173a43"><text x="268" y="50">Screen: shows the reading</text><text x="268" y="70">and its unit</text><text x="268" y="174">Dial: turn it to choose</text><text x="268" y="194">what to measure</text><text x="268" y="232">VΩ socket: red lead</text><text x="268" y="274">COM socket: black lead</text><text x="268" y="318">10A socket: leave it empty</text></g>
+</svg>
+<figcaption>A typical multimeter. Yours may look different, but it will have a screen, a dial and these sockets.</figcaption>
+</figure>
+
+<p>The meter touches your circuit through two <b>probes</b>, which are metal points on plastic handles, on the ends of two wires called leads. Set it up the same way every time:</p>
+<ul>
+<li>The <b>black</b> lead goes in the socket marked <b>COM</b> (“common”). Always.</li>
+<li>The <b>red</b> lead goes in the socket marked <b>VΩ</b> (it may also show other letters). This is the socket for volts, ohms and the beep test.</li>
+<li>The socket marked <b>A</b> or <b>10A</b> stays empty. Section 4 explains why.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Dial position</th><th>What it measures</th><th>Circuit power</th><th>You will use it for</th></tr>
+<tr><td><b>DC V</b> (a V with a straight line)</td><td>Voltage between the two probes</td><td>ON</td><td>Checking the 3V3 and 5V rails</td></tr>
+<tr><td><b>Continuity</b> (a sound-wave mark)</td><td>Beeps if the probes are joined by a low resistance</td><td>OFF</td><td>Checking wires, buttons and shorts</td></tr>
+<tr><td><b>Ω</b></td><td>Resistance between the probes</td><td>OFF</td><td>Checking a resistor or the speaker</td></tr>
+<tr><td><b>A</b></td><td>Current through the meter</td><td>ON</td><td>Nothing in this course</td></tr>
+</table></div>
+<p><b>DC</b> means “direct current”: the steady, one-way kind that batteries and USB give. The other V setting, marked with a wavy line, is for the back-and-forth kind in wall sockets. You will never use it.</p>
+
+<div class="q">
+<p>Quick check. Which socket does the black lead go in?</p>
+<ul class="choices">
+<li data-say="VΩ is for the red lead.">VΩ</li>
+<li data-ok>COM</li>
+<li data-say="The 10A socket stays empty in this course.">10A</li>
+<li data-say="The black lead has one home for every kind of measurement.">It depends on what you are measuring</li>
+</ul>
+<p class="why">Black always goes in COM. Only the red lead ever moves, and for this course it stays in VΩ.</p>
+</div>
+
+<h2>2 · Measuring voltage: across two points</h2>
+<p>In <a href="e03-voltage.html">lesson 3</a> you learned that voltage is always between two points. That is why a meter has two probes. The screen shows how much higher the red probe’s point is than the black probe’s point.</p>
+<p>In <a href="e09-schematics.html">lesson 9</a> you learned that we measure from ground. So the usual way is: <b>black probe on GND, red probe on the point you are curious about</b>. The circuit must be powered, or there is no voltage to find.</p>
+
+<figure>
+<svg viewBox="0 0 520 220" width="520" role="img" aria-label="A battery and resistor in a loop, with a voltmeter connected across the resistor by two extra wires">
+<g fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round"><path d="M70 100V40H330V70l-10 6 20 10 -20 10 20 10 -20 10 20 10 -10 6V190H70V118M45 100H95"/><path d="M58 118H82" stroke-width="7"/></g>
+<g fill="none" stroke-width="4"><path d="M330 55H440V82" stroke="#bb4c13"/><path d="M440 138V170H330" stroke="#193649" stroke-dasharray="7 5"/></g>
+<circle cx="440" cy="110" r="28" fill="#ffc36a" stroke="#193649" stroke-width="4"/><text x="440" y="119" text-anchor="middle" font-size="26" font-weight="bold" fill="#193649">V</text>
+<g fill="#193649"><circle cx="330" cy="55" r="6"/><circle cx="330" cy="170" r="6"/></g>
+<g font-size="16" fill="#173a43"><text x="104" y="98">+</text><text x="104" y="132">−</text><text x="14" y="150">Battery</text><text x="300" y="112" text-anchor="end">Resistor</text><text x="372" y="46">red probe</text><text x="360" y="196">black probe</text></g>
+</svg>
+<figcaption>To measure voltage, touch the probes to the two ends of the part. The meter sits <em>across</em> the part, like a second branch in parallel. Nothing is unplugged or cut.</figcaption>
+</figure>
+
+<p>Does the meter change the circuit by touching it? Only a tiny bit. In volts mode a meter has a huge resistance, about 10,000,000 Ω. Ohm’s law tells you what that means.</p>
+<div class="example">
+<p><b>A meter with a resistance of 10,000,000 Ω is measuring the 3.3 V rail. How much current does the meter take?</b></p>
+<ol>
+<li>I = V ÷ R = 3.3 ÷ 10,000,000 = 0.00000033 A.</li>
+<li>In microamps (lesson 4): 0.00000033 × 1,000,000 = 0.33 µA.</li>
+<li>The ESP32 uses hundreds of thousands of times more than that. The circuit does not notice the meter.</li>
+</ol>
+</div>
+
+<h3>What you should see on a healthy ESP32</h3>
+<div class="scroll"><table>
+<tr><th>Black probe</th><th>Red probe</th><th>Healthy reading</th><th>If not</th></tr>
+<tr><td>GND</td><td>3V3 pin</td><td>about 3.3 V (3.2 to 3.4)</td><td>Near 0 V: no power, or a short on the 3V3 rail</td></tr>
+<tr><td>GND</td><td>VIN / 5V pin</td><td>roughly 4.5 to 5 V</td><td>Near 0 V: power bank off or a bad cable</td></tr>
+<tr><td>GND</td><td>another GND pin</td><td>0 V</td><td>Anything else: a broken ground connection</td></tr>
+</table></div>
+<p>Why can VIN read a bit less than 5 V? The USB cable has a little resistance, and on many boards a small protection part sits between the USB socket and the VIN pin. Each uses up a few tenths of a volt. That is normal.</p>
+<p>Two more things you will see. If the reading has a <b>minus sign</b>, your probes are the wrong way round: red is on the lower point. Nothing is harmed. Swap them. And if your meter’s dial has several volt ranges, pick the first one bigger than what you expect. For this radio that is the 20 V range.</p>
+
+<div class="q">
+<p>Quick check. With USB plugged in, your meter shows −3.30 V. What happened?</p>
+<ul class="choices">
+<li data-say="The board is fine. The size of the reading, 3.30, is exactly right. Look at the sign.">The board is broken</li>
+<li data-ok>The red probe is on GND and the black probe is on 3V3</li>
+<li data-say="A flat meter battery gives a dim screen or a battery warning, not a minus sign.">The meter’s battery is flat</li>
+</ul>
+<p class="why">The meter shows red minus black. With the probes swapped it works out 0 − 3.3 = −3.3 V. Swap them and it reads +3.30 V.</p>
+</div>
+
+<h2>3 · Continuity and resistance: power off</h2>
+<p>The second question you will ask all the time is: “Are these two points really joined?” <b>Continuity</b> means an unbroken path. In continuity mode the meter uses its own small battery to push a tiny current out of one probe. If that current comes back through the other probe by a path of very low resistance, the meter beeps.</p>
+<ol>
+<li><b>Unplug the USB cable first.</b> The meter supplies its own current. A powered circuit would confuse it and could damage it.</li>
+<li>Touch the two probes together. You should hear the beep. Now you know the meter and its leads work.</li>
+<li>Put one probe on each of the two points. Beep means joined. Silence means not joined.</li>
+</ol>
+<p>Three jobs for the beep:</p>
+<ul>
+<li><b>Is this wire good?</b> Probe both ends. It should beep.</li>
+<li><b>Does this button work?</b> Probe its two legs. It should beep only while you press.</li>
+<li><b>Is there a short?</b> Probe 3V3 and GND, then 5V and GND. It should <em>not</em> give a steady beep. (One short blip is fine. That is a capacitor filling up from the meter’s current.)</li>
+</ul>
+<p><b>Resistance mode (Ω)</b> works the same way, but shows a number instead of beeping. Touch the probes to your speaker’s two terminals and you should read close to 4 Ω. If the screen shows <b>OL</b> (“over limit”) or a lone 1 at the left, the resistance is too high to measure. That means no path: an open circuit.</p>
+
+<div class="q">
+<p>Quick check. You want to know whether a jumper wire is broken inside its plastic coating. What do you do?</p>
+<ul class="choices">
+<li data-say="Volts mode needs a powered circuit, and it cannot test a loose wire on its own.">Set DC volts and probe both ends</li>
+<li data-ok>Set continuity and probe both ends, with the wire out of the circuit</li>
+<li data-say="Amps mode is never the answer in this course.">Set amps and probe both ends</li>
+</ul>
+<p class="why">Continuity checks for an unbroken path. A good wire beeps. A broken one stays silent.</p>
+</div>
+
+<h2>4 · The one dangerous setting: amps</h2>
+<p>To measure current, a meter must let the whole current flow <em>through</em> itself. So in amps mode it is built to have almost no resistance. In amps mode, the meter is nearly a plain piece of wire.</p>
+<p>Now imagine that “wire” with one probe on 5V and the other on GND. You know from <a href="e05-ohms-law.html">lesson 5</a> what a wire from + to − is: a <b>short circuit</b>.</p>
+<div class="example">
+<p><b>A meter in amps mode has a resistance of about 0.1 Ω. Someone puts its probes on 5V and GND. What current tries to flow?</b></p>
+<ol>
+<li>I = V ÷ R = 5 ÷ 0.1 = 50 A.</li>
+<li>The power bank cannot give 50 A, but it will give everything it can.</li>
+<li>Result: a spark, a blown fuse inside the meter, a power bank that shuts down, or a hot wire.</li>
+</ol>
+</div>
+<div class="warn"><p><b>Never put the probes across power pins with the meter in amps mode, or with the red lead in an A or 10A socket.</b> Before every measurement, glance at the dial and the sockets. This check takes one second.</p></div>
+<p>You do not need amps mode anyway. If you ever want to know a current, measure the voltage across a known resistor and let Ohm’s law do the rest.</p>
+<div class="example">
+<p><b>You measure 0.5 V across a 10 Ω resistor. What current is flowing through it?</b></p>
+<ol><li>I = V ÷ R = 0.5 ÷ 10 = 0.05 A.</li><li>0.05 × 1,000 = 50 mA.</li></ol>
+</div>
+
+<h2>5 · Use the virtual meter</h2>
+<p>Here is one handset on the bench: the ESP32, the microphone’s power wires, the amplifier’s power wires and the optional talk button. Signal wires are left out to keep it clear. Choose a mode, place the two probes, and read the screen.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · multimeter on the ESP32</small>
+<label>Meter mode <select id="mm-mode"><option value="V">DC V (volts)</option><option value="C">Continuity (beep)</option><option value="R">Ω (resistance)</option><option value="A">A (amps)</option></select></label>
+<label><input type="checkbox" id="mm-usb" checked> USB plugged in</label>
+<label><input type="checkbox" id="mm-press"> Hold the talk button</label>
+<label><input type="checkbox" id="mm-sound"> Beep sound</label>
+<br>
+<button type="button" id="mm-pb" aria-pressed="true">Place BLACK probe</button>
+<button type="button" id="mm-pr" class="ghost" aria-pressed="false">Place RED probe</button>
+<small>Then click a white dot. With a keyboard: Tab to a dot, then Enter.</small>
+<svg viewBox="0 0 640 320" width="640" role="group" aria-label="An ESP32 with a microphone, an amplifier and a talk button. White dots mark the places you can probe." id="mm-svg" font-size="16" fill="#173a43">
+<g id="mm-plug"><path d="M320 0V16" stroke="#193649" stroke-width="6"/><rect x="292" y="14" width="56" height="36" rx="6" fill="#9caeb7" stroke="#193649" stroke-width="3"/><text x="320" y="38" text-anchor="middle" font-weight="bold">USB</text></g>
+<text id="mm-plugt" x="356" y="36"></text>
+<g fill="#fff" stroke="#9caeb7" stroke-width="2"><rect x="20" y="70" width="100" height="120" rx="10"/><rect x="230" y="50" width="180" height="230" rx="10"/><rect x="520" y="70" width="100" height="120" rx="10"/></g>
+<g font-weight="bold"><text x="34" y="94">Mic</text><text x="320" y="84" text-anchor="middle">ESP32</text><text x="606" y="94" text-anchor="end">Amp</text><text x="20" y="306">Talk button</text></g>
+<g text-anchor="end"><text x="98" y="116">VDD</text><text x="98" y="166">GND</text><text x="386" y="116">VIN</text><text x="386" y="166">GND</text></g>
+<text x="254" y="116">3V3</text><text x="254" y="166">GND</text><text x="254" y="246">GPIO32</text><text x="544" y="116">VIN</text><text x="544" y="166">GND</text>
+<g fill="none" stroke-width="4"><path d="M120 110H230M410 110H520" stroke="#bb4c13"/><path d="M120 160H230M410 160H520M230 240H170M120 240H70V262M52 262H88M58 270H82M64 278H76" stroke="#193649"/><path id="mm-lever" d="M170 240L124 220" stroke="#193649" stroke-linecap="round"/></g>
+<g fill="#fff" stroke="#193649" stroke-width="3"><circle cx="170" cy="240" r="5"/><circle cx="120" cy="240" r="5"/></g>
+<g id="mm-pts"></g>
+<g id="mm-gb" hidden><circle r="12" fill="none" stroke="#193649" stroke-width="5"/><path d="M-8 -9L-30 -38" stroke="#193649" stroke-width="7" stroke-linecap="round"/></g>
+<g id="mm-gr" hidden><circle r="17" fill="none" stroke="#d0342c" stroke-width="5"/><path d="M12 -12L34 -40" stroke="#d0342c" stroke-width="7" stroke-linecap="round"/></g>
+</svg>
+<div><span class="mm-lcd" id="mm-lcd" aria-live="polite">----</span></div>
+<p id="mm-where" class="readout"></p>
+<p id="mm-msg" aria-live="polite"></p>
+
+<div class="mm-box" id="mm-guide">
+<p><b>Round 1: a healthy radio.</b> Make each measurement. A task is ticked when you get it.</p>
+<ol id="mm-tasks">
+<li>With USB plugged in, measure the 3V3 rail: black on any GND, red on a 3V3 point.</li>
+<li>Measure the 5 V rail: black on GND, red on a VIN point.</li>
+<li>Swap the probes on a power rail and get a minus sign.</li>
+<li>Unplug USB. Use continuity to prove that the mic’s GND wire reaches an ESP32 GND pin.</li>
+<li>Check for a short: continuity between a 3V3 point and a GND point. It should stay silent.</li>
+<li>Test the talk button: continuity between GPIO32 and GND beeps only while the button is held.</li>
+</ol>
+</div>
+
+<div class="mm-box">
+<p><b>Round 2: find the fault.</b> This radio may have one hidden fault. The drawing looks perfect, because real faults hide inside plugs and under solder. Only your meter can find it. Tip: start with USB unplugged and check for a short first, just as you will with your real radio.</p>
+<button type="button" id="mm-mystery">Give me a mystery radio</button>
+<button type="button" id="mm-healthy" class="ghost">Back to the healthy radio</button>
+<div id="mm-diag" hidden>
+<label>My diagnosis <select id="mm-guess">
+<option value="">Choose…</option>
+<option value="ok">Nothing is wrong with this radio</option>
+<option value="openmic">The mic’s VDD wire is broken</option>
+<option value="openamp">The amp’s GND wire is broken</option>
+<option value="short">There is a short between 3V3 and GND</option>
+<option value="nopower">No power is arriving from USB</option>
+<option value="stuck">The talk button is stuck closed (GPIO32 shorted to GND)</option>
+</select></label>
+<button type="button" id="mm-check">Check my diagnosis</button>
+<p id="mm-verdict" class="readout" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<p>Look back at what you did in Round 2. You did not guess. You made a measurement, compared it with what a healthy radio shows, and narrowed down the cause. That is called <b>troubleshooting</b>, and it is exactly what engineers do.</p>
+
+<h3>The short-circuit check before first power</h3>
+<p>The most valuable ten seconds of your whole build come just before you plug in a newly wired radio for the first time:</p>
+<ol class="steps">
+<li>USB unplugged. Meter on continuity. Touch the probes together to hear the beep.</li>
+<li>Probe 3V3 and GND. A steady beep means a short. Do not plug in.</li>
+<li>Probe 5V (VIN) and GND. Again, a steady beep means a short.</li>
+<li>If you find one, look for the cause: a blob of solder joining two pins, a stray strand of wire, a jumper in the wrong hole. Fix it and test again.</li>
+</ol>
+
+<h2>6 · Staying safe</h2>
+<p>Your radio runs on 5 V. Is that dangerous to touch? Use Ohm’s law. Dry skin from hand to hand is about 100,000 Ω (<a href="e05-ohms-law.html">lesson 5</a>).</p>
+<span class="math">I = 5 ÷ 100,000 = 0.00005 A = 0.05 mA</span>
+<p>That is far too small to feel. You cannot get a shock from 5 V on dry skin. But the same supply can push more than 2 A through a short circuit, and that makes real heat. So in this project the things to respect are <b>heat, batteries and tools</b>, not shocks.</p>
+
+<div class="warn">
+<p>The rules for the whole build. Each one has a reason.</p>
+<ol>
+<li><b>Only sealed 5 V USB power.</b> Never connect anything you build to a wall socket. Mains voltage can kill.</li>
+<li><b>Never open a battery or a power bank.</b> A damaged lithium cell can catch fire.</li>
+<li><b>Never join + to −.</b> That means no wire, tool or probe between 5V and GND, or 3V3 and GND. It is a short circuit, and it makes heat.</li>
+<li><b>Unplug before you change any wire.</b> A loose live wire only needs to brush the wrong pin once.</li>
+<li><b>The microphone gets 3.3 V only.</b> 5 V can destroy it.</li>
+<li><b>Check for shorts before first power.</b> Use the four steps above.</li>
+<li><b>Hot part, odd smell or smoke: unplug at once.</b> Then wait. Do not touch the hot part. Tell an adult.</li>
+<li><b>Meter: black in COM, red in VΩ, never amps mode across power.</b> And never use the meter on a wall socket.</li>
+<li><b>An adult helps with soldering, cutting and drilling.</b> A soldering iron is hotter than an oven.</li>
+<li><b>Keep the speaker away from your ears.</b> A sudden loud squeal can hurt your hearing.</li>
+<li><b>Work on a clear, dry table.</b> No drinks, and no stray metal such as foil, coins or paper clips under the boards.</li>
+</ol>
+</div>
+
+<h3>Protect the parts from you</h3>
+<p>One danger runs the other way. In <a href="e01-charge.html">lesson 1</a> you saw that walking across a carpet can load your body with extra charge. When you touch a doorknob you feel a snap. That spark can be thousands of volts, with almost no current, so it does not hurt you. But the insides of a chip are so tiny that a spark too small for you to feel can damage them. This is called <b>static damage</b>.</p>
+<ul>
+<li>Before you pick up a board, touch a large metal object, such as a table leg or a radiator. Your extra charge drains away.</li>
+<li>Hold boards by their edges. Keep your fingers off the pins and chips.</li>
+<li>Work at a table, not on a carpet or a bed. Leave parts in their shiny bags until you need them.</li>
+</ul>
+
+<div class="relay">
+<p>You will use the meter at three moments in the build.</p>
+<ul>
+<li><b>Before adding any modules.</b> Power the bare ESP32 from USB. Black probe on GND, red on 3V3: expect about 3.3 V. Red on VIN/5V: expect roughly 4.5 to 5 V. If either is missing, stop. Then unplug before connecting parts.</li>
+<li><b>After wiring, before power.</b> With USB unplugged, check continuity from 3V3 to GND and from 5V to GND. The 470 µF capacitor may cause one brief beep. A steady beep is a short that must be found first.</li>
+<li><b>When something does not work.</b> Measure at the module’s own pins, not only at the ESP32. If the board’s 3V3 pin shows 3.3 V but the mic’s VDD pin shows 0 V, you have just found a bad wire.</li>
+</ul>
+</div>
+
+<div class="try"><p>If you have a meter, ask an adult to check your setup, then try these. (1) DC volts across a new AA cell: about 1.5 to 1.6 V. Then a tired one from a remote control. (2) Continuity along a metal spoon, then along a wooden spoon. (3) Resistance along a thick pencil line drawn on paper, with the probes 1 cm apart and then 5 cm apart. Which reading is bigger, and why? (If the screen shows OL, make the line thicker and darker.) Never measure a wall socket.</p></div>
+
+<dl class="vocab">
+<dt>Multimeter</dt><dd>A hand-held tool that measures voltage, resistance and more.</dd>
+<dt>Probe</dt><dd>The metal point on a handle that you touch to the circuit. A meter has a black one and a red one.</dd>
+<dt>COM</dt><dd>The “common” socket on a meter. The black lead always goes here.</dd>
+<dt>DC (direct current)</dt><dd>Steady, one-way electricity, as from batteries and USB.</dd>
+<dt>Continuity</dt><dd>An unbroken, low-resistance path between two points. The meter beeps when it finds one.</dd>
+<dt>OL</dt><dd>“Over limit”. The meter’s way of saying the resistance is too high to measure: no path.</dd>
+<dt>Open circuit</dt><dd>A break in a path, so no current can flow through it.</dd>
+<dt>Troubleshooting</dt><dd>Finding a fault step by step, by measuring and comparing with what you expect.</dd>
+<dt>Static damage</dt><dd>Harm done to a chip by a tiny spark of built-up charge from your body.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for the calculations. For the fault-finding questions, picture where each probe is and which net it is touching.</p>
+<section class="practice">
+
+<div class="q">
+<p>You want to measure the voltage of the 3V3 rail. Where do the probes go? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Black on GND, red on 3V3</li>
+<li data-say="Both probes on the same net read 0 V. Voltage needs two different points.">Both on 3V3</li>
+<li data-say="That would show the difference between the two rails, 1.7 V, not the 3V3 rail measured from ground.">Black on 3V3, red on 5V</li>
+</ul>
+<p class="why">Voltages are measured from ground. Black on GND and red on the point of interest gives a positive reading of about 3.3 V.</p>
+</div>
+
+<div class="q">
+<p>For which of these measurements must the USB cable be <em>unplugged</em>? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="With no power there is no voltage to measure. Volts mode needs the circuit on.">Measuring the voltage on VIN</li>
+<li data-ok>Checking for a short with the continuity beep</li>
+<li data-say="Only one of these needs the power off.">Both of them</li>
+</ul>
+<p class="why">Continuity and resistance use the meter’s own battery, so the circuit must be off. Voltage needs the circuit on.</p>
+</div>
+
+<div class="q">
+<p>USB is plugged in. Black is on GND and red is on VIN. The meter reads 4.72 V. What should you think? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The cable and a protection part on the board each use up a little voltage. 4.5 to 5 V is healthy.">The power bank is faulty, because it should be exactly 5.00 V</li>
+<li data-ok>That is normal</li>
+<li data-say="A short on the 5 V rail would pull the reading down close to 0 V.">There is a short circuit</li>
+</ul>
+<p class="why">Anything from roughly 4.5 to 5 V on VIN is fine.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="µA">
+<p>A meter in volts mode has a resistance of 10,000,000 Ω. It is measuring 5 V. How much current flows through the meter, in microamps?</p>
+<p class="hint">I = V ÷ R gives amps. Then multiply by 1,000,000 to get microamps.</p>
+<p class="why">I = 5 ÷ 10,000,000 = 0.0000005 A. Times 1,000,000 = 0.5 µA. Far too little to disturb the circuit.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="mA">
+<p>You measure 0.66 V across a 220 Ω resistor. What current is flowing through it, in milliamps?</p>
+<p class="hint">I = V ÷ R, then multiply by 1,000.</p>
+<p class="why">I = 0.66 ÷ 220 = 0.003 A = 3 mA. You found a current without ever using amps mode.</p>
+</div>
+
+<div class="q">
+<p>Before first power-up, with USB unplugged, your meter gives a long steady beep between 3V3 and GND. What should you do?</p>
+<ul class="choices">
+<li data-say="Plugging in would push a large current through the short. Something would get hot.">Plug in and see whether it works anyway</li>
+<li data-ok>Leave it unplugged and hunt for a short, such as a solder blob or a wire in the wrong hole</li>
+<li data-say="A capacitor gives one short blip, not a steady beep.">Ignore it, because capacitors always cause that</li>
+</ul>
+<p class="why">A steady beep means almost zero resistance between a power rail and ground. That is a short circuit, and it must be fixed before any power is connected.</p>
+</div>
+
+<div class="q">
+<p>A radio is silent. USB is plugged in. With black on the ESP32’s GND pin, you read 4.7 V on the amp’s VIN pin. But with black on the <em>amp’s own</em> GND pin and red on the amp’s VIN pin, you read about 0 V. What is the fault?</p>
+<ul class="choices">
+<li data-say="The first reading shows 4.7 V reaching the amp's VIN pin, so that wire is fine.">The wire to the amp’s VIN is broken</li>
+<li data-ok>The wire from the amp’s GND to the ESP32’s GND is broken</li>
+<li data-say="Then VIN would read near 0 V against the ESP32's GND as well.">The power bank is switched off</li>
+</ul>
+<p class="why">Power arrives at VIN, but the amp’s ground pin is not joined to the real ground, so there is no way back and no loop. With no current flowing, the amp’s GND pin drifts up to nearly the same voltage as VIN, and the meter sees almost no difference between them. Measuring at the module’s own pins found it.</p>
+</div>
+
+<div class="q">
+<p>With USB unplugged, you check the optional talk button. The meter beeps between GPIO32 and GND even when nobody is pressing the button. What would the radio do when powered?</p>
+<ul class="choices">
+<li data-ok>It would behave as if the talk button were held down all the time</li>
+<li data-say="The pin is stuck at 0 V, and 0 V is what pressing produces.">It would never be able to talk</li>
+<li data-say="A pin joined to GND through a button is not a power short. No large current flows.">It would overheat</li>
+</ul>
+<p class="why">Pressing the button is what joins GPIO32 to GND. If they are joined all the time, the ESP32 sees a button that is always pressed, so the radio talks forever and never listens.</p>
+</div>
+
+<div class="q" data-answer="33" data-unit="A">
+<p>Someone leaves a meter in amps mode, where its resistance is 0.1 Ω, and touches the probes to 3V3 and GND. According to Ohm’s law, what current would try to flow? <span class="level stretch">stretch</span></p>
+<p class="hint">I = V ÷ R with V = 3.3 and R = 0.1.</p>
+<p class="why">I = 3.3 ÷ 0.1 = 33 A. The little regulator cannot supply anything like that. It overheats or shuts down, and the meter’s fuse may blow. This is why amps mode never goes across power pins.</p>
+</div>
+
+<div class="q" data-answer="0.09" data-unit="mA" data-tol="0.005">
+<p>A 9 V battery is touched by dry fingers with a skin resistance of 100,000 Ω. What current flows, in milliamps? <span class="level stretch">stretch</span></p>
+<p class="hint">Find amps with I = V ÷ R, then multiply by 1,000.</p>
+<p class="why">I = 9 ÷ 100,000 = 0.00009 A = 0.09 mA. Too small to feel. Low voltages are safe to touch because skin has a high resistance. Wall sockets have far more voltage, which is why they are deadly.</p>
+</div>
+
+<div class="q">
+<p>USB is plugged in, the meter is on DC volts, and every point you probe reads 0.00 V, even VIN. What is the most sensible thing to check first? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Every module failing at once is very unlikely. Look for one cause that explains all the readings.">Whether every module is broken</li>
+<li data-ok>Whether power is arriving at all: is the power bank on, and is the cable good?</li>
+<li data-say="The signal wires carry no power. They cannot make VIN read zero.">Whether the signal wires are in the right pins</li>
+</ul>
+<p class="why">One cause explains everything: no power is reaching the board. Many power banks switch themselves off, and some USB cables are faulty. Always start with the simplest explanation that fits all your measurements.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook. Task 3 has a version for people with a real meter and a version for people without one.</p>
+<ol>
+<li><b>Measurement planner.</b> Copy this table and fill in the empty boxes.
+<div class="scroll"><table>
+<tr><th>I want to know…</th><th>Meter mode</th><th>USB plugged in?</th><th>Black probe</th><th>Red probe</th><th>A healthy result</th></tr>
+<tr><td>Is the 3V3 rail working?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>Is 5 V reaching the amp?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>Is the mic’s GND wire unbroken?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>Is there a short on the 5 V rail?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>Does the optional button work?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Safety card.</b> On a card or a half page, write the safety rules in your own words, each with its reason in a few words. Decorate it and stand it on your workbench. You will sign it with an adult before you start building a project.</li>
+<li><b>Measure, or diagnose.</b> <em>With a meter and an adult:</em> measure the voltage of five batteries from around the home. Record each reading in a table and sort them from freshest to most tired. <em>Without a meter:</em> play Round 2 of the virtual meter three times. For each mystery radio, write down every measurement you made, what it read, and how it led you to the fault.</li>
+<li><b>Explain static.</b> Tell a family member why you touch a table leg before picking up a chip, and why the same spark does not hurt you. Write down their best question.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: DC V, plugged in, black on GND, red on 3V3, about 3.3 V. Row 2: DC V, plugged in, black on the amp’s GND, red on the amp’s VIN, roughly 4.5 to 5 V. Row 3: continuity, unplugged, one probe on the mic’s GND pin and the other on an ESP32 GND pin (color does not matter for continuity), beep. Row 4: continuity, unplugged, one probe on 5V/VIN and the other on GND, no steady beep. Row 5: continuity, unplugged, one probe on each button leg (or GPIO32 and GND), beep only while pressed.</p>
+<p><b>2.</b> A good card covers: USB power only, never open batteries, never join + to −, unplug before rewiring, 3.3 V for the mic, short check before power, unplug if hot, meter set up correctly, adult for hot and sharp tools, speaker away from ears, tidy dry table.</p>
+<p><b>3.</b> A fresh 1.5 V cell usually reads 1.5 to 1.6 V. One that reads below about 1.3 V is tired. (A resting battery can read a little higher than it manages while working, so this is a rough guide.) For the virtual version, a good write-up names the one measurement that did not match a healthy radio.</p>
+<p><b>4.</b> A good explanation: rubbing moves charge onto your body, touching metal lets it drain away, and a chip’s parts are so small that even a tiny spark is huge to them. It does not hurt you because the current is tiny and lasts a very short time.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Black lead in <b>COM</b>, red lead in <b>VΩ</b>. The A socket stays empty.</li>
+<li><b>Voltage:</b> power on, probes <em>across</em> two points, black on GND. Expect about 3.3 V on 3V3 and 4.5 to 5 V on VIN.</li>
+<li><b>Continuity and resistance:</b> power off. A beep means joined. OL means no path.</li>
+<li><b>Amps mode across power pins is a short circuit.</b> Find current with Ohm’s law instead.</li>
+<li>Check for shorts before first power, and measure at the module’s own pins when hunting a fault.</li>
+<li>5 V cannot shock you, but shorts make heat. Unplug before changing wires, and get adult help with hot or sharp tools.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  var P = {
+    micv: { x: 120, y: 110, name: 'Mic VDD', net: 'n3' },
+    micg: { x: 120, y: 160, name: 'Mic GND', net: 'n0' },
+    e33:  { x: 230, y: 110, name: 'ESP32 3V3', net: 'n3' },
+    egl:  { x: 230, y: 160, name: 'ESP32 GND (left)', net: 'n0' },
+    e32:  { x: 230, y: 240, name: 'GPIO32', net: 'nb' },
+    evin: { x: 410, y: 110, name: 'ESP32 VIN', net: 'n5' },
+    egr:  { x: 410, y: 160, name: 'ESP32 GND (right)', net: 'n0' },
+    ampv: { x: 520, y: 110, name: 'Amp VIN', net: 'n5' },
+    ampg: { x: 520, y: 160, name: 'Amp GND', net: 'n0' }
+  };
+  var sc = 'ok', mystery = false, active = 'b', probe = { b: null, r: null }, done = [0, 0, 0, 0, 0, 0], audio = null;
+
+  function powered() { return $('mm-usb').checked; }
+  function pressed() { return $('mm-press').checked; }
+  // Which net a point is really on, given the hidden fault and the button.
+  function net(p) {
+    var n = P[p].net;
+    if (sc === 'openmic' && p === 'micv') return 'f1';
+    if (sc === 'openamp' && p === 'ampg') return 'f2';
+    if (n === 'nb' && (sc === 'stuck' || pressed())) n = 'n0';
+    if (n === 'n3' && sc === 'short') n = 'n0';
+    return n;
+  }
+  function volt(p) {
+    if (!powered() || sc === 'nopower') return 0;
+    var n = net(p);
+    if (n === 'n0') return 0;
+    if (n === 'n5') return sc === 'short' ? 4.41 : 4.72;
+    if (n === 'n3') return 3.30;
+    if (n === 'nb') return sc === 'short' ? 0 : 3.30;   // held up by the internal pull-up from 3V3
+    if (n === 'f1') return 0;       // loose pin, pulled down through the mic
+    if (n === 'f2') return 4.66;    // loose ground pin, drifts up toward VIN
+    return 0;
+  }
+  function isRail(n) { return n === 'n0' || n === 'n3' || n === 'n5'; }
+
+  function beep() {
+    if (!$('mm-sound').checked) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 1500; g.gain.value = 0.07;
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + 0.25);
+    } catch (e) {}
+  }
+
+  function tick(i) {
+    if (mystery || sc !== 'ok' || done[i]) return;
+    done[i] = 1; $('mm-tasks').children[i].className = 'done';
+  }
+
+  function draw(fromUser) {
+    var up = powered(), b = probe.b, r = probe.r, mode = $('mm-mode').value, lcd = '----', msg = '';
+    $('mm-plug').setAttribute('opacity', up ? 1 : 0.3);
+    $('mm-plug').setAttribute('transform', up ? '' : 'translate(0,-8)');
+    $('mm-plugt').textContent = up ? 'plugged in' : 'unplugged';
+    $('mm-lever').setAttribute('d', pressed() ? 'M170 240H120' : 'M170 240L124 220');
+    ['b', 'r'].forEach(function (k) {
+      var g = $('mm-g' + k), p = probe[k];
+      if (p) { g.removeAttribute('hidden'); g.setAttribute('transform', 'translate(' + P[p].x + ',' + P[p].y + ')'); }
+      else g.setAttribute('hidden', '');
+      $('mm-p' + k).setAttribute('aria-pressed', active === k ? 'true' : 'false');
+      $('mm-p' + k).className = active === k ? '' : 'ghost';
+    });
+    $('mm-where').textContent = 'Black probe: ' + (b ? P[b].name : 'not placed') + '   ·   Red probe: ' + (r ? P[r].name : 'not placed');
+
+    if (!b || !r) {
+      msg = 'Place both probes to take a reading.';
+    } else if (mode === 'V') {
+      var v = volt(r) - volt(b);
+      lcd = v.toFixed(2) + ' V';
+      if (b === r) msg = 'Both probes are on the same point, so there is no difference to measure.';
+      else if (!up) msg = 'USB is unplugged. With no power there is no voltage anywhere.';
+      else if (v < -0.05) msg = 'A minus sign: the red probe is on the lower point. Swap the probes for a positive reading.';
+      else {
+        msg = P[r].name + ' is ' + v.toFixed(2) + ' V higher than ' + P[b].name + '.';
+        if (!mystery && net(b) === 'n0') {
+          if (net(r) === 'n3') msg += ' Healthy: the 3V3 rail should read 3.2 to 3.4 V.';
+          else if (net(r) === 'n5') msg += ' Healthy: VIN should read roughly 4.5 to 5 V.';
+          else if (r === 'e32') msg += pressed() ? ' The pressed button has joined this pin to GND.' : ' A resistor inside the ESP32 holds this pin up at 3.3 V until the button is pressed.';
+          else if (net(r) === 'n0') msg += ' Both points are on the GND net.';
+        }
+      }
+      if (up && sc === 'short') msg += ' Warning: the regulator is getting hot. Unplug the USB now!';
+      if (up && net(b) === 'n0') {
+        if (P[r].net === 'n3' && v > 3) tick(0);
+        if (P[r].net === 'n5' && v > 4) tick(1);
+      }
+      if (up && v < -1) tick(2);
+    } else if (mode === 'C' || mode === 'R') {
+      if (up) {
+        msg = 'Stop: unplug the USB first. Continuity and resistance use the meter’s own battery, so the circuit must be off.';
+      } else {
+        var nb = net(b), nr = net(r), joined = nb === nr;
+        if (joined) {
+          lcd = mode === 'C' ? '0.2 Ω BEEP' : '0.2 Ω';
+          msg = b === r ? 'Both probes are on the same point, so of course they are joined.' : 'Almost zero resistance: these two points are joined.';
+          if (isRail(P[b].net) && isRail(P[r].net) && P[b].net !== P[r].net) msg += ' But these should be two different rails. A steady beep here means a short circuit.';
+          if (mode === 'C' && fromUser) beep();
+        } else {
+          lcd = 'OL';
+          if (isRail(nb) && isRail(nr)) msg = mode === 'C'
+            ? 'No steady beep: these two rails are not shorted together. (A real meter may give one short blip here while a capacitor fills.)'
+            : 'No low-resistance path. (A real board may show a large, drifting number here because of its chips and capacitors. Anything far from 0 Ω means no short.)';
+          else msg = 'No path between these two points.';
+        }
+        if (mode === 'C') {
+          var pair = [b, r].sort().join('+');
+          if (joined && (pair === 'egl+micg' || pair === 'egr+micg')) tick(3);
+          if (!joined && ((P[b].net === 'n3' && P[r].net === 'n0') || (P[b].net === 'n0' && P[r].net === 'n3'))) tick(4);
+          if (joined && pressed() && (b === 'e32' || r === 'e32') && b !== r && (P[b].net === 'n0' || P[r].net === 'n0')) tick(5);
+        }
+      }
+    } else {                                   // amps mode
+      var d = Math.abs(volt(r) - volt(b));
+      if (up && d > 0.5) {
+        lcd = 'FAULT';
+        msg = 'You just made a short circuit. In amps mode the meter is almost a plain wire, and you put it between two points at different voltages. On a real bench the meter’s fuse would blow or the board would shut down. Switch to DC V.';
+      } else {
+        lcd = '0.00 A';
+        msg = 'No current flows through the meter here. Amps mode is still the wrong tool for this job. Switch back to DC V or continuity.';
+      }
+    }
+    $('mm-lcd').textContent = lcd;
+    $('mm-msg').textContent = msg;
+  }
+
+  // Build the clickable probe points.
+  Object.keys(P).forEach(function (k) {
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'mm-pt'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', 'Probe point: ' + P[k].name);
+    g.innerHTML = '<circle class="hit" cx="' + P[k].x + '" cy="' + P[k].y + '" r="16"/><circle class="dot" cx="' + P[k].x + '" cy="' + P[k].y + '" r="7"/>';
+    function place() { probe[active] = k; active = active === 'b' ? 'r' : 'b'; draw(true); }
+    g.addEventListener('click', place);
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
+    $('mm-pts').appendChild(g);
+  });
+
+  $('mm-pb').onclick = function () { active = 'b'; draw(); };
+  $('mm-pr').onclick = function () { active = 'r'; draw(); };
+  $('mm-mode').onchange = $('mm-usb').onchange = $('mm-press').onchange = function () { draw(true); };
+
+  var explain = {
+    ok: 'This radio is healthy. Every reading matched the table. Knowing when nothing is wrong is a real skill too.',
+    openmic: 'The mic’s VDD wire is broken. The ESP32’s 3V3 pin reads 3.3 V but the mic’s own VDD pin reads 0 V, and continuity between the two is silent.',
+    openamp: 'The amp’s GND wire is broken. Continuity from the amp’s GND pin to an ESP32 GND pin is silent, and with power on, the amp’s VIN and GND pins show almost no voltage between them.',
+    short: 'There is a short between 3V3 and GND. With USB unplugged, continuity between them gives a steady beep. With power on, the 3V3 rail is dragged down to 0 V.',
+    nopower: 'No power is arriving. Continuity checks all pass, but with USB plugged in every point reads 0 V, even VIN. Check the power bank and the cable.',
+    stuck: 'The talk button is stuck closed. GPIO32 beeps to GND with nobody pressing, and with power on it reads 0 V instead of 3.3 V.'
+  };
+  function reset(newSc, isMystery) {
+    sc = newSc; mystery = isMystery; probe = { b: null, r: null }; active = 'b';
+    $('mm-usb').checked = !isMystery; $('mm-press').checked = false; $('mm-mode').value = isMystery ? 'C' : 'V';
+    $('mm-diag').hidden = !isMystery; $('mm-guide').hidden = isMystery;
+    $('mm-guess').value = ''; $('mm-verdict').textContent = '';
+    draw();
+  }
+  $('mm-mystery').onclick = function () {
+    var all = ['openmic', 'openamp', 'short', 'nopower', 'stuck', 'ok'], pick;
+    do { pick = all[Math.floor(Math.random() * all.length)]; } while (mystery && pick === sc);
+    reset(pick, true);
+    $('mm-verdict').textContent = 'New mystery radio on the bench. USB is unplugged and the meter is set to continuity.';
+    $('mm-mystery').textContent = 'Give me another mystery radio';
+  };
+  $('mm-healthy').onclick = function () { reset('ok', false); };
+  $('mm-check').onclick = function () {
+    var g = $('mm-guess').value;
+    if (!g) { $('mm-verdict').textContent = 'Choose a diagnosis from the list first.'; return; }
+    $('mm-verdict').textContent = g === sc
+      ? 'Correct! ' + explain[sc]
+      : 'That does not match this radio. Keep measuring. Compare the board’s pins with each module’s own pins, with power off (continuity) and then with power on (volts).';
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

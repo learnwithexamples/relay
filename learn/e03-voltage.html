@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltage: the push • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e3">
+<main>
+<h1>Voltage: the push</h1>
+
+<p class="hook">A fat D-size battery says 1.5 V on its label. A little rectangular battery, a quarter of its weight, says 9 V. So a “volt” is clearly not about size. What is the label actually measuring?</p>
+
+<div class="goals"><ul>
+<li>explain voltage as the push that drives charge around a loop</li>
+<li>describe voltage as energy given to each bit of charge</li>
+<li>explain why a voltage is always measured between two points</li>
+<li>add up the voltages of cells joined in series</li>
+<li>name the two voltages on your ESP32 board and say which part uses which</li>
+</ul></div>
+
+<h2>1 · How hard does the pump push?</h2>
+<p>In <a href="e02-circuits.html">lesson 2</a> you learned that a battery is a pump that pushes charge around a loop. Pumps are not all equally strong. A bicycle pump and a fire engine pump both push, but not equally hard.</p>
+<p>The number that tells you how hard a battery pushes is its <b>voltage</b>. Voltage is measured in <b>volts</b>, written <b>V</b>. The unit is named after Alessandro Volta, the Italian scientist who built the first battery in 1800.</p>
+<p>A good way to picture voltage is a water tower. A town stores water in a tank high above the ground. The weight of the water pressing down gives <b>pressure</b> at the taps below. The higher the water, the more pressure, and the harder the water shoots out when you open a tap.</p>
+<p>Change the height of the tower and open the tap.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · water tower</small>
+<svg viewBox="0 0 600 300" width="600" role="img" aria-label="A water tower with a pipe leading down to a tap. The height of the tower can be changed">
+<line x1="0" y1="272" x2="600" y2="272" stroke="#193649" stroke-width="4"/>
+<g id="tow-legs" stroke="#193649" stroke-width="4" fill="none"></g>
+<path id="tow-pipe" stroke="#193649" stroke-width="11" fill="none" stroke-linejoin="round"/>
+<path id="tow-pipew" stroke="#00a27e" stroke-width="5" fill="none" stroke-linejoin="round"/>
+<rect id="tow-tank" x="60" width="110" height="44" rx="5" fill="#fff" stroke="#193649" stroke-width="4"/>
+<rect id="tow-water" x="64" width="102" height="30" fill="#00a27e"/>
+<path id="tow-jet" stroke="#00a27e" stroke-width="6" fill="none" stroke-linecap="round"/>
+<rect x="232" y="238" width="16" height="24" rx="3" fill="#df8537" stroke="#193649" stroke-width="3"/>
+<g stroke="#bb4c13" stroke-width="3"><line id="tow-dim" x1="32" x2="32" y2="252"/><line id="tow-dimt" x1="22" x2="42"/><line x1="22" y1="252" x2="42" y2="252"/></g>
+<g font-size="17" fill="#173a43"><text id="tow-hl" x="10" font-weight="bold" fill="#bb4c13"></text><text x="222" y="230">Tap</text><text id="tow-gauge" x="590" y="30" text-anchor="end" font-weight="bold"></text></g>
+</svg>
+<label>Height of water above the tap <input id="tow-h" type="range" min="1" max="9" step="1" value="3"> <output id="tow-ho"></output></label>
+<button type="button" id="tow-tap">Open tap</button>
+<p id="tow-say" class="readout" aria-live="polite"></p>
+</section>
+
+<p>Two things to take from the tower:</p>
+<ul>
+<li><b>Higher means more push.</b> Three times the height gives three times the pressure at the tap. A higher voltage pushes charge harder in the same way.</li>
+<li><b>The push is there even when nothing flows.</b> Close the tap. The water stops, but the pressure is still waiting behind the tap. A battery sitting in a drawer is the same. It has its full voltage even though no charge is flowing.</li>
+</ul>
+<p>That second point matters. Voltage is not the flow. Voltage is what <em>causes</em> flow when there is a complete loop.</p>
+
+<div class="q">
+<p>Quick check. A new 9 V battery is lying on a table, connected to nothing. What is its voltage?</p>
+<ul class="choices">
+<li data-say="No charge is flowing, but the push is still there, like pressure behind a closed tap.">0 V, because nothing is flowing</li>
+<li data-ok>9 V</li>
+<li data-say="A battery’s voltage does not build up while it rests.">More than 9 V, because it is resting</li>
+</ul>
+<p class="why">Voltage is the push, not the flow. The battery pushes with 9 V whether or not there is a loop for charge to move around.</p>
+</div>
+
+<h2>2 · The real meaning: energy for each bit of charge</h2>
+<p>“Push” is a good first picture. Here is what voltage really measures.</p>
+<p>Think of carrying balls up a hill and letting them roll down the other side. Lifting a ball takes energy. The ball keeps that energy until it rolls down. The higher the hill, the more energy <em>each ball</em> gets.</p>
+<p>A battery does this to charge. It lifts each bit of charge up an “energy hill”. The charge then travels around the circuit and gives that energy to the load: a bulb makes light, a speaker makes sound. Then the charge returns to the battery, with its energy spent, to be lifted again.</p>
+<p><b>Voltage is how much energy the battery gives to each bit of charge.</b> A 9 V battery gives each bit of charge six times as much energy as a 1.5 V battery does, because 9 ÷ 1.5 = 6.</p>
+
+<figure>
+<svg viewBox="0 0 600 262" width="600" role="img" aria-label="The energy hill: a battery lifts charge from 0 volts up to 5 volts, the charge rolls down through a bulb, and returns along the bottom">
+<defs><marker id="hill-h" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00796b"/></marker></defs>
+<path d="M90 215V60H300L500 215Z" fill="#e7f5f1" stroke="#193649" stroke-width="4" stroke-linejoin="round"/>
+<rect x="62" y="80" width="56" height="116" rx="8" fill="#fff3e4" stroke="#193649" stroke-width="4"/>
+<g font-size="17" font-weight="bold" fill="#173a43" text-anchor="middle"><text x="90" y="104">+</text><text x="90" y="188">−</text></g>
+<g stroke="#00796b" stroke-width="4" fill="none"><path d="M134 190V90" marker-end="url(#hill-h)"/><path d="M170 44H270" marker-end="url(#hill-h)"/><path d="M335 58L385 97" marker-end="url(#hill-h)"/><path d="M440 236H180" marker-end="url(#hill-h)"/></g>
+<circle cx="405" cy="141" r="22" fill="#ffc36a" stroke="#193649" stroke-width="4"/>
+<path d="M394 152L401 133L409 149L416 130" fill="none" stroke="#193649" stroke-width="3"/>
+<g fill="#00a27e" stroke="#193649" stroke-width="2"><circle cx="200" cy="60" r="8"/><circle cx="260" cy="60" r="8"/><circle cx="340" cy="91" r="8"/><circle cx="470" cy="192" r="8"/><circle cx="350" cy="215" r="8"/><circle cx="240" cy="215" r="8"/><circle cx="90" cy="140" r="8"/></g>
+<g font-size="17" fill="#173a43"><text x="150" y="148">Battery lifts</text><text x="150" y="168">the charge</text><text x="310" y="38" font-weight="bold">High: 5 V</text><text x="440" y="98" font-size="16">Charge gives its</text><text x="440" y="118" font-size="16">energy to the bulb</text><text x="505" y="240" font-weight="bold">Low: 0 V</text></g>
+</svg>
+<figcaption>The energy hill. The battery is the lift. The bulb is on the way down. The charge (green dots) goes around and around. Only the energy leaves the loop, as light.</figcaption>
+</figure>
+
+<p>Where both pictures break down: nothing in a circuit is really high up, and no gravity is involved. Also, water that leaves a tap is gone, but charge never leaves the circuit. It always returns to the battery. Use the tower and the hill to think with, not as exact descriptions.</p>
+
+<h2>3 · Voltage is always between two points</h2>
+<p>If someone says “this shelf is 2 meters high”, you would ask: above what? The floor? The street? Sea level? Height only means something when you say where you are measuring from.</p>
+<p>Voltage is the same. It is always a <em>difference</em> between two points. A battery’s 1.5 V means that the + terminal is 1.5 V higher than the − terminal. One point on its own does not have a voltage.</p>
+<p>To make life easier, engineers pick one point in every circuit and call it zero. That point is called <b>ground</b>, written <b>GND</b>. It is usually the − side of the power source. You met GND in lesson 2 as the way back. It is also the “floor” that all other voltages are measured from. So when a pin on your board is labeled “5V”, it means “5 volts higher than GND”.</p>
+
+<div class="example">
+<p><b>Pin A is 5 V above GND. Pin B is 3.3 V above GND. What is the voltage between pin A and pin B?</b></p>
+<ol>
+<li>Both numbers are measured from the same floor, GND. So you can compare them directly.</li>
+<li>Find the difference: 5 − 3.3 = 1.7.</li>
+<li>The voltage between A and B is 1.7 V, with A the higher one.</li>
+</ol>
+</div>
+
+<p>This idea explains why birds can sit safely on a bare power line. Both of the bird’s feet are on the same wire, at the same voltage. The difference between its feet is zero, so nothing pushes charge through the bird. That is only safe for birds. Never go near power lines.</p>
+
+<div class="q" data-answer="0" data-unit="V" data-tol="0.01">
+<p>Quick check. Two pins on a board are both 3.3 V above GND. What is the voltage between those two pins?</p>
+<p class="hint">Voltage between two points is the difference between them.</p>
+<p class="why">3.3 − 3.3 = 0 V. Two points at the same level have no voltage between them, so no charge is pushed from one to the other.</p>
+</div>
+
+<h2>4 · Stacking cells</h2>
+<p>A single unit like an AA is properly called a <b>cell</b>. Strictly, a <b>battery</b> is a group of cells working together. In everyday talk people call both a battery, and so will we when it does not matter.</p>
+<p>The voltage of a cell is set by the chemicals inside it, not by its size. That answers the question at the top. AAA, AA, C and D cells all use the same chemicals, so they are all 1.5 V. A bigger cell does not push harder. It holds more chemicals, so it lasts longer.</p>
+<p>To get a bigger push, you put cells end to end, the + of one touching the − of the next. This is called connecting them in <b>series</b>. It is like stacking one water tower on top of another: each cell lifts the charge a bit higher. The rule is simple:</p>
+<span class="math">total voltage = cell 1 + cell 2 + cell 3 + …</span>
+
+<section class="lab"><small class="tag">Virtual experiment · stack the cells</small>
+<svg viewBox="0 0 600 150" width="600" role="img" aria-label="A row of cells joined end to end. The total voltage is shown">
+<g id="cel-g"></g>
+<text id="cel-empty" x="300" y="80" text-anchor="middle" font-size="18" fill="#173a43">No cells yet. Add one.</text>
+</svg>
+<button type="button" id="cel-add">Add a cell</button>
+<button type="button" id="cel-rev">Add a cell backwards</button>
+<button type="button" id="cel-del" class="ghost">Remove last cell</button>
+<button type="button" id="cel-clr" class="ghost">Clear</button>
+<p id="cel-sum" class="readout" aria-live="polite" style="font-size:1.25em"></p>
+<p id="cel-say"></p>
+</section>
+
+<p>Try a backwards cell. It pushes the opposite way, so it <em>subtracts</em> its 1.5 V from the total. This is why battery holders show you which way round each cell goes. A cell put in backwards makes the device run badly or not at all, and it is bad for the cells.</p>
+
+<div class="example">
+<p><b>A flashlight holds 3 cells of 1.5 V in series. What voltage does the bulb get?</b></p>
+<ol>
+<li>Series means add.</li>
+<li>1.5 + 1.5 + 1.5 = 4.5 V. (Or 3 × 1.5 = 4.5.)</li>
+</ol>
+</div>
+
+<p>A 9 V battery is a true battery. Inside its case are six tiny 1.5 V cells in series: 6 × 1.5 = 9. Do not open one to check. Battery chemicals can burn skin.</p>
+
+<h2>5 · Voltages you will meet</h2>
+<div class="scroll"><table>
+<tr><th>Source</th><th>Voltage</th><th>Notes</th></tr>
+<tr><td>AAA, AA, C or D cell</td><td>1.5 V</td><td>Same chemicals, different sizes</td></tr>
+<tr><td>Coin cell (watch, key fob)</td><td>3 V</td><td>Different chemicals, so a different voltage</td></tr>
+<tr><td>The ESP32 chip and the microphone</td><td>3.3 V</td><td>Made on your board from the 5 V supply</td></tr>
+<tr><td>USB port or power bank</td><td>5 V</td><td>What powers your walkie-talkie</td></tr>
+<tr><td>Rectangular 9 V battery</td><td>9 V</td><td>Six small cells in series</td></tr>
+<tr><td>Car battery</td><td>12 V</td><td>Six larger cells in series</td></tr>
+<tr><td>Wall socket</td><td>120 V in North America, 230 V in much of the world</td><td>Dangerous. Not used in this course.</td></tr>
+</table></div>
+
+<div class="warn"><p>The electricity in wall sockets is called <b>mains</b> electricity. Its voltage is high enough to push a deadly amount of charge through a person. Nothing in this course ever connects to mains. Your walkie-talkie runs only from a sealed 5 V USB power bank, which cannot give you a shock through dry skin.</p></div>
+
+<p>More voltage is not “better”. Every part is designed for a certain voltage. Too little and it will not work. Too much and it can be destroyed in an instant, because charge is forced through with more energy than the part can survive. Matching each part to the right voltage is one of the first jobs in any design.</p>
+
+<div class="q">
+<p>Quick check. A part is labeled “3.3 V only”. What could happen if you connect it to 5 V?</p>
+<ul class="choices">
+<li data-say="More push is not better. Each part is built for one voltage.">It works better, because it gets more push</li>
+<li data-ok>It can be damaged</li>
+<li data-say="A higher voltage pushes harder, not more gently.">It works, but more slowly</li>
+</ul>
+<p class="why">5 V gives each bit of charge more energy than the part was built to handle. It can be destroyed. Always check the voltage before you connect power.</p>
+</div>
+
+<div class="relay">
+<p>Your handset uses two voltages, and mixing them up is the easiest way to break a part.</p>
+<ul>
+<li><b>5 V comes in.</b> The power bank supplies 5 V through the USB cable. On the ESP32 board this appears at the pin labeled <b>5V</b> or <b>VIN</b>.</li>
+<li><b>3.3 V is made on the board.</b> The ESP32 chip cannot survive 5 V. A small part on the board called a <b>regulator</b> takes in 5 V and gives out a steady 3.3 V. That appears at the pin labeled <b>3V3</b>. (3V3 is just a way of writing 3.3 V that cannot lose its decimal point.)</li>
+<li><b>The microphone runs on 3.3 V only.</b> Its power pin, VDD, goes to 3V3. Wiring it to 5 V can destroy it.</li>
+<li><b>The amplifier runs on 5 V.</b> Its power pin, VIN, goes to the 5V pin. It needs the bigger push to drive the speaker loudly.</li>
+<li><b>GND is the floor for all of them.</b> Every “5 V” and “3.3 V” on the board is measured from GND. That is one more reason every part must share the same GND.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Voltage (V)</dt><dd>How hard a source pushes charge. More exactly, the energy given to each bit of charge. Always measured between two points.</dd>
+<dt>Volt (V)</dt><dd>The unit of voltage.</dd>
+<dt>Pressure</dt><dd>How hard a liquid or gas pushes. Our everyday picture for voltage.</dd>
+<dt>Cell</dt><dd>A single unit that makes voltage from chemicals, such as one AA.</dd>
+<dt>Battery</dt><dd>Strictly, a group of cells working together. In everyday talk, any cell.</dd>
+<dt>Series</dt><dd>Joined end to end in one line, so the same charge passes through each in turn.</dd>
+<dt>Ground (GND)</dt><dd>The point in a circuit that we call 0 V. Other voltages are measured from it.</dd>
+<dt>Regulator</dt><dd>A part that takes in one voltage and gives out a steady lower one.</dd>
+<dt>Mains</dt><dd>The dangerous high-voltage electricity from wall sockets.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working and show each step. A calculator is fine. If you get stuck on a typed answer, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="3" data-unit="V">
+<p>A TV remote holds 2 cells of 1.5 V in series. What is the total voltage? <span class="level">warm-up</span></p>
+<p class="hint">Series means add the cell voltages.</p>
+<p class="why">1.5 + 1.5 = 3 V.</p>
+</div>
+
+<div class="q">
+<p>Which pushes charge harder: a large D cell (1.5 V) or a small 9 V battery? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Size tells you how long a cell lasts, not how hard it pushes. Read the voltages.">The D cell, because it is bigger</li>
+<li data-ok>The 9 V battery</li>
+<li data-say="1.5 V and 9 V are different pushes.">They push equally hard</li>
+</ul>
+<p class="why">Voltage is the push. 9 V is six times the push of 1.5 V, whatever the size of the case.</p>
+</div>
+
+<div class="q">
+<p>In the water tower model, which thing stands for voltage? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The amount of water is more like how long the supply lasts.">How much water is in the tank</li>
+<li data-ok>The pressure that comes from the height of the water</li>
+<li data-say="The flow is what the pressure causes. Voltage is the cause, not the flow.">The water flowing out of the tap</li>
+</ul>
+<p class="why">Voltage is the push, and in the tower the push is the pressure from the water’s height. It is there even when the tap is shut.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="V">
+<p>A camping lantern holds 4 cells of 1.5 V in series. What is the total voltage?</p>
+<p class="hint">4 × 1.5.</p>
+<p class="why">4 × 1.5 = 6 V.</p>
+</div>
+
+<div class="q" data-answer="8" data-unit="cells">
+<p>A toy car needs 12 V. How many 1.5 V cells in series will give that?</p>
+<p class="hint">How many 1.5s fit into 12? Divide.</p>
+<p class="why">12 ÷ 1.5 = 8 cells. Check: 8 × 1.5 = 12 V.</p>
+</div>
+
+<div class="q" data-answer="1.5" data-unit="V">
+<p>Three 1.5 V cells are in a holder in series, but one has been put in backwards. What is the total voltage?</p>
+<p class="hint">Two cells add. The backwards one subtracts.</p>
+<p class="why">1.5 + 1.5 − 1.5 = 1.5 V. The backwards cell cancels one of the others. Try it in the cell stacker.</p>
+</div>
+
+<div class="q" data-answer="1.7" data-unit="V" data-tol="0.01">
+<p>On your ESP32 board the 5V pin is 5 V above GND and the 3V3 pin is 3.3 V above GND. What is the voltage between the 5V pin and the 3V3 pin?</p>
+<p class="hint">Voltage between two points is the difference of their levels.</p>
+<p class="why">5 − 3.3 = 1.7 V.</p>
+</div>
+
+<div class="q">
+<p>You are about to connect the microphone’s power pin (VDD). Which ESP32 pin does it go to?</p>
+<ul class="choices">
+<li data-say="The microphone is a 3.3 V only part. 5 V can destroy it.">5V</li>
+<li data-ok>3V3</li>
+<li data-say="GND is the 0 V floor. The microphone needs a GND wire too, but its power pin needs a push.">GND</li>
+</ul>
+<p class="why">The microphone runs on 3.3 V only, so VDD goes to 3V3. Its own GND pin goes to GND.</p>
+</div>
+
+<div class="q">
+<p>Mia touches one probe of a voltage meter to the 5V pin and leaves the other probe lying on the desk, touching nothing. Why can the meter not give a meaningful reading?</p>
+<ul class="choices">
+<li data-say="5 V is well within what a meter can read. The problem is the missing second point.">5 V is too small to measure</li>
+<li data-ok>A voltage is a difference between two points, and she has only chosen one</li>
+<li data-say="The pin has not changed. The meter simply has nothing to compare it with.">The pin has no voltage until something is plugged in</li>
+</ul>
+<p class="why">Voltage is always between two points. To read “5 V” she must put the other probe on GND, the floor that the 5 V is measured from.</p>
+</div>
+
+<div class="q" data-answer="3.6" data-unit="V" data-tol="0.01">
+<p>Rechargeable AA cells use different chemicals and give 1.2 V each. A flashlight takes 3 cells in series. What voltage does it get with rechargeable cells? <span class="level stretch">stretch</span></p>
+<p class="hint">Same rule, different cell voltage: 3 × 1.2.</p>
+<p class="why">3 × 1.2 = 3.6 V. With ordinary cells it would get 4.5 V, so the bulb may be a little dimmer.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="times">
+<p>A 9 V battery gives each bit of charge how many times as much energy as a 1.5 V cell does? <span class="level stretch">stretch</span></p>
+<p class="hint">Voltage is energy for each bit of charge. Compare the two voltages by dividing.</p>
+<p class="why">9 ÷ 1.5 = 6 times as much energy for each bit of charge.</p>
+</div>
+
+<div class="q" data-answer="2" data-unit="cells">
+<p>A holder has 6 cells of 1.5 V in series. It should give 9 V, but the total is only 3 V. All the cells are good. How many are in backwards? <span class="level stretch">stretch</span></p>
+<p class="hint">Each backwards cell does two things: it stops adding its own 1.5 V, and it takes away another 1.5 V. So each one lowers the total by 3 V.</p>
+<p class="why">2 cells. Four cells push forward and two push backward: 4 × 1.5 − 2 × 1.5 = 6 − 3 = 3 V. Each backwards cell lowers the total by 3 V, and 9 − 3 − 3 = 3.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Voltage hunt.</b> Find eight things at home that have a voltage printed on them: cells, a power bank, phone chargers (read the small print next to “Output”), toys, a car battery if an adult shows you. Only read labels. Do not open or unplug anything. Make a table: item, voltage, and for battery devices how many cells it holds.</li>
+<li><b>Cell sums.</b> Copy and complete:
+<div class="scroll"><table>
+<tr><th>Cells in series</th><th>Total voltage</th></tr>
+<tr><td>2 cells of 1.5 V</td><td>?</td></tr>
+<tr><td>5 cells of 1.5 V</td><td>?</td></tr>
+<tr><td>4 cells of 1.2 V</td><td>?</td></tr>
+<tr><td>4 cells of 1.5 V, one of them backwards</td><td>?</td></tr>
+<tr><td>? cells of 1.5 V</td><td>7.5 V</td></tr>
+</table></div></li>
+<li><b>Bottle tower.</b> With an adult, make a small hole near the bottom of an empty plastic bottle. Work outside or in a bath. Cover the hole with a finger, fill the bottle to the top, put it on a step or box and let go. Measure how far the jet lands from the bottle when it is full, half full and nearly empty. Record the three distances. What stands for voltage in this experiment?</li>
+<li><b>Draw the two rails.</b> Draw a vertical “height” scale from 0 V to 5 V. Mark GND, 3V3 and 5V on it. Beside each level write which parts of your walkie-talkie connect there. Mark the gap between 3V3 and 5V with its size in volts.</li>
+<li><b>Explain it.</b> Tell a family member why a bird can sit on a power line. Use the words “voltage” and “difference”. Write down what they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Typical finds: cells 1.5 V, coin cells 3 V, power banks and USB chargers 5 V output, 9 V batteries, car battery 12 V. For devices with cells, the device voltage should equal 1.5 × the number of cells.</p>
+<p><b>2.</b> 2 × 1.5 = 3 V. 5 × 1.5 = 7.5 V. 4 × 1.2 = 4.8 V. 1.5 + 1.5 + 1.5 − 1.5 = 3 V. 7.5 ÷ 1.5 = 5 cells.</p>
+<p><b>3.</b> The jet lands farthest when the bottle is full and creeps closer as the level drops. The height of water above the hole stands for voltage: more height, more pressure, more push.</p>
+<p><b>4.</b> GND at 0 V: every part’s GND pin. 3V3 at 3.3 V: the microphone’s VDD (and the ESP32 chip itself). 5V at 5 V: the amplifier’s VIN, and the power coming in from USB. The gap between 3V3 and 5V is 1.7 V.</p>
+<p><b>5.</b> A good explanation: voltage only pushes charge between two points that are at different levels. Both feet are on the same wire, so the difference is zero and no charge is pushed through the bird.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Voltage</b> is the push that drives charge around a loop. Its unit is the volt, V.</li>
+<li>More exactly, voltage is the energy given to each bit of charge.</li>
+<li>Voltage exists even when nothing flows, like pressure behind a closed tap.</li>
+<li>Voltage is always a difference between two points. <b>GND</b> is the point we call 0 V.</li>
+<li>Cells in <b>series</b> add. A backwards cell subtracts.</li>
+<li>Your board has 5 V (from USB, for the amplifier) and 3.3 V (from the regulator, for the ESP32 and microphone).</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---- water tower ----
+  var open = false;
+  function drawTower() {
+    var h = Number($('tow-h').value);
+    var bottom = 252 - h * 22, top = bottom - 44;     // tank bottom and top (tap is at y = 252)
+    $('tow-tank').setAttribute('y', top);
+    $('tow-water').setAttribute('y', top + 10);
+    $('tow-legs').innerHTML = '<path d="M72 ' + bottom + 'L58 272M158 ' + bottom + 'L172 272M72 ' + bottom + 'L165 272M158 ' + bottom + 'L65 272"/>';
+    var pipe = 'M115 ' + bottom + 'V252H236';
+    $('tow-pipe').setAttribute('d', pipe);
+    $('tow-pipew').setAttribute('d', pipe);
+    $('tow-dim').setAttribute('y1', top + 10);
+    $('tow-dimt').setAttribute('y1', top + 10); $('tow-dimt').setAttribute('y2', top + 10);
+    $('tow-hl').setAttribute('y', top + 4);
+    $('tow-hl').textContent = h + ' m';
+    var range = 105 * Math.sqrt(h);
+    $('tow-jet').setAttribute('d', open ? 'M248 252Q' + (248 + range / 2) + ' 252 ' + (248 + range) + ' 270' : '');
+    $('tow-ho').textContent = h + ' m';
+    $('tow-gauge').textContent = 'Pressure at tap: ' + h + ' × the 1 m pressure';
+    $('tow-tap').textContent = open ? 'Close tap' : 'Open tap';
+    $('tow-say').textContent = open
+      ? 'Tap open. The water is pushed out with ' + (h === 1 ? 'the smallest pressure.' : h + ' times the pressure of a 1 m tower.') + ' A higher tower is like a higher voltage.'
+      : 'Tap closed. Nothing flows, but the pressure is still there behind the tap. A battery has its voltage even when no charge is flowing.';
+  }
+  $('tow-h').oninput = drawTower;
+  $('tow-tap').onclick = function () { open = !open; drawTower(); };
+  drawTower();
+
+  // ---- stack the cells ----
+  var cells = [], MAX = 6, W = 84, GAP = 10;
+  var USES = { '1.5': 'Enough for a wall clock.', '3': 'Enough for a TV remote.', '4.5': 'Enough for a small flashlight.',
+    '6': 'Enough for a camping lantern.', '7.5': 'Getting high for small toys.', '9': 'The same as a 9 V battery, which has six small cells inside.' };
+  function drawCells() {
+    var x0 = (600 - (cells.length * (W + GAP) - GAP)) / 2, h = '', total = 0, parts = '';
+    cells.forEach(function (s, i) {
+      var x = x0 + i * (W + GAP), fwd = s > 0;
+      total += 1.5 * s;
+      parts += (i === 0 ? (fwd ? '' : '−') : (fwd ? ' + ' : ' − ')) + '1.5';
+      h += '<rect x="' + x + '" y="42" width="' + W + '" height="46" rx="6" fill="' + (fwd ? '#e7f5f1' : '#fff3e4') + '" stroke="' + (fwd ? '#193649' : '#bb4c13') + '" stroke-width="3"/>';
+      h += '<rect x="' + (fwd ? x + W : x - 7) + '" y="56" width="7" height="18" fill="' + (fwd ? '#193649' : '#bb4c13') + '"/>';
+      h += '<text x="' + (x + 14) + '" y="72" text-anchor="middle" font-size="20" font-weight="bold" fill="#173a43">' + (fwd ? '−' : '+') + '</text>';
+      h += '<text x="' + (x + W - 14) + '" y="72" text-anchor="middle" font-size="20" font-weight="bold" fill="#173a43">' + (fwd ? '+' : '−') + '</text>';
+      h += '<text x="' + (x + W / 2) + '" y="114" text-anchor="middle" font-size="16" fill="' + (fwd ? '#173a43' : '#bb4c13') + '">' + (fwd ? '+1.5 V' : '−1.5 V') + '</text>';
+    });
+    $('cel-g').innerHTML = h;
+    $('cel-empty').style.display = cells.length ? 'none' : '';
+    $('cel-add').disabled = $('cel-rev').disabled = cells.length >= MAX;
+    $('cel-del').disabled = $('cel-clr').disabled = cells.length === 0;
+    if (!cells.length) { $('cel-sum').textContent = 'Total: 0 V'; $('cel-say').textContent = ''; return; }
+    $('cel-sum').textContent = (cells.length > 1 ? parts + ' = ' : 'Total: ') + Relay.fmt(total, 1) + ' V';
+    var back = cells.filter(function (s) { return s < 0; }).length, say;
+    if (back === 0) say = USES[String(total)] || '';
+    else if (total === 0) say = 'The forward and backward cells cancel exactly. No push at all.';
+    else if (total < 0) say = 'More cells face backwards than forwards, so the push is now in the other direction.';
+    else say = 'Each backwards cell cancels one forward cell.';
+    $('cel-say').textContent = say + (cells.length >= MAX ? ' The holder is full.' : '');
+  }
+  $('cel-add').onclick = function () { if (cells.length < MAX) cells.push(1); drawCells(); };
+  $('cel-rev').onclick = function () { if (cells.length < MAX) cells.push(-1); drawCells(); };
+  $('cel-del').onclick = function () { cells.pop(); drawCells(); };
+  $('cel-clr').onclick = function () { cells = []; drawCells(); };
+  cells = [1, 1];
+  drawCells();
+})();
+</script>
+</body>
+</html>

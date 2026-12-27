@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is sound? • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s1">
+<main>
+<h1>What is sound?</h1>
+
+<p class="hook">In space movies, exploding spaceships go BOOM. In real space, the biggest explosion would be completely silent. Yet you can hear a pin drop across a quiet room. What does the room have that space does not?</p>
+
+<div class="goals"><ul>
+<li>explain that every sound starts with something vibrating</li>
+<li>describe how squashes and stretches in the air carry sound, while the air itself stays put</li>
+<li>say why sound needs something to travel through</li>
+<li>use distance = speed × time with the speed of sound, 343 meters per second</li>
+<li>work out echo distances and name the main parts of the ear</li>
+</ul></div>
+
+<h2>1 · Every sound starts with a wobble</h2>
+<p>Hold a ruler flat on a desk so that half of it sticks out over the edge. Press down on the desk end, then flick the free end. The ruler blurs up and down, and you hear a hum. When the ruler stops moving, the hum stops too.</p>
+<p>That fast back-and-forth movement is called a <b>vibration</b>. Every sound you have ever heard began with something vibrating:</p>
+<ul>
+<li>a guitar string after it is plucked</li>
+<li>the skin of a drum after it is hit</li>
+<li>the paper cone of a speaker, pushed and pulled by an electromagnet (you met electromagnets in <a href="p02-electromagnets.html">Unit 2</a>)</li>
+<li>two small flaps in your throat called <b>vocal folds</b>, which buzz when you speak or sing</li>
+</ul>
+
+<div class="try">
+<p><b>Feel your own voice.</b> Rest two fingers lightly on the front of your throat. Hum “mmmmm”. You can feel the buzz. Now whisper “ssssss”. No buzz. Remember this difference. It comes back in <a href="s03-voice-shape.html">lesson 3</a>.</p>
+</div>
+
+<p>So a vibrating thing makes a sound. But the ruler is over there and your ear is over here. Something must carry the vibration across the gap.</p>
+
+<h2>2 · The air passes the push along</h2>
+<p>Air looks like nothing, but it is made of an enormous number of tiny bits called molecules. In this lesson we will just call them <b>particles</b>. They are far too small to see. A single breath holds more of them than there are grains of sand on every beach on Earth.</p>
+<p>Think about a long line of people standing close together. The person at the back gives a gentle shove to the person in front. That person stumbles forward, bumps the next one, then steps back to where they were. The bump runs all the way down the line. The <em>bump</em> travels a long way. Each <em>person</em> barely moves.</p>
+<p>Sound in air works the same way. When a speaker cone pushes forward, it squashes the air particles next to it closer together. This crowded patch is called a <b>compression</b>. The crowded particles push on their neighbors, and the squash moves on. When the cone pulls back, it leaves a patch where the particles are spread thinner than normal. This is called a <b>rarefaction</b> (say “rair-uh-FAK-shun”).</p>
+<p>How hard the air particles push on things is called <b>air pressure</b>. In a compression the pressure is a little higher than normal. In a rarefaction it is a little lower. A <b>sound wave</b> is this pattern of higher and lower pressure traveling outward through the air.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · watch one particle</small>
+<svg viewBox="0 0 700 296" width="700" role="img" aria-label="A speaker plate on the left pushes rows of air particles. Squashed and stretched patches travel to the right while one orange particle wobbles around its home position. A graph underneath shows the air pressure along the row.">
+<rect x="8" y="30" width="12" height="132" rx="3" fill="#9caeb7"/>
+<rect id="snd-plate" x="24" y="36" width="14" height="120" rx="3" fill="#193649"/>
+<path id="snd-home" d="M369 28V168" stroke="#df8537" stroke-width="2" stroke-dasharray="5 5"/>
+<g id="snd-dots" fill="#00796b"></g>
+<circle id="snd-mark" cx="369" cy="96" r="7.5" fill="#df8537" stroke="#bb4c13" stroke-width="2"/>
+<path d="M60 235H690" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 6"/>
+<path id="snd-press" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round" d="M60 235H690"/>
+<g font-size="15" fill="#173a43"><text x="6" y="20">Speaker</text><text x="375" y="22" fill="#bb4c13">home of the orange particle</text><text x="6" y="206">high</text><text x="6" y="272">low</text><text x="60" y="292">Air pressure along the row, right now (dashed line = normal)</text></g>
+</svg>
+<label>Sound <select id="snd-mode"><option value="hum">Steady hum</option><option value="clap">One clap</option></select></label>
+<label>Speaker wobbles <input id="snd-f" type="range" min="0.5" max="1.5" step="0.25" value="0.75"> <output id="snd-fo"></output></label><br>
+<button type="button" id="snd-go">Start</button> <button type="button" id="snd-reset">Start again from silence</button>
+<p id="snd-read" class="readout"></p>
+<p><small>This is extreme slow motion, and the wobble is made much bigger so you can see it. For normal speech, real air particles shift back and forth by far less than the width of a hair. Real particles also zip around randomly all the time. We left that out to show only the extra, organized wobble that sound adds.</small></p>
+</section>
+
+<p>Try these in the experiment:</p>
+<ul>
+<li>Choose <b>One clap</b> and press Start. Watch the squashed patch run from left to right. Now watch only the orange particle. Where does it end up?</li>
+<li>Choose <b>Steady hum</b>. Look at the green pressure graph. Where the dots are crowded, is the graph high or low?</li>
+<li>Make the speaker wobble faster. What happens to the gap between one compression and the next?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>The orange particle moves a little forward, a little back, and finishes exactly at home. The wave travels the whole width of the picture. Crowded dots match the high parts of the graph, and thin patches match the low parts. A faster wobble makes compressions closer together. You will measure that gap in the <a href="s02-pitch-loudness.html">next lesson</a>.</p></details>
+
+<p><b>Where the analogy breaks down.</b> People in a line bump in one direction. A real sound wave spreads out from its source in every direction at once, like a growing bubble. That is why you can hear a friend who is facing away from you.</p>
+
+<div class="q">
+<p>Quick check. A speaker plays a note and you hear it 5 meters away. What traveled the 5 meters?</p>
+<ul class="choices">
+<li data-say="Watch the orange particle again. It never leaves its neighborhood.">The air particles that were touching the speaker</li>
+<li data-ok>A pattern of squashes and stretches, passed from particle to particle</li>
+<li data-say="Wind is air really moving from place to place. Sound does not need wind, and it does not make any.">A small wind blowing from the speaker to you</li>
+</ul>
+<p class="why">Each particle only wobbles around its home. What travels is the pattern, and the energy it carries.</p>
+</div>
+
+<h2>3 · No stuff, no sound</h2>
+<p>Sound is a pattern of particles bumping particles. So what if there are no particles?</p>
+<p>The stuff a wave travels through is called its <b>medium</b>. For most sounds you hear, the medium is air. A space with nothing in it, not even air, is called a <b>vacuum</b>. In a vacuum there is nothing to squash, so sound cannot travel at all. Space is very nearly a vacuum. That is why a real explosion in space would be silent.</p>
+<p>Scientists tested this more than 350 years ago. Robert Boyle hung a ticking watch inside a glass jar and pumped the air out. The ticking faded away. He let the air back in, and the ticking returned.</p>
+<p>Air is not the only medium. Sound also travels through liquids and solids, and it travels <em>faster</em> through them, because their particles are packed closer and pass the push along more quickly.</p>
+
+<div class="scroll"><table>
+<tr><th>Medium</th><th>Speed of sound (about)</th><th>Where you notice it</th></tr>
+<tr><td>Air at room temperature</td><td>343 meters per second</td><td>Talking, music, thunder</td></tr>
+<tr><td>Water</td><td>1,480 meters per second</td><td>Whale songs, hearing a pool pump underwater</td></tr>
+<tr><td>Steel</td><td>5,000 to 6,000 meters per second</td><td>A train heard through the rails</td></tr>
+<tr><td>Vacuum (empty space)</td><td>No sound at all</td><td>Silent space</td></tr>
+</table></div>
+
+<div class="try">
+<p><b>Desk telegraph.</b> Sit at one end of a wooden table. Ask someone to scratch the far end very gently with a fingernail, so gently that you can barely hear it. Now press one ear flat against the table top and ask them to scratch again. The scratch is much clearer. The wood is carrying the sound to your ear.</p>
+</div>
+
+<div class="q">
+<p>Quick check. Two astronauts float outside their ship with their radios switched off. One shouts as loudly as she can inside her helmet. Why can the other not hear her?</p>
+<ul class="choices">
+<li data-say="Distance makes sound quieter, but that is not the main problem here. They could be one meter apart and still hear nothing.">They are too far apart</li>
+<li data-ok>There is no medium between the two helmets</li>
+<li data-say="Cold air still carries sound very well. The trouble is that there is no air at all.">Space is too cold for sound</li>
+</ul>
+<p class="why">Her shout travels through the air inside her helmet, but between the helmets there is a vacuum. Astronauts talk by radio, because radio waves do not need a medium. You will find out why in Unit 5.</p>
+</div>
+
+<h2>4 · How fast is sound?</h2>
+<p>In air at room temperature (20 °C), sound travels about <b>343 meters every second</b>. We write that as 343 m/s. That is about three and a half soccer fields in one second, faster than a passenger jet. In colder air it is a little slower: about 331 m/s at 0 °C.</p>
+<p>Light is nearly a million times faster still. In a thunderstorm, the flash and the bang are made at the same moment. The light reaches you almost instantly. The sound takes its time. The gap between them tells you how far away the lightning was.</p>
+<p>The rule is one you may already use for car trips: <b>distance equals speed multiplied by time</b>.</p>
+<span class="math">distance = speed × time</span>
+
+<figure>
+<svg viewBox="0 0 560 190" width="560" role="img" aria-label="A triangle with distance on top and speed and time on the bottom, next to the three forms of the formula">
+<path d="M110 20L200 170H20Z" fill="#e7f5f1" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 100H158M110 100V170" stroke="#00796b" stroke-width="3"/>
+<g font-size="19" font-weight="bold" fill="#193649" text-anchor="middle"><text x="110" y="92" font-size="16">distance</text><text x="76" y="145">speed</text><text x="146" y="145">time</text></g>
+<g font-size="19" fill="#173a43"><text x="235" y="55">Find distance:</text><text x="235" y="105">Find time:</text><text x="235" y="155">Find speed:</text></g>
+<g font-size="19" font-weight="bold" fill="#00564d"><text x="370" y="55">speed × time</text><text x="370" y="105">distance ÷ speed</text><text x="370" y="155">distance ÷ time</text></g>
+</svg>
+<figcaption>Cover the thing you want to find. Side by side means multiply. One above the other means divide. It works just like the Ohm’s law triangle in <a href="e05-ohms-law.html">Unit 1</a>.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>You see lightning. You count 4 seconds before the thunder. How far away was the strike?</b></p>
+<ol>
+<li>Write what you know: speed = 343 m/s, time = 4 s.</li>
+<li>Write the formula: distance = speed × time.</li>
+<li>Put the numbers in: distance = 343 × 4 = 1,372 m.</li>
+<li>Check it is sensible: that is a bit more than a kilometer. A storm you can hear clearly is usually a few kilometers away or less. It fits.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="1715" data-unit="m">
+<p>Quick check. The next thunder arrives 5 seconds after its flash. How far away was that strike, in meters?</p>
+<p class="hint">distance = speed × time. The speed of sound is 343 m/s.</p>
+<p class="why">distance = 343 × 5 = 1,715 m. The storm is moving away from you.</p>
+</div>
+
+<h3>Echoes: there and back</h3>
+<p>Sound bounces off hard, flat things like walls and cliffs. A bounced sound that you hear a moment after the first one is an <b>echo</b>.</p>
+<p>The trick with echo sums is that the sound makes a round trip. It goes to the wall <em>and</em> comes back. So the sound travels twice the distance to the wall.</p>
+
+<div class="example">
+<p><b>You clap, and the echo from a cliff comes back 3 seconds later. How far away is the cliff?</b></p>
+<ol>
+<li>Find how far the sound traveled in total: distance = 343 × 3 = 1,029 m.</li>
+<li>That is there and back. The cliff is half of that: 1,029 ÷ 2 = 514.5 m.</li>
+</ol>
+<p>Forgetting to halve is the most common mistake with echoes.</p>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · echo timer</small>
+<svg viewBox="0 0 700 190" width="700" role="img" aria-label="A person on the left claps toward a wall on the right. A sound pulse travels to the wall and back while a stopwatch counts.">
+<path d="M20 160H690" stroke="#193649" stroke-width="4"/>
+<g stroke="#193649" stroke-width="4" fill="none" stroke-linecap="round"><circle cx="50" cy="78" r="12" fill="#ffc36a"/><path d="M50 90V128M50 128L38 158M50 128L62 158M50 102L74 96"/></g>
+<rect id="ech-wall" x="400" y="40" width="18" height="120" fill="#bb4c13"/>
+<text id="ech-wlabel" x="409" y="30" text-anchor="middle" font-size="16" fill="#173a43">wall</text>
+<g id="ech-pulse" fill="none" stroke="#00a27e" stroke-width="4" stroke-linecap="round"><path d="M0 84A14 14 0 0 1 0 108M9 76A24 24 0 0 1 9 116M18 68A34 34 0 0 1 18 124"/></g>
+<text id="ech-clock" x="20" y="30" font-size="22" font-weight="bold" fill="#00564d">0.00 s</text>
+<path id="ech-span" d="M50 169H409" stroke="#9caeb7" stroke-width="2"/>
+<text id="ech-dlabel" x="230" y="187" text-anchor="middle" font-size="15" fill="#173a43"></text>
+</svg>
+<label>Distance to the wall <input id="ech-d" type="range" min="10" max="500" step="10" value="170"> <output id="ech-do"></output></label><br>
+<button type="button" id="ech-go">Clap!</button>
+<label><input type="checkbox" id="ech-snd"> play a quiet click for the clap and the echo</label>
+<p id="ech-calc" class="readout"></p>
+<p id="ech-note"></p>
+<p><small>The stopwatch runs in real time, so you wait exactly as long as you would in real life.</small></p>
+</section>
+
+<p>Set the wall to 10 m and clap. The echo is back in about six hundredths of a second. Your ears cannot separate two sounds that close together, so you hear just one clap. You need a wall at least about 17 m away to hear a clear echo. That is why your bedroom does not echo, but a big empty gym does.</p>
+
+<h2>5 · Your ear: a built-in sound detector</h2>
+<p>A sound wave is only moving air until something detects it. Your ear does that job in steps.</p>
+
+<figure>
+<svg viewBox="0 0 700 250" width="700" role="img" aria-label="A simplified ear. Sound waves enter the outer ear, travel down the ear canal, shake the eardrum, pass through three tiny bones to the snail-shaped cochlea, and a nerve carries signals to the brain.">
+<g fill="none" stroke="#00a27e" stroke-width="4" stroke-linecap="round"><path d="M22 90A40 40 0 0 1 22 150M40 76A60 60 0 0 1 40 164M58 62A80 80 0 0 1 58 178"/></g>
+<path d="M150 30C95 30 85 100 105 150C115 185 135 215 165 205C185 198 170 165 160 150C150 135 158 128 175 128H330V100H175C160 100 165 60 150 30Z" fill="#fff3e4" stroke="#193649" stroke-width="4" stroke-linejoin="round"/>
+<path d="M175 100H330M175 128H330" stroke="#193649" stroke-width="4"/>
+<path d="M330 88L342 140" stroke="#df8537" stroke-width="7" stroke-linecap="round"/>
+<g fill="#e7f5f1" stroke="#193649" stroke-width="3"><path d="M342 112l32-14 6 12-30 12z"/><path d="M380 98l26 8-4 12-24-8z"/><path d="M406 108l22 4v10l-24-2z"/></g>
+<path d="M430 114c0-40 60-50 84-20c24 30 0 74-36 66c-30-6-34-44-8-52c22-6 36 20 20 30c-10 6-18-4-12-10" fill="none" stroke="#00796b" stroke-width="7" stroke-linecap="round"/>
+<path d="M520 150C560 175 600 170 640 150" fill="none" stroke="#bb4c13" stroke-width="5" stroke-linecap="round"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="40" y="205">sound</text><text x="40" y="224">wave</text><text x="130" y="240">1 outer ear</text><text x="255" y="84">2 ear canal</text><text x="330" y="168">3 eardrum</text><text x="388" y="80">4 three bones</text><text x="480" y="40">5 cochlea</text><text x="610" y="195">6 nerve to</text><text x="610" y="214">the brain</text></g>
+</svg>
+<figcaption>A simplified ear, not to scale. The real cochlea is about the size of a pea.</figcaption>
+</figure>
+
+<ol>
+<li>The <b>outer ear</b> is a funnel. It collects the sound wave.</li>
+<li>The wave travels down the <b>ear canal</b>, a short tube.</li>
+<li>At the end is the <b>eardrum</b>, a thin, tight skin about as wide as a pencil eraser. Compressions push it in. Rarefactions let it spring out. It vibrates in step with the sound.</li>
+<li>Three tiny bones, the smallest in your body, pass the vibration on and make its push stronger.</li>
+<li>The <b>cochlea</b> (say “COCK-lee-uh”) is a snail-shaped tube filled with liquid and lined with thousands of tiny hair cells. The vibration makes them bend.</li>
+<li>Bent hair cells send electrical signals along a <b>nerve</b> to your brain. Your brain turns the signals into what you call hearing.</li>
+</ol>
+<p>Notice the pattern: moving air → a thin skin that vibrates → electrical signals. A microphone does almost exactly the same thing, as you will see in <a href="s04-microphones.html">lesson 4</a>.</p>
+
+<div class="warn"><p>Hair cells in the cochlea do not grow back. Very loud sound can damage them forever. When you test your walkie-talkie, never hold the speaker against your ear, and turn headphones down if someone next to you can hear them.</p></div>
+
+<div class="relay">
+<p>Follow the sound through your radio and you will find <em>two</em> separate sound waves, with no sound at all in between.</p>
+<ul>
+<li><b>Wave one.</b> Your vocal folds vibrate. Compressions and rarefactions cross a few centimeters of air to the small sound hole of the INMP441 microphone. Inside is a thin skin that vibrates, just like your eardrum. If the hole is blocked by tape or glue, the wave cannot reach it.</li>
+<li><b>No sound here.</b> The microphone turns the pressure pattern into numbers, and the numbers cross the house as radio waves. Radio waves are not sound and do not need air.</li>
+<li><b>Wave two.</b> In the other handset, the amplifier makes the speaker cone vibrate. The cone squashes and stretches the air and builds a brand new sound wave that copies yours.</li>
+</ul>
+<p>Why bother? Shout to a friend 30 m away and your voice takes 30 ÷ 343 ≈ 0.087 s to arrive, and gets fainter all the way. Walls block most of it. A radio wave crosses the same 30 m in about one ten-millionth of a second and can pass through walls.</p>
+</div>
+
+<dl class="vocab">
+<dt>Vibration</dt><dd>A fast back-and-forth movement.</dd>
+<dt>Particle</dt><dd>One of the tiny bits (molecules) that air and everything else is made of.</dd>
+<dt>Compression</dt><dd>A patch of air where the particles are squashed closer together than normal.</dd>
+<dt>Rarefaction</dt><dd>A patch of air where the particles are spread thinner than normal.</dd>
+<dt>Air pressure</dt><dd>How hard the air particles push on things. Higher in a compression, lower in a rarefaction.</dd>
+<dt>Sound wave</dt><dd>A pattern of compressions and rarefactions traveling through a medium.</dd>
+<dt>Medium</dt><dd>The stuff a wave travels through, such as air, water or steel.</dd>
+<dt>Vacuum</dt><dd>A space with nothing in it, not even air. Sound cannot cross it.</dd>
+<dt>Speed of sound</dt><dd>About 343 meters per second in room-temperature air.</dd>
+<dt>Echo</dt><dd>A sound that bounces off a surface and arrives a moment after the first sound.</dd>
+<dt>Eardrum</dt><dd>The thin skin inside your ear that vibrates when a sound wave hits it.</dd>
+<dt>Cochlea</dt><dd>The snail-shaped part of the inner ear that turns vibrations into nerve signals.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use 343 m/s for the speed of sound in air unless the question gives another speed. Write the formula first, then put in the numbers. A calculator is fine.</p>
+<section class="practice">
+
+<div class="q" data-answer="686" data-unit="m">
+<p>How far does sound travel through air in 2 seconds? <span class="level">warm-up</span></p>
+<p class="hint">distance = speed × time.</p>
+<p class="why">distance = 343 × 2 = 686 m.</p>
+</div>
+
+<div class="q">
+<p>A sound wave passes through the air in your room. What does one air particle do? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That would be wind. Think of the orange particle in the experiment.">It travels across the room with the wave</li>
+<li data-ok>It wobbles back and forth around the same spot</li>
+<li data-say="If the particles did not move at all, nothing could pass the push along.">It stays perfectly still</li>
+</ul>
+<p class="why">Each particle shifts a tiny distance forward and back as it passes the push to its neighbor. The pattern travels. The particle stays in its neighborhood.</p>
+</div>
+
+<div class="q">
+<p>Which of these can sound <em>not</em> travel through? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Sound travels very well through water, more than four times faster than in air.">Water</li>
+<li data-say="Solids carry sound well. Remember the desk telegraph.">A steel rail</li>
+<li data-ok>A vacuum</li>
+<li data-say="Cold air is still air. Sound is only a little slower in it.">Very cold air</li>
+</ul>
+<p class="why">Sound needs a medium, which means particles to pass the push along. A vacuum has none.</p>
+</div>
+
+<div class="q" data-answer="1029" data-unit="m">
+<p>You see a firework burst and hear the bang 3 seconds later. How far away was the burst?</p>
+<p class="hint">The light arrives almost instantly, so the 3 seconds is the travel time of the sound.</p>
+<p class="why">distance = 343 × 3 = 1,029 m, just over a kilometer.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="s">
+<p>A factory horn is 1,715 m from your house. How many seconds does its sound take to reach you?</p>
+<p class="hint">Cover “time” on the triangle. time = distance ÷ speed.</p>
+<p class="why">time = 1,715 ÷ 343 = 5 s.</p>
+</div>
+
+<div class="q" data-answer="343" data-unit="m">
+<p>You shout across a valley. The echo from the far side comes back after 2 seconds. How far away is the far side?</p>
+<p class="hint">First find the total distance the sound traveled. Then remember it went there <em>and</em> back.</p>
+<p class="why">Total distance = 343 × 2 = 686 m. That is the round trip, so the far side is 686 ÷ 2 = 343 m away.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="s">
+<p>A wall is 171.5 m from you. You clap once. How long is it before you hear the echo?</p>
+<p class="hint">How far does the sound travel in total, going there and coming back? Then time = distance ÷ speed.</p>
+<p class="why">Round trip = 2 × 171.5 = 343 m. time = 343 ÷ 343 = 1 s.</p>
+</div>
+
+<div class="q" data-answer="100" data-unit="ms">
+<p>Your friend stands 34.3 m away holding the second walkie-talkie. If you just shouted instead, how long would your voice take to arrive through the air? Answer in milliseconds. (1 second = 1,000 milliseconds.)</p>
+<p class="hint">Find the time in seconds first: distance ÷ speed. Then multiply by 1,000.</p>
+<p class="why">time = 34.3 ÷ 343 = 0.1 s. Then 0.1 × 1,000 = 100 ms. The radio wave covers the same distance millions of times faster.</p>
+</div>
+
+<div class="q" data-answer="686" data-unit="m">
+<p>Find the mistake. Sam hears an echo from a cliff 4 seconds after shouting. He writes: “343 × 4 = 1,372, so the cliff is 1,372 m away.” What is the real distance to the cliff? <span class="level stretch">stretch</span></p>
+<p class="hint">Sam’s multiplication is right. What did the sound do in those 4 seconds?</p>
+<p class="why">1,372 m is the round trip. Sam forgot to halve it. The cliff is 1,372 ÷ 2 = 686 m away.</p>
+</div>
+
+<div class="q" data-answer="370" data-unit="m">
+<p>A ship sends a ping of sound straight down into the sea. Sound travels at 1,480 m/s in water. The echo from the sea floor comes back after 0.5 seconds. How deep is the water? <span class="level stretch">stretch</span></p>
+<p class="hint">Same method as an echo in air, but use the speed of sound in water.</p>
+<p class="why">Round trip = 1,480 × 0.5 = 740 m. Depth = 740 ÷ 2 = 370 m. This is called sonar, and it is how ships map the sea floor.</p>
+</div>
+
+<div class="q" data-answer="333" data-unit="m/s">
+<p>You want to measure the speed of sound yourself. You stand 100 m from a big wall, clap, and a friend times the echo at 0.6 seconds. What speed does your experiment give? <span class="level stretch">stretch</span></p>
+<p class="hint">Cover “speed” on the triangle. Use the total distance the sound traveled, not just 100 m.</p>
+<p class="why">Round trip = 2 × 100 = 200 m. speed = 200 ÷ 0.6 ≈ 333 m/s. That is close to 343. A stopwatch started by hand is not exact, so a small difference is expected.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Storm table.</b> Copy the table and fill in the missing values. Show the formula on each line.
+<div class="scroll"><table>
+<tr><th>Time between flash and thunder</th><th>Distance to the lightning</th></tr>
+<tr><td>2 s</td><td>? m</td></tr>
+<tr><td>4.5 s</td><td>? m</td></tr>
+<tr><td>? s</td><td>3,430 m</td></tr>
+</table></div></li>
+<li><b>Draw the wave.</b> Draw a speaker on the left of the page and an ear on the right. Between them, draw air particles as dots to show three compressions and three rarefactions. Label one of each. Draw one particle in a different color and add a small double-headed arrow to show how it moves.</li>
+<li><b>String telephone.</b> Poke a small hole in the bottom of two paper cups (ask an adult to help with the hole). Thread about 5 meters of string through and tie a knot inside each cup. Pull the string tight and whisper into one cup while someone listens at the other. Then let the string go slack and try again. Then pinch the tight string in the middle. Write down what happened each time and explain it using the word “medium”.</li>
+<li><b>Echo hunt.</b> With an adult, find a big outdoor wall with open ground in front of it, such as the side of a school or gym. Stand about 50 big steps away and clap once, sharply. Can you hear the echo? Walk closer, clapping every ten steps. Write down roughly where the echo seems to merge with the clap.</li>
+<li><b>Explain it.</b> Tell a family member why explosions in space would be silent, but astronauts can still talk by radio. Write down the best question they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: 343 × 2 = 686 m. Row 2: 343 × 4.5 = 1,543.5 m. Row 3: time = 3,430 ÷ 343 = 10 s.</p>
+<p><b>2.</b> A good drawing has crowded bands of dots (compressions) taking turns with thin bands (rarefactions). The colored particle has a short arrow pointing left and right along the line from speaker to ear. It does not have a long arrow going all the way to the ear.</p>
+<p><b>3.</b> The tight string carries the whisper clearly, because the string is the medium and each bit of string tugs the next. A slack string cannot pass the tug along, so the sound fades. Pinching the string stops the vibration at your fingers.</p>
+<p><b>4.</b> Most people lose the separate echo somewhere around 15 to 20 meters from the wall. There the round trip takes about a tenth of a second, and the brain blends the two sounds.</p>
+<p><b>5.</b> A good explanation: sound is particles bumping particles, so it needs a medium. Space is almost a vacuum, so there is nothing to carry the bumps. Radio waves are a different kind of wave that does not need particles.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Every sound starts with a <b>vibration</b>.</li>
+<li>A sound wave is a traveling pattern of <b>compressions</b> (higher pressure) and <b>rarefactions</b> (lower pressure).</li>
+<li>The particles only wobble in place. The pattern and its energy travel.</li>
+<li>Sound needs a <b>medium</b>. It cannot cross a vacuum.</li>
+<li>In air, sound travels about <b>343 m/s</b>. Use distance = speed × time.</li>
+<li>For an echo the sound goes there and back, so halve the total distance.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- lab 1: particles ----------
+  var C = 120, HOME = 369, parts = [], t = 0, running = false, last = 0, mode = 'hum', freq = 0.75, seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var box = $('snd-dots');
+  for (var r = 0; r < 5; r++) {
+    for (var k = 0; 70 + 13 * k < 688; k++) {
+      if (r === 2 && k === 23) continue;               // the orange particle lives here
+      var c = document.createElementNS(NS, 'circle');
+      var hx = 70 + 13 * k + (rnd() - 0.5) * 6, hy = 48 + r * 24 + (rnd() - 0.5) * 8;
+      c.setAttribute('cy', hy.toFixed(1)); c.setAttribute('r', '3.2');
+      box.appendChild(c); parts.push({ el: c, x: hx });
+    }
+  }
+  function disp(x, tt) {
+    if (mode === 'clap') { var u = (x - C * tt + 90) / 30; return 20 * Math.exp(-u * u); }
+    var lam = C / freq, A = Math.min(16, 0.11 * lam), ph = tt - (x - 40) / C;
+    if (ph <= 0) return 0;
+    return A * Math.min(1, ph * freq) * Math.sin(2 * Math.PI * freq * ph);
+  }
+  function draw1() {
+    for (var i = 0; i < parts.length; i++) parts[i].el.setAttribute('cx', (parts[i].x + disp(parts[i].x, t)).toFixed(1));
+    var m = disp(HOME, t);
+    $('snd-mark').setAttribute('cx', (HOME + m).toFixed(1));
+    $('snd-plate').setAttribute('x', (24 + disp(40, t)).toFixed(1));
+    var d = '';
+    for (var x = 60; x <= 690; x += 4) {
+      var p = (disp(x - 3, t) - disp(x + 3, t)) / 6;
+      d += (x === 60 ? 'M' : 'L') + x + ' ' + (235 - 50 * p).toFixed(1);
+    }
+    $('snd-press').setAttribute('d', d);
+    var front = Math.max(0, Math.min(650, mode === 'clap' ? C * t - 130 : C * t));
+    $('snd-read').textContent = 'The wave has traveled ' + Math.round(front) + ' units across the picture. The orange particle is ' +
+      Math.round(Math.abs(m)) + ' units from home' + (Math.abs(m) < 0.5 ? ' (at home).' : m > 0 ? ' (pushed right).' : ' (pulled left).');
+    $('snd-fo').textContent = mode === 'clap' ? 'not used for a clap' : (freq < 0.7 ? 'slowly' : freq < 1.1 ? 'medium' : 'fast');
+    $('snd-go').textContent = running ? 'Pause' : 'Start';
+  }
+  function tick(now) {
+    if (!running) return;
+    t += Math.min(0.05, (now - last) / 1000); last = now;
+    if ((mode === 'clap' && C * t - 90 > 800) || (mode === 'hum' && t > 45)) { running = false; t = mode === 'clap' ? 0 : t; }
+    draw1();
+    if (running) requestAnimationFrame(tick);
+  }
+  function start() { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  function reset() { running = false; t = 0; draw1(); }
+  $('snd-go').onclick = function () {
+    if (running) { running = false; draw1(); }
+    else { if (mode === 'hum' && t > 45) t = 0; start(); draw1(); }
+  };
+  $('snd-reset').onclick = reset;
+  $('snd-mode').onchange = function () { mode = this.value; $('snd-f').disabled = mode === 'clap'; reset(); };
+  $('snd-f').oninput = function () { freq = Number(this.value); var was = running; t = 0; draw1(); if (was && !running) start(); };
+  draw1();
+
+  // ---------- lab 2: echo ----------
+  var eRun = 0, eStart = 0, eT = 0, wallX = 400, ac = null, clicks = [];
+  function wx(d) { return 110 + d / 500 * 560; }
+  function pulse(frac, back) {
+    var x = 78 + frac * (wallX - 100);
+    $('ech-pulse').setAttribute('transform', back ? 'translate(' + (x + 20) + ' 0) scale(-1 1)' : 'translate(' + x + ' 0)');
+  }
+  function calc() {
+    var d = Number($('ech-d').value); eT = 2 * d / 343; wallX = wx(d);
+    $('ech-do').textContent = d + ' m';
+    $('ech-wall').setAttribute('x', wallX);
+    $('ech-wlabel').setAttribute('x', wallX + 9);
+    $('ech-span').setAttribute('d', 'M50 169H' + wallX);
+    $('ech-dlabel').setAttribute('x', (50 + wallX) / 2);
+    $('ech-dlabel').textContent = d + ' m';
+    $('ech-calc').textContent = 'There and back: 2 × ' + d + ' m = ' + fmt(2 * d, 0) + ' m.  Time = ' + fmt(2 * d, 0) + ' ÷ 343 = ' + eT.toFixed(2) + ' s';
+    $('ech-note').textContent = eT < 0.1
+      ? 'That is less than 0.1 s. Too quick for your ears to separate from the clap, so you hear one sound, not an echo.'
+      : 'That is more than 0.1 s, so you hear the echo as a separate sound.';
+  }
+  function stopEcho() {
+    eRun++; pulse(0, false); $('ech-pulse').style.display = 'none'; $('ech-clock').textContent = '0.00 s';
+    clicks.forEach(function (o) { try { o.stop(); } catch (e) {} }); clicks = [];
+  }
+  function click(when, vol) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 900;
+    g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+    o.connect(g); g.connect(ac.destination); o.start(when); o.stop(when + 0.06); clicks.push(o);
+  }
+  $('ech-d').oninput = function () { stopEcho(); calc(); };
+  $('ech-go').onclick = function () {
+    stopEcho(); var my = eRun; $('ech-pulse').style.display = ''; eStart = performance.now();
+    if ($('ech-snd').checked) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { ac = ac || new AC(); if (ac.resume) ac.resume(); click(ac.currentTime + 0.01, 0.12); click(ac.currentTime + 0.01 + eT, 0.06); }
+    }
+    (function frame(now) {
+      if (my !== eRun) return;
+      var el = Math.max(0, (now - eStart) / 1000);
+      if (el >= eT) { pulse(0, true); $('ech-clock').textContent = eT.toFixed(2) + ' s  Echo!'; return; }
+      var half = eT / 2;
+      if (el < half) pulse(el / half, false); else pulse(2 - el / half, true);
+      $('ech-clock').textContent = el.toFixed(2) + ' s';
+      requestAnimationFrame(frame);
+    })(performance.now());
+  };
+  calc(); stopEcho();
+})();
+</script>
+</body>
+</html>

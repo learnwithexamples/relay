@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantization: rounding to levels • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="d4">
+<main>
+<h1>Quantization: rounding to levels</h1>
+
+<p class="hook">A sound wave can have any height at all: 0.3, or 0.31, or 0.3141592… But a sample must fit in 16 bits, and 16 bits can only make 65,536 different numbers. So every single measurement gets rounded. Does that damage your voice? And what happens when you shout so loudly that even the biggest number is too small?</p>
+
+<div class="goals"><ul>
+<li>explain quantization as rounding each sample to the nearest allowed level</li>
+<li>work out the number of levels and the step size from the bit depth</li>
+<li>find the rounding error and explain why more bits make it smaller</li>
+<li>predict when a loud sound will clip at the top level</li>
+<li>follow a number through the three things your radio does to every sample</li>
+</ul></div>
+
+<h2>1 · Rounding to the nearest mark</h2>
+<p>Measure a pencil with a ruler that is marked only in whole centimeters. The pencil is really 12.4 cm long, but the best you can write down is 12. You rounded to the nearest mark. The 0.4 cm you ignored is the <b>error</b>.</p>
+<p>A chip measuring a sound wave has the same problem. In <a href="d03-sampling.html">the last lesson</a>, sampling chopped <em>time</em> into ticks. But each sample still has to be written as a whole number with a fixed count of bits, so the <em>height</em> gets chopped too. The allowed heights are called <b>levels</b>. Rounding each sample to the nearest level is called <b>quantization</b>.</p>
+
+<figure>
+<svg viewBox="0 0 660 300" width="660" role="img" aria-label="A smooth wave on a grid. Vertical lines are sample times and horizontal lines are eight levels. Each sample dot is moved to the nearest level.">
+<g id="qnt-fig"></g>
+<g font-size="15" fill="#173a43"><text x="96" y="290">sampling chops time into ticks →</text><text x="646" y="24" text-anchor="end">quantization chops height into levels ↑</text></g>
+</svg>
+<figcaption>Two kinds of chopping. The green line is the real wave. At each tick (vertical line) the sample must sit on one of the eight levels (horizontal lines), so it moves to the nearest one. The short orange marks show the rounding error. Each level has a 3-bit number, and those numbers are what gets stored.</figcaption>
+</figure>
+
+<p>A smooth, any-value signal like the real wave is called <b>analog</b>. A signal made of numbers is called <b>digital</b>. The part that does both kinds of chopping, sampling and quantizing, is an <b>analog-to-digital converter</b>. In your radio it lives inside the microphone, as you saw in <a href="s04-microphones.html">the microphones lesson</a>.</p>
+
+<div class="q" data-answer="0.4" data-tol="0.01">
+<p>Quick check. A level meter can only show whole numbers. The true value is 7.6, so it shows 8. How big is the rounding error?</p>
+<p class="hint">The error is the gap between the true value and the stored value.</p>
+<p class="why">8 − 7.6 = 0.4. The stored number is 0.4 too high.</p>
+</div>
+
+<h2>2 · Bit depth sets the number of levels</h2>
+<p>How many levels are there? That depends on how many bits each sample gets. This count is called the <b>bit depth</b>. From <a href="d01-bits-binary.html">the bits lesson</a> you know that n bits make 2ⁿ patterns. Each pattern names one level.</p>
+<span class="math">number of levels = 2ⁿ for a bit depth of n bits</span>
+
+<div class="scroll"><table>
+<tr><th>Bit depth</th><th>Levels</th><th>Where you find it</th></tr>
+<tr><td>1 bit</td><td>2</td><td>Only “above the middle” or “below the middle”</td></tr>
+<tr><td>3 bits</td><td>8</td><td>The picture above</td></tr>
+<tr><td>8 bits</td><td>256</td><td>Early video game sound</td></tr>
+<tr><td>16 bits</td><td>65,536</td><td>Music CDs, and each sample in your radio</td></tr>
+<tr><td>24 bits</td><td>16,777,216</td><td>Recording studios, and what your microphone part produces</td></tr>
+</table></div>
+
+<p>The gap between one level and the next is the <b>step</b>. If the levels are spread evenly over the full height that the system can handle:</p>
+<span class="math">step = full height ÷ number of levels</span>
+<p>Rounding to the nearest level can never be wrong by more than half a step. So:</p>
+<span class="math">biggest rounding error = step ÷ 2</span>
+
+<div class="example">
+<p><b>A converter covers a full height of 800 units with a bit depth of 3. What are the step and the biggest error?</b></p>
+<ol>
+<li>Levels = 2³ = 2 × 2 × 2 = 8.</li>
+<li>Step = full height ÷ levels = 800 ÷ 8 = 100 units.</li>
+<li>Biggest error = step ÷ 2 = 100 ÷ 2 = 50 units.</li>
+<li>Now add one bit. Levels = 16, step = 800 ÷ 16 = 50, biggest error = 25. One more bit cut the error in half.</li>
+</ol>
+</div>
+
+<p>See it for yourself. The grey line is the real wave. The orange staircase is what is left after sampling and quantizing. The lower graph shows the error: the staircase minus the real wave, drawn at the same scale.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · bit depth</small>
+<svg viewBox="0 0 700 372" width="700" role="img" aria-label="A smooth wave, the staircase made by quantizing it, and below them a graph of the rounding error">
+<rect x="52" y="14" width="636" height="202" fill="#fff" stroke="#9caeb7" stroke-width="1.5"/>
+<g id="qnt-levels" stroke="#cfdcdf" stroke-width="1"></g>
+<g id="qnt-labels" font-size="15" fill="#00564d" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace"></g>
+<path id="qnt-true" fill="none" stroke="#9caeb7" stroke-width="3"/>
+<path id="qnt-stair" fill="none" stroke="#df8537" stroke-width="3" stroke-linejoin="round"/>
+<rect x="52" y="248" width="636" height="110" fill="#fff3e4" stroke="#9caeb7" stroke-width="1.5"/>
+<path d="M52 303H688" stroke="#9caeb7" stroke-width="1.5"/>
+<path id="qnt-err" fill="none" stroke="#bb4c13" stroke-width="2.5" stroke-linejoin="round"/>
+<g font-size="15" fill="#173a43"><text x="56" y="240">rounding error (staircase − real wave)</text></g>
+</svg>
+<label>Bit depth <input id="qnt-bits" type="range" min="1" max="8" step="1" value="3"> <output id="qnt-bitso"></output></label>
+<p id="qnt-calc" class="readout"></p>
+<button type="button" id="qnt-play">Play a tone at this bit depth</button>
+<button type="button" id="qnt-playsmooth">Play the smooth tone</button>
+<button type="button" id="qnt-stop" class="ghost">Stop</button>
+<p><small>The sound is quiet and stops by itself. Compare 2 bits, 4 bits and 8 bits with the smooth tone.</small></p>
+</section>
+
+<p>Things to find out:</p>
+<ul>
+<li>At 1 bit, what is left of the wave?</li>
+<li>Go from 3 bits to 4 bits. What happens to the height of the error graph?</li>
+<li>At which bit depth can you no longer see the steps? At which can you no longer hear a difference from the smooth tone?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>At 1 bit only two levels are left, so the wave turns into a blocky up-down shape. You can still tell its pitch, but its shape is gone. Each extra bit doubles the levels and halves the error. By 7 or 8 bits the staircase hugs the wave so closely that the steps are hard to see. Most people stop hearing the buzz on this loud, steady tone at around 6 to 8 bits. With quiet sounds the difference is easier to hear, which is one reason real audio uses more bits.</p></details>
+
+<p>The slider stops at 8 bits because the screen runs out of dots. At 16 bits there are 65,536 levels. On this graph each step would be about 0.003 of a pixel tall. The staircase is still there, but far too fine to draw.</p>
+
+<div class="q" data-answer="64" data-unit="levels">
+<p>Quick check. How many levels does a bit depth of 6 give?</p>
+<p class="hint">Double 2 until you have used six 2s: 2, 4, 8 …</p>
+<p class="why">2⁶ = 2 × 2 × 2 × 2 × 2 × 2 = 64 levels.</p>
+</div>
+
+<h2>3 · The error is a kind of noise</h2>
+<p>The rounding error does not disappear. When the samples are played back, your ear gets the real wave <em>plus</em> the error. That unwanted extra is called <b>quantization noise</b>.</p>
+<p>With a steady pure tone, like the one in the experiment, the error repeats in time with the wave and you hear it as a buzzy edge on the note. With a voice, which changes all the time, the error is more jumbled and sounds like a soft hiss.</p>
+<p>The cure is simply more bits. Each extra bit halves the step and so halves the noise. With 16 bits the biggest error is half of one step out of 65,536. That is so small that in your radio other things, like the faint hiss of the microphone itself, are louder than the rounding.</p>
+
+<h2>4 · Clipping: when the top level is not high enough</h2>
+<p>Rounding is a small error on every sample. There is also a big error that happens only when a sound is too loud. The levels stop somewhere. In your radio each sample is a signed 16-bit number, and from <a href="d02-bytes-numbers.html">the bytes lesson</a> you know the biggest value that fits is 32,767.</p>
+<p>If a sample needs to be 40,000, the best the radio can do is store 32,767 instead. Limiting a number to the highest (or lowest) allowed value is called <b>clamping</b>. On a graph, the tops of the wave are sliced off flat. That is <b>clipping</b>, the same thing you met with <a href="p05-amplifiers.html">amplifiers</a> that run out of supply voltage. It sounds harsh and crackly.</p>
+<p>Your radio also multiplies every sample by 8 before sending it, to make quiet voices louder. Multiplying a signal by a number is called <b>gain</b>. The experiment shows how gain and clipping fight each other.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · gain and clipping</small>
+<svg viewBox="0 0 700 270" width="700" role="img" aria-label="A wave multiplied by a gain. Dashed lines mark the top and bottom levels. Parts of the wave beyond them are cut off flat.">
+<rect x="20" y="10" width="660" height="250" fill="#fff" stroke="#9caeb7" stroke-width="1.5"/>
+<path d="M20 135H680" stroke="#9caeb7" stroke-width="1.5"/>
+<path d="M20 60H680M20 210H680" stroke="#bb4c13" stroke-width="2" stroke-dasharray="8 6"/>
+<path id="qnt-ghost" fill="none" stroke="#9caeb7" stroke-width="2.5" stroke-dasharray="5 5"/>
+<path id="qnt-out" fill="none" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<g font-size="15" fill="#bb4c13"><text x="28" y="54">top level +32,767</text><text x="28" y="230">bottom level −32,767</text></g>
+</svg>
+<label>Loudest sample from the microphone <input id="qnt-loud" type="range" min="500" max="8000" step="100" value="3000"> <output id="qnt-loudo"></output></label>
+<label>Gain <input id="qnt-gain" type="range" min="1" max="16" step="1" value="8"> <output id="qnt-gaino"></output></label>
+<label><input type="checkbox" id="qnt-wrap"> Remove the safety clamp (let the number overflow)</label>
+<p id="qnt-clip" class="readout" aria-live="polite"></p>
+<p><small>Solid line: what gets stored. Dashed grey line: what the wave should have been. They are the same line until the wave hits a limit.</small></p>
+</section>
+
+<p>Set the gain to 8, as in your radio. Slide the loudness up until the wave just touches the dashed lines. Then tick the box to remove the clamp and see why the clamp is there. Without it, a number that is too big overflows and wraps around to the other end, as you saw in <a href="d02-bytes-numbers.html">the bytes lesson</a>. A loud peak suddenly becomes a deep dip. A flat top is a much smaller mistake than that.</p>
+
+<div class="q" data-answer="32767">
+<p>Quick check. A sample of 4,500 comes from the microphone and is multiplied by a gain of 8. The result is clamped to fit a signed 16-bit number. What number is stored?</p>
+<p class="hint">Work out 4,500 × 8 first. Then compare it with the biggest value that fits.</p>
+<p class="why">4,500 × 8 = 36,000. That is more than 32,767, so it is clamped. The radio stores 32,767.</p>
+</div>
+
+<h2>5 · What your radio does to every sample</h2>
+<p>Now you can follow one number all the way from the microphone to the packet. The microphone part measures with a bit depth of 24. Your radio sends 16-bit samples. Three things happen in between.</p>
+
+<figure>
+<svg viewBox="0 0 680 200" width="680" role="img" aria-label="Three steps: keep the top 16 of 24 bits, which divides by 256; multiply by 8; clamp to plus or minus 32,767">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3">
+<rect x="14" y="50" width="130" height="90" rx="10"/>
+<rect x="190" y="50" width="140" height="90" rx="10"/>
+<rect x="376" y="50" width="110" height="90" rx="10"/>
+<rect x="532" y="50" width="134" height="90" rx="10"/>
+</g>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M148 95H184M176 87l8 8-8 8M334 95H370M362 87l8 8-8 8M490 95H526M518 87l8 8-8 8"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="79" y="80" font-weight="bold">Microphone</text><text x="79" y="103">24-bit</text><text x="79" y="125">sample</text>
+<text x="260" y="80" font-weight="bold">Keep top 16 bits</text><text x="260" y="103">same as ÷ 256,</text><text x="260" y="125">rounding down</text>
+<text x="431" y="80" font-weight="bold">Gain</text><text x="431" y="113" font-size="22">× 8</text>
+<text x="599" y="80" font-weight="bold">Clamp</text><text x="599" y="103">no higher than</text><text x="599" y="125">±32,767</text>
+<text x="79" y="168">up to ±8,388,607</text><text x="260" y="168">up to ±32,767</text><text x="431" y="168">up to ±262,136</text><text x="599" y="168">fits in 16 bits</text>
+<text x="340" y="26" font-weight="bold" fill="#00564d">one sample’s journey inside the talking radio</text>
+</g>
+</svg>
+<figcaption>Every one of the 16,000 samples each second goes through these three steps before it is put in a packet.</figcaption>
+</figure>
+
+<ol>
+<li><b>Keep the top 16 bits.</b> A 24-bit number has 8 more bits than a 16-bit number. The radio throws away the 8 bits on the right, the least significant ones. Dropping one bit from the right halves a number, so dropping 8 bits divides it by 2⁸ = 256. This is like writing 1,234,567 as “1,234 thousand”: the fine detail goes, the size stays. The lost detail is smaller than the microphone’s own faint hiss, so you do not hear the difference.</li>
+<li><b>Multiply by 8.</b> The microphone is built to cope with sounds far louder than a voice, so ordinary speech uses only a small part of its range. The gain of 8 makes speech fill more of the 16-bit range.</li>
+<li><b>Clamp.</b> If the result is above 32,767 it becomes 32,767. If it is below −32,767 it becomes −32,767.</li>
+</ol>
+
+<div class="example">
+<p><b>The microphone gives the 24-bit sample 1,000,000. What goes in the packet?</b></p>
+<ol>
+<li>Keep the top 16 bits: 1,000,000 ÷ 256 = 3,906.25. Rounding down gives 3,906.</li>
+<li>Gain: 3,906 × 8 = 31,248.</li>
+<li>Clamp: 31,248 is less than 32,767, so it fits. The packet gets 31,248.</li>
+</ol>
+<p><b>And for a louder sample, 1,200,000?</b></p>
+<ol>
+<li>1,200,000 ÷ 256 = 4,687.5. Rounding down gives 4,687.</li>
+<li>4,687 × 8 = 37,496.</li>
+<li>37,496 is more than 32,767, so it is clamped. The packet gets 32,767, and the sound is clipped.</li>
+</ol>
+</div>
+
+<p>So the gain of 8 is a trade. Quiet voices come out louder, but anything above one eighth of the microphone’s range clips. If you ever change that number in the program, you are moving this trade one way or the other.</p>
+
+<div class="relay">
+<p>Quantization and clipping show up in three places you can actually see or hear.</p>
+<ul>
+<li><b>The status line.</b> When the radio is plugged into a computer, once a second it prints a line that starts with <code>peak=</code>. That is the biggest sample of the last second, measured after the × 8 but <em>before</em> the clamp. If peak is above 32,767, your voice was clipped. Speak more softly or hold the microphone farther away.</li>
+<li><b>The two gain numbers.</b> The talking radio multiplies by 8 (called GAIN_MIC in the program). The listening radio divides each sample by 4 (DIV_SPEAKER) before the amplifier, to set a comfortable volume.</li>
+<li><b>Each sample is 16 bits</b>, so 120 samples fill 240 bytes of each packet. The bit depth decides how big every packet is. You will do those sums in <a href="d06-data-rate.html">the data rate lesson</a>.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Quantization</dt><dd>Rounding each sample to the nearest allowed level so it can be stored as a whole number.</dd>
+<dt>Level</dt><dd>One of the heights a sample is allowed to have.</dd>
+<dt>Bit depth</dt><dd>How many bits each sample gets. A bit depth of n gives 2ⁿ levels.</dd>
+<dt>Step</dt><dd>The gap between one level and the next.</dd>
+<dt>Quantization noise</dt><dd>The faint unwanted sound made by the rounding errors.</dd>
+<dt>Analog</dt><dd>Smooth, able to take any value. A sound wave in air is analog.</dd>
+<dt>Digital</dt><dd>Made of numbers.</dd>
+<dt>Analog-to-digital converter</dt><dd>The part that samples and quantizes, turning an analog signal into numbers.</dd>
+<dt>Gain</dt><dd>The number a signal is multiplied by to make it bigger.</dd>
+<dt>Clamp</dt><dd>To limit a number to the highest or lowest allowed value.</dd>
+<dt>Clipping</dt><dd>The flat tops a wave gets when it is too big for the top level.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Show each step on paper. For the radio questions, remember the three steps: ÷ 256, × 8, clamp at 32,767.</p>
+<section class="practice">
+
+<div class="q" data-answer="16" data-unit="levels">
+<p>How many levels does a bit depth of 4 give? <span class="level">warm-up</span></p>
+<p class="hint">Levels = 2ⁿ. Multiply four 2s together.</p>
+<p class="why">2⁴ = 2 × 2 × 2 × 2 = 16 levels.</p>
+</div>
+
+<div class="q" data-answer="6">
+<p>A converter’s levels are the whole numbers 0, 1, 2, 3 … A sample has the true height 5.7. Which level is stored? <span class="level">warm-up</span></p>
+<p class="hint">Which whole number is nearest to 5.7?</p>
+<p class="why">5.7 is closer to 6 than to 5, so 6 is stored. The error is 0.3.</p>
+</div>
+
+<div class="q">
+<p>Which sentence describes quantization, not sampling? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is sampling. It is about when the measurements happen.">Measuring the wave 16,000 times a second</li>
+<li data-ok>Rounding each measurement to one of 65,536 values</li>
+<li data-say="That is the Nyquist limit, which belongs to sampling.">Only capturing frequencies below 8,000 Hz</li>
+</ul>
+<p class="why">Sampling chops time. Quantization chops height by rounding each sample to a level.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="units">
+<p>A converter covers a full height of 1,024 units with a bit depth of 8. How big is one step?</p>
+<p class="hint">First find the number of levels for 8 bits. Then step = full height ÷ levels.</p>
+<p class="why">8 bits give 256 levels. Step = 1,024 ÷ 256 = 4 units.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="units">
+<p>The levels of a converter are 10 units apart. What is the biggest rounding error it can make?</p>
+<p class="hint">The worst case is a sample exactly halfway between two levels.</p>
+<p class="why">Biggest error = step ÷ 2 = 10 ÷ 2 = 5 units.</p>
+</div>
+
+<div class="q">
+<p>You change the bit depth of a recorder from 8 bits to 9 bits. What happens to the biggest rounding error?</p>
+<ul class="choices">
+<li data-ok>It is cut in half</li>
+<li data-say="One extra bit doubles the number of levels. It does not multiply them by 9 ÷ 8.">It gets a little smaller, by one ninth</li>
+<li data-say="More bits mean more levels, closer together. The error shrinks.">It doubles</li>
+</ul>
+<p class="why">One more bit doubles the levels, so the step is half as big, and the biggest error (half a step) is halved too.</p>
+</div>
+
+<div class="q" data-answer="2000">
+<p>The microphone gives the 24-bit sample 512,000. The radio keeps the top 16 bits. What 16-bit number is that?</p>
+<p class="hint">Keeping the top 16 of 24 bits is the same as dividing by 256.</p>
+<p class="why">512,000 ÷ 256 = 2,000.</p>
+</div>
+
+<div class="q" data-answer="16000">
+<p>That sample of 2,000 is now multiplied by the gain of 8 and clamped. What number goes in the packet?</p>
+<p class="hint">Multiply, then check whether the result is above 32,767.</p>
+<p class="why">2,000 × 8 = 16,000. That is below 32,767, so nothing is clamped. The packet gets 16,000.</p>
+</div>
+
+<div class="q">
+<p>The radio’s status line says <code>peak=41200</code>. What does that tell you?</p>
+<ul class="choices">
+<li data-say="A 16-bit sample cannot be 41,200. The peak is measured before clamping, which is how it can be this large.">A sample of 41,200 was sent by radio</li>
+<li data-ok>Your voice was clipped, so speak more softly or move back</li>
+<li data-say="A big peak means a strong signal from the microphone, not a broken one.">The microphone is not connected</li>
+</ul>
+<p class="why">The peak is measured before the clamp. 41,200 is more than 32,767, so the loudest samples were clamped and the sound was clipped.</p>
+</div>
+
+<div class="q" data-answer="4095">
+<p>With a gain of 8, what is the biggest whole-number sample that can go in without being clamped at 32,767? <span class="level stretch">stretch</span></p>
+<p class="hint">Work out 32,767 ÷ 8. The sample has to be a whole number, and it must not go over.</p>
+<p class="why">32,767 ÷ 8 = 4,095.875. So 4,095 is safe (4,095 × 8 = 32,760), but 4,096 is not (4,096 × 8 = 32,768, one too many).</p>
+</div>
+
+<div class="q" data-answer="256">
+<p>How many times more levels does a 24-bit sample have than a 16-bit sample? <span class="level stretch">stretch</span></p>
+<p class="hint">Each extra bit doubles the levels. How many extra bits are there?</p>
+<p class="why">There are 24 − 16 = 8 extra bits. Doubling 8 times is 2⁸ = 256. Check: 16,777,216 ÷ 65,536 = 256. That is why keeping the top 16 bits divides by 256.</p>
+</div>
+
+<div class="q" data-answer="13" data-unit="bits">
+<p>Because every sample is multiplied by 8, the numbers in a packet are almost always multiples of 8: 0, 8, 16, 24 … So only about 65,536 ÷ 8 of the 16-bit levels are ever used. That is the same as a smaller bit depth. Which one? <span class="level stretch">stretch</span></p>
+<p class="hint">Work out 65,536 ÷ 8. Then find which power of two that is. Each halving removes one bit.</p>
+<p class="why">65,536 ÷ 8 = 8,192 levels. Dividing by 8 is halving three times, so it removes 3 bits: 16 − 3 = 13. Check: 2¹³ = 8,192. The radio sends 16-bit numbers, but the detail in them is about 13 bits’ worth.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Be the converter.</b> You are a 3-bit converter. Your levels are the whole numbers 0 to 7. For each true height, write the level you store and the error: 0.4, 2.6, 5.2, 6.9, 8.3. One of them is different from the others. Which, and what is it called?</li>
+<li><b>Staircase drawing.</b> On squared paper, draw a smooth hill-and-valley wave about 16 squares wide and 8 squares tall. First quantize it with levels 2 squares apart: at every vertical grid line put a dot on the nearest allowed level, then join the dots as a staircase. Do it again in another color with levels 1 square apart. Which staircase is closer to the wave? Which bit depth does each one match if the full height is 8 squares?</li>
+<li><b>Three samples through the radio.</b> Copy and complete.
+<div class="scroll"><table>
+<tr><th>24-bit sample from the microphone</th><th>÷ 256</th><th>× 8</th><th>After the clamp</th><th>Clipped?</th></tr>
+<tr><td>256,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>768,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>1,280,000</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Rounding hunt.</b> Find three things at home that show a measurement rounded to levels, such as a digital clock, a kitchen scale, or a thermometer. For each, write down the step (for example “1 minute” or “1 gram”) and the biggest error that rounding to the nearest step could cause.</li>
+<li><b>Explain it.</b> Tell a family member what clipping is and why shouting into the walkie-talkie makes it sound worse, not better. Draw them a wave with flat tops.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 0.4 → 0, error 0.4. 2.6 → 3, error 0.4. 5.2 → 5, error 0.2. 6.9 → 7, error 0.1. 8.3 → 7, error 1.3. The last one is above the top level, so it is clamped to 7. That is clipping, and its error is much bigger than half a step.</p>
+<p><b>2.</b> Levels 2 squares apart: 8 ÷ 2 = 4 levels, which is 2 bits. Levels 1 square apart: 8 levels, which is 3 bits. The 3-bit staircase is closer, with errors of at most half a square instead of one whole square.</p>
+<p><b>3.</b> 256,000 → 1,000 → 8,000 → 8,000, not clipped. 768,000 → 3,000 → 24,000 → 24,000, not clipped. 1,280,000 → 5,000 → 40,000 → 32,767, clipped.</p>
+<p><b>4.</b> Examples: a clock showing minutes has a step of 1 minute, and rounding to the nearest minute is wrong by at most half a minute. A kitchen scale with 1 g steps is wrong by at most 0.5 g. A thermometer showing 0.1° is wrong by at most 0.05°. (Many clocks round down instead of to the nearest, so they can be almost a full minute behind.)</p>
+<p><b>5.</b> A good answer: every sample has a biggest allowed number, 32,767. A shout makes samples that would be bigger, so they are all set to 32,767 and the top of the wave becomes flat. The flat tops change the shape of the wave, and that sounds harsh.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Quantization</b> rounds every sample to the nearest level. Sampling chops time, quantization chops height.</li>
+<li>A <b>bit depth</b> of n gives <b>2ⁿ levels</b>. 16 bits: 65,536 levels.</li>
+<li>The biggest rounding error is <b>half a step</b>. Each extra bit halves it.</li>
+<li>Rounding errors are heard as faint <b>quantization noise</b>. At 16 bits it is too quiet to matter.</li>
+<li>A sample beyond the top level is <b>clamped</b>, which <b>clips</b> the wave.</li>
+<li>Your radio: 24-bit sample <b>÷ 256</b>, then <b>× 8</b>, then <b>clamp to ±32,767</b>.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, TAU = 2 * Math.PI;
+  function minus(n) { return String(n).replace('-', '−'); }
+
+  // ----- figure: sampling grid and 3-bit levels -----
+  (function () {
+    var s = '', i, k, x, d = '';
+    function h(t) { return 3.5 + 2.6 * Math.sin(TAU * t / 11) + 0.75 * Math.sin(TAU * t / 3.7 + 1); }  // height in level units
+    function Y(v) { return 246 - v * 28; }
+    for (k = 0; k < 8; k++) {
+      s += '<path d="M90 ' + Y(k) + 'H640" stroke="#9caeb7" stroke-width="1.5"/>' +
+        '<text x="80" y="' + (Y(k) + 5) + '" text-anchor="end" font-size="15" fill="#00564d" font-family="ui-monospace,Menlo,Consolas,monospace">' + ('00' + k.toString(2)).slice(-3) + '</text>';
+    }
+    for (i = 0; i <= 11; i++) { x = 100 + i * 48; s += '<path d="M' + x + ' 36V260" stroke="#cfdcdf" stroke-width="1.5"/>'; }
+    for (i = 0; i <= 264; i++) { var t = i / 24; d += (i ? 'L' : 'M') + (100 + t * 48).toFixed(1) + ' ' + Y(h(t)).toFixed(1); }
+    s += '<path d="' + d + '" fill="none" stroke="#00a27e" stroke-width="3.5"/>';
+    for (i = 0; i <= 11; i++) {
+      x = 100 + i * 48; var v = h(i), q = Math.max(0, Math.min(7, Math.round(v)));
+      s += '<path d="M' + x + ' ' + Y(v).toFixed(1) + 'V' + Y(q) + '" stroke="#df8537" stroke-width="5"/>' +
+        '<circle cx="' + x + '" cy="' + Y(q) + '" r="6.5" fill="#bb4c13"/>';
+    }
+    $('qnt-fig').innerHTML = s;
+  })();
+
+  // ----- lab 1: bit depth -----
+  var X0 = 52, W = 636, YC = 115, AMP = 95, EC = 303, NS = 96;
+  function wave(p) { return 0.62 * Math.sin(TAU * 2 * p) + 0.3 * Math.sin(TAU * 6 * p + 0.9); }   // p from 0 to 1, result within ±0.92
+  function quant(x, n) {
+    var L = Math.pow(2, n), step = 2 / L, k = Math.floor((x + 1) / step);
+    k = Math.max(0, Math.min(L - 1, k));
+    return { k: k, v: -1 + (k + 0.5) * step };
+  }
+  function drawBits() {
+    var n = Number($('qnt-bits').value), L = Math.pow(2, n), i, d = '', st = '', er = '', lv = '', lb = '';
+    for (i = 0; i <= 636; i += 2) d += (i ? 'L' : 'M') + (X0 + i) + ' ' + (YC - AMP * wave(i / 636)).toFixed(1);
+    $('qnt-true').setAttribute('d', d);
+    for (i = 0; i < NS; i++) {
+      var xa = X0 + W * i / NS, xb = X0 + W * (i + 1) / NS, x = wave((i + 0.5) / NS), q = quant(x, n).v;
+      var y = (YC - AMP * q).toFixed(1), ye = (EC - AMP * (q - x)).toFixed(1);
+      st += (i ? 'L' : 'M') + xa.toFixed(1) + ' ' + y + 'H' + xb.toFixed(1);
+      er += (i ? 'L' : 'M') + xa.toFixed(1) + ' ' + ye + 'H' + xb.toFixed(1);
+    }
+    $('qnt-stair').setAttribute('d', st);
+    $('qnt-err').setAttribute('d', er);
+    if (n <= 5) for (i = 0; i < L; i++) {
+      var ly = YC - AMP * (-1 + (i + 0.5) * 2 / L);
+      lv += '<path d="M' + X0 + ' ' + ly.toFixed(1) + 'H' + (X0 + W) + '"/>';
+      if (n <= 3) lb += '<text x="46" y="' + (ly + 5).toFixed(1) + '">' + ('000' + i.toString(2)).slice(-n) + '</text>';
+    }
+    $('qnt-levels').innerHTML = lv; $('qnt-labels').innerHTML = lb;
+    $('qnt-bitso').textContent = n + (n === 1 ? ' bit' : ' bits');
+    $('qnt-calc').textContent = n + (n === 1 ? ' bit' : ' bits') + ' → 2' + ['', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸'][n] + ' = ' + L + ' levels.   Step = full height ÷ ' + L +
+      ' = ' + fmt(100 / L, 2) + '% of the full height.   Biggest error = half a step = ' + fmt(50 / L, 2) + '%.';
+  }
+  $('qnt-bits').oninput = drawBits;
+  drawBits();
+
+  // quiet tone, only after a button press
+  var ctx = null, src = null;
+  function stop() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+  function play(n) {
+    stop();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      ctx = ctx || new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+      var rate = ctx.sampleRate, len = Math.floor(rate * 1.5), buf = ctx.createBuffer(1, len, rate), a = buf.getChannelData(0), i;
+      for (i = 0; i < len; i++) {
+        var x = 0.9 * Math.sin(TAU * 330 * i / rate), fade = Math.min(1, i / 400, (len - i) / 400);
+        a[i] = (n ? quant(x, n).v : x) * fade;
+      }
+      var g = ctx.createGain(); g.gain.value = 0.1;
+      src = ctx.createBufferSource(); src.buffer = buf; src.connect(g); g.connect(ctx.destination); src.start();
+    } catch (e) { src = null; }
+  }
+  $('qnt-play').onclick = function () { play(Number($('qnt-bits').value)); };
+  $('qnt-playsmooth').onclick = function () { play(0); };
+  $('qnt-stop').onclick = stop;
+
+  // ----- lab 2: gain and clipping -----
+  var TOP = 32767, PX = 75 / TOP;      // 75 px for the top level
+  function drawClip() {
+    var loud = Number($('qnt-loud').value), gain = Number($('qnt-gain').value), wrap = $('qnt-wrap').checked;
+    var peak = loud * gain, i, g = '', o = '', over = 0, N = 660;
+    for (i = 0; i <= N; i++) {
+      var v = Math.round(peak * Math.sin(TAU * 2.5 * i / N)), s;
+      if (Math.abs(v) > TOP) over++;
+      if (wrap) s = ((v + 32768) % 65536 + 65536) % 65536 - 32768;
+      else s = Math.max(-TOP, Math.min(TOP, v));
+      var x = 20 + i;
+      g += (i ? 'L' : 'M') + x + ' ' + Math.max(-40, Math.min(310, 135 - v * PX)).toFixed(1);
+      o += (i ? 'L' : 'M') + x + ' ' + (135 - s * PX).toFixed(1);
+    }
+    $('qnt-ghost').setAttribute('d', g);
+    $('qnt-out').setAttribute('d', o);
+    $('qnt-out').setAttribute('stroke', wrap && peak > TOP ? '#bb4c13' : '#00796b');
+    $('qnt-loudo').textContent = fmt(loud, 0);
+    $('qnt-gaino').textContent = '× ' + gain;
+    var t = fmt(loud, 0) + ' × ' + gain + ' = ' + fmt(peak, 0) + '. ';
+    if (peak <= TOP) t += 'That fits under 32,767, so nothing is clipped. The wave uses ' + fmt(100 * peak / TOP, 0) + '% of the available height.';
+    else if (!wrap) t += 'Too big for 16 bits, so it is clamped to 32,767. The wave is flat for about ' + fmt(100 * over / (N + 1), 0) + '% of the time. That is clipping.';
+    else t += 'Too big for 16 bits, and with no clamp the number overflows. ' + fmt(peak, 0) + ' wraps around to ' +
+      minus(fmt(((peak + 32768) % 65536) - 32768, 0)) + '. Loud peaks turn into sudden jumps, which sound far worse than flat tops.';
+    $('qnt-clip').textContent = t;
+  }
+  $('qnt-loud').oninput = $('qnt-gain').oninput = drawClip;
+  $('qnt-wrap').onchange = drawClip;
+  drawClip();
+})();
+</script>
+</body>
+</html>

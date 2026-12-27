@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: sound as numbers • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="d7">
+<main>
+<h1>Checkpoint: sound as numbers</h1>
+
+<p class="hook">Six lessons ago, a “1” and a “0” were just two marks. Now you can follow a puff of air from the microphone until it is 16 bits sitting inside a 248-byte packet. Before the radio takes over in Unit 5, check that every link in that chain is solid.</p>
+
+<div class="goals"><ul>
+<li>test yourself on every lesson in Unit 4, with no new material</li>
+<li>solve problems that join two or three lessons together</li>
+<li>find out which lesson, if any, you should redo before moving on</li>
+<li>follow one real sample all the way from microphone to packet</li>
+</ul></div>
+
+<h2>What you now know</h2>
+<ul>
+<li><b>Bits and binary.</b> A bit has two states. Place values double: 1, 2, 4, 8, 16 and so on. With n bits you can make 2ⁿ patterns. (<a href="d01-bits-binary.html">Lesson 1</a>)</li>
+<li><b>Bytes and numbers.</b> A byte is 8 bits and holds 0 to 255. A 16-bit number has 65,536 patterns. Used as a signed number it runs from −32,768 to 32,767. Hexadecimal is a short way to write bits. (<a href="d02-bytes-numbers.html">Lesson 2</a>)</li>
+<li><b>Sampling.</b> The microphone’s wave is measured 16,000 times per second, once every 62.5 millionths of a second. A sample rate can only capture frequencies up to half of itself. Anything higher shows up as a false tone, called aliasing. (<a href="d03-sampling.html">Lesson 3</a>)</li>
+<li><b>Quantization.</b> Each measurement is rounded to the nearest level. More bits means more levels and less rounding noise. A number that is too big gets clipped at the top level. The microphone’s 24-bit value is cut down to 16 bits, multiplied by 8 and clamped. (<a href="d04-quantization.html">Lesson 4</a>)</li>
+<li><b>Bits on a wire.</b> Serial links send one bit per clock tick, biggest place first. I²S uses a bit clock, a word select and a data wire. The microphone link needs 16,000 × 2 × 32 = 1,024,000 ticks per second. (<a href="d05-clocks-i2s.html">Lesson 5</a>)</li>
+<li><b>Data rate.</b> 16,000 × 16 = 256,000 bit/s. A packet of 120 samples is 240 + 8 = 248 bytes, holds 7.5 ms of sound, and about 133 of them are sent each second. (<a href="d06-data-rate.html">Lesson 6</a>)</li>
+</ul>
+
+<h2>How to use this checkpoint</h2>
+<p>There are 22 questions. Work on paper, and use a calculator when the numbers get big. Keep a tally of how many you get right <b>on your first try</b>. Be honest with yourself: nobody else is marking this.</p>
+<ul>
+<li><b>18 or more first-try (about 80%):</b> you are ready for Unit 5.</li>
+<li><b>Fewer than 18:</b> look at which group your misses were in. Go back and redo that lesson, then come back here. That is not failing. It is how people really learn hard things.</li>
+</ul>
+
+<section class="practice">
+
+<h3>Bits and binary (lesson 1)</h3>
+
+<div class="q" data-answer="11">
+<p>What is the binary number 1011 in ordinary decimal? <span class="level">warm-up</span></p>
+<p class="hint">The place values for four bits are 8, 4, 2, 1.</p>
+<p class="why">8 + 0 + 2 + 1 = 11.</p>
+</div>
+
+<div class="q" data-answer="100101" data-tol="0">
+<p>Write the decimal number 37 in binary. Type only 1s and 0s.</p>
+<p class="hint">Find the biggest place value that fits in 37, take it away, and repeat: 32, 16, 8, 4, 2, 1.</p>
+<p class="why">37 = 32 + 4 + 1. So there is a 1 in the 32s, 4s and 1s places: 100101.</p>
+</div>
+
+<div class="q" data-answer="32" data-unit="patterns">
+<p>How many different patterns can 5 bits make?</p>
+<p class="hint">Each extra bit doubles the count. Start at 2 for one bit.</p>
+<p class="why">2 × 2 × 2 × 2 × 2 = 2⁵ = 32 patterns.</p>
+</div>
+
+<h3>Bytes, big numbers and negative numbers (lesson 2)</h3>
+
+<div class="q" data-answer="1920" data-unit="bits">
+<p>One packet carries 240 bytes of audio. How many bits is that? <span class="level">warm-up</span></p>
+<p class="hint">How many bits are in one byte?</p>
+<p class="why">240 × 8 = 1,920 bits.</p>
+</div>
+
+<div class="q">
+<p>A sample in your walkie-talkie is a signed 16-bit number. What is the most negative value it can hold?</p>
+<ul class="choices">
+<li data-say="That would be an unsigned number, which has no negatives at all.">0</li>
+<li data-say="That is the limit for a signed 8-bit number.">−128</li>
+<li data-ok>−32,768</li>
+<li data-say="65,536 is the number of patterns. Half of them are used for negatives.">−65,536</li>
+</ul>
+<p class="why">16 bits make 65,536 patterns. Half go to the negatives, so the range is −32,768 to 32,767.</p>
+</div>
+
+<div class="q" data-answer="82">
+<p>The group tag in every packet is 0x524C9037. Its first byte is hexadecimal 52. What is that byte in decimal?</p>
+<p class="hint">In a two-digit hex number the left digit counts 16s and the right digit counts 1s.</p>
+<p class="why">5 × 16 = 80, and 80 + 2 = 82. A nice extra: in the text code from lesson 2, 82 is the letter R, and the next byte, 4C, is the letter L.</p>
+</div>
+
+<h3>Sampling (lesson 3)</h3>
+
+<div class="q" data-answer="125" data-unit="µs">
+<p>A recorder takes 8,000 samples per second. How long is the gap between two samples, in microseconds (millionths of a second)?</p>
+<p class="hint">Gap in seconds = 1 ÷ sample rate. Then multiply by 1,000,000.</p>
+<p class="why">1 ÷ 8,000 = 0.000125 s. Times 1,000,000 gives 125 µs. That is twice the 62.5 µs gap of your walkie-talkie, because it samples half as often.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="samples">
+<p>Your radio samples at 16,000 Hz. Its test beep is an 800 Hz tone. How many samples are taken during one full cycle of the beep?</p>
+<p class="hint">Samples per second ÷ cycles per second.</p>
+<p class="why">16,000 ÷ 800 = 20 samples per cycle.</p>
+</div>
+
+<div class="q" data-answer="8000" data-unit="Hz">
+<p>What is the highest frequency that a 16,000 Hz sample rate can capture correctly?</p>
+<p class="hint">You need at least two samples for every cycle.</p>
+<p class="why">Half the sample rate: 16,000 ÷ 2 = 8,000 Hz. Speech is easy to understand well below that.</p>
+</div>
+
+<div class="q">
+<p>A 10,000 Hz whistle reaches a system that samples at 16,000 Hz, with nothing to block it. What ends up in the samples?</p>
+<ul class="choices">
+<li data-say="10,000 Hz is above half the sample rate, so it cannot be captured correctly.">A perfect 10,000 Hz tone</li>
+<li data-ok>A false, lower tone that was never in the room</li>
+<li data-say="The samples still land on the wave and record something. It is just the wrong something.">Nothing at all</li>
+</ul>
+<p class="why">Above half the sample rate, the samples are too far apart to follow the wave. They trace out a slower wave instead. This is aliasing, the same trick that makes wheels seem to spin backward in films.</p>
+</div>
+
+<h3>Quantization (lesson 4)</h3>
+
+<div class="q" data-answer="5000">
+<p>The microphone produces the 24-bit value 1,280,000. The firmware keeps only the top 16 bits, which is the same as dividing by 256. What number is left?</p>
+<p class="hint">Use a calculator: 1,280,000 ÷ 256.</p>
+<p class="why">1,280,000 ÷ 256 = 5,000.</p>
+</div>
+
+<div class="q" data-answer="32767" data-tol="0">
+<p>That sample of 5,000 is then multiplied by the microphone gain of 8, and clamped so it fits in a signed 16-bit number. What value goes into the packet?</p>
+<p class="hint">Multiply first. Then ask: is the answer bigger than the largest value a signed 16-bit number can hold?</p>
+<p class="why">5,000 × 8 = 40,000. That is more than 32,767, so it is clamped to 32,767. The peak of the wave has been flattened. This is clipping.</p>
+</div>
+
+<div class="q">
+<p>You change a recording from 16 bits per sample to 8 bits per sample. What happens to the rounding error (quantization noise)?</p>
+<ul class="choices">
+<li data-say="Fewer bits means fewer levels, so each measurement is rounded further.">It gets smaller</li>
+<li data-ok>It gets bigger, because there are far fewer levels to round to</li>
+<li data-say="Bit depth is exactly what sets the size of the steps.">It stays the same</li>
+</ul>
+<p class="why">8 bits give 256 levels. 16 bits give 65,536. Bigger steps between levels mean bigger rounding errors, which you hear as a hiss.</p>
+</div>
+
+<h3>Clocks, data and I²S (lesson 5)</h3>
+
+<div class="q" data-answer="83">
+<p>Eight bits arrive on a serial wire, MSB first: 0, 1, 0, 1, 0, 0, 1, 1. What number is it?</p>
+<p class="hint">Place values in arrival order: 128, 64, 32, 16, 8, 4, 2, 1.</p>
+<p class="why">64 + 16 + 2 + 1 = 83.</p>
+</div>
+
+<div class="q">
+<p>Which I²S wire tells the receiver whether it is the left slot or the right slot?</p>
+<ul class="choices">
+<li data-say="The bit clock ticks once for every bit. It marks time, not left or right.">The bit clock (SCK or BCLK)</li>
+<li data-ok>The word select (WS or LRC)</li>
+<li data-say="The data wire carries the bits themselves.">The serial data (SD or DIN)</li>
+</ul>
+<p class="why">Word select is LOW during the left slot and HIGH during the right slot.</p>
+</div>
+
+<div class="q" data-answer="512000" data-unit="ticks per second">
+<p>The amplifier link carries 16,000 frames per second. Each frame has 2 slots of 16 ticks. How fast does its bit clock tick?</p>
+<p class="hint">Ticks per frame first, then multiply by frames per second.</p>
+<p class="why">2 × 16 = 32 ticks per frame. 16,000 × 32 = 512,000 ticks per second.</p>
+</div>
+
+<h3>Data rate and packets (lesson 6)</h3>
+
+<div class="q" data-answer="228" data-unit="bytes">
+<p>A packet holds 110 samples of 2 bytes each, plus a 4-byte group tag and a 4-byte sequence number. How big is it?</p>
+<p class="hint">Samples × 2, then add both labels.</p>
+<p class="why">110 × 2 = 220. 220 + 4 + 4 = 228 bytes.</p>
+</div>
+
+<div class="q">
+<p>Why can the sketch not put 200 samples in each packet?</p>
+<ul class="choices">
+<li data-say="The microphone does not care how its samples are bundled.">The microphone cannot produce 200 samples</li>
+<li data-ok>The packet would be 408 bytes, far over the 250-byte limit</li>
+<li data-say="200 samples is only 12.5 ms. The real problem is the size in bytes.">200 samples would take more than one second to collect</li>
+</ul>
+<p class="why">200 × 2 + 8 = 408 bytes. The radio system used here carries at most 250 bytes per packet.</p>
+</div>
+
+<div class="q" data-answer="667" data-unit="packets">
+<p>You hold the talk button for 5 seconds. With 120 samples per packet, about how many packets are sent? Round to the nearest whole packet.</p>
+<p class="hint">Samples in 5 seconds ÷ samples per packet.</p>
+<p class="why">16,000 × 5 = 80,000 samples. 80,000 ÷ 120 = 666.7, so about 667 packets.</p>
+</div>
+
+<h3>Putting lessons together</h3>
+
+<div class="q" data-answer="20" data-unit="packets">
+<p>The test beep lasts 0.15 seconds. How many 120-sample packets’ worth of sound is that? <span class="level stretch">stretch</span></p>
+<p class="hint">First find how many samples fit in 0.15 s at 16,000 samples per second.</p>
+<p class="why">16,000 × 0.15 = 2,400 samples. 2,400 ÷ 120 = 20 packets’ worth. The sketch really does play the beep as 20 blocks of 120 samples.</p>
+</div>
+
+<div class="q" data-answer="8000">
+<p>Follow one sample. The microphone sends the 24-bit value 256,000. The firmware divides by 256, multiplies by 8, then clamps to the signed 16-bit range. What number goes into the packet? <span class="level stretch">stretch</span></p>
+<p class="hint">Do the three steps in order. Check the last step: does the number need clamping?</p>
+<p class="why">256,000 ÷ 256 = 1,000. 1,000 × 8 = 8,000. That is inside −32,768 to 32,767, so no clamping is needed. The answer is 8,000.</p>
+</div>
+
+<div class="q" data-answer="0.25">
+<p>The microphone’s bit clock ticks 1,024,000 times per second, but the firmware keeps only 16 bits for each of the 16,000 samples. What fraction of the ticks carry a bit that is kept? Answer as a fraction or a decimal. <span class="level stretch">stretch</span></p>
+<p class="hint">First find the bits kept per second. Then divide by the ticks per second.</p>
+<p class="why">Bits kept: 16,000 × 16 = 256,000 per second. 256,000 ÷ 1,024,000 = 0.25, or one quarter. In each 64-tick frame only 16 ticks matter: the rest are fine detail, empty ticks and the silent right slot.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Mini project: follow one sample</h2>
+<p>This is bigger than normal homework. Give it a full page or a poster, and take your time. When it is done, you will own a picture of everything in Unit 4.</p>
+<ol>
+<li><b>The story of sample number 1,000.</b> Imagine you press talk and say “hello”. Follow the 1,000th sample the microphone takes. Draw one box for each step below, with arrows between them, and put the real numbers in.
+<ul>
+<li>When is it taken? Work out how many milliseconds after the start.</li>
+<li>The microphone measures the 24-bit value 256,000. The firmware divides by 256, multiplies by 8 and clamps. What 16-bit number results?</li>
+<li>Write that number as 16 bits in binary, and split it into two bytes.</li>
+<li>Write each byte in hexadecimal, if you learned how in lesson 2.</li>
+<li>Which packet is it in (the 1st, 2nd, 3rd …), and which position inside that packet?</li>
+</ul></li>
+<li><b>Draw the wires.</b> On the same page, draw a timing diagram for the first 8 bits of your 16-bit number as they would travel on a serial wire: one clock line, one data line, MSB first. Mark the rising edges.</li>
+<li><b>Design a cheaper radio.</b> A friend wants to save data by using 8,000 samples per second and 8-bit samples (1 byte each), with the same 8 bytes of labels and the same 250-byte limit. Make a table that compares their design with yours: data rate in bit/s, highest frequency captured, number of levels, biggest number of samples per packet, milliseconds of sound per packet, and packets per second. Then write two sentences: what does their design gain, and what does it lose?</li>
+<li><b>Teach it.</b> Use your poster to explain to someone at home how a voice becomes numbers in a packet. Ask them to tell you which step was hardest to follow, and improve that box.</li>
+</ol>
+<details><summary>Check your mini project</summary>
+<p><b>1.</b> Time: 1,000 ÷ 16,000 = 0.0625 s = 62.5 ms after the start. Value: 256,000 ÷ 256 = 1,000, then 1,000 × 8 = 8,000, which needs no clamping. Binary: 8,000 = 4,096 + 2,048 + 1,024 + 512 + 256 + 64, which is 0001 1111 0100 0000. The two bytes are 0001 1111 and 0100 0000. In hexadecimal they are 1F and 40, so the sample is 0x1F40. Packet: the first 8 packets hold 8 × 120 = 960 samples, so sample 1,000 is in the 9th packet, at position 1,000 − 960 = 40.</p>
+<p><b>2.</b> The first 8 bits are 0, 0, 0, 1, 1, 1, 1, 1. The data line is LOW for three ticks, then HIGH for five. It should change where the clock falls, and your rising-edge marks should sit in the middle of each bit.</p>
+<p><b>3.</b> Their design: 8,000 × 8 = 64,000 bit/s (yours: 256,000). Highest frequency 4,000 Hz (yours: 8,000 Hz). Levels: 256 (yours: 65,536). Samples per packet: 250 − 8 = 242 (yours: 121 at most, 120 used). Sound per packet: 242 ÷ 8,000 = 0.03025 s, about 30 ms (yours: 7.5 ms). Packets per second: 8,000 ÷ 242 ≈ 33 (yours: about 133). They gain a data rate four times smaller and far fewer packets. They lose sound quality (duller sound with more hiss) and, if they fill each packet, about four times more packet-filling delay.</p>
+<p><b>4.</b> A good explanation uses the words sample, bit, byte, clock and packet, each in the right place, and gets the order right: measure, round, send down the wire, bundle.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Sound becomes numbers in two steps: <b>sampling</b> (when to measure) and <b>quantization</b> (rounding to a level).</li>
+<li>Your radio uses 16,000 samples per second and signed 16-bit numbers from −32,768 to 32,767.</li>
+<li>Bits cross a wire one per <b>clock tick</b>, MSB first. I²S adds a <b>word select</b> wire for left and right.</li>
+<li>Raw audio is 16,000 × 16 = <b>256,000 bit/s</b>, or 32,000 bytes per second.</li>
+<li>Each packet is 120 samples: 240 + 8 = <b>248 bytes</b> and <b>7.5 ms</b> of sound, about 133 packets per second.</li>
+<li>Next, Unit 5 shows how those packets cross the room with no wire at all.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

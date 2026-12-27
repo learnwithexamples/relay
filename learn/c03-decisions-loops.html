@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions and loops: if and for • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+pre .c3-on{background:#df8537;color:#fff;border-radius:3px}
+.c3-mon{background:#10181b;color:#9ff0c8;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:10px 14px;white-space:pre-wrap;min-height:44px}
+.c3-t td,.c3-t th{font-variant-numeric:tabular-nums}
+.c3-t tr.c3-now td{background:#fff3e4}
+.c3-t tr.c3-sw td{background:#d5f0e6;font-weight:700}
+</style>
+</head>
+<body data-lesson="c3">
+<main>
+<h1>Decisions and loops: if and for</h1>
+
+<p class="hook">So far your programs do the same thing every time, top to bottom. But a walkie-talkie must send when the button is down and play when it is up. And it must handle 120 samples in every packet without anyone writing 120 nearly identical lines. How does a list of instructions choose, and how does it repeat?</p>
+
+<div class="goals"><ul>
+<li>read an <code>if</code> / <code>else</code> statement and say which block will run</li>
+<li>work out whether a condition built from <code>== != &lt; &gt; &lt;= &gt;=</code> and <code>&amp;&amp; || !</code> is true or false</li>
+<li>trace a <code>for</code> loop with a trace table and count how many times it runs</li>
+<li>explain the line that reads the talk buttons with <code>digitalRead</code></li>
+<li>trace the sketch’s debounce counter, reading by reading</li>
+</ul></div>
+
+<h2>1 · if: do this only when…</h2>
+<p>You make decisions like this all day: <em>if</em> it is raining, take a coat, <em>otherwise</em> leave it at home. One question, two possible paths.</p>
+<p>In C++ the question goes in parentheses after the word <code>if</code>. It is called the <b>condition</b>, and its answer must be <code>true</code> or <code>false</code>. The statements to run when it is true go in braces. An optional <code>else</code> block runs when it is false.</p>
+<pre><code>if (peak > 1000) {
+  Serial.println("loud");
+} else {
+  Serial.println("quiet");
+}</code></pre>
+<p>Exactly one of the two blocks runs, never both. After it, the program carries on with whatever comes below.</p>
+<figure>
+<svg viewBox="0 0 620 250" width="620" role="img" aria-label="Flowchart: a diamond asks is speaking true. The true path leads to send this packet by radio. The false path leads to play packets from the queue. Both paths join again.">
+<g stroke="#193649" stroke-width="3.5" fill="none"><path d="M310 8V34"/><path d="M210 80H130V120"/><path d="M410 80H490V120"/><path d="M130 176V214H490V176"/><path d="M310 214V244"/><path d="M303 236l7 9 7-9"/><path d="M123 112l7 9 7-9"/><path d="M483 112l7 9 7-9"/></g>
+<path d="M310 34L410 80L310 126L210 80Z" fill="#fff3e4" stroke="#df8537" stroke-width="3.5"/>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="30" y="122" width="200" height="54" rx="8"/><rect x="390" y="122" width="200" height="54" rx="8"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="310" y="86" font-family="ui-monospace,Menlo,monospace" font-weight="bold">speaking?</text>
+<text x="160" y="70" font-weight="bold" fill="#00564d">true</text><text x="462" y="70" font-weight="bold" fill="#bb4c13">false</text>
+<text x="130" y="146">send this packet</text><text x="130" y="166">by radio</text>
+<text x="490" y="146">play packets</text><text x="490" y="166">from the queue</text>
+<text x="324" y="236" font-size="15" text-anchor="start">carry on with the rest of loop()</text></g>
+</svg>
+<figcaption>The biggest decision in your walkie-talkie, drawn as a flowchart. In the sketch it is written <code>if(speaking){ … }else{ … }</code>.</figcaption>
+</figure>
+<p>Two shortcuts appear in the sketch:</p>
+<ul>
+<li><b>No braces.</b> If only <em>one</em> statement depends on the <code>if</code>, the braces may be left out: <code>if (down == speaking) changes = 0;</code></li>
+<li><b>else if.</b> You can chain a second question onto the <code>else</code>: “if this, do A, else if that, do B”. The second question is only asked when the first answer was false.</li>
+</ul>
+
+<h3>Comparing two values</h3>
+<p>Most conditions compare two things. Each of these <b>comparison operators</b> gives <code>true</code> or <code>false</code>.</p>
+<div class="scroll"><table>
+<tr><th>Operator</th><th>Question it asks</th><th>From the sketch</th><th>Meaning there</th></tr>
+<tr><td><code>==</code></td><td>equal to?</td><td><code>f.group==GROUP</code></td><td>Does this packet carry our group tag?</td></tr>
+<tr><td><code>!=</code></td><td>not equal to?</td><td><code>size!=sizeof(Frame)</code></td><td>Is the packet the wrong size?</td></tr>
+<tr><td><code>&lt;</code></td><td>less than?</td><td><code>i&lt;N</code></td><td>Is the counter still below 120?</td></tr>
+<tr><td><code>&gt;</code></td><td>greater than?</td><td>(not used)</td><td></td></tr>
+<tr><td><code>&lt;=</code></td><td>less than or equal to?</td><td>(not used)</td><td></td></tr>
+<tr><td><code>&gt;=</code></td><td>greater than or equal to?</td><td><code>++changes>=2</code></td><td>Have we now counted two or more?</td></tr>
+</table></div>
+<p>Remember from <a href="c02-variables.html">the last lesson</a>: one equals sign <em>stores</em>, two equals signs <em>ask</em>. Writing <code>if (x = 5)</code> when you meant <code>if (x == 5)</code> is one of the most famous bugs in C++.</p>
+
+<div class="q">
+<p>Quick check. <code>peak</code> holds 700. What does this print?</p>
+<pre><code>if (peak >= 700) {
+  Serial.println("A");
+} else {
+  Serial.println("B");
+}</code></pre>
+<ul class="choices">
+<li data-ok>A</li>
+<li data-say="&gt;= means greater than OR equal to. Is 700 equal to 700?">B</li>
+<li data-say="Only one of the two blocks ever runs.">A and then B</li>
+</ul>
+<p class="why">700 is equal to 700, so <code>&gt;=</code> answers true and the first block runs. With a plain <code>&gt;</code> the answer would be false.</p>
+</div>
+
+<h3>A short if/else that gives a value</h3>
+<p>The sketch often needs to pick one of two values. C++ has a compact way to write that, using a question mark and a colon:</p>
+<pre><code>Serial.println(down ? "TALK" : "LISTEN");</code></pre>
+<p>Read it as: “is <code>down</code> true? Then use <code>"TALK"</code>. Otherwise use <code>"LISTEN"</code>.” The pattern is always <code>condition ? value-if-true : value-if-false</code>.</p>
+
+<h2>2 · Joining questions: and, or, not</h2>
+<p>Sometimes one question is not enough. “You may go out if your homework is done <em>and</em> it is not dark.” C++ has three <b>logic operators</b> for joining and flipping true/false values.</p>
+<div class="scroll"><table>
+<tr><th>Operator</th><th>Say it</th><th>The result is true when…</th></tr>
+<tr><td><code>a &amp;&amp; b</code></td><td>a AND b</td><td>both are true</td></tr>
+<tr><td><code>a || b</code></td><td>a OR b</td><td>at least one is true (both true also counts)</td></tr>
+<tr><td><code>!a</code></td><td>NOT a</td><td>a is false. It flips the value.</td></tr>
+</table></div>
+<p>Now you can read the line that checks the talk buttons. First, two facts you need:</p>
+<ul>
+<li><code>digitalRead(pin)</code> measures a GPIO pin and gives back <code>HIGH</code> or <code>LOW</code>. To the compiler, <code>HIGH</code> is just the number 1 and <code>LOW</code> is the number 0.</li>
+<li>When C++ needs a true/false answer and is handed a number, <b>0 counts as false and anything else counts as true</b>.</li>
+</ul>
+<p>In <a href="p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors</a> you saw that the pull-up resistor holds each button pin HIGH, and pressing the button connects the pin to ground, making it LOW. So “pressed” reads as 0, which is backward from what we want. The <code>!</code> flips it.</p>
+<pre><code>bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);</code></pre>
+<p>In words: <code>down</code> is true if the BOOT button is pressed <em>or</em> the extra button is pressed.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · the “down” line</small>
+<svg viewBox="0 0 660 210" width="660" role="img" aria-label="Two button pins each feed a NOT, and the two results feed an OR that gives the value of down">
+<g stroke="#193649" stroke-width="3.5" fill="none"><path d="M292 60H312M348 60H370M452 60H470V92H490"/><path d="M292 150H312M348 150H370M452 150H470V118H490"/><path d="M540 105H558"/></g>
+<g fill="#fff" stroke="#193649" stroke-width="3"><rect id="c3-pa" x="180" y="38" width="112" height="44" rx="8"/><rect id="c3-pb" x="180" y="128" width="112" height="44" rx="8"/><rect id="c3-na" x="370" y="38" width="82" height="44" rx="8"/><rect id="c3-nb" x="370" y="128" width="82" height="44" rx="8"/><rect id="c3-od" x="558" y="76" width="96" height="58" rx="8"/></g>
+<g fill="#fff3e4" stroke="#df8537" stroke-width="3"><circle cx="330" cy="60" r="18"/><circle cx="330" cy="150" r="18"/><rect x="490" y="76" width="50" height="58" rx="8"/></g>
+<g font-size="16" fill="#173a43">
+<text x="6" y="54" font-weight="bold">BOOT (GPIO0)</text><text id="c3-sa" x="6" y="76"></text>
+<text x="6" y="144" font-weight="bold">EXTRA (GPIO32)</text><text id="c3-sb" x="6" y="166"></text>
+<g text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-weight="bold">
+<text id="c3-ra" x="236" y="66"></text><text id="c3-rb" x="236" y="156"></text>
+<text x="330" y="67" font-size="20">!</text><text x="330" y="157" font-size="20">!</text>
+<text id="c3-fa" x="411" y="66"></text><text id="c3-fb" x="411" y="156"></text>
+<text x="515" y="111" font-size="20">||</text>
+<text x="606" y="100">down</text><text id="c3-dv" x="606" y="124"></text></g>
+<text x="180" y="26" font-size="15">digitalRead gives</text><text x="366" y="26" font-size="15">after NOT</text><text x="484" y="62" font-size="15">OR</text>
+</g></svg>
+<button type="button" id="c3-ba" aria-pressed="false">Hold BOOT</button>
+<button type="button" id="c3-bb" aria-pressed="false">Hold EXTRA</button>
+<p class="readout" id="c3-logic"></p>
+<p><small>Each button stays held until you click it again. Try all four combinations and write down <code>down</code> for each. That list is the truth table for OR.</small></p>
+</section>
+
+<p>Here is another real line. It is the first thing the sketch does when a radio packet arrives:</p>
+<pre><code>if(speaking || size!=sizeof(Frame)) return;</code></pre>
+<p>In words: “if we are talking, <em>or</em> the packet is not the size of one of our packets, stop here and ignore it.” The word <code>return</code> means “leave this function now”. You will see it again in <a href="c04-functions-arrays.html">lesson 4</a>.</p>
+
+<div class="q">
+<p>Quick check. The BOOT pin reads HIGH and the EXTRA pin reads LOW. What is <code>down</code>?</p>
+<ul class="choices">
+<li data-ok>true</li>
+<li data-say="LOW means that button is pressed. OR needs only one of its two sides to be true.">false</li>
+</ul>
+<p class="why">BOOT: <code>!HIGH</code> is false (not pressed). EXTRA: <code>!LOW</code> is true (pressed). <code>false || true</code> is true.</p>
+</div>
+
+<h2>3 · for: repeat a counted number of times</h2>
+<p><code>loop()</code> repeats forever. Often you need to repeat something an exact number of times instead, such as once for each of the 120 samples in a packet. That is the job of the <b><code>for</code> loop</b>.</p>
+<p>Think of running laps. Before you start, you set your lap counter to 0. Before every lap you ask “have I done fewer than 5?” If yes, you run the lap and then add one to the counter. If no, you stop.</p>
+<pre><code>for (int i = 0; i &lt; 5; i++) {
+  Serial.println(i);
+}</code></pre>
+<p>The parentheses hold three parts, separated by semicolons:</p>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Here</th><th>When it runs</th></tr>
+<tr><td>Start</td><td><code>int i = 0</code></td><td>Once, before anything else. It makes the counter.</td></tr>
+<tr><td>Test</td><td><code>i &lt; 5</code></td><td>Before every pass. True: run the body. False: the loop is over.</td></tr>
+<tr><td>Step</td><td><code>i++</code></td><td>After every pass of the body. Then back to the test.</td></tr>
+</table></div>
+<p>The block in braces is the loop’s <b>body</b>. One run of the body is one <b>pass</b>. Programmers nearly always call the counter <code>i</code>.</p>
+<p>The way to understand any loop is a <b>trace table</b>: a table with one row per pass, where you write the value of each variable. Step through these three loops and watch the table build.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · for-loop trace table</small>
+<label>Loop <select id="c3-lp"><option value="0">A · print the counter</option><option value="1">B · add up 1 to 4</option><option value="2">C · the test beep’s square wave</option></select></label>
+<pre><code id="c3-fcode"></code></pre>
+<p><button type="button" id="c3-fstep">Step</button> <button type="button" id="c3-fall" class="ghost">Finish this loop</button> <button type="button" id="c3-fback" class="ghost">Start again</button></p>
+<p class="readout" id="c3-fnote"></p>
+<div class="scroll"><table class="c3-t" id="c3-ftab"></table></div>
+<svg id="c3-wave" viewBox="0 0 600 120" width="600" role="img" aria-label="Plot of the value v for each pass of the loop, forming a square wave"><path d="M40 60H590" stroke="#9caeb7" stroke-width="2"/><g font-size="15" fill="#173a43"><text x="2" y="26">1200</text><text x="2" y="65">0</text><text x="2" y="104">−1200</text></g><path id="c3-wpath" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round"/></svg>
+<p class="readout" id="c3-fout"></p>
+</section>
+
+<details><summary>Things to notice</summary>
+<p><b>Loop A</b> prints 0, 1, 2, 3, 4. That is five numbers, but the last one is 4, not 5. A loop that starts at 0 and tests <code>i &lt; 5</code> runs 5 times with <code>i</code> going from 0 to 4.</p>
+<p><b>The test runs one more time than the body.</b> The final test (<code>5 &lt; 5</code>) is false, and that is what ends the loop.</p>
+<p><b>Loop C</b> is a cut-down version of the sketch’s test beep. <code>i % 20</code> counts 0 to 19 and then starts over. For the first 10 of every 20 passes the value is 1200, for the next 10 it is −1200. That up-and-down pattern is a square wave with 20 samples per cycle. At 16,000 samples per second, that is 16,000 ÷ 20 = 800 cycles per second: an 800 Hz beep.</p></details>
+
+<p>The sketch’s main loop over the samples looks like this. With <code>N</code> equal to 120, the body runs 120 times, with <code>i</code> going from 0 to 119.</p>
+<pre><code>for(int i=0;i&lt;N;i++){
+  <span class="c">// turn microphone reading number i into sample number i</span>
+}</code></pre>
+
+<div class="q" data-answer="119">
+<p>Quick check. In <code>for(int i=0;i&lt;N;i++)</code> with <code>N</code> equal to 120, what is the value of <code>i</code> during the very last pass of the body?</p>
+<p class="hint">The body only runs while <code>i &lt; 120</code> is true. What is the biggest whole number below 120?</p>
+<p class="why">119. When <code>i</code> reaches 120 the test <code>120 &lt; 120</code> is false and the loop ends without running the body again.</p>
+</div>
+
+<h2>4 · Putting it together: the debounce counter</h2>
+<p>In <a href="p01-buttons-pullups.html">Unit 2</a> you learned that a button’s metal contacts can bounce for a moment, so the pin flickers between HIGH and LOW before it settles. Electrical noise can cause a single wrong reading too. If the sketch believed every reading, one press could switch between TALK and LISTEN several times.</p>
+<p>The fix is a rule a careful person might use: <em>do not believe a change until you have seen it twice in a row.</em> Here is how the sketch says that. This code is inside <code>loop()</code>, so it runs once per pass, about every 7.5 milliseconds.</p>
+<pre><code>bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);
+static int changes=0;
+if(down==speaking) changes=0;
+else if(++changes>=2){
+  changes=0; speaking=down;
+  <span class="c">// two housekeeping lines are left out here</span>
+  Serial.println(down?"TALK":"LISTEN");
+}</code></pre>
+<p>Line by line:</p>
+<ol>
+<li><code>down</code> is what the buttons say <em>right now</em>. <code>speaking</code> is the mode the radio is <em>currently in</em>.</li>
+<li><code>changes</code> counts how many readings in a row have disagreed with the current mode. The word <code>static</code> matters: normally a variable made inside a function is thrown away when the function ends. <code>static</code> means “keep this box and its value between one pass of <code>loop()</code> and the next”. The <code>= 0</code> happens only the first time.</li>
+<li>If the reading agrees with the mode (<code>down==speaking</code>), nothing needs to change. The counter is reset to 0.</li>
+<li>Otherwise the reading disagrees. <code>++changes</code> adds one to the counter, and then <code>>=2</code> asks whether that makes two in a row.</li>
+<li>If it does, the change is believed: the counter is reset, <code>speaking</code> takes the new value, and the mode is printed. If it does not, nothing else happens on this pass. The sketch waits for the next reading.</li>
+</ol>
+
+<section class="lab"><small class="tag">Virtual experiment · a bouncing button and the debounce counter</small>
+<svg viewBox="0 0 620 170" width="620" role="img" aria-label="Timeline of the last pin readings on top, and the speaking mode below">
+<g font-size="15" fill="#173a43"><text x="2" y="34">pin HIGH</text><text x="2" y="70">pin LOW</text><text x="2" y="118">TALK</text><text x="2" y="154">LISTEN</text></g>
+<g stroke="#9caeb7" stroke-width="1.5" stroke-dasharray="4 5"><path d="M84 29H612M84 65H612M84 113H612M84 149H612"/></g>
+<path id="c3-pin" fill="none" stroke="#df8537" stroke-width="4" stroke-linejoin="round"/>
+<path id="c3-mode" fill="none" stroke="#00a27e" stroke-width="5" stroke-linejoin="round"/>
+<g id="c3-dots" fill="#bb4c13"></g>
+</svg>
+<p>
+<button type="button" id="c3-press" aria-pressed="false">Press and hold the talk button</button>
+<button type="button" id="c3-pass">Run one pass of loop()</button>
+<button type="button" id="c3-blip" class="ghost">Add one noise blip</button>
+<button type="button" id="c3-dreset" class="ghost">Start again</button>
+</p>
+<label><input type="checkbox" id="c3-bounce" checked> Bouncy button (the second reading after each press or release bounces back)</label>
+<p class="readout" id="c3-dnote"></p>
+<div class="scroll"><table class="c3-t" id="c3-dtab"></table></div>
+<div class="c3-mon" id="c3-dmon" aria-live="polite"></div>
+<p class="readout" id="c3-dcount"></p>
+<p><small>Each orange dot is one reading of the pin, taken once per pass. The green line is <code>speaking</code>. The bounce here is stretched out so you can see it. Real bounce is usually over within a few milliseconds, so most presses of a real button show no bounce at all at this reading speed. The counter is there for the times they do.</small></p>
+</section>
+
+<p>Try this: press the button, then run four passes. Count how many times the orange pin line changes level and how many times the green mode line does. Then release, and run four more. Finally, with the button released, add a noise blip and run three passes.</p>
+<details><summary>Compare with what we found</summary>
+<p>After a bouncy press the readings are LOW, HIGH, LOW, LOW. The counter goes 1, 0, 1, 2, and only on the fourth reading does the mode switch to TALK, exactly once. Without the counter the radio would have switched three times. A single noise blip pushes the counter to 1, the next good reading sets it back to 0, and the mode never changes.</p>
+<p>The price is a small delay. A clean press needs two readings, about 15 milliseconds. Nobody can notice that.</p></details>
+
+<div class="relay">
+<p>Every pass of <code>loop()</code>, about 133 times a second, your radio makes the same three decisions and runs the same loop.</p>
+<ul>
+<li><b>Has the button really changed?</b> The debounce code above. When it believes a change, the serial monitor shows <code>TALK</code> or <code>LISTEN</code>.</li>
+<li><b>A <code>for</code> loop over 120 samples</b> turns the microphone’s readings into one packet’s worth of sound: <code>for(int i=0;i&lt;N;i++){ … }</code>.</li>
+<li><b><code>if(speaking)</code></b> send that packet by radio, <b><code>else</code></b> play up to two packets that have arrived.</li>
+<li><b><code>if(millis()-lastReport>=1000)</code></b> print the status line. <code>millis()</code> gives the number of milliseconds since power-on, so this asks “has at least one second passed since the last report?”</li>
+</ul>
+<p>That is the whole plan of the walkie-talkie. Everything else is detail.</p>
+</div>
+
+<dl class="vocab">
+<dt>Condition</dt><dd>A question in a program whose answer is true or false.</dd>
+<dt>if</dt><dd>Runs a block only when its condition is true.</dd>
+<dt>else</dt><dd>The block that runs when the if’s condition is false.</dd>
+<dt>Comparison operator</dt><dd>One of == != &lt; &gt; &lt;= &gt;=. It compares two values and gives true or false.</dd>
+<dt>Logic operator</dt><dd>&amp;&amp; (and), || (or) and ! (not). They join or flip true/false values.</dd>
+<dt>digitalRead(pin)</dt><dd>Measures a pin and gives HIGH (1) or LOW (0).</dd>
+<dt>for loop</dt><dd>A loop with a start, a test and a step, used to repeat a counted number of times.</dd>
+<dt>Body</dt><dd>The statements inside a loop’s braces.</dd>
+<dt>Pass</dt><dd>One run through a loop’s body.</dd>
+<dt>Trace table</dt><dd>A table showing each variable’s value on each pass, made by following the code by hand.</dd>
+<dt>static</dt><dd>A word that makes a variable inside a function keep its value between calls.</dd>
+<dt>Debounce</dt><dd>To ignore the quick false changes from a bouncing button.</dd>
+<dt>millis()</dt><dd>Gives the number of milliseconds since the chip started.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>For loops, draw a trace table. For conditions, write true or false under each small piece before you join them.</p>
+<section class="practice">
+
+<div class="q">
+<p>What is the value of <code>7 != 7</code>? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="!= asks “are these different?” Are 7 and 7 different?">true</li>
+<li data-ok>false</li>
+</ul>
+<p class="why"><code>!=</code> means “not equal to”. 7 is equal to 7, so the answer to “are they different?” is false.</p>
+</div>
+
+<div class="q">
+<p>What is the value of <code>true &amp;&amp; false</code>? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="AND needs both sides to be true. Here one side is false.">true</li>
+<li data-ok>false</li>
+</ul>
+<p class="why"><code>&amp;&amp;</code> is true only when both sides are true.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>Predict the output. How many numbers does this loop print? <span class="level">warm-up</span></p>
+<pre><code>for (int i = 2; i &lt; 6; i++) {
+  Serial.println(i);
+}</code></pre>
+<p class="hint">Write out the values of <code>i</code> for which <code>i &lt; 6</code> is true, starting from 2.</p>
+<p class="why">It prints 2, 3, 4 and 5. That is four numbers. When <code>i</code> becomes 6 the test fails.</p>
+</div>
+
+<div class="q" data-answer="10">
+<p>What value is in <code>total</code> after the loop ends?</p>
+<pre><code>int total = 0;
+for (int i = 1; i &lt;= 4; i++) {
+  total = total + i;
+}</code></pre>
+<p class="hint">Trace table: <code>i</code> takes the values 1, 2, 3, 4. Add each one to the running total.</p>
+<p class="why">0 + 1 = 1, 1 + 2 = 3, 3 + 3 = 6, 6 + 4 = 10. Note the <code>&lt;=</code>: the pass with <code>i</code> equal to 4 does run.</p>
+</div>
+
+<div class="q">
+<p>Predict the output. <code>speaking</code> is <code>true</code>. What does this print?</p>
+<pre><code>if (!speaking) {
+  Serial.println("play");
+} else {
+  Serial.println("send");
+}</code></pre>
+<ul class="choices">
+<li data-say="!speaking flips true into false, so the first block is skipped.">play</li>
+<li data-ok>send</li>
+<li data-say="An if/else always runs exactly one of its two blocks.">nothing</li>
+</ul>
+<p class="why"><code>!true</code> is false, so the <code>else</code> block runs and prints <code>send</code>.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. This is meant to print <code>two</code> only when <code>changes</code> is 2, but it prints <code>two</code> every time. Why?</p>
+<pre><code>if (changes = 2) {
+  Serial.println("two");
+}</code></pre>
+<ul class="choices">
+<li data-say="println is spelled correctly, and the sketch does compile and run.">println is spelled wrong</li>
+<li data-ok>It uses <code>=</code> (store) instead of <code>==</code> (ask)</li>
+<li data-say="Braces are allowed around a single statement. They are never the problem here.">The braces should not be there</li>
+</ul>
+<p class="why"><code>changes = 2</code> <em>stores</em> 2 in <code>changes</code>. The stored value, 2, is then used as the condition, and any number that is not 0 counts as true. The fix is <code>changes == 2</code>.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>The radio is listening (<code>speaking</code> is false, <code>changes</code> is 0). Then four passes of <code>loop()</code> get these values of <code>down</code>: true, false, true, true. On which reading (1, 2, 3 or 4) is <code>TALK</code> printed?</p>
+<p class="hint">Trace <code>changes</code>. A reading that agrees with <code>speaking</code> sets it back to 0. A reading that disagrees adds 1. It must reach 2.</p>
+<p class="why">Reading 1 disagrees: <code>changes</code> is 1. Reading 2 agrees: back to 0. Reading 3 disagrees: 1. Reading 4 disagrees: 2, so the mode switches and <code>TALK</code> is printed on reading 4.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="ms">
+<p>You let go of a button that does not bounce at all. The sketch needs two “released” readings in a row before it switches to LISTEN, and each reading takes one pass of <code>loop()</code>, which is 7.5 ms. How many milliseconds do those two passes take?</p>
+<p class="hint">Two readings, each one pass of <code>loop()</code> long.</p>
+<p class="why">2 × 7.5 ms = 15 ms. That is much quicker than a blink, which takes about 100 ms or more.</p>
+</div>
+
+<div class="q">
+<p>A packet arrives while <code>speaking</code> is false. Its <code>size</code> is 100 and <code>sizeof(Frame)</code> is 248. Does <code>if(speaking || size!=sizeof(Frame)) return;</code> throw the packet away?</p>
+<ul class="choices">
+<li data-ok>Yes. The right side of the OR is true</li>
+<li data-say="OR needs only one side to be true. Check the size test: is 100 different from 248?">No. speaking is false, so the condition is false</li>
+</ul>
+<p class="why"><code>speaking</code> is false, but <code>100 != 248</code> is true. <code>false || true</code> is true, so <code>return</code> runs and the packet is ignored. It cannot be one of ours.</p>
+</div>
+
+<div class="q" data-answer="-1200">
+<p>The beep uses the value <code>(i % 20 &lt; 10) ? 1200 : -1200</code>. What value does it give when <code>i</code> is 35? <span class="level stretch">stretch</span></p>
+<p class="hint">First find <code>35 % 20</code>, the remainder. Then ask whether that is less than 10.</p>
+<p class="why">35 % 20 = 15. <code>15 &lt; 10</code> is false, so the value after the colon is used: −1200.</p>
+</div>
+
+<div class="q" data-answer="121">
+<p>Find the bug. A kid types <code>&lt;=</code> by mistake: <code>for(int i=0;i&lt;=N;i++)</code>, with <code>N</code> equal to 120. How many times does the body run now? <span class="level stretch">stretch</span></p>
+<p class="hint">Now the pass with <code>i</code> equal to 120 runs too. Count from 0 to 120.</p>
+<p class="why">121 times: <code>i</code> goes 0, 1, 2 … 120. That is one more than the 120 samples that exist. This is called an off-by-one error, and in <a href="c04-functions-arrays.html">the next lesson</a> you will see why it is dangerous.</p>
+</div>
+
+<div class="q" data-answer="6000">
+<p>The status line is printed when <code>millis()-lastReport>=1000</code> is true. <code>lastReport</code> holds 5000. What is the smallest value of <code>millis()</code> that makes the condition true? <span class="level stretch">stretch</span></p>
+<p class="hint">You need a number that, after taking away 5000, leaves 1000 or more.</p>
+<p class="why">6000 − 5000 = 1000, and <code>1000 >= 1000</code> is true. At 5999 the difference is 999, which is not enough.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Paper and pencil only. A ruler helps for the tables.</p>
+<ol>
+<li><b>Flowchart a real decision.</b> Draw a flowchart, with a diamond for each question, for deciding what to wear outside. Use at least two questions (for example “is it raining?” and “is it cold?”). Then write it as C++-style <code>if</code> / <code>else</code> with made-up names such as <code>raining</code>.</li>
+<li><b>Trace table.</b> Draw a table with columns <code>i</code>, <code>i % 2</code>, “is it 0?” and <code>total</code>. Trace this loop and give the final value of <code>total</code>.
+<pre><code>int total = 0;
+for (int i = 0; i &lt; 6; i++) {
+  if (i % 2 == 0) total = total + i;
+}</code></pre></li>
+<li><b>Debounce by hand.</b> The radio starts in listen mode with <code>changes</code> at 0. Nine passes of <code>loop()</code> read these values of <code>down</code>: true, false, true, true, true, false, true, false, false. Make a table with columns reading, <code>down</code>, <code>changes</code> afterward, <code>speaking</code> afterward and “printed”. What does the serial monitor show, and on which readings?</li>
+<li><b>Truth table.</b> A rule says: you may go to the park if <code>homeworkDone &amp;&amp; (!raining || haveUmbrella)</code>. Write all 8 combinations of true and false for the three names, and work out the answer for each. In how many of the 8 may you go?</li>
+<li><b>Loop spotting.</b> Find three things in daily life that are “for loops” (a counted number of repeats, such as stairs or brushing each tooth). For each, write the start, the test and the step.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good answer has a diamond for each question with a true arrow and a false arrow, and the code has one <code>if</code> for each diamond, perhaps one nested inside another.</p>
+<p><b>2.</b> Only the passes where <code>i</code> is even add to the total: 0 + 0 + 2 + 4 = 6. The passes for 1, 3 and 5 change nothing. Final <code>total</code> is 6.</p>
+<p><b>3.</b> Counter after each reading: 1, 0, 1, 2→0 (switch, prints <code>TALK</code> on reading 4), 0, 1, 0, 1, 2→0 (switch, prints <code>LISTEN</code> on reading 9). <code>speaking</code> is false for readings 1 to 3, true for readings 4 to 8, and false again after reading 9.</p>
+<p><b>4.</b> Homework must be done (that removes 4 of the 8 rows). Of the 4 rows left, only “raining and no umbrella” fails. So you may go in 3 of the 8.</p>
+<p><b>5.</b> Example: climbing 12 stairs. Start: step = 0. Test: step &lt; 12. Step: step++ after each stair.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><code>if (condition) { … } else { … }</code> runs exactly one of two blocks.</li>
+<li>Comparisons <code>== != &lt; &gt; &lt;= &gt;=</code> give true or false. <code>&amp;&amp;</code> is and, <code>||</code> is or, <code>!</code> is not.</li>
+<li><code>for (start; test; step) { body }</code> repeats while the test is true. <code>for(int i=0;i&lt;N;i++)</code> runs N times, with <code>i</code> from 0 to N − 1.</li>
+<li>A <b>trace table</b> is how you find out what a loop really does.</li>
+<li><code>down</code> is true when either talk button reads LOW.</li>
+<li>The debounce counter only believes a button change after two readings in a row disagree with the current mode.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ----- lab 1: the down line -----
+  var heldA = false, heldB = false;
+  function logic() {
+    var ra = heldA ? 0 : 1, rb = heldB ? 0 : 1, down = heldA || heldB;
+    $('c3-sa').textContent = heldA ? 'pressed' : 'released';
+    $('c3-sb').textContent = heldB ? 'pressed' : 'released';
+    $('c3-ra').textContent = ra ? 'HIGH (1)' : 'LOW (0)';
+    $('c3-rb').textContent = rb ? 'HIGH (1)' : 'LOW (0)';
+    $('c3-fa').textContent = String(heldA); $('c3-fb').textContent = String(heldB);
+    $('c3-dv').textContent = String(down);
+    $('c3-pa').setAttribute('fill', ra ? '#fff' : '#ffc36a'); $('c3-pb').setAttribute('fill', rb ? '#fff' : '#ffc36a');
+    $('c3-na').setAttribute('fill', heldA ? '#d5f0e6' : '#fff'); $('c3-nb').setAttribute('fill', heldB ? '#d5f0e6' : '#fff');
+    $('c3-od').setAttribute('fill', down ? '#d5f0e6' : '#fff');
+    $('c3-ba').textContent = heldA ? 'Let go of BOOT' : 'Hold BOOT'; $('c3-ba').setAttribute('aria-pressed', heldA);
+    $('c3-bb').textContent = heldB ? 'Let go of EXTRA' : 'Hold EXTRA'; $('c3-bb').setAttribute('aria-pressed', heldB);
+    $('c3-logic').textContent = 'down = !' + ra + ' || !' + rb + ' = ' + heldA + ' || ' + heldB + ' = ' + down;
+  }
+  $('c3-ba').onclick = function () { heldA = !heldA; logic(); };
+  $('c3-bb').onclick = function () { heldB = !heldB; logic(); };
+  logic();
+
+  // ----- lab 2: for-loop trace table -----
+  var loops = [
+    { pre: '', init: 'int i = 0', i0: 0, testS: 'i < 5', test: function (i) { return i < 5; }, cmp: function (i) { return i + ' < 5'; },
+      body: 'Serial.println(i);', head: 'What the body does',
+      run: function (i, st) { st.out.push(i); return 'prints ' + i; },
+      out: function (st) { return 'Serial monitor so far: ' + (st.out.length ? st.out.join('  ') : '(nothing yet)'); } },
+    { pre: 'int total = 0;', init: 'int i = 1', i0: 1, testS: 'i <= 4', test: function (i) { return i <= 4; }, cmp: function (i) { return i + ' <= 4'; },
+      body: 'total = total + i;', head: 'total = total + i',
+      run: function (i, st) { var old = st.total; st.total += i; return old + ' + ' + i + ' = ' + st.total; },
+      out: function (st) { return 'total is now ' + st.total; } },
+    { pre: 'int v = 0;', init: 'int i = 0', i0: 0, testS: 'i < 24', test: function (i) { return i < 24; }, cmp: function (i) { return i + ' < 24'; },
+      body: 'v = (i % 20 < 10) ? 1200 : -1200;', head: 'i % 20, then v',
+      run: function (i, st) { var r = i % 20, v = r < 10 ? 1200 : -1200; st.v.push(v); return 'i % 20 = ' + r + ', ' + r + ' < 10 is ' + (r < 10) + ', v = ' + (v < 0 ? '−1200' : '1200'); },
+      out: function (st) { return st.v.length ? 'v is now ' + (st.v[st.v.length - 1] < 0 ? '−1200' : '1200') : 'v is 0'; } }
+  ];
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var L, F;   // F: phase is 'start' | 'test' | 'body' | 'step' | 'done'
+  function fbuild() {
+    L = loops[Number($('c3-lp').value)];
+    $('c3-fcode').innerHTML = (L.pre ? esc(L.pre) + '\n' : '') + 'for (<span id="c3-f1">' + esc(L.init) + '</span>; <span id="c3-f2">' + esc(L.testS) + '</span>; <span id="c3-f3">i++</span>) {\n  <span id="c3-f4">' + esc(L.body) + '</span>\n}';
+    F = { next: 'start', i: null, rows: [], out: [], total: 0, v: [], note: 'Nothing has run yet. Press Step. The orange highlight shows which part of the loop is running.' , on: '' };
+    fdraw();
+  }
+  function fstep() {
+    if (F.next === 'start') { F.i = L.i0; F.on = 'c3-f1'; F.note = 'Start: the counter i is made and set to ' + L.i0 + '. This part runs only once.'; F.next = 'test'; }
+    else if (F.next === 'test') {
+      var ok = L.test(F.i); F.on = 'c3-f2';
+      F.rows.push({ i: F.i, test: L.cmp(F.i) + ' is ' + ok, body: ok ? '' : 'the loop ends' });
+      F.note = 'Test: ' + L.cmp(F.i) + ' is ' + ok + '. ' + (ok ? 'So the body will run.' : 'So the loop is over. The program carries on below the closing brace.');
+      F.next = ok ? 'body' : 'done';
+    }
+    else if (F.next === 'body') { F.on = 'c3-f4'; var t = L.run(F.i, F); F.rows[F.rows.length - 1].body = t; F.note = 'Body: ' + t + '.'; F.next = 'step'; }
+    else if (F.next === 'step') { F.i++; F.on = 'c3-f3'; F.note = 'Step: i++ adds one, so i is now ' + F.i + '. Back to the test.'; F.next = 'test'; }
+    fdraw();
+  }
+  function fdraw() {
+    ['c3-f1', 'c3-f2', 'c3-f3', 'c3-f4'].forEach(function (id) { $(id).className = id === F.on ? 'c3-on' : ''; });
+    var h = '<tr><th>Pass</th><th>i</th><th>Test</th><th>' + L.head + '</th></tr>';
+    F.rows.forEach(function (r, n) { h += '<tr' + (n === F.rows.length - 1 ? ' class="c3-now"' : '') + '><td>' + (r.body === 'the loop ends' ? '' : n + 1) + '</td><td>' + r.i + '</td><td>' + esc(r.test) + '</td><td>' + esc(r.body) + '</td></tr>'; });
+    $('c3-ftab').innerHTML = h;
+    $('c3-fnote').textContent = F.note;
+    $('c3-fout').textContent = L.out(F) + (F.next === 'done' ? '. The body ran ' + (F.rows.length - 1) + ' times and the test ran ' + F.rows.length + ' times.' : '');
+    $('c3-fstep').disabled = $('c3-fall').disabled = F.next === 'done';
+    var wave = $('c3-wave'); wave.style.display = L === loops[2] ? '' : 'none';
+    var d = '';
+    F.v.forEach(function (v, k) { var x = 44 + k * 22.5, y = v > 0 ? 21 : 99; d += (k ? 'L' : 'M') + x + ' ' + y + 'H' + (x + 22.5); });
+    $('c3-wpath').setAttribute('d', d);
+  }
+  $('c3-fstep').onclick = fstep;
+  $('c3-fall').onclick = function () { var guard = 0; while (F.next !== 'done' && guard++ < 500) fstep(); };
+  $('c3-fback').onclick = fbuild;
+  $('c3-lp').onchange = fbuild;
+  fbuild();
+
+  // ----- lab 3: debounce -----
+  var D;
+  function dreset() {
+    D = { btn: false, queue: [], speaking: false, changes: 0, naive: false, naiveN: 0, realN: 0, rows: [], hist: [], mon: [], pass: 0,
+      note: 'The radio is listening. Press the talk button, then run passes of loop() one at a time.' };
+    ddraw();
+  }
+  function dpass() {
+    var down = D.queue.length ? D.queue.shift() : D.btn, printed = '', what;
+    D.pass++;
+    if (down !== D.naive) { D.naive = down; D.naiveN++; }
+    if (down === D.speaking) { D.changes = 0; what = 'The reading agrees with the mode, so changes = 0.'; }
+    else if (++D.changes >= 2) {
+      D.changes = 0; D.speaking = down; D.realN++; printed = down ? 'TALK' : 'LISTEN'; D.mon.push(printed);
+      what = 'Second disagreeing reading in a row: ++changes makes 2, and 2 >= 2 is true. The mode switches, changes goes back to 0, and ' + printed + ' is printed.';
+    } else { what = 'The reading disagrees with the mode. ++changes makes ' + D.changes + ', and ' + D.changes + ' >= 2 is false. Wait for one more reading.'; }
+    D.rows.push({ n: D.pass, pin: down ? 'LOW' : 'HIGH', down: down, same: down === D.speaking && !printed, ch: D.changes, sp: D.speaking, pr: printed });
+    D.hist.push({ down: down, sp: D.speaking });
+    if (D.rows.length > 8) D.rows.shift();
+    if (D.hist.length > 16) D.hist.shift();
+    D.note = 'Pass ' + D.pass + ': the pin reads ' + (down ? 'LOW' : 'HIGH') + ', so down is ' + down + '. ' + what;
+    ddraw();
+  }
+  function ddraw() {
+    $('c3-press').textContent = D.btn ? 'Let go of the talk button' : 'Press and hold the talk button';
+    $('c3-press').setAttribute('aria-pressed', D.btn);
+    var h = '<tr><th>Pass</th><th>Pin</th><th>down</th><th>changes after</th><th>speaking after</th><th>Printed</th></tr>';
+    D.rows.forEach(function (r) { h += '<tr class="' + (r.pr ? 'c3-sw' : '') + '"><td>' + r.n + '</td><td>' + r.pin + '</td><td>' + r.down + '</td><td>' + r.ch + '</td><td>' + r.sp + '</td><td>' + r.pr + '</td></tr>'; });
+    $('c3-dtab').innerHTML = h;
+    $('c3-dmon').textContent = 'Serial monitor\n' + D.mon.slice(-6).join('\n');
+    $('c3-dnote').textContent = D.note;
+    $('c3-dcount').textContent = 'Mode switches so far with the debounce counter: ' + D.realN + '. If the sketch believed every single reading: ' + D.naiveN + '.';
+    var p = '', m = '', dots = '', w = 33;
+    D.hist.forEach(function (s, k) {
+      var x = 84 + k * w, y1 = s.down ? 65 : 29, y2 = s.sp ? 113 : 149;
+      p += (k ? 'L' : 'M') + x + ' ' + y1 + 'H' + (x + w); m += (k ? 'L' : 'M') + x + ' ' + y2 + 'H' + (x + w);
+      dots += '<circle cx="' + (x + w / 2) + '" cy="' + y1 + '" r="6"/>';
+    });
+    $('c3-pin').setAttribute('d', p); $('c3-mode').setAttribute('d', m); $('c3-dots').innerHTML = dots;
+  }
+  $('c3-press').onclick = function () {
+    D.btn = !D.btn;
+    D.queue = $('c3-bounce').checked ? [D.btn, !D.btn] : [];
+    D.note = 'You ' + (D.btn ? 'pressed' : 'let go of') + ' the button. Nothing in the program has changed yet: it only finds out when a pass of loop() reads the pin.';
+    ddraw();
+  };
+  $('c3-blip').onclick = function () {
+    D.queue = [!D.btn];
+    D.note = 'A noise blip is waiting: the next reading of the pin will be wrong, just once. Run a pass.';
+    ddraw();
+  };
+  $('c3-pass').onclick = dpass;
+  $('c3-dreset').onclick = dreset;
+  dreset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire one radio, then copy it • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.b3-dia{overflow-x:auto}
+.b3-dia svg{display:block;width:100%;min-width:640px;max-width:none;height:auto;margin:6px 0}
+.b3-w{cursor:pointer}
+.b3-w .b3-hit{stroke:#000;stroke-opacity:0;stroke-width:26;fill:none}
+.b3-w .b3-tick{display:none}
+.b3-w.b3-done .b3-tick{display:block}
+.b3-w.b3-on .b3-line{stroke:#df8537;stroke-width:9}
+.b3-w.b3-on text{font-weight:bold;fill:#bb4c13}
+.b3-list{list-style:none;padding:0;margin:0 0 10px}
+.b3-list li{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 4px;padding:0 4px 0 8px;border-radius:8px;border:1.5px solid transparent}
+.b3-list li.b3-on{background:#fff3e4;border-color:#df8537}
+.b3-list li.b3-done span{color:#00564d}
+.b3-list label{margin:4px 0 !important}
+.b3-list input{width:22px;height:22px;flex:none}
+.b3-list button{padding:3px 10px;margin:0;font-size:14px;flex:none}
+#b3-why{border:2px solid #d5dfda;border-radius:10px;padding:4px 16px;margin:8px 0 14px;min-height:150px}
+#b3-why h3{margin-top:.5em}
+</style>
+</head>
+<body data-lesson="b3">
+<main>
+<h1>Wire one radio, then copy it</h1>
+
+<p class="hook">One handset needs only 11 wires, one capacitor and a speaker. That sounds easy. But put the microphone’s power wire one pin to the side and the microphone can be destroyed, and move a data wire one pin over and the radio is silent with nothing to see. How do builders get every wire right the first time?</p>
+
+<div class="goals"><ul>
+<li>check a bare ESP32 board with a multimeter before anything is attached</li>
+<li>read the wiring diagram by pin <em>names</em> and say why each wire is needed</li>
+<li>wire the microphone, amplifier, capacitor and speaker in eight ordered steps, ticking off each connection</li>
+<li>route wires so that they stay clear of the antenna and the speaker leads</li>
+<li>test the finished, unpowered radio for short circuits before its first power-up</li>
+</ul></div>
+
+<div class="warn">
+<p><b>Keep power unplugged while wiring.</b> USB is connected only for the two meter readings in section 1. For everything else on this page, the cable is out. Unplug before you add, move or remove any wire.</p>
+<p>An adult helps with every soldered joint, and with all cutting and stripping. The rules from <a href="../../learn/b02-soldering-safety.html">Soldering and workshop safety</a> apply to this whole lesson.</p>
+</div>
+
+<h2>1 · Check the bare board first</h2>
+<p>Before you connect a single module, prove that the ESP32 board gives the two voltages the modules need. Finding a faulty board now takes two minutes. Finding it after an afternoon of wiring takes all evening. You learned the meter skills in <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter</a>.</p>
+<ol class="steps">
+<li><b>Start with only the bare ESP32.</b> No modules and no wires. Lay it on a nonconductive base such as cardboard, with nothing metal underneath.</li>
+<li><b>Set up the meter.</b> Turn the dial to DC volts. Put the black lead in the socket marked COM and the red lead in the socket marked VΩ.</li>
+<li><b>Power the board by USB.</b> Plug it into your power bank or charger.</li>
+<li><b>Measure 3V3.</b> Hold the black probe on a pin labeled GND. Carefully touch the red probe to the pin labeled 3V3. You should read about <b>3.3 V</b>. Do not let a probe tip touch two pins at once.</li>
+<li><b>Measure VIN.</b> Keep black on GND. Move red to the pin labeled VIN or 5V. You should read roughly <b>4.5 to 5 V</b>. A little less than 5 V is normal, because many boards have a small protective part between the USB socket and this pin.</li>
+<li><b>If either voltage is absent, stop.</b> Do not carry on and hope. Check the board’s schematic with your adult. Some boards do not bring USB power out to that pin, and the amplifier needs it.</li>
+<li><b>Unplug before connecting parts.</b> Write both readings in your notebook, labeled A or B.</li>
+</ol>
+
+<div class="warn"><p><b>Never use current mode across power pins.</b> If the dial is on A or mA, or the red lead is in the socket marked A, the meter acts like a plain piece of wire. Touching it from a power pin to GND would be a <a href="../../learn/e05-ohms-law.html">short circuit</a>. For this whole course the red lead stays in VΩ.</p></div>
+
+<section class="lab"><small class="tag">Virtual experiment · the bare-board check</small>
+<p>Practice the check here before you do it for real. The black probe stays on GND. Choose a board, move the red probe and read the display. Then decide: carry on, or stop?</p>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="A multimeter with its black probe on the GND pin of an ESP32 board and its red probe on the pin you choose">
+<rect x="24" y="24" width="190" height="150" rx="14" fill="#103b42"/>
+<rect x="42" y="40" width="154" height="60" rx="6" fill="#e7f5f1"/>
+<text id="b3-m-read" x="186" y="84" text-anchor="end" font-size="36" font-weight="bold" fill="#193649" font-family="ui-monospace,Menlo,Consolas,monospace"></text>
+<text x="50" y="60" font-size="15" fill="#173a43">V DC</text>
+<circle cx="84" cy="152" r="9" fill="#193649" stroke="#9caeb7" stroke-width="2"/><circle cx="154" cy="152" r="9" fill="#bb4c13" stroke="#9caeb7" stroke-width="2"/>
+<text x="84" y="132" text-anchor="middle" font-size="15" fill="#e6f3ef">COM</text><text x="154" y="132" text-anchor="middle" font-size="15" fill="#e6f3ef">VΩ</text>
+<rect x="310" y="40" width="270" height="118" rx="8" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="445" y="72" text-anchor="middle" font-size="18" font-weight="bold" fill="#173a43">Bare ESP32 board</text>
+<g fill="#ffc36a" stroke="#193649" stroke-width="2"><circle cx="350" cy="132" r="9"/><circle cx="445" cy="132" r="9"/><circle cx="540" cy="132" r="9"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="350" y="112">GND</text><text x="445" y="112">3V3</text><text x="540" y="112">VIN / 5V</text></g>
+<path d="M84 152C84 250 350 250 350 132" fill="none" stroke="#193649" stroke-width="5"/>
+<path id="b3-m-probe" d="" fill="none" stroke="#bb4c13" stroke-width="5"/>
+</svg>
+<label>Board <select id="b3-m-case">
+<option value="ok">Healthy board, USB plugged in</option>
+<option value="off">USB unplugged, or a dead cable or power bank</option>
+<option value="novin">A board that does not bring USB power out to VIN</option>
+</select></label>
+<label>Red probe on <select id="b3-m-red">
+<option value="v33">3V3</option><option value="vin">VIN / 5V</option><option value="gnd">GND</option>
+</select></label>
+<p id="b3-m-say" class="readout" aria-live="polite"></p>
+<p><small>Example readings. Your own meter will show slightly different numbers.</small></p>
+</section>
+
+<div class="q" data-answer="3.3" data-unit="V" data-tol="0.1">
+<p>Quick check. With black on GND and red on the 3V3 pin of a healthy, powered board, about what voltage should the meter show?</p>
+<p class="hint">The pin’s name is the answer in disguise. The “V” stands where the decimal point would go.</p>
+<p class="why">About 3.3 V. The board’s regulator turns the 5 V from USB into 3.3 V, and the 3V3 pin is its output.</p>
+</div>
+
+<h2>2 · The wiring diagram</h2>
+<p>This is the complete drawing for one radio. Radio B is exactly the same. You met the symbols and the idea of power rails in <a href="../../learn/e09-schematics.html">Reading schematics</a>.</p>
+<p>The lines come in three colors, and each color is a family:</p>
+<ul>
+<li><b>Red: power.</b> Two wires. One carries 3.3 V to the microphone. One carries 5 V to the amplifier.</li>
+<li><b>Dark: ground.</b> Three wires. Every loop needs a way back (<a href="../../learn/e02-circuits.html">The loop</a>).</li>
+<li><b>Teal: signals.</b> Six wires. Three I²S lines bring sound numbers in from the microphone and three take them out to the amplifier (<a href="../../learn/d05-clocks-i2s.html">Clocks, data and I²S</a>).</li>
+</ul>
+<p>2 + 3 + 6 = 11 wires. Then come the capacitor, the speaker and, if you want one, an extra talk button.</p>
+<p><b>Follow pin names, not positions.</b> The drawing shows which <em>name</em> joins to which name. It does not show where the pins sit on your boards. Your microphone’s pins may be in a different order from the drawing. Always read the tiny printed label beside the pin.</p>
+
+<p>Use the checklist below while you build. Tick a connection when it is made and checked. Your ticks are saved on this device, separately for radio A and radio B. Press “Why?” on any line, or click a wire in the drawing, to see what that wire does. Prefer paper? <a href="wiring.svg">Open the full-size drawing</a>, print it once for each radio, and mark each wire as you connect it.</p>
+
+<section class="lab"><small class="tag">Build checklist · wire by wire</small>
+<p><button type="button" id="b3-ra" aria-pressed="true">Radio A</button><button type="button" id="b3-rb" class="ghost" aria-pressed="false">Radio B</button> <span class="readout" id="b3-count" aria-live="polite"></span></p>
+<div class="b3-dia">
+<svg id="b3-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 536" width="940" font-family="Arial,sans-serif" font-size="17" fill="#142f41" role="group" aria-label="Wiring diagram for one radio. The INMP441 microphone joins the ESP32 with six wires on the left. The ESP32 joins the MAX98357A amplifier with five wires on the right. The speaker hangs from the amplifier outputs. Below are the capacitor at the amplifier and the optional second talk button.">
+<rect width="940" height="536" fill="#f3f7f6"/>
+<text x="26" y="36" font-weight="bold" font-size="22">One radio  /  repeat for its partner</text>
+<text x="909" y="35" text-anchor="end">Follow pin names, not positions</text>
+<rect x="25" y="62" width="188" height="274" rx="10" stroke="#9caeb7" fill="white"/><text x="119.0" y="94" text-anchor="middle" font-weight="bold">INMP441</text>
+<rect x="348" y="62" width="238" height="274" rx="10" stroke="#9caeb7" fill="white"/><text x="467.0" y="94" text-anchor="middle" font-weight="bold">ESP32</text>
+<rect x="721" y="62" width="194" height="274" rx="10" stroke="#9caeb7" fill="white"/><text x="818.0" y="94" text-anchor="middle" font-weight="bold">MAX98357A</text>
+<g class="b3-w" data-k="m1"><path class="b3-line" stroke="#bd4925" stroke-width="3" d="M213 130h135"/><path class="b3-hit" d="M213 130h135"/><text x="201" y="136" text-anchor="end">VDD</text><text x="360" y="136">3V3</text><g class="b3-tick"><circle cx="280" cy="130" r="11" fill="#00796b"/><path d="M274 130l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="m2"><path class="b3-line" stroke="#254454" stroke-width="3" d="M213 166h135"/><path class="b3-hit" d="M213 166h135"/><text x="201" y="172" text-anchor="end">GND</text><text x="360" y="172">GND</text><g class="b3-tick"><circle cx="280" cy="166" r="11" fill="#00796b"/><path d="M274 166l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="m3"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M213 202h135"/><path class="b3-hit" d="M213 202h135"/><text x="201" y="208" text-anchor="end">SCK</text><text x="360" y="208">26</text><g class="b3-tick"><circle cx="280" cy="202" r="11" fill="#00796b"/><path d="M274 202l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="m4"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M213 238h135"/><path class="b3-hit" d="M213 238h135"/><text x="201" y="244" text-anchor="end">WS</text><text x="360" y="244">25</text><g class="b3-tick"><circle cx="280" cy="238" r="11" fill="#00796b"/><path d="M274 238l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="m5"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M213 274h135"/><path class="b3-hit" d="M213 274h135"/><text x="201" y="280" text-anchor="end">SD</text><text x="360" y="280">33</text><g class="b3-tick"><circle cx="280" cy="274" r="11" fill="#00796b"/><path d="M274 274l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="m6"><path class="b3-line" stroke="#254454" stroke-width="3" d="M213 310h135"/><path class="b3-hit" d="M213 310h135"/><text x="201" y="316" text-anchor="end">L/R</text><text x="360" y="316">GND</text><g class="b3-tick"><circle cx="280" cy="310" r="11" fill="#00796b"/><path d="M274 310l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="a1"><path class="b3-line" stroke="#bd4925" stroke-width="3" d="M586 130h135"/><path class="b3-hit" d="M586 130h135"/><text x="574" y="136" text-anchor="end">5V / VIN</text><text x="733" y="136">VIN</text><g class="b3-tick"><circle cx="653" cy="130" r="11" fill="#00796b"/><path d="M647 130l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="a2"><path class="b3-line" stroke="#254454" stroke-width="3" d="M586 166h135"/><path class="b3-hit" d="M586 166h135"/><text x="574" y="172" text-anchor="end">GND</text><text x="733" y="172">GND</text><g class="b3-tick"><circle cx="653" cy="166" r="11" fill="#00796b"/><path d="M647 166l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="a3"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M586 202h135"/><path class="b3-hit" d="M586 202h135"/><text x="574" y="208" text-anchor="end">14</text><text x="733" y="208">BCLK</text><g class="b3-tick"><circle cx="653" cy="202" r="11" fill="#00796b"/><path d="M647 202l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="a4"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M586 238h135"/><path class="b3-hit" d="M586 238h135"/><text x="574" y="244" text-anchor="end">27</text><text x="733" y="244">LRC</text><g class="b3-tick"><circle cx="653" cy="238" r="11" fill="#00796b"/><path d="M647 238l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="a5"><path class="b3-line" stroke="#067e75" stroke-width="3" d="M586 274h135"/><path class="b3-hit" d="M586 274h135"/><text x="574" y="280" text-anchor="end">22</text><text x="733" y="280">DIN</text><g class="b3-tick"><circle cx="653" cy="274" r="11" fill="#00796b"/><path d="M647 274l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<text x="468" y="300" text-anchor="middle" font-weight="bold">BOOT = talk</text>
+<g class="b3-w" data-k="spk"><text x="818" y="310" text-anchor="middle">OUT+     OUT−</text>
+<path class="b3-line" d="M794 317V385M842 317V385" stroke="#067e75" stroke-width="3"/><path class="b3-hit" d="M818 317V385"/>
+<rect x="723" y="385" width="190" height="58" rx="8" fill="#d8ede9"/><text x="818" y="420" text-anchor="middle">Speaker · 4 Ω / 3 W</text><g class="b3-tick"><circle cx="818" cy="351" r="11" fill="#00796b"/><path d="M812 351l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="cap"><text x="27" y="384" font-weight="bold">C1  /  at amplifier</text><text x="27" y="425">VIN</text><text x="213" y="425">GND</text>
+<path class="b3-line" stroke="#254454" stroke-width="3" d="M65 419H130M130 400V438M141 400V438M141 419H205" fill="none"/><path class="b3-hit" d="M65 419H205"/>
+<text x="105" y="409">+</text><text x="156" y="409">−</text><text x="26" y="463">470 µF · stripe to GND</text><g class="b3-tick"><circle cx="86" cy="419" r="11" fill="#00796b"/><path d="M80 419l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<g class="b3-w" data-k="btn"><text x="314" y="384" font-weight="bold">Optional second talk button</text>
+<path class="b3-line" stroke="#254454" stroke-width="3" d="M362 419H430L475 396M479 419H545" fill="none"/><path class="b3-hit" d="M362 419H545"/>
+<text x="293" y="425">GPIO32</text><text x="552" y="425">GND</text><text x="314" y="463">Normally open · closes on press</text><g class="b3-tick"><circle cx="396" cy="419" r="11" fill="#00796b"/><path d="M390 419l4 5l8 -10" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+<text x="27" y="509">Power via ESP32 USB only. All GND labels on one radio share a connection. Neither speaker lead goes to GND.</text></svg>
+</div>
+<div id="b3-why" aria-live="polite"></div>
+<div class="two">
+<div><h4>Microphone side (6 wires)</h4><ul class="b3-list" id="b3-mic"></ul></div>
+<div><h4>Amplifier side (5 wires)</h4><ul class="b3-list" id="b3-amp"></ul></div>
+</div>
+<h4>Then these</h4><ul class="b3-list" id="b3-more"></ul>
+<p><button type="button" id="b3-clear" class="ghost">Clear the ticks for this radio</button></p>
+</section>
+
+<div class="q" data-answer="22">
+<p>Quick check. Look at the diagram. Which ESP32 GPIO number does the amplifier’s DIN pin connect to?</p>
+<p class="hint">Find DIN on the right-hand box and follow its line back to the ESP32.</p>
+<p class="why">GPIO22. DIN means “data in”. It is the wire on which the sound numbers travel from the ESP32 to the amplifier.</p>
+</div>
+
+<h2>3 · Build it in eight steps</h2>
+<p>Do the steps in order on radio A. Finish and check it completely before you start radio B. Then B is a copy of something you know is right.</p>
+<ol class="steps">
+<li><b>Label the boards A and B.</b> Use tape and a pen. Check the printed names on your actual modules. GPIO numbers are labels, never a count from the corner: “26” means the pin with 26 printed beside it, not the 26th pin. Use the classic ESP32. C3, S2 and S3 boards need different instructions.</li>
+<li><b>Fit the headers and terminals.</b> Fit any loose headers and the amplifier’s screw terminals. Solder the short ends to the pads, leaving the long pins for the jumper sockets. Inspect for solder bridges. If you are skipping perfboard, secure the modules separately on an insulating base. Keep USB and BOOT accessible. (If you already did this as homework in <a href="../../learn/b02-soldering-safety.html">Soldering and workshop safety</a>, inspect the joints once more.)</li>
+<li><b>Connect the microphone</b> using the six left-hand lines of the diagram. Use <b>3.3 V only</b> for VDD. The 5 V pin can destroy the microphone. Tying L/R to ground selects the left slot, which is the one the sketch reads. If you run out of ground pins on the ESP32, have your adult solder a short bridge from L/R to its neighboring ground connection on the microphone board instead of running a wire.</li>
+<li><b>Connect the amplifier</b> using the five right-hand lines. First confirm that your board exposes USB power on VIN/5V, using the meter check in section 1. Leave the amplifier’s GAIN and SD pins at their breakout defaults, which means nothing connected to them. Watch the names: the amplifier’s SD means shutdown, unlike the microphone’s SD, which is its data output. If the amplifier’s SD is connected to ground, the amplifier switches off.</li>
+<li><b>Solder the capacitor</b> across the amplifier’s VIN and GND pads, in parallel with the power leads. Its negative stripe faces GND. Trim the leads and insulate them. <b>Never reverse it.</b> Have your adult check the stripe before and after soldering.</li>
+<li><b>Attach the speaker.</b> With power off, remove the speaker’s plug if needed (an adult cuts it off). Strip about 4 mm from each lead and twist the strands so that no hairs stick out. Clamp red to OUT+ and black to OUT−. Tug gently to test. Both terminals are driven by the amplifier, so keep them isolated from ground and from each other.</li>
+<li><b>Choose your talk button.</b> For a separate button, connect its two normally open leads between GPIO32 and GND. Otherwise use BOOT after startup. Leave EN alone: it resets the board.</li>
+<li><b>Tidy and protect.</b> Keep signal wires short and away from the speaker leads. Route wires away from the printed antenna at the end opposite USB. Cover exposed joints and secure loose cables. No electrical wire connects radio A to radio B.</li>
+</ol>
+
+<h3>Why “BOOT after startup”?</h3>
+<p>The BOOT button has two jobs. If it is held down at the moment the board is powered or reset, the ESP32 waits for a new program instead of running the sketch. Once the sketch is running, the same button is just an input on GPIO0, and the sketch uses it as the talk button. So: power up first, then press to talk. You met this pin in <a href="../../learn/p01-buttons-pullups.html">Buttons and pull-up resistors</a>.</p>
+
+<h3>The capacitor, close up</h3>
+<figure>
+<svg viewBox="0 0 620 238" width="620" role="img" aria-label="An electrolytic capacitor with a stripe marking its negative leg, next to the amplifier's VIN and GND pads. The plain leg goes to VIN and the striped leg goes to GND.">
+<rect x="60" y="26" width="84" height="112" rx="10" fill="#193649"/>
+<rect x="118" y="26" width="26" height="112" rx="8" fill="#9caeb7"/>
+<g stroke="#193649" stroke-width="3"><path d="M124 56h14M124 82h14M124 108h14"/></g>
+<path d="M84 138V214M130 138V196" stroke="#9caeb7" stroke-width="5"/><path d="M84 138V214M130 138V196" stroke="#193649" stroke-width="1" fill="none"/>
+<g font-size="16" fill="#173a43"><text x="160" y="60">Stripe with − signs:</text><text x="160" y="80">negative leg</text>
+<text x="30" y="226" text-anchor="start">+ leg (longer)</text><text x="140" y="212">− leg (shorter)</text></g>
+<rect x="390" y="40" width="200" height="130" rx="8" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<text x="490" y="68" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43">Amplifier board</text>
+<g fill="#ffc36a" stroke="#193649" stroke-width="2"><circle cx="440" cy="130" r="10"/><circle cx="540" cy="130" r="10"/></g>
+<g font-size="17" fill="#173a43" text-anchor="middle" font-weight="bold"><text x="440" y="106">VIN</text><text x="540" y="106">GND</text></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="440" y="196">+ leg here</text><text x="540" y="196">stripe leg here</text></g>
+<path d="M440 180V146m-6 8l6 -8l6 8M540 180V146m-6 8l6 -8l6 8" stroke="#bb4c13" stroke-width="3" fill="none"/>
+</svg>
+<figcaption>Stripe to GND. The capacitor sits right at the amplifier, sharing the VIN and GND pads with the two power wires.</figcaption>
+</figure>
+<p>Why right at the amplifier, and not somewhere handy near the ESP32? Thin jumper wires have a little resistance, and it matters when a loud sound makes the amplifier gulp current. A charge bucket placed at the amplifier’s own pins can hand over charge instantly, without waiting for it to come down the wire. See <a href="../../learn/e08-capacitors.html">Capacitors</a>.</p>
+
+<div class="q">
+<p>Quick check. Which way round does the capacitor go?</p>
+<ul class="choices">
+<li data-say="The stripe marks the negative leg. VIN is the positive supply.">Stripe toward VIN</li>
+<li data-ok>Stripe toward GND</li>
+<li data-say="An electrolytic capacitor has polarity. One way is right, and the other can make it swell or burst.">Either way. It does not matter.</li>
+</ul>
+<p class="why">The stripe marks the negative leg, and negative goes to ground. The other leg goes to VIN, the amplifier’s 5 V supply.</p>
+</div>
+
+<h2>4 · Where the wires run</h2>
+<p>Step 8 is short, but it decides how well your radio works. Two things in the handset are sensitive to their neighbors.</p>
+<figure>
+<svg viewBox="0 0 620 220" width="620" role="img" aria-label="An ESP32 board with the USB socket at the left end and the zig-zag antenna at the right end. A dashed box around the antenna end is marked as the area to keep clear.">
+<rect x="110" y="60" width="380" height="110" rx="8" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<rect x="84" y="94" width="50" height="42" rx="4" fill="#9caeb7" stroke="#193649" stroke-width="3"/>
+<rect x="290" y="72" width="130" height="86" rx="4" fill="#9caeb7" stroke="#193649" stroke-width="2"/>
+<path d="M432 150V84h12v56h12V84h12v56h12V84" fill="none" stroke="#193649" stroke-width="4"/>
+<rect x="424" y="28" width="150" height="170" rx="10" fill="#fff3e4" fill-opacity="0.55" stroke="#df8537" stroke-width="4" stroke-dasharray="10 7"/>
+<g font-size="16" fill="#173a43"><text x="109" y="52" text-anchor="middle">USB</text><text x="355" y="120" text-anchor="middle">ESP32</text><text x="212" y="120" text-anchor="middle">buttons, pins</text>
+<text x="498" y="52" text-anchor="middle" font-weight="bold">Antenna</text><text x="532" y="112" text-anchor="middle">Keep</text><text x="532" y="132" text-anchor="middle">clear</text></g>
+<text x="310" y="214" text-anchor="middle" font-size="16" fill="#173a43">No wires, metal, battery or fingers inside the dashed box.</text>
+</svg>
+<figcaption>The printed antenna is the zig-zag track at the end of the board opposite the USB socket.</figcaption>
+</figure>
+<ul>
+<li><b>The antenna.</b> In <a href="../../learn/r03-antennas.html">Antennas</a> you saw that metal near an antenna soaks up and bends its waves. A jumper wire draped over the zig-zag is metal near the antenna. So is the speaker’s magnet, and so is the power bank. Keep them all at the other end.</li>
+<li><b>The speaker leads.</b> They carry the amplifier’s strong, fast-switching output (<a href="../../learn/p05-amplifiers.html">Amplifiers</a>). The six signal wires carry small, fast pulses that must be read correctly a million times a second. Keep the two groups apart and keep signal wires short, so that the strong one does not disturb the delicate ones.</li>
+<li><b>Bare metal.</b> Any exposed joint or stray strand is a short circuit waiting to happen. Cover exposed joints with tape or heat-shrink, and fasten loose cables so that a tug on the speaker cannot pull a wire off its pin.</li>
+</ul>
+
+<h2>5 · Check before the first power-up</h2>
+<p>The radio is wired. USB is still unplugged. This last check looks for the one fault that can do damage, a short circuit between a supply and ground.</p>
+<ol class="steps">
+<li><b>Look.</b> Go down the checklist one more time with a finger on each wire. Check the capacitor’s stripe. Look for bare metal touching anything, and for stray hairs of wire at the screw terminal. Ask your adult to do the same. A second pair of eyes finds different mistakes.</li>
+<li><b>Set the meter to continuity</b> (the sound-wave or diode symbol) or to resistance. Touch the probes together. It should beep, or show nearly 0 Ω.</li>
+<li><b>Test 3V3 to GND.</b> One probe on the ESP32’s 3V3 pin, the other on GND. There should be no steady beep.</li>
+<li><b>Test VIN/5V to GND.</b> A capacitor can cause a brief beep. For a moment, the empty capacitor soaks up the meter’s tiny test current and looks like a short. Then it fills and the beep stops.</li>
+<li><b>Judge the result.</b> A beep that goes on and on, or a reading that stays near zero ohms, is a persistent short from a supply to GND. Resolve it before power-up. Look for a solder bridge, a wire on the wrong pin, or a strand of speaker wire touching its neighbor.</li>
+</ol>
+<p>One thing that is <em>not</em> a fault: the meter will beep between OUT+ and OUT−. The speaker’s coil is only 4 Ω, so to a meter it looks almost like a wire.</p>
+<p>When radio A passes, build radio B as an exact copy, with its own ticks and its own meter checks. Then go on to <a href="w08-upload.html">Upload the sketch</a>.</p>
+
+<div class="warn"><p>When you do power a radio for the first time, watch it and keep a hand near the cable. If a board gets hot or smells unusual, unplug immediately and have an adult inspect it. Keep the speaker away from your ears.</p></div>
+
+<div class="relay">
+<p>Every wire you just fitted belongs to a loop or a message you already understand.</p>
+<ul>
+<li><b>Two power wires, three ground wires.</b> The microphone and the amplifier each sit in <a href="../../learn/e06-series-parallel.html">parallel</a> across a supply: the microphone across 3.3 V, the amplifier across 5 V. All the GND pins on one radio are joined inside the ESP32 board, so both loops share one way back.</li>
+<li><b>Three wires in.</b> GPIO26 sends the microphone 1,024,000 clock ticks a second. GPIO25 flips 16,000 times a second to mark left and right slots. On GPIO33 the microphone answers with your voice, one bit per tick.</li>
+<li><b>Three wires out.</b> GPIO14, GPIO27 and GPIO22 do the same three jobs in the other direction, carrying received sound numbers to the amplifier.</li>
+<li><b>No wire between the radios.</b> Radio A and radio B have separate power banks and separate grounds. The only thing that passes between them is a 2.4 GHz radio wave.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>VDD</dt><dd>A chip maker’s name for a positive supply pin. On the microphone it must get 3.3 V.</dd>
+<dt>VIN (or 5V)</dt><dd>The pin that carries the USB supply, roughly 4.5 to 5 V. It powers the amplifier.</dd>
+<dt>Pin label</dt><dd>The name printed on the board beside a pin. You wire by labels, never by counting positions.</dd>
+<dt>Breakout default</dt><dd>How a module behaves when an optional pin is left with nothing connected.</dd>
+<dt>Stranded wire</dt><dd>Wire made of many thin hairs of copper. Twist them together so that none stray.</dd>
+<dt>Strip</dt><dd>To remove the plastic coating from the end of a wire.</dd>
+<dt>Insulate</dt><dd>To cover bare metal with tape or tubing so that it cannot touch other metal.</dd>
+<dt>Persistent short</dt><dd>A near-zero resistance between a supply and ground that does not go away. It must be fixed before power is connected.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Keep the wiring diagram in view. Most of these ask <em>why</em> a step is done or what a symptom tells you. That is exactly the thinking you will need when you test.</p>
+<section class="practice">
+
+<div class="q">
+<p>You are about to move a jumper wire from one pin to another. What do you do first? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Unplug the USB cable</li>
+<li data-say="The meter is for checking. It does not make a live board safe to rewire.">Set the meter to DC volts</li>
+<li data-say="Holding BOOT changes what the chip does. It does not remove power from the pins.">Hold the BOOT button down</li>
+</ul>
+<p class="why">Power stays unplugged while wiring. A loose wire end brushing the wrong pin on a powered board can put 5 V where it does not belong, or short a supply to ground.</p>
+</div>
+
+<div class="q" data-text="3V3|3.3V|3.3 V|3.3|3V3 pin|the 3V3 pin">
+<p>Which ESP32 pin supplies the microphone’s VDD? Type the label printed on the board. <span class="level">warm-up</span></p>
+<p class="hint">The microphone must never get 5 V. Which pin is the output of the regulator?</p>
+<p class="why">3V3. The INMP441 runs on 3.3 V only.</p>
+</div>
+
+<div class="q" data-answer="22" data-unit="wires">
+<p>One radio has 2 power wires, 3 ground wires and 6 signal wires. How many jumper wires do the two radios use altogether? <span class="level">warm-up</span></p>
+<p class="hint">Add up one radio, then double it.</p>
+<p class="why">2 + 3 + 6 = 11 wires in one radio. 11 × 2 = 22 for the pair.</p>
+</div>
+
+<div class="q" data-answer="33">
+<p>The microphone’s SD pin sends the sound numbers. Which GPIO number receives them?</p>
+<p class="hint">Find SD on the left-hand box of the diagram.</p>
+<p class="why">GPIO33. In the sketch this is the line <code>p.data_in_num=input?33:-1;</code>. The pin in the wiring and the number in the code must match.</p>
+</div>
+
+<div class="q">
+<p>Your friend needs GPIO26 and counts 26 pins along from the corner of the board. Why is that a mistake?</p>
+<ul class="choices">
+<li data-say="Pins are not numbered in counting order, whichever corner you start from.">They should have counted from the other corner.</li>
+<li data-ok>GPIO numbers are labels printed beside the pins. They are not in counting order, so you must read the label.</li>
+<li data-say="GPIO26 is an ordinary pin with a label. It is on the header like the others.">GPIO26 is inside the chip and has no pin.</li>
+</ul>
+<p class="why">“26” is a name, like a house number on a street where the houses are not in order. Many boards do not even have 26 pins on one side. Always read the printed label.</p>
+</div>
+
+<div class="q">
+<p>The amplifier board has a pin labeled SD. What should be connected to it?</p>
+<ul class="choices">
+<li data-say="That is where the microphone’s SD goes. The two SD pins have different meanings.">A wire to GPIO33</li>
+<li data-say="Grounding the amplifier’s SD pin shuts the amplifier down. You would hear nothing.">A wire to GND</li>
+<li data-ok>Nothing. Leave it at its breakout default.</li>
+</ul>
+<p class="why">On the amplifier, SD means shutdown. On the microphone, SD means serial data. Same letters, different jobs. The amplifier’s SD and GAIN pins are left unconnected.</p>
+</div>
+
+<div class="q">
+<p>Someone says: “The speaker’s black wire is the negative one, so it should go to GND.” What is wrong with that?</p>
+<ul class="choices">
+<li data-say="Color does not change what the amplifier needs. Red to OUT+, black to OUT−.">The red wire should go to GND instead.</li>
+<li data-ok>Both speaker terminals are driven by the amplifier. Black goes to OUT−, and neither lead touches GND.</li>
+<li data-say="The speaker gets its power through the amplifier’s outputs, not from the 3V3 pin.">The black wire should go to 3V3.</li>
+</ul>
+<p class="why">The MAX98357A has a bridge output: it pushes on one terminal while pulling on the other (<a href="../../learn/p05-amplifiers.html">Amplifiers</a>). Connecting either output to ground would short that output.</p>
+</div>
+
+<div class="q">
+<p>In the bare-board check, 3V3 reads 3.3 V but the VIN/5V pin reads 0.0 V. What should you do?</p>
+<ul class="choices">
+<li data-say="The amplifier needs 5 V on that pin. With 0 V there, it cannot work.">Carry on. The amplifier will be fine.</li>
+<li data-say="The amplifier is designed for the 5 V pin, and the small regulator should not have to feed a speaker.">Power the amplifier from 3V3 instead.</li>
+<li data-ok>Stop and check the board’s schematic with an adult. This board may not bring USB power out to that pin.</li>
+</ul>
+<p class="why">The amplifier’s VIN wire depends on that pin carrying USB power. If it is absent, stop. Do not guess at another pin.</p>
+</div>
+
+<div class="q">
+<p>On the finished, unpowered radio you test from VIN to GND in continuity mode. The meter gives one short beep and then goes quiet. What does that mean?</p>
+<ul class="choices">
+<li data-say="A real short keeps beeping for as long as the probes are there.">There is a short circuit. Do not power up.</li>
+<li data-ok>The capacitor was charging from the meter’s test current. That is normal.</li>
+<li data-say="A missing capacitor would give no beep at all.">The capacitor is missing.</li>
+</ul>
+<p class="why">An empty capacitor lets current flow freely for a moment, so the meter sees a low resistance. As it charges, the current stops (<a href="../../learn/e08-capacitors.html">Capacitors</a>). Only a <em>persistent</em> beep means a short.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="wires">
+<p>You fit the extra talk button and do not bridge L/R on the microphone board. How many wires in one radio need to end on an ESP32 GND pin? <span class="level stretch">stretch</span></p>
+<p class="hint">Go round the diagram and count every line whose ESP32 end is labeled GND. Do not forget the button.</p>
+<p class="why">Four: the microphone’s GND, the microphone’s L/R, the amplifier’s GND and one lead of the button. Many boards have only two or three GND pins. That is why step 3 suggests a small solder bridge from L/R to the ground pad next to it.</p>
+</div>
+
+<div class="q">
+<p>Radio B is finished. Its speaker beeps in the test, but the “peak” number never rises when you talk. Which connections should you check first? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Those are the amplifier’s wires, and the beep shows the amplifier side is working.">GPIO14, GPIO27 and GPIO22</li>
+<li data-ok>3V3 to VDD, L/R to GND, SD to GPIO33, and the microphone’s sound hole</li>
+<li data-say="The capacitor helps the amplifier’s supply. It has nothing to do with reading the microphone.">The capacitor’s stripe</li>
+</ul>
+<p class="why">“Peak” is the loudest number read from the microphone. If it stays flat, the fault is on the microphone side: no power (3V3), wrong slot (L/R), no data (GPIO33) or a blocked hole. A working beep rules out the amplifier and speaker.</p>
+</div>
+
+<div class="q">
+<p>A radio works at low volume, but restarts whenever the sound gets loud. Which part of this lesson’s work is the first thing to inspect? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-ok>The capacitor at the amplifier: is it there, is the stripe to GND, and are its joints good?</li>
+<li data-say="L/R only chooses which slot the microphone talks in. It cannot cause a restart.">The L/R wire</li>
+<li data-say="A blocked antenna shortens range. It does not restart the board.">The wires near the antenna</li>
+</ul>
+<p class="why">Loud sound means big gulps of current. If the supply dips too far, the ESP32 restarts. The capacitor exists to cover those short gulps. A weak cable or power bank can cause the same symptom, so try another one too.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>The homework is the build itself. Work with your adult, keep USB unplugged except for the two voltage readings, and write everything in your notebook. Your records will save you time in the testing lesson.</p>
+<ol>
+<li><b>Bare-board readings.</b> Do the check in section 1 on both ESP32 boards. Copy and fill in this table.
+<div class="scroll"><table>
+<tr><th>Board</th><th>3V3 to GND</th><th>VIN/5V to GND</th><th>Carry on or stop?</th></tr>
+<tr><td>A</td><td>? V</td><td>? V</td><td></td></tr>
+<tr><td>B</td><td>? V</td><td>? V</td><td></td></tr>
+</table></div></li>
+<li><b>Build radio A.</b> Follow the eight steps, ticking the checklist as you go. In your notebook, write the time you started and finished, and every mistake you caught and fixed. Caught mistakes are a sign of a careful builder, so write them all down.</li>
+<li><b>Pre-power check for A.</b> Do the five steps in section 5 and record: “3V3 to GND: beep or no beep”, “VIN to GND: no beep, brief beep or steady beep”. Your adult signs the page when it passes.</li>
+<li><b>Build and check radio B</b> as a copy, with its own ticks and its own records. Then swap: you inspect the radio your adult checked, and your adult inspects yours, each against a printed diagram.</li>
+<li><b>Draw your layout.</b> Sketch one finished radio from above. Mark the antenna end, the keep-clear zone, where the speaker leads run and where the signal wires run. Write one sentence saying why you routed them that way.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Good readings are about 3.3 V on 3V3 and roughly 4.5 to 5 V on VIN/5V, on both boards. Anything close to zero on either pin means stop and check the schematic before wiring that board.</p>
+<p><b>2.</b> A good record lists every connection as ticked and includes at least one honest note, such as “SCK was on 25, moved it to 26”. Expect the first radio to take much longer than the second.</p>
+<p><b>3.</b> A pass is: no steady beep from 3V3 to GND, and no beep or only a brief beep from VIN to GND. A steady beep on either is a fail. Find the cause before any power is connected.</p>
+<p><b>4.</b> Radio B should match radio A wire for wire. The swap inspection often finds something, because the person who made a mistake tends to read it as correct.</p>
+<p><b>5.</b> A good drawing keeps wires, the speaker magnet and the power bank away from the antenna end, and shows the speaker leads leaving the amplifier on a different path from the six signal wires. A good sentence: “Metal near the antenna weakens the radio waves, and the speaker leads could disturb the small signals.”</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Power unplugged while wiring.</b> Check the bare board first: about 3.3 V on 3V3 and 4.5 to 5 V on VIN/5V.</li>
+<li>Wire by <b>pin names</b>, never by position. 11 wires: 2 power, 3 ground, 6 signal.</li>
+<li>Microphone VDD gets <b>3.3 V only</b>. The amplifier gets 5 V from VIN.</li>
+<li>Capacitor at the amplifier, <b>stripe to GND</b>. Speaker to OUT+ and OUT−, never to ground.</li>
+<li>Leave the amplifier’s GAIN and SD alone, and leave EN alone.</li>
+<li>Keep wires away from the antenna. Before power, check for a persistent short from each supply to GND.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---------- virtual meter ----------
+  var PINX = { gnd: 350, v33: 445, vin: 540 };
+  var READ = { ok: { gnd: 0, v33: 3.30, vin: 4.68 }, off: { gnd: 0, v33: 0, vin: 0 }, novin: { gnd: 0, v33: 3.30, vin: 0 } };
+  function meter() {
+    var c = $('b3-m-case').value, r = $('b3-m-red').value, v = READ[c][r], x = PINX[r], say;
+    $('b3-m-read').textContent = v.toFixed(2);
+    $('b3-m-probe').setAttribute('d', 'M154 152C154 222 ' + x + ' 222 ' + x + ' 132');
+    if (r === 'gnd') say = 'Both probes are on GND, so there is no difference to measure: 0 V. Voltage is always between two points.';
+    else if (c === 'off') say = 'No voltage anywhere. Check the cable and the power source before blaming the board.';
+    else if (r === 'v33') say = 'About 3.3 V. The regulator is working. This pin is safe for the microphone.';
+    else if (c === 'ok') say = 'Between 4.5 and 5 V. USB power reaches this pin, so it can feed the amplifier. Carry on.';
+    else say = 'Absent. Stop. This board does not expose USB power on this pin. Check its schematic with an adult before wiring the amplifier.';
+    $('b3-m-say').textContent = 'Reading: ' + v.toFixed(2) + ' V. ' + say;
+  }
+  $('b3-m-case').onchange = $('b3-m-red').onchange = meter;
+  meter();
+
+  // ---------- wire-by-wire checklist ----------
+  function L(file, text) { return '<a href="' + file + '">' + text + '</a>'; }
+  var I2S = L('../../learn/d05-clocks-i2s.html', 'Clocks, data and I²S');
+  var W = [
+    { k: 'm1', g: 'mic', row: 'Mic <b>VDD</b> → ESP32 <b>3V3</b>', t: 'Microphone VDD to ESP32 3V3 (power)',
+      why: 'This is the microphone’s power wire. The INMP441 runs on 3.3 V only, and the 3V3 pin is the output of the board’s regulator. Double-check this one: the 5V pin can destroy the microphone.',
+      bad: 'With no power the microphone sends nothing, and the “peak” number never moves.',
+      more: L('../../learn/e03-voltage.html', 'Voltage') + ', ' + L('../../learn/s04-microphones.html', 'Microphones') },
+    { k: 'm2', g: 'mic', row: 'Mic <b>GND</b> → ESP32 <b>GND</b>', t: 'Microphone GND to ESP32 GND (ground)',
+      why: 'The way back. Current that leaves 3V3 and passes through the microphone returns here, which completes the loop. Ground is also the shared zero that both boards measure HIGH and LOW from.',
+      bad: 'Without it there is no loop, so the microphone has no power and its signals mean nothing.',
+      more: L('../../learn/e02-circuits.html', 'The loop') + ', ' + L('../../learn/e09-schematics.html', 'Reading schematics') },
+    { k: 'm3', g: 'mic', row: 'Mic <b>SCK</b> → GPIO <b>26</b>', t: 'Microphone SCK to GPIO26 (signal)',
+      why: 'The bit clock. The ESP32 sends 16,000 × 2 × 32 = 1,024,000 ticks a second down this wire. On each tick the microphone puts out the next bit.',
+      bad: 'With no clock the microphone never knows when to send a bit. It stays silent.',
+      more: I2S },
+    { k: 'm4', g: 'mic', row: 'Mic <b>WS</b> → GPIO <b>25</b>', t: 'Microphone WS to GPIO25 (signal)',
+      why: 'Word select. The ESP32 flips this wire 16,000 times a second to say “left slot now” and “right slot now”. Each full flip marks one sample of sound.',
+      bad: 'Without it the microphone cannot tell where one sample ends and the next begins.',
+      more: I2S + ', ' + L('../../learn/d03-sampling.html', 'Sampling') },
+    { k: 'm5', g: 'mic', row: 'Mic <b>SD</b> → GPIO <b>33</b>', t: 'Microphone SD to GPIO33 (signal)',
+      why: 'Serial data. This is the only wire on which information flows from the microphone to the ESP32: your voice, as a stream of bits. Do not mix it up with the amplifier’s SD pin, which means shutdown.',
+      bad: 'The ESP32 reads only zeros, so “peak” stays flat even though the microphone is working.',
+      more: I2S + ', ' + L('w04-tour-talk.html', 'Sketch tour 2') },
+    { k: 'm6', g: 'mic', row: 'Mic <b>L/R</b> → ESP32 <b>GND</b>', t: 'Microphone L/R to GND (a setting)',
+      why: 'This wire carries no signal. It is a setting. Held at ground, it tells the microphone to speak in the left slot, and the left slot is the one the sketch keeps. If you run out of GND pins, a short solder bridge to the neighboring ground connection on the microphone board does the same job.',
+      bad: 'The microphone might talk in the slot the sketch throws away, so you would send silence.',
+      more: I2S },
+    { k: 'a1', g: 'amp', row: 'ESP32 <b>5V / VIN</b> → Amp <b>VIN</b>', t: 'ESP32 5V/VIN to amplifier VIN (power)',
+      why: 'The amplifier’s power wire. It takes 5 V straight from USB, not 3.3 V, because moving a speaker needs far more power than the small regulator should supply. Fit it only after the meter check shows that this pin carries 4.5 to 5 V.',
+      bad: 'No power means no sound at all, not even the test beep.',
+      more: L('../../learn/e07-power-energy.html', 'Power and energy') + ', ' + L('../../learn/p05-amplifiers.html', 'Amplifiers') },
+    { k: 'a2', g: 'amp', row: 'ESP32 <b>GND</b> → Amp <b>GND</b>', t: 'ESP32 GND to amplifier GND (ground)',
+      why: 'The way back for the amplifier’s current, which is the largest current in the radio. It also gives the amplifier the same zero as the ESP32, so that it reads the three signal wires correctly.',
+      bad: 'No loop, so no power and no sound.',
+      more: L('../../learn/e02-circuits.html', 'The loop') + ', ' + L('../../learn/e04-current.html', 'Current') },
+    { k: 'a3', g: 'amp', row: 'GPIO <b>14</b> → Amp <b>BCLK</b>', t: 'GPIO14 to amplifier BCLK (signal)',
+      why: 'The bit clock for the speaker side. It does the same job as SCK does for the microphone: one tick for each bit. Here the ESP32 sends 16-bit slots, so there are 16,000 × 2 × 16 = 512,000 ticks a second.',
+      bad: 'The amplifier cannot tell when to read a bit, so it plays nothing.',
+      more: I2S },
+    { k: 'a4', g: 'amp', row: 'GPIO <b>27</b> → Amp <b>LRC</b>', t: 'GPIO27 to amplifier LRC (signal)',
+      why: 'The left-right clock. It is word select under another name, and it marks where each sample starts. The sketch copies the same sound into both slots.',
+      bad: 'Without it the amplifier cannot find the start of a sample. Silence or noise.',
+      more: I2S + ', ' + L('w05-tour-listen.html', 'Sketch tour 3') },
+    { k: 'a5', g: 'amp', row: 'GPIO <b>22</b> → Amp <b>DIN</b>', t: 'GPIO22 to amplifier DIN (signal)',
+      why: 'Data in. The received sound numbers travel along this wire from the ESP32 to the amplifier, most significant bit first.',
+      bad: 'The amplifier is powered and clocked but receives only zeros, which is silence.',
+      more: I2S + ', ' + L('w05-tour-listen.html', 'Sketch tour 3') },
+    { k: 'cap', g: 'more', row: '<b>Capacitor</b> 470 µF across Amp VIN and GND, <b>stripe to GND</b>', t: 'The 470 µF capacitor at the amplifier',
+      why: 'A charge bucket soldered right at the amplifier’s power pads, in parallel with the two power wires. When a loud sound makes the amplifier gulp current, the capacitor supplies some of it for an instant, so the 5 V dips less. The stripe marks the negative leg and must face GND. Never reverse it.',
+      bad: 'Missing: the radio may restart on loud sounds. Reversed: the capacitor can heat, swell or burst. Do not power it.',
+      more: L('../../learn/e08-capacitors.html', 'Capacitors') + ', ' + L('../../learn/e06-series-parallel.html', 'Series and parallel') },
+    { k: 'spk', g: 'more', row: '<b>Speaker</b>: red → OUT+, black → OUT−', t: 'Speaker to the amplifier’s OUT+ and OUT−',
+      why: 'The amplifier drives both terminals. While it pushes on one it pulls on the other, which moves the coil further than one output could. So neither speaker lead goes to ground, and the two must not touch each other. Strip about 4 mm, twist the strands, clamp and tug gently.',
+      bad: 'A loose strand touching the other terminal or ground shorts the amplifier’s output.',
+      more: L('../../learn/p05-amplifiers.html', 'Amplifiers') + ', ' + L('../../learn/s05-speakers.html', 'Speakers') },
+    { k: 'btn', g: 'more', opt: true, row: 'Optional <b>button</b> between GPIO <b>32</b> and <b>GND</b>', t: 'Optional second talk button, GPIO32 to GND',
+      why: 'Only if you want a button that is easier to reach than BOOT. A pull-up resistor inside the ESP32 holds GPIO32 HIGH. Pressing the button connects the pin to ground, the sketch reads LOW, and LOW means talk. Skip this line if you are using BOOT.',
+      bad: 'Wired to EN by mistake, it would reset the board on every press.',
+      more: L('../../learn/p01-buttons-pullups.html', 'Buttons and pull-up resistors') + ', ' + L('../../learn/c03-decisions-loops.html', 'Decisions and loops') }
+  ];
+
+  var KEY = 'relay.b3.ticks', RKEY = 'relay.b3.radio', T = { A: {}, B: {} }, radio = 'A', current = 'm1';
+  try {
+    var o = JSON.parse(localStorage.getItem(KEY));
+    if (o && typeof o.A === 'object' && typeof o.B === 'object' && o.A && o.B) T = o;
+    if (localStorage.getItem(RKEY) === 'B') radio = 'B';
+  } catch (e) {}
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(T)); localStorage.setItem(RKEY, radio); } catch (e) {} }
+
+  var rows = {}, boxes = {}, wires = {};
+  [].slice.call(document.querySelectorAll('#b3-svg .b3-w')).forEach(function (g) {
+    var k = g.getAttribute('data-k'); wires[k] = g;
+    g.addEventListener('click', function () { select(k); });
+  });
+  W.forEach(function (w) {
+    var li = document.createElement('li'), lab = document.createElement('label'), cb = document.createElement('input'),
+      sp = document.createElement('span'), btn = document.createElement('button');
+    cb.type = 'checkbox'; sp.innerHTML = w.row; lab.appendChild(cb); lab.appendChild(sp);
+    btn.type = 'button'; btn.className = 'ghost'; btn.textContent = 'Why?';
+    btn.setAttribute('aria-label', 'Why: ' + w.t);
+    li.appendChild(lab); li.appendChild(btn);
+    $('b3-' + w.g).appendChild(li);
+    rows[w.k] = li; boxes[w.k] = cb;
+    cb.addEventListener('change', function () {
+      if (cb.checked) T[radio][w.k] = 1; else delete T[radio][w.k];
+      store(); select(w.k); update();
+    });
+    cb.addEventListener('focus', function () { select(w.k); });
+    btn.addEventListener('click', function () { select(w.k); });
+  });
+
+  function select(k) {
+    current = k;
+    var w = W.filter(function (x) { return x.k === k; })[0];
+    W.forEach(function (x) {
+      rows[x.k].classList.toggle('b3-on', x.k === k);
+      if (wires[x.k]) wires[x.k].classList.toggle('b3-on', x.k === k);
+    });
+    $('b3-why').innerHTML = '<h3>' + w.t + '</h3><p><b>Why it is needed.</b> ' + w.why + '</p>' +
+      '<p><b>If it is missing or wrong.</b> ' + w.bad + '</p><p><b>Learn more:</b> ' + w.more + '</p>';
+  }
+  function update() {
+    var need = 0, done = 0;
+    W.forEach(function (w) {
+      var on = !!T[radio][w.k];
+      boxes[w.k].checked = on;
+      rows[w.k].classList.toggle('b3-done', on);
+      if (wires[w.k]) wires[w.k].classList.toggle('b3-done', on);
+      if (!w.opt) { need++; if (on) done++; }
+    });
+    $('b3-ra').setAttribute('aria-pressed', radio === 'A' ? 'true' : 'false');
+    $('b3-rb').setAttribute('aria-pressed', radio === 'B' ? 'true' : 'false');
+    $('b3-ra').className = radio === 'A' ? '' : 'ghost';
+    $('b3-rb').className = radio === 'B' ? '' : 'ghost';
+    $('b3-count').textContent = 'Radio ' + radio + ': ' + done + ' of ' + need + ' connections ticked' +
+      (done === need ? '. All done. Now do the pre-power check in section 5 before any USB cable goes in.' : ' (the extra button is optional).');
+    $('b3-clear').textContent = 'Clear the ticks for radio ' + radio;
+  }
+  $('b3-ra').onclick = function () { radio = 'A'; store(); update(); };
+  $('b3-rb').onclick = function () { radio = 'B'; store(); update(); };
+  $('b3-clear').onclick = function () { T[radio] = {}; store(); update(); };
+  select(current); update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Broadcast radio: the AM and FM bands • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="t1">
+<main>
+<h1>Broadcast radio: the AM and FM bands</h1>
+
+<p class="hook">A kitchen radio has two bands. On FM the music is clear, but the stations all come from nearby towns. On AM the sound is thinner and it crackles in a thunderstorm, yet late at night you can pick up a city a thousand kilometers away. Why are the two bands so different?</p>
+
+<div class="goals"><ul>
+<li>explain what a broadcast station is, and why anyone may listen but not anyone may transmit</li>
+<li>read an AM dial (in kHz) and an FM dial (in MHz) and work out the wavelength of a station</li>
+<li>count how many channels fit in a band</li>
+<li>explain why FM sounds better and crackles less than AM</li>
+<li>describe how FM and AM waves travel, and why distant AM stations appear at night</li>
+</ul></div>
+
+<h2>1 · One transmitter, many listeners</h2>
+<p>A walkie-talkie is a conversation. Each handset talks and listens. A <b>broadcast station</b> is different. It is one powerful transmitter that sends the same program to everyone in range, all at once. The listeners only receive. They never answer back by radio.</p>
+<p>It is like a lighthouse. One lamp, and every ship that can see it gets the same signal. The lighthouse does not know how many ships are watching.</p>
+<p>A big station may transmit with 50,000 watts. In <a href="r06-range.html">the lesson on range</a> you saw that an ESP32 sends about 0.1 watt. So a big station is around 500,000 times stronger, and it uses a tall tower as its <a href="r03-antennas.html">antenna</a>.</p>
+<p>Because one strong transmitter can cover a whole city, two of them on the same frequency would wreck each other. So every country has rules. To run a broadcast transmitter you need a <b>license</b>: written permission from the government to use one frequency, in one place, at a set power.</p>
+<p>Listening is another matter. A receiver sends nothing out, so it cannot disturb anyone. Listening to broadcast stations is legal for everyone and needs no license. That is the kind of radio you will meet in this unit: one that <b>only receives</b>.</p>
+
+<div class="q">
+<p>Quick check. Which of these is broadcasting?</p>
+<ul class="choices">
+<li data-say="That is a two-way conversation. Each side transmits in turn.">Two friends talking on walkie-talkies</li>
+<li data-ok>A station playing music to every radio in a city</li>
+<li data-say="A phone call goes to one person, and both sides talk.">A phone call to your grandmother</li>
+</ul>
+<p class="why">Broadcasting means one transmitter and many receivers that only listen.</p>
+</div>
+
+<h2>2 · Two bands on the dial</h2>
+<p>In <a href="s03-voice-shape.html">Unit 3</a> you met the word <b>band</b>: a range of frequencies. Broadcast radio mostly lives in two bands, and they are a long way apart.</p>
+<div class="scroll"><table>
+<tr><th></th><th>AM band</th><th>FM band</th></tr>
+<tr><td>Other name</td><td>medium wave (MW)</td><td>part of VHF (“very high frequency”)</td></tr>
+<tr><td>Frequencies</td><td>530 to 1,700 kHz</td><td>87.5 to 108 MHz</td></tr>
+<tr><td>Dial numbers mean</td><td>kilohertz (kHz)</td><td>megahertz (MHz)</td></tr>
+<tr><td>How the sound is carried</td><td>amplitude modulation</td><td>frequency modulation</td></tr>
+<tr><td>Step between channels, Americas</td><td>10 kHz</td><td>0.2 MHz</td></tr>
+<tr><td>Step between channels, most other places</td><td>9 kHz</td><td>0.1 MHz</td></tr>
+</table></div>
+<p>The bands are named after the kind of <a href="r04-modulation.html">modulation</a> the stations use. In the AM band the sound changes the height of the carrier. In the FM band it changes the carrier’s frequency.</p>
+<p>The numbers on a dial are carrier frequencies. “AM 810” means a carrier at 810 kHz. “FM 99.1” means a carrier at 99.1 MHz. To compare them, use the same unit. You learned in <a href="r02-frequency-wavelength.html">Unit 5</a> that 1 MHz = 1,000 kHz, so 810 kHz = 0.81 MHz. The FM station’s carrier wiggles more than 100 times faster.</p>
+<p>The exact band edges and steps depend on where you live. In North and South America, AM channels sit on round tens (530, 540, 550 …) and FM channels sit on odd tenths (87.9, 88.1, 88.3 … 107.9). In Europe, Africa and most of Asia, AM channels are 9 kHz apart (531, 540, 549 … 1,602) and FM channels can sit on any tenth. A few countries, such as Japan, use a different FM band.</p>
+
+<figure>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="A frequency ruler from 100 kilohertz to 10 gigahertz showing the AM band near 1 megahertz, the FM band near 100 megahertz and Wi-Fi at 2.4 gigahertz">
+<path d="M30 110H570" stroke="#193649" stroke-width="4"/>
+<g stroke="#193649" stroke-width="3"><path d="M30 100V120M138 100V120M246 100V120M354 100V120M462 100V120M570 100V120"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="34" y="140">100 kHz</text><text x="138" y="140">1 MHz</text><text x="246" y="140">10 MHz</text><text x="354" y="140">100 MHz</text><text x="462" y="140">1 GHz</text><text x="562" y="140">10 GHz</text></g>
+<rect x="108" y="84" width="55" height="26" fill="#df8537"/>
+<rect x="348" y="84" width="10" height="26" fill="#00796b"/>
+<rect x="502" y="84" width="4" height="26" fill="#193649"/>
+<g font-size="16" font-weight="bold" text-anchor="middle"><text x="135" y="50" fill="#bb4c13">AM band</text><text x="353" y="50" fill="#00564d">FM band</text><text x="504" y="50" fill="#193649">Wi-Fi</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="135" y="72">530–1,700 kHz</text><text x="353" y="72">87.5–108 MHz</text><text x="504" y="72">2.4 GHz</text></g>
+<text x="300" y="175" font-size="15" fill="#173a43" text-anchor="middle">Each tick is 10 times the frequency of the tick before it.</text>
+</svg>
+<figcaption>Where the bands sit. This ruler is squeezed: each step to the right multiplies the frequency by 10. The FM band looks narrow here, but it is 20.5 MHz wide. The whole AM band is only 1.17 MHz wide.</figcaption>
+</figure>
+
+<div class="q" data-answer="0.81" data-unit="MHz" data-tol="0.001">
+<p>Quick check. Write 810 kHz in megahertz.</p>
+<p class="hint">Divide by 1,000. Slide the decimal point three places left.</p>
+<p class="why">810 ÷ 1,000 = 0.81 MHz.</p>
+</div>
+
+<h3>Try a dial</h3>
+<p>Here is a radio with both bands, set up for the Americas. The stations are made up. Tune across each band and see what you find. Then switch to AM and change day into night.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · two-band dial</small>
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="A radio dial with a pointer, station markers and a frequency display">
+<rect x="150" y="8" width="300" height="78" rx="10" fill="#103b42"/>
+<text id="bb-bandname" x="168" y="34" font-size="17" fill="#ffc36a" font-weight="bold"></text>
+<text id="bb-freq" x="282" y="70" font-size="34" fill="#7df0c9" font-weight="bold" text-anchor="middle"></text>
+<g id="bb-bars"></g>
+<path d="M40 180H560" stroke="#193649" stroke-width="4"/>
+<g id="bb-ticks"></g>
+<g id="bb-marks"></g>
+<path id="bb-ptr" d="M300 100V192" stroke="#bb4c13" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<label>Band <select id="bb-band"><option value="fm">FM</option><option value="am">AM</option></select></label>
+<label>Time of day <select id="bb-night"><option value="day">Day</option><option value="night">Night</option></select></label><br>
+<label>Tune <input id="bb-tune" type="range" min="879" max="1079" step="2" value="991" style="width:min(100%,320px)"></label>
+<button type="button" id="bb-down">◀ One channel down</button> <button type="button" id="bb-up">One channel up ▶</button>
+<p id="bb-hear" class="readout"></p>
+<p id="bb-wave" class="readout"></p>
+<p><small>Bars on the dial mark stations you could receive right now. Taller bars are stronger. Orange bars are far-away stations.</small></p>
+</section>
+
+<p>Things to try, and to write down:</p>
+<ul>
+<li>How many FM stations can you find? Does the time of day change that?</li>
+<li>How many AM stations by day? How many at night?</li>
+<li>What happens one channel away from a station?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>There are 7 FM stations, day or night. On AM there are 5 by day and 9 at night. The 4 extra ones are far away. One channel off a station you hear it faintly and badly, because a little of it spills over. Section 5 explains the night-time surprise.</p></details>
+
+<h2>3 · Wavelength: three meters or three hundred</h2>
+<p>In <a href="r02-frequency-wavelength.html">Unit 5</a> you learned the wave formula and its radio shortcut:</p>
+<span class="math">wavelength in meters = 300 ÷ frequency in MHz</span>
+<div class="example">
+<p><b>Find the wavelength of an FM station at 100 MHz and an AM station at 1,000 kHz.</b></p>
+<ol>
+<li>FM: the frequency is already in MHz. 300 ÷ 100 = 3 m.</li>
+<li>AM: change kHz to MHz first. 1,000 kHz ÷ 1,000 = 1 MHz.</li>
+<li>300 ÷ 1 = 300 m.</li>
+<li>Check it is sensible: the AM frequency is 100 times lower, so its wave should be 100 times longer. It is.</li>
+</ol>
+</div>
+<p>So an FM wave is about as long as a small car. An AM wave is as long as three soccer fields. That huge difference in size explains a lot. It changes the antenna you need: in <a href="r03-antennas.html">the antenna lesson</a> you saw that a good simple antenna is a quarter of a wavelength long. A quarter of 3 m is 75 cm, which is easy. A quarter of 300 m is 75 m, which is why AM stations use very tall towers and why AM receivers need a different trick (<a href="t02-inductors-resonance.html">next lesson</a>). It also changes how the waves travel, as you will see in section 5.</p>
+
+<h2>4 · How much room does a station take?</h2>
+<p>A carrier with no sound on it sits on exactly one frequency. But as soon as sound is put on it, the signal spreads out a little on both sides of the carrier. The range of frequencies a signal takes up is called its <b>bandwidth</b>. Think of the carrier frequency as the middle of a traffic lane, and the bandwidth as how wide the truck is.</p>
+<p><b>AM.</b> An AM signal spreads out on each side of its carrier by as much as the highest sound frequency it carries. Carry sound up to 5 kHz and the signal is 10 kHz wide: 5 kHz below the carrier and 5 kHz above. Since AM channels are only 10 kHz apart, AM radio is kept to roughly 5 kHz of sound. (A simplification: some countries allow stations a little more, but most receivers trim it to about this.)</p>
+<p><b>FM.</b> An FM station swings its carrier frequency up and down by as much as 75 kHz each way. All together it needs about 200 kHz of room, which is 0.2 MHz. That is 20 times the room of an AM station. FM stations spend that room on quality. They carry sound all the way up to 15 kHz, and they carry <b>stereo</b>: separate left and right sound.</p>
+<p>Why does 5 kHz against 15 kHz matter? In <a href="s02-pitch-loudness.html">Unit 3</a> you learned that people hear from about 20 Hz to 20,000 Hz, and in <a href="s03-voice-shape.html">the lesson on voices</a> you saw that speech can be understood with about 3,400 Hz. So AM is fine for talk. But the shimmer of cymbals and the “s” sounds in singing live above 5 kHz. AM throws them away, and music sounds dull, as if heard through a door. FM keeps almost everything you can hear.</p>
+
+<div class="q">
+<p>Quick check. A station carries sound up to 15 kHz and stereo. Which band must it be in?</p>
+<ul class="choices">
+<li data-say="An AM channel is only 10 kHz wide, enough for about 5 kHz of sound.">AM, because AM channels are wider</li>
+<li data-ok>FM, because each FM channel has about 200 kHz of room</li>
+<li data-say="The two bands give very different amounts of room to each station.">Either one. The bands are the same</li>
+</ul>
+<p class="why">Better sound needs more bandwidth. Only an FM channel is wide enough.</p>
+</div>
+
+<h3>Counting channels</h3>
+<p>How many channels fit in a band? It is a fence-post sum. A fence with 4 gaps needs 5 posts. The channels are the posts and the spacing is the gap.</p>
+<span class="math">channels = (top frequency − bottom frequency) ÷ spacing + 1</span>
+<div class="example">
+<p><b>How many AM channels are there in the Americas, from 530 to 1,700 kHz in 10 kHz steps?</b></p>
+<ol>
+<li>Find the width of the band: 1,700 − 530 = 1,170 kHz.</li>
+<li>Count the gaps: 1,170 ÷ 10 = 117.</li>
+<li>Add one for the first post: 117 + 1 = 118 channels.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · channel counter</small>
+<svg viewBox="0 0 600 120" width="600" role="img" aria-label="Five channels drawn as posts with four gaps between them, from 530 to 570 kilohertz">
+<path d="M70 80H530" stroke="#9caeb7" stroke-width="3"/>
+<g stroke="#00796b" stroke-width="6" stroke-linecap="round"><path d="M70 40V80M185 40V80M300 40V80M415 40V80M530 40V80"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="70" y="104">530</text><text x="185" y="104">540</text><text x="300" y="104">550</text><text x="415" y="104">560</text><text x="530" y="104">570</text></g>
+<g font-size="15" fill="#bb4c13" text-anchor="middle"><text x="127" y="30">gap 1</text><text x="242" y="30">gap 2</text><text x="357" y="30">gap 3</text><text x="472" y="30">gap 4</text></g>
+</svg>
+<p><small>From 530 to 570 kHz: (570 − 530) ÷ 10 = 4 gaps, but 5 channels.</small></p>
+<label>Band <select id="bb-pre">
+<option value="530,1700,10,kHz">AM, Americas</option>
+<option value="531,1602,9,kHz">AM, Europe, Africa, Asia</option>
+<option value="87.9,107.9,0.2,MHz">FM, Americas</option>
+<option value="87.5,108,0.1,MHz">FM, Europe, Africa, Asia</option>
+<option value="2412,2472,5,MHz">Wi-Fi channels 1 to 13</option>
+</select></label><br>
+<label>Bottom <input id="bb-lo" type="number" value="530" step="any" style="width:7em"></label>
+<label>Top <input id="bb-hi" type="number" value="1700" step="any" style="width:7em"></label>
+<label>Spacing <input id="bb-sp" type="number" value="10" step="any" min="0" style="width:6em"></label>
+<p id="bb-count" class="readout"></p>
+<p><small>Pick a band, or type your own numbers. Use the same unit in all three boxes.</small></p>
+</section>
+
+<p>One honest note. A town never has a station on every channel. Stations on neighboring channels would spill into each other, as you heard on the dial. So the people who hand out licenses leave gaps between stations in the same area, and reuse a frequency only in a town far enough away.</p>
+
+<h2>5 · How the waves travel</h2>
+<figure>
+<svg viewBox="0 0 600 270" width="600" role="img" aria-label="A transmitter tower on the curved Earth. An FM wave travels in a straight line and passes over a far town. An AM ground wave follows the curve. At night an AM sky wave bounces off the ionosphere and lands far away.">
+<path d="M20 66Q300 14 580 66" stroke="#ffc36a" stroke-width="16" fill="none" opacity=".75"/>
+<text x="300" y="24" font-size="16" fill="#bb4c13" text-anchor="middle" font-weight="bold">Ionosphere</text>
+<path d="M20 245A900 900 0 0 1 580 245V270H20Z" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<path d="M80 227V176M70 227L80 190L90 227" stroke="#193649" stroke-width="3" fill="none"/>
+<circle cx="80" cy="174" r="4" fill="#bb4c13"/>
+<path d="M210 204v-14l9-8 9 8v14z" fill="#fff" stroke="#193649" stroke-width="2.5"/>
+<path d="M506 226v-14l9-8 9 8v14z" fill="#fff" stroke="#193649" stroke-width="2.5"/>
+<path d="M84 174L212 186" stroke="#00796b" stroke-width="3"/>
+<path d="M84 174L575 148" stroke="#00796b" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M84 205Q300 166 500 214" stroke="#df8537" stroke-width="4" fill="none"/>
+<path d="M82 170L300 44L512 204" stroke="#bb4c13" stroke-width="3" stroke-dasharray="3 6" fill="none" stroke-linecap="round"/>
+<g font-size="15" fill="#173a43"><text x="442" y="140" fill="#00564d">FM: flies over</text><text x="296" y="238" fill="#bb4c13">AM ground wave</text><text x="350" y="70" fill="#bb4c13">AM sky wave (night)</text><text x="176" y="226">near town</text><text x="488" y="248">far town</text><text x="40" y="250">station</text></g>
+</svg>
+<figcaption>Not to scale. The FM wave reaches the near town but sails over the far one. The AM ground wave follows the curve of the Earth. At night an AM sky wave also bounces down from the ionosphere, far beyond the horizon.</figcaption>
+</figure>
+<p><b>FM goes in straight lines.</b> A 3-meter wave behaves a bit like light. It travels in a nearly straight line from the tower. The Earth is curved, so beyond the horizon the ground drops away and the wave passes overhead and out into space. This is called <b>line of sight</b>. It is why FM towers stand on hills and tall buildings, and why an FM station usually fades out somewhere around 50 to 100 km away.</p>
+<p><b>AM hugs the ground.</b> A 300-meter wave is far bigger than hills and buildings, so it bends around them easily. The ground itself conducts a little, and the wave clings to it and follows the curve of the Earth. This <b>ground wave</b> can carry a strong AM station a few hundred kilometers in daytime.</p>
+<p><b>At night AM gets a second path.</b> High above your head, from about 60 km up, sunlight knocks electrons off the thin air and leaves it electrically charged. This charged layer is the <b>ionosphere</b>. By day, its lowest part soaks up AM waves like a sponge. After sunset that low part quickly fades away, but the higher part stays. AM waves heading upward now reach the higher part, are bent back down, and land hundreds or even thousands of kilometers away. This path is the <b>sky wave</b>.</p>
+<p>That is the night-time surprise from the dial. Nothing changed at the far station. The sky simply turned into a mirror for its waves. The mirror is not steady, so these far stations fade in and out over a minute or so. FM waves are too high in frequency for this. They pass straight through the ionosphere and never come back.</p>
+
+<div class="try"><p><b>Night listening.</b> Ask an adult if you may use a radio with an AM band, such as a car radio (parked, with the adult there) or an old portable. In the afternoon, tune slowly across AM and count the stations you can understand. Do it again an hour after dark. Write both counts in your notebook. If you have no AM radio, use the dial above.</p></div>
+
+<h2>6 · Why AM crackles and FM does not</h2>
+<p>Lightning, light switches, electric motors and computers all throw out short bursts of radio energy. Engineers call any unwanted signal <b>noise</b>. A burst of noise adds itself to whatever wave your antenna is catching. Mostly it makes the wave suddenly taller or shorter for a moment. In other words, noise mainly changes the <b>amplitude</b>.</p>
+<p>Now think about where each kind of station keeps its sound.</p>
+<ul>
+<li>An AM station hides the sound in the amplitude. The receiver cannot tell a noise spike from a real change in the sound, so the spike comes out of the speaker as a crackle.</li>
+<li>An FM station hides the sound in the frequency. The height of the wave means nothing, so an FM receiver deliberately ignores it. A spike that changes only the height is thrown away.</li>
+</ul>
+<p>FM is not magic. If the station is very weak, noise wins and you hear hiss. But for a reasonably strong station, FM stays clean in a thunderstorm while AM crackles with every flash. You will see exactly how a receiver ignores amplitude in <a href="t03-demodulation.html">the lesson on demodulation</a>.</p>
+
+<div class="relay" data-project="fm-radio">
+<p>The radio project is a broadcast receiver for both of these bands. It never transmits, so it needs no license.</p>
+<ul>
+<li><b>Band limits.</b> The sketch starts with the limits for the Americas: FM from 87.9 to 107.9 MHz in 0.2 MHz steps, and AM from 530 to 1,700 kHz in 10 kHz steps. A comment in the sketch gives the numbers for Europe, Africa and Asia (FM 87.5 to 108.0 in 0.1 MHz steps, AM 531 to 1,602 kHz in 9 kHz steps).</li>
+<li><b>One tap, one channel.</b> A tap on TUNE UP or TUNE DOWN moves exactly one channel, just like the buttons under the dial above.</li>
+<li><b>A number trick.</b> The sketch stores FM frequencies in units of 10 kHz, so 99.1 MHz is stored as 9910. AM frequencies are stored in plain kHz.</li>
+<li><b>Two antennas.</b> The FM antenna is about 75 cm of wire, a quarter of the 3 m wavelength. A quarter wave for AM would be about 75 m, so AM uses a small coil on a ferrite rod instead. The <a href="t02-inductors-resonance.html">next lesson</a> explains how that can work.</li>
+<li><b>Expect AM to be harder.</b> AM reception is often poor indoors and better near a window or at night, and some areas have few AM stations left. The design has not been bench-tested yet, so nobody can promise how many stations you will receive.</li>
+</ul>
+</div>
+
+<div class="relay">
+<p>Your walkie-talkie <em>does</em> transmit, so why does it need no license? It uses the 2.4 GHz band, which most countries set aside for low-power gadgets that anyone may use, as long as the equipment follows the rules for that band. It sends about 0.1 watt and reaches tens of meters. A broadcast station sends tens of thousands of watts across a whole city on a frequency reserved for it alone.</p>
+</div>
+
+<dl class="vocab">
+<dt>Broadcast</dt><dd>To send one program from one transmitter to everyone in range.</dd>
+<dt>Station</dt><dd>A broadcaster, with its transmitter and its own carrier frequency.</dd>
+<dt>License</dt><dd>Official permission to transmit on a certain frequency, in a certain place, at a certain power.</dd>
+<dt>AM band (medium wave)</dt><dd>The broadcast band from about 530 to 1,700 kHz, where stations use amplitude modulation.</dd>
+<dt>FM band</dt><dd>The broadcast band from 87.5 to 108 MHz, where stations use frequency modulation.</dd>
+<dt>Channel spacing</dt><dd>The step in frequency from one channel to the next.</dd>
+<dt>Bandwidth</dt><dd>The range of frequencies that one signal takes up.</dd>
+<dt>Stereo</dt><dd>Sound sent as two separate parts, left and right.</dd>
+<dt>Line of sight</dt><dd>Travel in a straight line, so the wave reaches only what the antenna could “see”.</dd>
+<dt>Ground wave</dt><dd>A radio wave that follows the curve of the Earth’s surface.</dd>
+<dt>Ionosphere</dt><dd>A layer of thin, electrically charged air high above the Earth that can bend some radio waves back down.</dd>
+<dt>Sky wave</dt><dd>A radio wave that reaches far places by bouncing off the ionosphere.</dd>
+<dt>Noise</dt><dd>Any unwanted signal that gets mixed in with the one you want.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. For wavelengths use the shortcut 300 ÷ MHz. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>A radio is switched to AM and its dial reads 1010. What does the number mean? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="1,010 MHz would be far above the FM band. AM dials count in a smaller unit.">1,010 MHz</li>
+<li data-ok>1,010 kHz</li>
+<li data-say="1,010 Hz is a sound frequency, a note you could whistle. Carriers are much higher.">1,010 Hz</li>
+</ul>
+<p class="why">AM dials are marked in kilohertz. 1,010 kHz is inside the AM band of 530 to 1,700 kHz.</p>
+</div>
+
+<div class="q" data-answer="200" data-unit="m">
+<p>An AM station transmits on 1,500 kHz. What is its wavelength? <span class="level">warm-up</span></p>
+<p class="hint">Change 1,500 kHz to MHz first. Then 300 ÷ MHz.</p>
+<p class="why">1,500 kHz = 1.5 MHz. 300 ÷ 1.5 = 200 m.</p>
+</div>
+
+<div class="q">
+<p>Your radio is set up for the Americas. Which of these is <em>not</em> an FM channel there? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="99.1 ends in an odd tenth, so it is a channel.">99.1 MHz</li>
+<li data-say="99.3 is 0.2 above 99.1, so it is the next channel up.">99.3 MHz</li>
+<li data-ok>99.4 MHz</li>
+<li data-say="99.5 ends in an odd tenth, so it is a channel.">99.5 MHz</li>
+</ul>
+<p class="why">Channels in the Americas start at 87.9 and go up in steps of 0.2, so they always end in an odd tenth: .1, .3, .5, .7 or .9.</p>
+</div>
+
+<div class="q" data-answer="11">
+<p>How many FM channels are there from 88.1 MHz to 90.1 MHz, counting both ends, in 0.2 MHz steps?</p>
+<p class="hint">Count the gaps first: (top − bottom) ÷ spacing. Then remember the fence posts.</p>
+<p class="why">90.1 − 88.1 = 2.0 MHz. 2.0 ÷ 0.2 = 10 gaps. 10 + 1 = 11 channels.</p>
+</div>
+
+<div class="q" data-answer="20">
+<p>One AM station takes about 10 kHz of room. One FM station takes about 200 kHz. How many AM stations’ worth of room does a single FM station use?</p>
+<p class="hint">How many times does 10 go into 200?</p>
+<p class="why">200 ÷ 10 = 20. An FM station spends 20 times the bandwidth, and gets better sound for it.</p>
+</div>
+
+<div class="q" data-answer="99.1" data-unit="MHz" data-tol="0.01">
+<p>The radio project’s sketch stores an FM frequency as the number 9910, counted in units of 10 kHz. What frequency is that in MHz?</p>
+<p class="hint">Multiply by 10 to get kHz. Then divide by 1,000 to get MHz.</p>
+<p class="why">9,910 × 10 kHz = 99,100 kHz. 99,100 ÷ 1,000 = 99.1 MHz.</p>
+</div>
+
+<div class="q">
+<p>At noon you hear nothing on AM 700. At 10 pm the same radio, in the same spot, plays a station from a city 900 km away. What changed?</p>
+<ul class="choices">
+<li data-say="Stations do not need more power at night. Many must actually turn their power down.">The station turned its power up at night</li>
+<li data-ok>After sunset the lower ionosphere stops soaking up AM waves, so sky waves bounce down far away</li>
+<li data-say="The ground wave is much the same by day and by night.">The ground wave travels farther in the dark</li>
+</ul>
+<p class="why">By day the low part of the ionosphere absorbs AM waves. At night it fades and the higher part bends the waves back to Earth, far beyond the horizon.</p>
+</div>
+
+<div class="q">
+<p>During a thunderstorm an AM station crackles with every lightning flash. An FM station stays clear. Why?</p>
+<ul class="choices">
+<li data-say="Lightning sends out noise across a very wide range of frequencies, including the FM band.">Lightning only makes noise at AM frequencies</li>
+<li data-say="Power helps, but the main reason is how the sound is carried.">FM stations are always more powerful</li>
+<li data-ok>Noise mostly changes amplitude, and an FM receiver ignores amplitude</li>
+</ul>
+<p class="why">AM keeps the sound in the amplitude, exactly where noise does its damage. FM keeps it in the frequency and throws amplitude changes away.</p>
+</div>
+
+<div class="q" data-answer="75" data-unit="cm">
+<p>You want a quarter-wave wire antenna for an FM station at 100 MHz. How long should the wire be, in centimeters? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the wavelength in meters, divide by 4, then change to centimeters.</p>
+<p class="why">300 ÷ 100 = 3 m. 3 ÷ 4 = 0.75 m = 75 cm. This is the length of the FM antenna wire in the radio project.</p>
+</div>
+
+<div class="q" data-answer="120">
+<p>In Europe the AM band runs from 531 kHz to 1,602 kHz in 9 kHz steps. How many channels is that? <span class="level stretch">stretch</span></p>
+<p class="hint">(1,602 − 531) ÷ 9 gives the gaps. Do not forget the extra post.</p>
+<p class="why">1,602 − 531 = 1,071. 1,071 ÷ 9 = 119 gaps. 119 + 1 = 120 channels. Check it with the channel counter.</p>
+</div>
+
+<div class="q" data-answer="2050">
+<p>The whole FM band is 20.5 MHz wide (87.5 to 108 MHz). If it were filled with AM-style signals that each take only 10 kHz, how many would fit side by side? <span class="level stretch">stretch</span></p>
+<p class="hint">Change 20.5 MHz to kHz first. Then divide by 10.</p>
+<p class="why">20.5 MHz = 20,500 kHz. 20,500 ÷ 10 = 2,050. Higher bands have far more room, which is one reason FM could afford wide channels.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Wavelength table.</b> Copy the table and fill in the wavelength of each station. Show your working.
+<div class="scroll"><table>
+<tr><th>Station</th><th>Frequency in MHz</th><th>Wavelength</th></tr>
+<tr><td>AM 600</td><td>?</td><td>? m</td></tr>
+<tr><td>AM 1,200</td><td>?</td><td>? m</td></tr>
+<tr><td>FM 90.0</td><td>90</td><td>? m</td></tr>
+<tr><td>FM 107.9</td><td>107.9</td><td>? m</td></tr>
+</table></div></li>
+<li><b>Band survey.</b> With an adult’s permission, use a real radio (or the dial on this page). List every FM station you can hear clearly, with its frequency. Then do the same on AM, once in daytime and once after dark. Write two sentences about what changed.</li>
+<li><b>Draw the paths.</b> Draw the curved Earth, a transmitter, a near town and a far town. Add and label an FM line-of-sight wave, an AM ground wave, the ionosphere and a night-time sky wave.</li>
+<li><b>Explain it.</b> Tell a family member why music sounds better on FM than on AM. Use the word “bandwidth” and the numbers 5 kHz and 15 kHz. Write down the best question they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> AM 600: 0.6 MHz, 300 ÷ 0.6 = 500 m. AM 1,200: 1.2 MHz, 300 ÷ 1.2 = 250 m. FM 90.0: 300 ÷ 90 = 3.33 m. FM 107.9: 300 ÷ 107.9 = 2.78 m.</p>
+<p><b>2.</b> Your lists will be your own. Most people find about the same FM stations by day and by night, and more AM stations after dark, some of them fading in and out. If you found few AM stations at all, that is a real result too: some areas have few left, and indoor reception is often poor.</p>
+<p><b>3.</b> A good drawing shows the FM wave as a straight line that passes above the far town, the ground wave following the curve, and the sky wave going up to the ionosphere and back down beyond the horizon, marked “night”.</p>
+<p><b>4.</b> A good explanation: an FM station has about 200 kHz of room and carries sound up to 15 kHz, close to the top of human hearing. An AM station has about 10 kHz of room and carries only about 5 kHz of sound, so the high, bright parts of music are missing.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>broadcast station</b> is one transmitter for many listeners. Transmitting needs a license. Listening does not.</li>
+<li><b>AM band:</b> 530 to 1,700 kHz, waves about 300 m long, channels 10 kHz apart (9 kHz outside the Americas).</li>
+<li><b>FM band:</b> 87.5 to 108 MHz, waves about 3 m long, channels 0.2 MHz apart (0.1 MHz outside the Americas).</li>
+<li>Channels = (top − bottom) ÷ spacing + 1.</li>
+<li>FM gives each station about 200 kHz of <b>bandwidth</b>, so it carries sound to 15 kHz and stereo. AM carries about 5 kHz.</li>
+<li>Noise changes amplitude. FM ignores amplitude, so it crackles far less.</li>
+<li>FM travels by line of sight. AM follows the ground, and at night bounces off the ionosphere to reach far places.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, NS = 'http://www.w3.org/2000/svg';
+  function mk(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
+  // ---------- lab 1: the dial ----------
+  // FM frequencies are stored in units of 0.1 MHz, AM in kHz, so every sum uses whole numbers.
+  var FM = [[885, 'Maple Classical', 'calm orchestra music', 4], [913, 'School Radio', 'students reading the news', 2],
+    [947, 'Hit Mix', 'pop songs', 5], [991, 'River Rock', 'loud guitars', 5], [1015, 'Talk Town', 'a phone-in show', 3],
+    [1043, 'Country Roads', 'country songs', 4], [1071, 'Community Voice', 'a local volunteer show', 2]];
+  // [kHz, name, what, strength by day, strength by night]
+  var AM = [[620, 'Farm and Weather', 'crop prices and the forecast', 4, 4], [810, 'City News', 'news all day', 5, 5],
+    [1070, 'Sports Talk', 'a ball game', 3, 3], [1340, 'Hometown Oldies', 'old songs', 2, 2], [1590, 'Valley Gospel', 'choir music', 2, 2],
+    [700, 'Big River Radio', 'a talk show from a city about 900 km away', 0, 3], [890, 'Northern Lights Radio', 'music from about 1,200 km away', 0, 3],
+    [1200, 'Prairie Radio', 'a news program from about 1,500 km away', 0, 2], [1510, 'Harbor Radio', 'a late show from about 1,100 km away', 0, 2]];
+  var cfg = { fm: { lo: 879, hi: 1079, step: 2, a: 870, b: 1090 }, am: { lo: 530, hi: 1700, step: 10, a: 490, b: 1740 } };
+  var at = { fm: 991, am: 810 }, band = 'fm';
+  function dial() {
+    var c = cfg[band], f = at[band], night = $('bb-night').value === 'night', am = band === 'am';
+    function X(v) { return 40 + 520 * (v - c.a) / (c.b - c.a); }
+    var list = (am ? AM : FM).map(function (s) {
+      return { f: s[0], n: s[1], w: s[2], s: am ? (night ? s[4] : s[3]) : s[3], far: am && !s[3] };
+    }).filter(function (s) { return s.s > 0; });
+    var t = $('bb-ticks'), m = $('bb-marks'), bars = $('bb-bars'), v, i;
+    clear(t); clear(m); clear(bars);
+    for (v = am ? 600 : 880; v <= (am ? 1700 : 1080); v += am ? 100 : 20) {
+      var big = am ? v % 200 === 0 : v % 40 === 0;
+      mk(t, 'path', { d: 'M' + X(v).toFixed(1) + ' 180V' + (big ? 196 : 190), stroke: '#193649', 'stroke-width': 3 });
+      if (big) mk(t, 'text', { x: X(v).toFixed(1), y: 216, 'font-size': 16, fill: '#173a43', 'text-anchor': 'middle' }, am ? v : v / 10);
+    }
+    list.forEach(function (s) {
+      mk(m, 'rect', { x: (X(s.f) - 4).toFixed(1), y: 178 - 12 * s.s, width: 8, height: 12 * s.s, fill: s.far ? '#df8537' : '#00796b' });
+    });
+    $('bb-ptr').setAttribute('d', 'M' + X(f).toFixed(1) + ' 100V192');
+    var exact = null, near = null;
+    list.forEach(function (s) { if (s.f === f) exact = s; else if (Math.abs(s.f - f) === c.step) near = s; });
+    var strength = exact ? exact.s : near ? 1 : 0;
+    for (i = 0; i < 5; i++) mk(bars, 'rect', { x: 384 + i * 12, y: 34 - i * 5, width: 9, height: 8 + i * 5, fill: i < strength ? '#7df0c9' : '#2c5a62' });
+    $('bb-bandname').textContent = am ? 'AM ' + (night ? '· night' : '· day') : 'FM';
+    $('bb-freq').textContent = am ? fmt(f, 0) + ' kHz' : (f / 10).toFixed(1) + ' MHz';
+    $('bb-hear').textContent = exact
+      ? 'You hear ' + exact.n + ': ' + exact.w + '.' + (exact.far ? ' It is far beyond the horizon. Its wave bounced off the ionosphere to reach you, so it fades in and out.' : '')
+      : near ? 'Almost. ' + near.n + ' is one channel away. You hear it faintly and distorted under the hiss.'
+      : 'Only hiss. No station reaches you on this channel' + (am && !night ? ' in daytime.' : '.');
+    $('bb-wave').textContent = am
+      ? fmt(f, 0) + ' kHz = ' + (f / 1000) + ' MHz. Wavelength = 300 ÷ ' + (f / 1000) + ' = ' + fmt(300000 / f, 0) + ' m'
+      : 'Wavelength = 300 ÷ ' + (f / 10).toFixed(1) + ' = ' + fmt(3000 / f, 2) + ' m';
+    $('bb-night').disabled = !am;
+  }
+  function setBand() {
+    band = $('bb-band').value;
+    var c = cfg[band], r = $('bb-tune');
+    r.min = c.lo; r.max = c.hi; r.step = c.step; r.value = at[band];
+    dial();
+  }
+  function nudge(d) {
+    var c = cfg[band];
+    at[band] = Math.min(c.hi, Math.max(c.lo, at[band] + d * c.step));
+    $('bb-tune').value = at[band]; dial();
+  }
+  $('bb-band').onchange = setBand;
+  $('bb-night').onchange = dial;
+  $('bb-tune').oninput = function () { at[band] = Number($('bb-tune').value); dial(); };
+  $('bb-down').onclick = function () { nudge(-1); };
+  $('bb-up').onclick = function () { nudge(1); };
+  setBand();
+
+  // ---------- lab 2: channel counter ----------
+  var unit = 'kHz';
+  function count() {
+    var lo = Number($('bb-lo').value), hi = Number($('bb-hi').value), sp = Number($('bb-sp').value), out = $('bb-count');
+    if (!(sp > 0) || !(hi >= lo) || $('bb-lo').value === '' || $('bb-hi').value === '') { out.textContent = 'Type a bottom frequency, a higher top frequency and a spacing bigger than zero.'; return; }
+    var gaps = Math.round((hi - lo) / sp * 1000) / 1000, whole = Math.abs(gaps - Math.round(gaps)) < 1e-6;
+    var head = '(' + fmt(hi, 3) + ' − ' + fmt(lo, 3) + ') ÷ ' + fmt(sp, 3) + ' = ' + fmt(hi - lo, 3) + ' ÷ ' + fmt(sp, 3) + ' = ';
+    out.textContent = whole
+      ? head + fmt(gaps, 0) + ' gaps. ' + fmt(gaps, 0) + ' + 1 = ' + fmt(gaps + 1, 0) + ' channels (frequencies in ' + unit + ').'
+      : head + fmt(gaps, 2) + '. The spacing does not fit a whole number of times, so ' + fmt(Math.floor(gaps) + 1, 0) + ' channels fit with a little room left over.';
+  }
+  $('bb-pre').onchange = function () {
+    var p = $('bb-pre').value.split(',');
+    $('bb-lo').value = p[0]; $('bb-hi').value = p[1]; $('bb-sp').value = p[2]; unit = p[3]; count();
+  };
+  $('bb-lo').oninput = $('bb-hi').oninput = $('bb-sp').oninput = count;
+  count();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinker with the code, and checkpoint • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.c8-predict td:last-child{min-width:230px}
+.c8-rev{margin:0;padding:5px 12px;font-size:14.5px}
+#c8-bcode{white-space:pre-wrap}
+</style>
+</head>
+<body data-lesson="k4">
+<main>
+<h1>Tinker with the code, and checkpoint</h1>
+
+<p class="hook">You can now read all 116 lines of the sketch. Reading is one thing. The real test is prediction: if you change one number, can you say what the radio will do <em>before</em> you try it?</p>
+
+<div class="goals"><ul>
+<li>change one constant at a time and predict the result before testing</li>
+<li>work out how <code>GAIN_MIC</code> and <code>DIV_SPEAKER</code> change loudness and clipping</li>
+<li>calculate a new beep pitch from the number of samples per cycle</li>
+<li>explain what a different <code>GROUP</code> does, and what it does not do</li>
+<li>explain why changing <code>N</code> stops the sketch compiling, and what the 250-byte limit has to do with it</li>
+<li>check your understanding of the whole unit</li>
+</ul></div>
+
+<h2>1 · How to tinker like a scientist</h2>
+<p>To <b>tinker</b> is to make small changes to something that works, to see what each change does. It is how most programmers really learn. It only teaches you something if you follow four rules.</p>
+<ol class="steps">
+<li><b>Keep an untouched copy.</b> Save the original sketch somewhere safe before changing anything. You can always get a fresh copy from the <a href="index.html#files">Files page</a>.</li>
+<li><b>Change one thing at a time.</b> This is the fair test from <a href="../../learn/e05-ohms-law.html">Resistance and Ohm’s law</a>. If you change two numbers and the sound gets worse, you will not know which one did it.</li>
+<li><b>Predict first, in writing.</b> Write what you expect in your notebook. A <b>prediction</b> that turns out wrong is the most useful kind, because it shows you exactly which idea to fix.</li>
+<li><b>Put it back.</b> After each experiment, return the number to its original value before trying the next.</li>
+</ol>
+<p>You have not built your radios yet. That comes in the next steps of this project. So in this lesson you will run each experiment on a simulator and record your predictions. After <a href="w08-upload.html">Upload the sketch</a> you can repeat them on the real thing and compare.</p>
+<div class="scroll"><table>
+<tr><th>Experiment</th><th>What you change</th><th>Where</th><th>Must both radios match?</th></tr>
+<tr><td>A</td><td><code>GAIN_MIC</code></td><td>Line 9</td><td>No. It only changes what this radio sends.</td></tr>
+<tr><td>B</td><td><code>DIV_SPEAKER</code></td><td>Line 9</td><td>No. It only changes this radio’s speaker.</td></tr>
+<tr><td>C</td><td>The beep pattern <code>i%20&lt;10</code></td><td>Line 102</td><td>No. The beep never uses the radio.</td></tr>
+<tr><td>D</td><td><code>GROUP</code></td><td>Line 8</td><td>Yes, or they stop hearing each other.</td></tr>
+<tr><td>E</td><td><code>N</code></td><td>Lines 9 and 17</td><td>Yes, or they stop hearing each other.</td></tr>
+</table></div>
+
+<div class="warn"><p>Some of these changes make the speaker louder. Start every test with the speaker at arm’s length, never against an ear. Unplug the power bank before you touch any wire. Changing numbers in the sketch cannot harm the board, but a speaker fed a full-size signal can be unpleasantly loud.</p></div>
+
+<h2>2 · Experiments A and B: loudness</h2>
+<p>From <a href="w04-tour-talk.html">Tour 2</a>: the sender multiplies each microphone sample by <code>GAIN_MIC</code> and limits it to ±32,767. From <a href="w05-tour-listen.html">Tour 3</a>: the receiver divides by <code>DIV_SPEAKER</code>. In words:</p>
+<span class="math">number at the speaker = (microphone sample × GAIN_MIC, limited to ±32,767) ÷ DIV_SPEAKER</span>
+<p>And clipping starts when the microphone sample is bigger than:</p>
+<span class="math">32,767 ÷ GAIN_MIC, rounded down</span>
+
+<div class="example">
+<p><b>You change <code>GAIN_MIC</code> from 8 to 16. A microphone sample of 1,500 comes along. What changes?</b></p>
+<ol>
+<li>Before: 1,500 × 8 = 12,000. Inside the limit. The far speaker gets 12,000 ÷ 4 = 3,000.</li>
+<li>After: 1,500 × 16 = 24,000. Still inside the limit. The far speaker gets 24,000 ÷ 4 = 6,000. Twice as big.</li>
+<li>New clipping point: 32,767 ÷ 16 = 2,047.9, so 2,047. It used to be 4,095. Clipping now starts at half the loudness.</li>
+<li>So: quiet voices come through stronger, but loud voices distort sooner. Every choice of gain is a trade.</li>
+</ol>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · loudness bench</small>
+<p>Set the two constants, then slide the microphone sample up and down. Change one constant at a time.</p>
+<label><code>GAIN_MIC</code> <select id="c8-gain"><option>1</option><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label>
+<label><code>DIV_SPEAKER</code> <select id="c8-div"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><br>
+<label>Microphone sample (after <code>&gt;&gt;16</code>) <input id="c8-mic" type="range" min="0" max="8000" step="50" value="1200"> <output id="c8-mico"></output></label>
+<svg viewBox="0 0 620 176" width="620" role="img" aria-label="Three bars comparing the microphone sample, the sample sent in the packet and the number at the speaker, against the 32,767 limit">
+<g font-size="15" fill="#173a43"><text id="c8-l1" x="30" y="22"></text><text id="c8-l2" x="30" y="76"></text><text id="c8-l3" x="30" y="130"></text></g>
+<g fill="#f1f4f3" stroke="#9caeb7" stroke-width="1.5"><rect x="30" y="28" width="560" height="20"/><rect x="30" y="82" width="560" height="20"/><rect x="30" y="136" width="560" height="20"/></g>
+<rect id="c8-b1" x="30" y="28" width="0" height="20" fill="#00a27e"/>
+<rect id="c8-b2" x="30" y="82" width="0" height="20" fill="#00796b"/>
+<rect id="c8-b3" x="30" y="136" width="0" height="20" fill="#df8537"/>
+<path d="M590 24V160" stroke="#bb4c13" stroke-width="3"/>
+<text x="590" y="174" font-size="15" fill="#bb4c13" text-anchor="end">limit 32,767</text>
+</svg>
+<p id="c8-loud" class="readout" aria-live="polite"></p>
+<p id="c8-loud2" class="readout"></p>
+</section>
+
+<p>Now predict. Write your answer to each row in your notebook, then press the button to compare.</p>
+<div class="scroll"><table class="c8-predict">
+<tr><th>Change (everything else as in the original)</th><th>What happens</th></tr>
+<tr><td><code>GAIN_MIC</code> 8 → 16</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Your friend hears you twice as strong. Your <code>peak</code> doubles for the same voice. Clipping starts at 2,047 instead of 4,095.</span></td></tr>
+<tr><td><code>GAIN_MIC</code> 8 → 2</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Everything you send is a quarter of the size. You would have to speak up. Clipping only starts at 16,383, so shouting stays clean.</span></td></tr>
+<tr><td><code>DIV_SPEAKER</code> 4 → 2</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Your own speaker plays everything twice as strong, the test beep too (±600 instead of ±300). What you send is unchanged, and so is <code>peak</code>.</span></td></tr>
+<tr><td><code>DIV_SPEAKER</code> 4 → 8</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Your speaker is half as strong. Useful for quiet indoor testing.</span></td></tr>
+<tr><td><code>GAIN_MIC</code> 8 → 16 <em>and</em> <code>DIV_SPEAKER</code> 4 → 8 on both radios</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Quiet sounds come out the same as before (16 ÷ 8 = 2, the same as 8 ÷ 4). But loud sounds clip sooner. This is why changing two things at once is confusing.</span></td></tr>
+<tr><td><code>DIV_SPEAKER</code> 4 → 0</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Never do this. Dividing by zero has no answer. The compiler may warn you, and a running ESP32 normally crashes and restarts when it tries.</span></td></tr>
+</table></div>
+
+<div class="q" data-answer="1023">
+<p>Quick check. You set <code>GAIN_MIC</code> to 32. What is the biggest microphone sample that is not clipped?</p>
+<p class="hint">32,767 ÷ 32, then round down to a whole number.</p>
+<p class="why">32,767 ÷ 32 = 1,023.97, so 1,023. Check: 1,023 × 32 = 32,736 fits. 1,024 × 32 = 32,768 does not.</p>
+</div>
+
+<h2>3 · Experiment C: the pitch of the beep</h2>
+<p>The beep line is <code>f.sample[i]=(i%20&lt;10)?1200:-1200;</code>. The 20 is the number of samples in one full cycle, and the 10 is how many of those are high. The rule from Tour 3:</p>
+<span class="math">pitch in Hz = 16,000 ÷ samples per cycle</span>
+<p>To keep a neat square wave, change both numbers together so the second is half the first.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · beep workshop</small>
+<label>Samples per cycle <select id="c8-spc"><option>10</option><option>16</option><option selected>20</option><option>24</option><option>32</option><option>40</option><option>50</option><option>80</option></select></label>
+<label>Frames played <input id="c8-frames" type="range" min="5" max="60" step="5" value="20"> <output id="c8-frameso"></output></label>
+<pre id="c8-bcode"></pre>
+<svg viewBox="0 0 620 150" width="620" role="img" aria-label="The beep waveform across the end of one Frame and the start of the next">
+<path d="M10 70H610" stroke="#9caeb7" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M460 12V124" stroke="#bb4c13" stroke-width="2" stroke-dasharray="6 4"/>
+<path id="c8-wave" d="" fill="none" stroke="#00a27e" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="10" y="144">i = 0</text><text x="456" y="144" text-anchor="end">first Frame ends at i = 119</text><text x="466" y="144" fill="#bb4c13">next Frame</text></g>
+</svg>
+<button type="button" id="c8-play">Play this beep</button><button type="button" id="c8-stop" class="ghost">Stop</button>
+<p id="c8-beep" class="readout" aria-live="polite"></p>
+<p><small>The sound is made by your browser, not by a radio. It is kept quiet. Your real speaker will sound a little different.</small></p>
+</section>
+
+<p>Try 16 samples per cycle and look closely at the red line where the next Frame begins. What goes wrong there, and why does it not go wrong at 20?</p>
+<details><summary>Show a good answer</summary>
+<p>The same 120-sample Frame is played again and again. With 20 samples per cycle, 120 ÷ 20 = 6 whole cycles fit, so the end of one Frame joins smoothly to the start of the next. With 16, 120 ÷ 16 = 7.5. The Frame ends halfway through a cycle and the pattern starts over, which makes one stretch twice as long as it should be. That hiccup repeats every Frame, about 133 times a second, and adds a rough buzz. For a clean beep, choose a number that divides 120 exactly.</p></details>
+
+<div class="scroll"><table class="c8-predict">
+<tr><th>Change to the beep lines</th><th>What happens</th></tr>
+<tr><td><code>i%40&lt;20</code></td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>16,000 ÷ 40 = 400 Hz. A lower note. 120 ÷ 40 = 3 whole cycles per Frame, so it is clean.</span></td></tr>
+<tr><td><code>i%10&lt;5</code></td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>16,000 ÷ 10 = 1,600 Hz. A higher note.</span></td></tr>
+<tr><td><code>i%20&lt;5</code></td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Still 800 Hz, because a cycle is still 20 samples. But now it is high for 5 samples and low for 15. The shape changed, so the tone color changes (<a href="../../learn/s03-voice-shape.html">The shape of a voice</a>). Same pitch, thinner sound.</span></td></tr>
+<tr><td><code>1200:-1200</code> → <code>2400:-2400</code></td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Same pitch, twice the size at the speaker: ±600 instead of ±300.</span></td></tr>
+<tr><td><code>k&lt;20</code> → <code>k&lt;40</code></td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Same pitch, twice as long: 40 × 120 ÷ 16,000 = 0.3 s.</span></td></tr>
+</table></div>
+
+<h2>4 · Experiment D: your own group</h2>
+<p>Line 8 says <code>constexpr uint32_t GROUP = 0x524C9037;</code>. Every packet carries this tag in its first 4 bytes, and <code>onVoice()</code> only queues packets whose tag equals its own <code>GROUP</code>. You can pick any 32-bit number you like, written as up to 8 hex digits after <code>0x</code> (<a href="../../learn/d02-bytes-numbers.html">Bytes and big numbers</a>). For example <code>0x0000CAFE</code>.</p>
+<div class="scroll"><table class="c8-predict">
+<tr><th>Situation</th><th>What happens</th></tr>
+<tr><td>You upload the same new <code>GROUP</code> to both radios</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>They work exactly as before. If a neighbor builds Relay radios with the original tag, your radios ignore theirs and theirs ignore yours.</span></td></tr>
+<tr><td>You change <code>GROUP</code> on one radio only</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>Silence both ways. Each radio still sends (its <code>tx</code> climbs while you talk) but neither plays the other, so <code>rx</code> never moves. <code>errors</code> and <code>queueDrops</code> stay at 0, because ignored packets are not counted.</span></td></tr>
+<tr><td>Is your conversation secret now?</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>No. The packets are still broadcast to everyone with no encryption, and the tag itself is sent in plain view at the front of every packet. <code>GROUP</code> is a filter, not a lock (<a href="../../learn/r07-packets-espnow.html">Packets</a>, <a href="../../learn/r08-taking-turns.html">privacy</a>).</span></td></tr>
+<tr><td>Two families on the same street use different groups. Do they still disturb each other?</td><td><button type="button" class="c8-rev ghost">Reveal</button><span hidden>A little. Both are still transmitting on channel 1, so their packets can collide in the air (<a href="../../learn/r05-channels.html">Channels</a>). The tag stops you hearing them. It does not stop the radio waves.</span></td></tr>
+</table></div>
+
+<div class="q">
+<p>Quick check. After changing <code>GROUP</code> on only one radio, which status-line pattern would you see on that radio while your friend talks?</p>
+<ul class="choices">
+<li data-say="queueDrops only counts packets with the right tag that found the inbox full. Wrong-tag packets never get that far."><code>queueDrops</code> climbing fast</li>
+<li data-ok><code>rx</code> not changing at all</li>
+<li data-say="errors counts failed sends and failed speaker writes. Receiving a stranger’s packet is not an error."><code>errors</code> climbing fast</li>
+</ul>
+<p class="why">Packets with a different tag are dropped silently inside <code>onVoice()</code>. Nothing is played and nothing is counted, so <code>rx</code> stands still.</p>
+</div>
+
+<h2>5 · Experiment E: samples per packet</h2>
+<p><code>N</code> is the number of samples in each Frame. It looks harmless to change. Try it, and the compiler stops with the message <code>Packet does not fit</code>. Why?</p>
+<p>Look at line 17: <code>static_assert(sizeof(Frame)==248,"Packet does not fit");</code>. In <a href="../../learn/c04-functions-arrays.html">Functions, arrays and structs</a> you saw that this is a check done by the compiler. It demands that a Frame is <em>exactly</em> 248 bytes. The size of a Frame is:</p>
+<span class="math">4 (group) + 4 (seq) + 2 × N bytes</span>
+<p>Only N = 120 gives 248. So as the sketch is written, <em>any</em> other N refuses to compile, bigger or smaller. A failure like this is called a <b>compile error</b>: the program is never built, and nothing is uploaded. The author set a tripwire on purpose so nobody changes the packet size by accident.</p>
+<p>To experiment you would also change the 248 on line 17 to the new size. Then the real limit appears. The version of ESP-NOW used here carries at most 250 bytes (<a href="../../learn/d06-data-rate.html">Data rate</a>). N = 121 gives exactly 250 and fits. N = 122 gives 252. The sketch would compile, because you moved the tripwire, but the radio would refuse every packet and <code>errors</code> would climb about 131 times a second.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · packet-size bench</small>
+<label><code>N</code> <input id="c8-n" type="range" min="20" max="140" step="1" value="120"> <output id="c8-no"></output></label><br>
+<label><input type="checkbox" id="c8-fix"> I also changed the 248 on line 17 to the new size</label>
+<svg viewBox="0 0 620 96" width="620" role="img" aria-label="A bar showing the packet size in bytes against the 250 byte limit">
+<rect x="10" y="30" width="600" height="30" fill="#f1f4f3" stroke="#9caeb7" stroke-width="1.5"/>
+<rect id="c8-pk" x="10" y="30" width="0" height="30" fill="#00a27e"/>
+<rect x="10" y="30" width="8" height="30" fill="#ffc36a"/><rect x="18" y="30" width="8" height="30" fill="#df8537"/>
+<path d="M510 18V72" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="10" y="20">group, seq, then the samples</text><text x="506" y="90" text-anchor="end" fill="#bb4c13">250-byte limit</text><text id="c8-pkt" x="10" y="84"></text></g>
+</svg>
+<p id="c8-nout" class="readout" aria-live="polite"></p>
+<div class="scroll"><table>
+<tr><th>Sound in one packet</th><th>Packets per second</th><th>Share of each packet that is tag and number</th><th>Sound a full inbox holds</th></tr>
+<tr><td id="c8-n1"></td><td id="c8-n2"></td><td id="c8-n3"></td><td id="c8-n4"></td></tr>
+</table></div>
+<p><small>Both radios must use the same N, because <code>onVoice()</code> ignores any packet whose size is not its own <code>sizeof(Frame)</code>. Other parts of the sketch use N too, and the build has not been bench-tested, so very small or odd values may not behave well.</small></p>
+</section>
+
+<div class="example">
+<p><b>Suppose you set N = 60 and change line 17 to match. What changes?</b></p>
+<ol>
+<li>Frame size: 4 + 4 + 2 × 60 = 128 bytes. Line 17 must say 128.</li>
+<li>Sound per packet: 60 ÷ 16,000 = 0.00375 s = 3.75 ms. Half as long, so there is less delay while a packet fills.</li>
+<li>Packets per second: 16,000 ÷ 60 ≈ 267. Twice as many.</li>
+<li>Overhead: 8 of every 128 bytes is tag and number. 8 ÷ 128 = 6.25%, up from 8 ÷ 248 ≈ 3.2%.</li>
+<li>A lost packet now costs 3.75 ms of sound instead of 7.5 ms, but there are twice as many packets to lose. The inbox holds only 8 × 3.75 = 30 ms.</li>
+</ol>
+</div>
+
+<div class="relay">
+<p>These five numbers are the “dials” of your real handset. Here is what each one would let you fix once your radios are working:</p>
+<ul>
+<li>Friend says you are too quiet and <code>peak</code> stays in the low hundreds: raise <code>GAIN_MIC</code> on <em>your</em> radio.</li>
+<li>Friend says you sound crunchy and <code>peak</code> goes over 32,767: lower <code>GAIN_MIC</code>, or back away from the microphone.</li>
+<li>Your own speaker is too loud or too soft for everything: change <code>DIV_SPEAKER</code> on <em>your</em> radio.</li>
+<li>You hear strangers’ Relay radios: give both of yours a new <code>GROUP</code>. Remember it is not a lock.</li>
+<li><code>N</code> is best left at 120. It is already tuned to fill ESP-NOW’s 250-byte limit almost exactly.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Tinker</dt><dd>To make small, careful changes to something that works, to learn what each part does.</dd>
+<dt>Prediction</dt><dd>What you expect to happen, written down before you test.</dd>
+<dt>Compile error</dt><dd>A problem the compiler finds before the program is built. Nothing is uploaded until it is fixed.</dd>
+<dt>Division by zero</dt><dd>Trying to divide by 0. It has no answer, and it crashes a running program.</dd>
+</dl>
+
+<h2>Checkpoint: the program</h2>
+<p>No new ideas from here on. This is your check on the whole of Unit 6. Here is what you now know:</p>
+<ul>
+<li>A sketch is a list of instructions. <code>setup()</code> runs once and <code>loop()</code> runs forever (<a href="../../learn/c01-what-is-a-program.html">What is a program?</a>).</li>
+<li>Variables are named boxes with a type, and constants like <code>RATE</code> and <code>N</code> never change (<a href="../../learn/c02-variables.html">Variables, types and constants</a>).</li>
+<li><code>if</code>, <code>for</code> and the logic operators steer the program, and a counter debounces the talk button (<a href="../../learn/c03-decisions-loops.html">Decisions and loops</a>).</li>
+<li>Functions, arrays and the <code>Frame</code> struct organize code and data (<a href="../../learn/c04-functions-arrays.html">Functions, arrays and structs</a>).</li>
+<li><code>setup()</code> wakes the serial link, buttons, inbox, two I²S ports and the radio (<a href="w03-tour-setup.html">Tour 1</a>).</li>
+<li>Talking: read 240 words, shift, × 8, limit, stamp, send (<a href="w04-tour-talk.html">Tour 2</a>).</li>
+<li>Listening: <code>onVoice()</code> filters and queues, <code>loop()</code> checks the sequence, <code>play()</code> divides by 4 and writes to the amplifier (<a href="w05-tour-listen.html">Tour 3</a>).</li>
+</ul>
+<p>Work on paper. Count how many you get right on the first try. There are 22 questions. If you score under about 18 (80%), look at which group your misses were in and redo that lesson before you start wiring.</p>
+
+<section class="practice">
+<h3>Programs, variables and types</h3>
+
+<div class="q">
+<p>You plug in the power bank and leave the radio on for an hour. How many times does <code>setup()</code> run? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Once</li>
+<li data-say="That is loop(). It runs about 133 times a second.">About 133 times a second</li>
+<li data-say="The status line is printed once a second from inside loop(). setup() is not involved.">Once a second</li>
+</ul>
+<p class="why"><code>setup()</code> runs once at power-on. Then <code>loop()</code> repeats until the power goes.</p>
+</div>
+
+<div class="q" data-answer="3">
+<p>What value does <code>x</code> hold after <code>int x = 7 / 2;</code>? <span class="level">warm-up</span></p>
+<p class="hint">Both numbers are whole numbers, so the division is whole-number division.</p>
+<p class="why">7 ÷ 2 = 3.5, and whole-number division drops the fraction, leaving 3.</p>
+</div>
+
+<div class="q">
+<p>Which type is the right box for one audio sample such as −20,000?</p>
+<ul class="choices">
+<li data-say="uint8_t holds only 0 to 255, and has no negatives."><code>uint8_t</code></li>
+<li data-ok><code>int16_t</code></li>
+<li data-say="bool holds only true or false."><code>bool</code></li>
+</ul>
+<p class="why"><code>int16_t</code> is a signed 16-bit number, −32,768 to 32,767. That is why <code>Frame</code> uses <code>int16_t sample[N]</code>.</p>
+</div>
+
+<div class="q" data-answer="133">
+<p><code>sent</code> holds 132. The line <code>f.seq=++sent;</code> runs. What is in <code>f.seq</code>?</p>
+<p class="hint">With ++ in front, the adding happens first.</p>
+<p class="why"><code>sent</code> becomes 133, and then 133 is copied into <code>f.seq</code>.</p>
+</div>
+
+<h3>Decisions and loops</h3>
+
+<div class="q">
+<p><code>bool down=!digitalRead(BOOT_KEY)||!digitalRead(EXTRA_KEY);</code> The BOOT pin reads HIGH and the extra button pin reads LOW. What is <code>down</code>?</p>
+<ul class="choices">
+<li data-ok>true</li>
+<li data-say="|| means OR. One pressed button is enough.">false</li>
+<li data-say="A bool is always exactly true or false.">It depends on which was pressed first</li>
+</ul>
+<p class="why">LOW means pressed. <code>!LOW</code> is true, and true OR anything is true.</p>
+</div>
+
+<div class="q" data-answer="6">
+<p>What is <code>t</code> after this runs? <code>int t=0; for(int i=0;i&lt;4;i++) t=t+i;</code></p>
+<p class="hint">Make a trace table. i takes the values 0, 1, 2 and 3.</p>
+<p class="why">t goes 0 → 0 → 1 → 3 → 6. The loop stops when i reaches 4, so 4 is never added.</p>
+</div>
+
+<div class="q" data-answer="5">
+<p>The radio is in talk mode (<code>speaking</code> is true) and <code>changes</code> is 0. On the next six passes <code>down</code> reads: true, false, true, false, false, false. On which pass does it print LISTEN?</p>
+<p class="hint">When <code>down</code> equals <code>speaking</code>, <code>changes</code> goes back to 0. It must reach 2.</p>
+<p class="why">Pass 1 agree (0). Pass 2 disagree (1). Pass 3 agree (0). Pass 4 disagree (1). Pass 5 disagree (2): switch and print LISTEN.</p>
+</div>
+
+<h3>Functions, arrays and structs</h3>
+
+<div class="q" data-answer="119">
+<p><code>int16_t sample[N];</code> with N = 120. What is the index of the last element? <span class="level">warm-up</span></p>
+<p class="hint">Indexes start at 0.</p>
+<p class="why">120 elements are numbered 0 to 119.</p>
+</div>
+
+<div class="q" data-answer="208" data-unit="bytes">
+<p>If <code>N</code> were 100, what would <code>sizeof(Frame)</code> be?</p>
+<p class="hint">Two <code>uint32_t</code> fields, then N samples of 2 bytes each.</p>
+<p class="why">4 + 4 + 2 × 100 = 208 bytes.</p>
+</div>
+
+<div class="q" data-answer="15">
+<p>In <code>play()</code>, sample <code>i</code> is stored at <code>stereo[2*i]</code> and <code>stereo[2*i+1]</code>. For <code>i</code> = 7, what is the second index?</p>
+<p class="hint">Multiply first, then add 1.</p>
+<p class="why">2 × 7 + 1 = 15.</p>
+</div>
+
+<h3>Tour 1: setup</h3>
+
+<div class="q">
+<p>During the call <code>audio(I2S_NUM_1,false)</code>, what does <code>p.bck_io_num=input?26:14;</code> store?</p>
+<ul class="choices">
+<li data-say="26 is picked when input is true. Here it is false.">26</li>
+<li data-ok>14</li>
+<li data-say="−1 means no pin. The bit clock always needs a pin.">−1</li>
+</ul>
+<p class="why"><code>input</code> is false, so the value after the colon is used: 14, the amplifier’s BCLK pin.</p>
+</div>
+
+<div class="q">
+<p>The serial monitor shows READY. What does that prove?</p>
+<ul class="choices">
+<li data-say="READY is printed before any packet has been sent or received.">The other radio is in range</li>
+<li data-ok>Every line of <code>setup()</code> finished without a reported error</li>
+<li data-say="setup() cannot tell whether the wires to the microphone are right. Only the peak value hints at that.">The microphone is wired correctly</li>
+</ul>
+<p class="why">READY is the last line of <code>setup()</code>, and every risky step before it is wrapped in <code>ESP_ERROR_CHECK</code>. It says nothing about wiring or the other radio.</p>
+</div>
+
+<div class="q" data-answer="512000" data-unit="ticks per second">
+<p>The microphone port’s bit clock ticks RATE × 2 × 32 times a second. If <code>RATE</code> were 8,000, how many ticks per second would that be?</p>
+<p class="hint">8,000 × 2 first, then × 32.</p>
+<p class="why">8,000 × 2 × 32 = 512,000 ticks per second, half of today’s 1,024,000.</p>
+</div>
+
+<h3>Tour 2: talking</h3>
+
+<div class="q" data-answer="1600">
+<p>A raw microphone word is 13,107,200. With the original constants, what is <code>v</code>?</p>
+<p class="hint">÷ 65,536, then × 8.</p>
+<p class="why">13,107,200 ÷ 65,536 = 200. 200 × 8 = 1,600.</p>
+</div>
+
+<div class="q">
+<p>What does <code>constrain(-50000,-32767,32767)</code> give?</p>
+<ul class="choices">
+<li data-say="−50,000 is outside the allowed range, so it cannot come back unchanged.">−50,000</li>
+<li data-ok>−32,767</li>
+<li data-say="constrain keeps the sign. It picks the nearest limit.">32,767</li>
+</ul>
+<p class="why">−50,000 is below the lower limit, so the lower limit is returned. The sample is clipped.</p>
+</div>
+
+<div class="q" data-answer="99200" data-unit="bytes">
+<p>You hold the talk button for 3 seconds. How many bytes of Frames does the sketch hand to the radio in that time? <span class="level stretch">stretch</span></p>
+<p class="hint">First find the number of packets: samples in 3 seconds ÷ 120. Then multiply by the size of one Frame.</p>
+<p class="why">3 × 16,000 ÷ 120 = 400 packets. 400 × 248 = 99,200 bytes.</p>
+</div>
+
+<h3>Tour 3: listening</h3>
+
+<div class="q" data-answer="900">
+<p>After the shift, a microphone sample is 450. It is sent and nothing is lost. What number reaches the amplifier in the other handset?</p>
+<p class="hint">× 8 in the sender, ÷ 4 in the receiver.</p>
+<p class="why">450 × 8 = 3,600 (inside the limit). 3,600 ÷ 4 = 900.</p>
+</div>
+
+<div class="q" data-answer="2" data-unit="packets">
+<p>Your radio plays packet 57 and then packet 60, and prints “Sequence jump”. How many packets are missing?</p>
+<p class="hint">Which numbers should have come between?</p>
+<p class="why">58 and 59 are missing: 60 − 57 − 1 = 2.</p>
+</div>
+
+<div class="q">
+<p>On both radios, <code>tx</code> climbs by about 133 a second while talking, but <code>rx</code> stays at 0 on both. <code>errors</code> and <code>queueDrops</code> are 0. The radios are one meter apart. Which cause fits best? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="DIV_SPEAKER changes loudness. It cannot stop rx from counting.">The speakers are set too quiet</li>
+<li data-ok>The two sketches have different <code>GROUP</code> or <code>N</code> values</li>
+<li data-say="A full inbox would show up as queueDrops, and rx would still be climbing.">The inbox is full</li>
+</ul>
+<p class="why">Both are sending. Packets that arrive with the wrong tag or the wrong size are ignored without being counted, which is exactly this pattern.</p>
+</div>
+
+<h3>Tinkering</h3>
+
+<div class="q" data-answer="500" data-unit="Hz">
+<p>You change the beep to <code>(i%32&lt;16)?1200:-1200</code>. What pitch is it?</p>
+<p class="hint">16,000 ÷ samples per cycle.</p>
+<p class="why">16,000 ÷ 32 = 500 Hz. (120 ÷ 32 is not a whole number, so this beep would also have a rough edge.)</p>
+</div>
+
+<div class="q" data-answer="2047">
+<p>With <code>GAIN_MIC</code> = 16, what is the biggest microphone sample (after the shift) that is not clipped?</p>
+<p class="hint">32,767 ÷ 16, rounded down.</p>
+<p class="why">32,767 ÷ 16 = 2,047.9, so 2,047. Check: 2,047 × 16 = 32,752 fits. 2,048 × 16 = 32,768 does not.</p>
+</div>
+
+<div class="q">
+<p>You set <code>N</code> = 122 and change line 17 to <code>sizeof(Frame)==252</code>. What happens? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="You moved the tripwire to 252, so the compiler is satisfied.">The compiler stops with “Packet does not fit”</li>
+<li data-ok>It compiles and uploads, but every send is refused and <code>errors</code> climbs</li>
+<li data-say="252 bytes is over ESP-NOW’s 250-byte limit. Nothing gets on the air.">It works, with slightly longer packets</li>
+</ul>
+<p class="why">The <code>static_assert</code> only checks what you tell it to. The radio’s real limit is 250 bytes, so <code>esp_now_send</code> does not return <code>ESP_OK</code> and <code>++errors</code> runs every pass.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework: mini project</h2>
+<p>This is a bigger piece of work than usual. Take two or three sittings. Keep everything: your tinker log gets finished with real results once your radios work.</p>
+<ol>
+<li><b>One-page guide to the sketch.</b> Write and draw a single page that would let a friend who has never coded understand <code>Relay.ino</code>. It needs: the six parts of the file with line numbers, a picture of one pass of <code>loop()</code> while talking and one while listening, and no more than twelve sentences.</li>
+<li><b>Tinker log.</b> Rule a table with these columns: experiment, exact change, my prediction, simulator result, real result. Fill a row for each of experiments A to E using this page. Leave “real result” empty for now.</li>
+<li><b>Number chase.</b> Pick your own raw microphone value between 10,000,000 and 300,000,000. Follow it by hand from <code>raw[2*i]</code> to the number written to the other handset’s amplifier. Do it twice: with the original constants, and with <code>GAIN_MIC</code> = 16 and <code>DIV_SPEAKER</code> = 2. Say whether it clipped each time.</li>
+<li><b>Design a feature.</b> You want a small light that shines while your radio is in talk mode. Without writing exact code, decide: which variable already holds the information you need? Would the line that sets up the light’s pin go in <code>setup()</code> or <code>loop()</code>? Would the line that switches the light go in <code>setup()</code> or <code>loop()</code>, and why?</li>
+<li><b>Teach it.</b> Explain one full pass of <code>loop()</code> to a family member using your one-page guide. Ask them to tell it back to you. Fix any part of the page that confused them.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good page has: lines 1–22 top matter, 23–28 <code>onVoice()</code>, 29–48 <code>audio()</code>, 49–55 <code>play()</code>, 56–76 <code>setup()</code>, 77–116 <code>loop()</code>. Talking pass: read mic, check button, convert 120 samples, stamp, send. Listening pass: read mic, check button, convert (for <code>peak</code>), maybe beep, play up to 2 packets from the inbox. Both end with the once-a-second report.</p>
+<p><b>2.</b> Compare your simulator column with the reveal tables on this page.</p>
+<p><b>3.</b> Example with raw = 131,072,000: shift gives 2,000. Original: 2,000 × 8 = 16,000, no clip, 16,000 ÷ 4 = 4,000. Changed: 2,000 × 16 = 32,000, no clip, 32,000 ÷ 2 = 16,000. With the original constants your value clips if the shifted number is above 4,095. With gain 16 it clips above 2,047.</p>
+<p><b>4.</b> The variable is <code>speaking</code>. Setting up the pin happens once, so it belongs in <code>setup()</code>, next to the other <code>pinMode</code> lines. Switching the light must follow the button all the time, so it belongs in <code>loop()</code>, after the debounce block. (The real lines would be <code>pinMode(pin,OUTPUT);</code> and <code>digitalWrite(pin,speaking);</code>. <code>digitalWrite</code> is the opposite of <code>digitalRead</code>: it sets a pin HIGH or LOW. The light would be an LED with a resistor, as in <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>.)</p>
+<p><b>5.</b> If they could tell it back in the right order, your page works.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Tinker one constant at a time, predict in writing first, and always keep an untouched copy.</li>
+<li><code>GAIN_MIC</code> sets how strong your voice is in the packet. Clipping starts above 32,767 ÷ <code>GAIN_MIC</code>. <code>DIV_SPEAKER</code> only changes your own speaker.</li>
+<li>Beep pitch = 16,000 ÷ samples per cycle. Numbers that divide 120 exactly give a clean tone.</li>
+<li><code>GROUP</code> is a filter that must match on both radios. It is not a lock.</li>
+<li>A Frame is 4 + 4 + 2 × N bytes. The <code>static_assert</code> insists on exactly 248, and the radio’s real limit is 250.</li>
+<li>You can now read every line of the program that runs your walkie-talkie. Next: build it.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, f0 = function (n) { return Relay.fmt(n, 0); };
+
+  // ---------- predict-then-reveal tables ----------
+  [].slice.call(document.querySelectorAll('.c8-rev')).forEach(function (b) {
+    b.onclick = function () { var s = b.nextElementSibling; s.hidden = false; b.hidden = true; };
+  });
+
+  // ---------- lab: loudness bench ----------
+  function loud() {
+    var g = Number($('c8-gain').value), d = Number($('c8-div').value), m = Number($('c8-mic').value);
+    var v = m * g, sent = Math.min(32767, v), clip = v > 32767, out = Math.trunc(sent / d), lim = Math.floor(32767 / g);
+    $('c8-mico').textContent = f0(m);
+    $('c8-l1').textContent = 'Microphone sample: ' + f0(m);
+    $('c8-l2').textContent = 'In the packet: ' + f0(m) + ' × ' + g + ' = ' + f0(v) + (clip ? ', limited to 32,767 (CLIPPED)' : '');
+    $('c8-l3').textContent = 'At the far speaker: ' + f0(sent) + ' ÷ ' + d + ' = ' + f0(out);
+    $('c8-b1').setAttribute('width', 560 * m / 32767);
+    $('c8-b2').setAttribute('width', 560 * sent / 32767);
+    $('c8-b2').setAttribute('fill', clip ? '#bb4c13' : '#00796b');
+    $('c8-b3').setAttribute('width', 560 * out / 32767);
+    $('c8-loud').textContent = 'With GAIN_MIC = ' + g + ', clipping starts above 32,767 ÷ ' + g + ' = ' + f0(lim) + '. ' +
+      (clip ? 'This sample is over that, so its top is flattened.' : 'This sample is under that, so it passes cleanly and comes out ' + Relay.fmt(g / d, 3) + ' times its size (' + g + ' ÷ ' + d + ').');
+    $('c8-loud2').textContent = 'Test beep at this speaker: 1,200 ÷ ' + d + ' = ±' + f0(Math.trunc(1200 / d)) + '.';
+  }
+  $('c8-gain').onchange = $('c8-div').onchange = $('c8-mic').oninput = loud;
+  loud();
+
+  // ---------- lab: beep workshop ----------
+  var ctx = null, src = null;
+  function stop() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
+  function beep() {
+    var S = Number($('c8-spc').value), K = Number($('c8-frames').value), whole = 120 % S === 0;
+    $('c8-frameso').textContent = K;
+    $('c8-bcode').textContent = 'for(int i=0;i<N;i++) f.sample[i]=(i%' + S + '<' + (S / 2) + ')?1200:-1200;\nfor(int k=0;k<' + K + ';k++) play(f);';
+    var d = '', prev = null;
+    for (var n = 0; n < 160; n++) {
+      var i = n % 120, y = (i % S < S / 2) ? 28 : 112, x = 10 + n * 3.75;
+      d += n === 0 ? 'M' + x + ' ' + y : (y !== prev ? 'V' + y : '');
+      d += 'H' + (x + 3.75);
+      prev = y;
+    }
+    $('c8-wave').setAttribute('d', d);
+    $('c8-beep').textContent = 'Pitch = 16,000 ÷ ' + S + ' = ' + Relay.fmt(16000 / S, 1) + ' Hz. Length = ' + K + ' × 120 ÷ 16,000 = ' + Relay.fmt(K * 120 / 16000, 3) + ' s. Cycles per Frame = 120 ÷ ' + S + ' = ' + Relay.fmt(120 / S, 2) +
+      (whole ? ', a whole number, so the Frames join smoothly.' : ', not a whole number, so the pattern is cut short and restarts at every Frame join. Expect a rough buzz.');
+  }
+  $('c8-spc').onchange = $('c8-frames').oninput = function () { stop(); beep(); };
+  $('c8-stop').onclick = stop;
+  $('c8-play').onclick = function () {
+    stop();
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { $('c8-beep').textContent = 'This browser cannot play sound here. The numbers above still work.'; return; }
+      ctx = ctx || new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+      var S = Number($('c8-spc').value), K = Number($('c8-frames').value), sr = ctx.sampleRate, total = K * 120;
+      var len = Math.ceil(total * sr / 16000), buf = ctx.createBuffer(1, len, sr), data = buf.getChannelData(0);
+      for (var j = 0; j < len; j++) {
+        var idx = Math.min(total - 1, Math.floor(j * 16000 / sr)), i = idx % 120;
+        data[j] = (i % S < S / 2) ? 1 : -1;
+      }
+      var gain = ctx.createGain(); gain.gain.value = 0.06;
+      src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.connect(ctx.destination); src.start();
+    } catch (e) { $('c8-beep').textContent = 'Sound could not be started in this browser. The numbers above still work.'; }
+  };
+  beep();
+
+  // ---------- lab: packet-size bench ----------
+  function pack() {
+    var n = Number($('c8-n').value), size = 8 + 2 * n, fixed = $('c8-fix').checked, msg;
+    $('c8-no').textContent = n;
+    $('c8-pk').setAttribute('width', size * 2);
+    $('c8-pk').setAttribute('fill', size > 250 ? '#bb4c13' : '#00a27e');
+    $('c8-pkt').textContent = '4 + 4 + 2 × ' + n + ' = ' + size + ' bytes';
+    if (n === 120) msg = 'N = 120 gives exactly 248 bytes. The static_assert is satisfied and the packet fits under 250. This is the original sketch.';
+    else if (!fixed) msg = 'COMPILE ERROR: "Packet does not fit". sizeof(Frame) is ' + size + ', not 248, so the static_assert on line 17 stops the build. Nothing is uploaded.';
+    else if (size <= 250) msg = 'Compiles, because line 17 now says ' + size + '. The packet fits under the 250-byte limit, so it can be sent. Both radios need this same sketch.';
+    else msg = 'Compiles, because line 17 now says ' + size + '. But ' + size + ' bytes is over the radio limit of 250. Every esp_now_send is refused and errors climbs about ' + f0(16000 / n) + ' times a second. Nothing is heard.';
+    $('c8-nout').textContent = msg;
+    $('c8-n1').textContent = n + ' ÷ 16,000 s = ' + Relay.fmt(n / 16, 2) + ' ms';
+    $('c8-n2').textContent = '16,000 ÷ ' + n + ' ≈ ' + Relay.fmt(16000 / n, 1);
+    $('c8-n3').textContent = '8 ÷ ' + size + ' = ' + Relay.fmt(800 / size, 1) + '%';
+    $('c8-n4').textContent = '8 × ' + Relay.fmt(n / 16, 2) + ' = ' + Relay.fmt(n / 2, 1) + ' ms';
+  }
+  $('c8-n').oninput = $('c8-fix').onchange = pack;
+  pack();
+})();
+</script>
+</body>
+</html>

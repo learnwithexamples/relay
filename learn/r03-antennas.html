@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antennas: launching and catching waves • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.an-ex button{background:#e0efeb;color:#00564d;padding:6px 12px}
+</style>
+</head>
+<body data-lesson="r3">
+<main>
+<h1>Antennas: launching and catching waves</h1>
+
+<p class="hook">Look at the end of your ESP32 board, opposite the USB port. There is a small zig-zag of copper, shorter than your thumbnail. Its far end connects to nothing at all. In Unit 1 you learned that current needs a complete loop. So how can a dead-end squiggle of metal send your voice across the house?</p>
+
+<div class="goals"><ul>
+<li>explain how a current that swings back and forth in a conductor launches a radio wave</li>
+<li>explain receiving as the same thing in reverse</li>
+<li>work out half-wave and quarter-wave antenna lengths from a frequency</li>
+<li>find the antenna on the ESP32 and say why it needs clear space around it</li>
+<li>predict what tilting an antenna, or putting things near it, does to the signal</li>
+</ul></div>
+
+<h2>1 · A dead end that still carries current</h2>
+<p>Fill a bathtub a little and push the water toward one end. It piles up there, then runs back, piles up at the other end and runs back again. Water is flowing along the tub the whole time, even though the tub is closed at both ends. Nothing goes around a loop. It just sloshes.</p>
+<p>Charge can do the same in a piece of metal. A <b>transmitter</b> is a circuit that pushes electrons toward the end of a wire and then pulls them back, over and over. When something swings back and forth in a steady rhythm we say it <b>oscillates</b>. A current that keeps reversing like this is an <b>alternating current</b>, the same kind that drives your speaker.</p>
+<p>You have seen a dead end carry current before. In <a href="e08-capacitors.html">the lesson on capacitors</a>, charge flowed onto a plate even though there was a gap in the circuit. It could not flow for long in one direction. But if the direction keeps reversing, it never has to.</p>
+<p>Now connect this to <a href="r01-invisible-waves.html">the first lesson of this unit</a>: a wiggling charge sends out an electromagnetic wave. A wire full of electrons sloshing back and forth is billions of wiggling charges all moving in step. Together they send out a strong wave.</p>
+<p>An <b>antenna</b> is a conductor shaped to do this job well. Any wire with a changing current sends out a little radio energy. An antenna is designed to send out a lot.</p>
+
+<div class="q">
+<p>Quick check. Why can current flow in an antenna, even though its far end is not connected to anything?</p>
+<ul class="choices">
+<li data-say="No charge leaves the metal. Electrons do not jump off the end into the air.">The electrons jump off the end and fly through the air</li>
+<li data-ok>The charge sloshes back and forth instead of going around a loop</li>
+<li data-say="There is no hidden wire. The far end really is a dead end.">A hidden wire completes the loop</li>
+</ul>
+<p class="why">A steady current needs a loop. An alternating current that reverses billions of times a second can rush into a dead end and back out again. No electrons leave the antenna. Only the wave leaves.</p>
+</div>
+
+<h2>2 · Receiving is the same thing backward</h2>
+<p>Metal is full of free electrons, as you learned in <a href="e01-charge.html">the lesson on charge</a>. When a radio wave sweeps past a piece of metal, the wave’s electric field pushes those electrons one way, then the other, in time with the wave.</p>
+<p>That is a tiny alternating current. A circuit connected to the metal can measure it. A circuit that does this is called a <b>receiver</b>. The signal is very small, often only millionths of a volt, so the first thing a receiver does is amplify it, as in <a href="p05-amplifiers.html">the lesson on amplifiers</a>.</p>
+<p>So one piece of metal can do both jobs. Push current into it and it launches a wave. Let a wave pass and it produces a current. Your walkie-talkie uses the very same antenna to talk and to listen.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · one antenna talks, one listens</small>
+<svg viewBox="0 0 600 280" width="600" role="img" aria-label="A transmitting antenna on the left with electrons moving up and down, a wave crossing the gap, and a receiving antenna on the right whose electrons move when the wave arrives">
+<path id="an-wave" d="" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round"/>
+<g id="an-block" style="display:none"><rect id="an-brect" x="283" y="34" width="16" height="190" rx="3" fill="#9caeb7" stroke="#193649" stroke-width="2"/><text id="an-btext" x="291" y="26" font-size="15" fill="#173a43" text-anchor="middle"></text></g>
+<rect x="30" y="206" width="60" height="34" rx="5" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<path d="M60 206V56" stroke="#193649" stroke-width="7" stroke-linecap="round"/>
+<g id="an-te" fill="#ffc36a" stroke="#193649" stroke-width="1.5"><circle cx="60" cy="80" r="5"/><circle cx="60" cy="110" r="5"/><circle cx="60" cy="140" r="5"/><circle cx="60" cy="170" r="5"/></g>
+<rect x="510" y="206" width="60" height="34" rx="5" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<path d="M540 206V190" stroke="#193649" stroke-width="3"/>
+<g id="an-rx"><path d="M540 190V56" stroke="#193649" stroke-width="7" stroke-linecap="round"/>
+<g id="an-re" fill="#ffc36a" stroke="#193649" stroke-width="1.5"><circle cx="540" cy="80" r="5"/><circle cx="540" cy="110" r="5"/><circle cx="540" cy="140" r="5"/><circle cx="540" cy="170" r="5"/></g></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="60" y="262">Transmitter</text><text x="540" y="262">Receiver</text></g>
+<rect x="200" y="252" width="200" height="14" rx="4" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<rect id="an-meter" x="200" y="252" width="0" height="14" rx="4" fill="#00a27e"/>
+</svg>
+<button type="button" id="an-go">Start transmitting</button><br>
+<label>Tilt of the receiving antenna <input id="an-tilt" type="range" min="0" max="90" step="5" value="0"> <output id="an-to"></output></label>
+<label>In the way <select id="an-obs"><option value="0">Nothing</option><option value="1">A wooden door</option><option value="2">A hand wrapped around it</option><option value="3">A sheet of metal</option></select></label>
+<p id="an-read" class="readout"></p>
+<p><small>The yellow dots are electrons, drawn far too big and moving far too slowly. The green line shows the wave’s electric field, which pushes up and down here because the transmitting antenna stands upright. The tilt result is real physics for open space. The numbers for the door, hand and metal are only examples. Real ones vary a lot.</small></p>
+</section>
+
+<p>Try these, one at a time, and write down what you see:</p>
+<ul>
+<li>Start transmitting. Do the receiver’s electrons start moving at the same moment as the transmitter’s?</li>
+<li>Tilt the receiving antenna to 45°, 60° and then 90°. What happens to its electrons?</li>
+<li>Put it back upright and try each thing in the way.</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>The receiver’s electrons start <b>later</b>, when the wave arrives, and they copy the transmitter’s rhythm exactly. Their movement is much smaller, because the wave has spread out.</p>
+<p>Tilting makes the signal weaker. The wave pushes up and down. A tilted wire only feels the part of the push that points along its length. Lying flat at 90°, it feels almost none. So two antennas work best when they point the same way.</p>
+<p>Wood lets most of the wave through. A hand soaks up a lot. A metal sheet reflects nearly all of it.</p></details>
+
+<h2>3 · The right size for the wave</h2>
+<p>Back to the bathtub. If you push the water in time with its natural sloshing, small pushes build up big waves. Push at the wrong rhythm and you just make a mess. The rhythm that works is set by the <em>length of the tub</em>. This build-up, when pushes match something’s natural rhythm, is called <b>resonance</b>. It is the same reason you push a swing once per swing.</p>
+<p>Charge sloshing along a wire has a natural rhythm too, set by the length of the wire. The sloshing builds up best when the wire is <b>half a wavelength</b> long. A straight antenna of that length, fed in the middle, is called a <b>half-wave dipole</b>.</p>
+<p>There is a neat way to halve the size again. Stand a wire one <b>quarter of a wavelength</b> long above a flat area of metal. The flat metal, called a <b>ground plane</b>, acts like a mirror and stands in for the missing half. This is a <b>quarter-wave antenna</b>. Most small radios use some version of it.</p>
+<span class="math">half-wave length = wavelength ÷ 2 &nbsp;&nbsp;&nbsp; quarter-wave length = wavelength ÷ 4</span>
+
+<figure>
+<svg viewBox="0 0 600 220" width="600" role="img" aria-label="A half-wave dipole fed in the middle next to a quarter-wave antenna standing on a flat ground plane, with one full wavelength shown for comparison">
+<path d="M40 40q65 -60 130 0t130 0" fill="none" stroke="#00a27e" stroke-width="4"/>
+<path d="M40 82H300M40 74v16M300 74v16" stroke="#bb4c13" stroke-width="3"/>
+<path d="M105 130H164M176 130H235" stroke="#193649" stroke-width="7" stroke-linecap="round"/>
+<path d="M164 130v34M176 130v34" stroke="#193649" stroke-width="3"/>
+<rect x="150" y="164" width="40" height="24" rx="4" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<path d="M105 110H235M105 102v16M235 102v16" stroke="#00796b" stroke-width="3"/>
+<path d="M470 164V99" stroke="#193649" stroke-width="7" stroke-linecap="round"/>
+<path d="M380 168H560" stroke="#193649" stroke-width="9" stroke-linecap="round"/>
+<path d="M440 99V164M432 99h16M432 164h16" stroke="#00796b" stroke-width="3"/>
+<g font-size="16" fill="#173a43"><text x="310" y="46" fill="#00564d">one wave</text><text x="310" y="88" fill="#bb4c13">λ</text><text x="245" y="116" fill="#00564d">λ ÷ 2</text><text x="384" y="137" fill="#00564d">λ ÷ 4</text><text x="170" y="210" text-anchor="middle">Half-wave dipole</text><text x="470" y="198" text-anchor="middle">Quarter-wave antenna</text><text x="470" y="215" text-anchor="middle">on a ground plane</text></g>
+</svg>
+<figcaption>Two classic antennas. The dipole is half a wavelength from tip to tip. The quarter-wave antenna is half as tall again, and uses a sheet of metal beneath it as a mirror. All three are drawn to the same scale.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>How long is a quarter-wave antenna for 2.4 GHz?</b></p>
+<ol>
+<li>Find the wavelength. From <a href="r02-frequency-wavelength.html">the last lesson</a>: λ = 300,000,000 ÷ 2,400,000,000 = 0.125 m = 12.5 cm.</li>
+<li>Quarter-wave length = λ ÷ 4 = 12.5 ÷ 4 = 3.125 cm.</li>
+<li>Round it: about 3.1 cm. That is roughly the length of a paper clip.</li>
+</ol>
+</div>
+<div class="example">
+<p><b>How long is a quarter-wave antenna for an FM radio at 100 MHz?</b></p>
+<ol>
+<li>λ = 300 ÷ 100 = 3 m (using the MHz shortcut).</li>
+<li>Quarter-wave length = 3 ÷ 4 = 0.75 m = 75 cm.</li>
+<li>Check it is sensible: that is about the length of the pull-out antenna on a portable radio. It is.</li>
+</ol>
+</div>
+<p>These lengths are a simplification. Real antennas come out a few percent shorter, and designers fine-tune them by measuring. But the rule of thumb holds: <b>the size of an antenna tells you about the size of its waves</b>. Low frequencies need big antennas. High frequencies can use tiny ones.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · antenna size explorer</small>
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="A quarter-wave antenna drawn next to a familiar object of similar size">
+<path d="M60 180H540" stroke="#193649" stroke-width="4"/>
+<path id="an-ant" d="" stroke="#00796b" stroke-width="8" stroke-linecap="round"/>
+<rect id="an-obj" x="350" y="100" width="46" height="80" rx="5" fill="#fff3e4" stroke="#df8537" stroke-width="3"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text id="an-antl" x="200" y="204" font-weight="bold" fill="#00564d"></text><text x="200" y="222">quarter-wave antenna</text><text id="an-objl" x="373" y="204" font-weight="bold" fill="#bb4c13"></text><text id="an-objn" x="373" y="222"></text></g>
+</svg>
+<label>Frequency <input id="an-f" type="range" min="5.7" max="10" step="0.01" value="9.38"> <output id="an-fo"></output></label>
+<div class="an-ex" id="an-ex"></div>
+<p id="an-calc" class="readout"></p>
+<p><small>The picture zooms in or out so both things fit. Read the labels to see the real sizes.</small></p>
+</section>
+
+<div class="q" data-answer="1.5" data-unit="cm">
+<p>Quick check. One wave of 5 GHz Wi-Fi is 6 cm long. How long is a quarter-wave antenna for it?</p>
+<p class="hint">Quarter-wave length = wavelength ÷ 4.</p>
+<p class="why">6 ÷ 4 = 1.5 cm. Higher frequency, shorter waves, smaller antenna.</p>
+</div>
+
+<h2>4 · The antenna on your ESP32</h2>
+<p>A <b>printed circuit board</b>, or <b>PCB</b>, is the flat board that parts are soldered to, with copper tracks printed on it in place of wires. On the ESP32 module the antenna is one of those copper tracks. That is why it is called a <b>PCB antenna</b>.</p>
+<p>A straight quarter-wave track would need about 3 cm. The module is only about 1.8 cm wide. So the designers folded the track into a zig-zag. Folding it costs a little performance, but it lets the whole radio fit on something the size of a postage stamp. The module’s own copper acts as the ground plane.</p>
+
+<figure>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="An ESP32 dev board seen from above. The USB port is on the left. The zig-zag antenna is at the right end, surrounded by a dashed keep-clear zone.">
+<rect x="40" y="60" width="440" height="130" rx="8" fill="#103b42" stroke="#193649" stroke-width="3"/>
+<rect x="22" y="104" width="44" height="42" rx="4" fill="#9caeb7" stroke="#193649" stroke-width="3"/>
+<g fill="#ffc36a"><circle cx="90" cy="72" r="4"/><circle cx="120" cy="72" r="4"/><circle cx="150" cy="72" r="4"/><circle cx="180" cy="72" r="4"/><circle cx="210" cy="72" r="4"/><circle cx="240" cy="72" r="4"/><circle cx="270" cy="72" r="4"/><circle cx="300" cy="72" r="4"/><circle cx="330" cy="72" r="4"/><circle cx="90" cy="178" r="4"/><circle cx="120" cy="178" r="4"/><circle cx="150" cy="178" r="4"/><circle cx="180" cy="178" r="4"/><circle cx="210" cy="178" r="4"/><circle cx="240" cy="178" r="4"/><circle cx="270" cy="178" r="4"/><circle cx="300" cy="178" r="4"/><circle cx="330" cy="178" r="4"/></g>
+<rect x="250" y="84" width="150" height="82" rx="4" fill="#d5dfda" stroke="#193649" stroke-width="3"/>
+<rect x="400" y="84" width="70" height="82" fill="#00564d" stroke="#193649" stroke-width="3"/>
+<path d="M408 156V96h10v52h10V96h10v52h10V96h10v60" fill="none" stroke="#ffc36a" stroke-width="5" stroke-linejoin="round"/>
+<rect x="390" y="34" width="180" height="182" rx="14" fill="none" stroke="#df8537" stroke-width="3" stroke-dasharray="9 7"/>
+<g font-size="16" fill="#173a43"><text x="22" y="50">USB</text><text x="325" y="130" text-anchor="middle">metal can</text><text x="325" y="149" text-anchor="middle">(the chip)</text><text x="480" y="26" text-anchor="middle" fill="#bb4c13" font-weight="bold">keep this zone clear</text><text x="522" y="118" text-anchor="middle">zig-zag</text><text x="522" y="137" text-anchor="middle">antenna</text><text x="190" y="130" text-anchor="middle" fill="#fff">ESP32 board</text></g>
+</svg>
+<figcaption>Your board from above. The antenna is at the end opposite the USB port. The metal can next to it shields the chip. Your board may look a little different, but the zig-zag is easy to spot.</figcaption>
+</figure>
+
+<p>The antenna only works well if it has room. Three things spoil it:</p>
+<ul>
+<li><b>Metal close by.</b> Metal is full of free electrons, so it reflects radio waves, as you may have seen with the foil-wrapped phone in the Lesson 1 homework. Metal right next to an antenna also changes its natural rhythm, so it no longer suits 2.4 GHz. Jumper wires, the power bank, the speaker’s magnet and screws all count.</li>
+<li><b>Hands.</b> Your body is mostly salty water, and water soaks up 2.4 GHz waves. A hand wrapped around the antenna turns part of your signal into a tiny bit of warmth.</li>
+<li><b>A metal box.</b> A closed metal case traps the waves completely. Cardboard, wood and plastic are fine.</li>
+</ul>
+<p>A good rule for your build: keep about 1.5 cm of clear space around the antenna end, route wires toward the USB end, and hold the handset by the other end.</p>
+
+<h2>5 · Which way does the wave go?</h2>
+<p>An antenna does not send equally in every direction. A straight, upright antenna sends most strongly out sideways, all the way around, like a ring doughnut lying flat with the antenna poking through the hole. Almost nothing goes straight out of its tips. This shape is called the antenna’s <b>radiation pattern</b>.</p>
+<figure>
+<svg viewBox="0 0 600 220" width="600" role="img" aria-label="The radiation pattern of an upright antenna. Seen from the side it has two lobes pointing sideways. Seen from above it is a circle.">
+<ellipse cx="95" cy="105" rx="65" ry="42" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<ellipse cx="225" cy="105" rx="65" ry="42" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<path d="M160 40V170" stroke="#193649" stroke-width="7" stroke-linecap="round"/>
+<circle cx="450" cy="105" r="72" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<circle cx="450" cy="105" r="7" fill="#193649"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="160" y="205">Side view</text><text x="450" y="205">Top view</text><text x="95" y="110">strong</text><text x="225" y="110">strong</text><text x="160" y="28">weak</text><text x="450" y="78">strong</text><text x="450" y="142">all around</text></g>
+</svg>
+<figcaption>Where an upright antenna sends its energy. From the side you see two lobes. From above it is the same in every direction. The tips are the weak spots.</figcaption>
+</figure>
+<p>The direction also matters in the way you saw in the first lab. The wave’s electric field lines up with the transmitting antenna. The direction of that field is called the wave’s <b>polarization</b>. A receiving antenna turned the same way catches the most.</p>
+<p>Indoors, things are messier. Waves bounce off walls, floors and furniture, and each bounce can twist the polarization. So crossed antennas usually still work in a house, only less well. And your folded PCB antenna has a lumpier pattern than the neat doughnut. The practical lesson is simple: <b>if the signal is poor, try turning one handset</b>, or moving it a little.</p>
+
+<div class="q">
+<p>Quick check. Which of these would hurt your walkie-talkie’s signal the most?</p>
+<ul class="choices">
+<li data-say="Cardboard has almost no free electrons and very little water. Radio waves pass straight through.">Putting the handset in a cardboard box</li>
+<li data-ok>Taping the power bank flat against the antenna end</li>
+<li data-say="That is good practice. It keeps metal away from the antenna.">Routing the jumper wires toward the USB end</li>
+</ul>
+<p class="why">A power bank has a metal case or metal battery cells inside. Right against the antenna it reflects the waves and spoils the antenna’s natural rhythm.</p>
+</div>
+
+<div class="relay">
+<p>Each handset has exactly one antenna: the zig-zag copper track on the ESP-WROOM-32 module, at the end of the board opposite USB.</p>
+<ul>
+<li><b>Talking.</b> While you hold the talk button, the ESP32’s radio circuit drives an alternating current into that track at 2,412,000,000 Hz. The track is a folded quarter-wave-style antenna, about 3 cm of copper squeezed into under 2 cm.</li>
+<li><b>Listening.</b> When you let go, the same track waits for passing waves. They produce a signal of only millionths of a volt, which the chip amplifies and decodes.</li>
+<li><b>Building.</b> When you wire the radio in <a href="../projects/walkie-talkie/w07-wiring.html">the walkie-talkie wiring step</a>, you will route every wire away from the antenna end and keep the power bank and speaker magnet clear of it.</li>
+<li><b>Testing.</b> If one handset hears badly, the first things to try are turning it, moving your hand, and moving metal away. We cannot promise a range. It depends on all of these.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Antenna</dt><dd>A conductor shaped to turn an alternating current into a radio wave, and a radio wave back into a current.</dd>
+<dt>Oscillate</dt><dd>To swing back and forth in a steady rhythm.</dd>
+<dt>Alternating current</dt><dd>A current that keeps reversing direction.</dd>
+<dt>Transmitter</dt><dd>A circuit that drives an antenna to send out radio waves.</dd>
+<dt>Receiver</dt><dd>A circuit that measures the tiny current a passing wave makes in an antenna.</dd>
+<dt>Resonance</dt><dd>A big build-up that happens when pushes match something’s natural rhythm.</dd>
+<dt>Half-wave dipole</dt><dd>A straight antenna half a wavelength long, fed in the middle.</dd>
+<dt>Quarter-wave antenna</dt><dd>An antenna a quarter of a wavelength long that uses a metal ground plane as a mirror.</dd>
+<dt>Ground plane</dt><dd>A flat area of metal that an antenna works against.</dd>
+<dt>PCB (printed circuit board)</dt><dd>A flat board with copper tracks printed on it, which parts are soldered to.</dd>
+<dt>PCB antenna</dt><dd>An antenna made from a copper track on the board itself.</dd>
+<dt>Radiation pattern</dt><dd>The shape that shows in which directions an antenna sends strongly and weakly.</dd>
+<dt>Polarization</dt><dd>The direction in which a wave’s electric field pushes.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. For lengths, find the wavelength first (λ = c ÷ f, or 300 ÷ MHz for meters), then divide by 2 or by 4.</p>
+<section class="practice">
+
+<div class="q">
+<p>What does a <em>transmitting</em> antenna do? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is what a speaker does. An antenna has nothing to do with air.">It turns an alternating current into sound</li>
+<li data-ok>It turns an alternating current into an electromagnetic wave</li>
+<li data-say="That is the job of a receiving antenna. This one is transmitting.">It turns an electromagnetic wave into an alternating current</li>
+</ul>
+<p class="why">Charge sloshing back and forth in the antenna sends out an electromagnetic wave. A receiving antenna does the reverse.</p>
+</div>
+
+<div class="q" data-answer="6.25" data-unit="cm">
+<p>One wave at 2.4 GHz is 12.5 cm long. How long is a half-wave dipole for it? <span class="level">warm-up</span></p>
+<p class="hint">Half-wave length = wavelength ÷ 2.</p>
+<p class="why">12.5 ÷ 2 = 6.25 cm.</p>
+</div>
+
+<div class="q">
+<p>Radio station A uses a much lower frequency than station B. Which station needs the bigger antenna? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Station A</li>
+<li data-say="Higher frequency means shorter waves, and shorter waves need smaller antennas.">Station B</li>
+<li data-say="Antenna size follows wavelength, and their wavelengths are different.">They need the same size</li>
+</ul>
+<p class="why">Lower frequency means longer wavelength. An antenna is a half or a quarter of a wavelength, so longer waves need bigger antennas.</p>
+</div>
+
+<div class="q" data-answer="75" data-unit="cm">
+<p>A portable radio is tuned to an FM station at 100 MHz. How long should its quarter-wave antenna be, in centimeters?</p>
+<p class="hint">Wavelength in meters = 300 ÷ 100. Divide by 4, then change to centimeters.</p>
+<p class="why">λ = 300 ÷ 100 = 3 m. Quarter-wave = 3 ÷ 4 = 0.75 m = 75 cm.</p>
+</div>
+
+<div class="q" data-answer="25" data-unit="cm">
+<p>A TV channel is broadcast at 600 MHz. How long is a half-wave dipole for it, in centimeters?</p>
+<p class="hint">λ = 300 ÷ 600 meters. Then divide by 2.</p>
+<p class="why">λ = 300 ÷ 600 = 0.5 m = 50 cm. Half-wave = 50 ÷ 2 = 25 cm. Rooftop TV antennas have rods about this long.</p>
+</div>
+
+<div class="q" data-answer="1500" data-unit="MHz">
+<p>You find a quarter-wave antenna that is 5 cm long. What frequency was it built for, in MHz?</p>
+<p class="hint">Work backward. The full wavelength is 4 × 5 cm. Change it to meters, then use f = c ÷ λ.</p>
+<p class="why">λ = 4 × 5 = 20 cm = 0.2 m. f = 300,000,000 ÷ 0.2 = 1,500,000,000 Hz = 1,500 MHz.</p>
+</div>
+
+<div class="q">
+<p>In an open field, your friend holds her handset upright. You lay yours flat on the ground, pointing sideways. The signal is poor. What is the best first thing to try?</p>
+<ul class="choices">
+<li data-say="The radio wave carries numbers, not sound. Speaking louder does not make the wave stronger.">Speak louder</li>
+<li data-ok>Hold your handset upright too, so the antennas point the same way</li>
+<li data-say="Metal reflects radio waves. That would make things worse.">Put your handset on a metal tray</li>
+</ul>
+<p class="why">An antenna catches the most when it lines up with the wave’s polarization, which matches the direction of the transmitting antenna.</p>
+</div>
+
+<div class="q">
+<p>Your radios work well across the room. You tidy one into a metal lunch box and close the lid. Now it hears nothing. Why?</p>
+<ul class="choices">
+<li data-say="The air inside is the same as outside, and radio waves do not need air anyway.">There is not enough air in the box</li>
+<li data-say="Being in a box does not change the channel set in the sketch.">The box changed the radio’s channel</li>
+<li data-ok>The free electrons in the metal reflect the radio waves, so they cannot get in or out</li>
+</ul>
+<p class="why">A closed metal box blocks radio waves. A cardboard or plastic box would have been fine.</p>
+</div>
+
+<div class="q">
+<p>An AM radio station needs a tower as tall as a skyscraper, but a phone’s antenna hides inside its case. What is the main reason?</p>
+<ul class="choices">
+<li data-say="AM stations are powerful, but power is not what sets the antenna size.">The station is more powerful</li>
+<li data-ok>The station’s waves are hundreds of meters long, and the phone’s are only centimeters</li>
+<li data-say="Height does help a signal travel, but the tower itself is the antenna. Its size is set by the wavelength.">Tall towers are only for getting above trees</li>
+</ul>
+<p class="why">Antenna size follows wavelength. AM waves are around 300 m long. Phone waves are about 10 to 40 cm long.</p>
+</div>
+
+<div class="q" data-answer="75" data-unit="m">
+<p>An AM station broadcasts at 1,000 kHz. Its tower is a quarter-wave antenna. How tall is the tower, in meters? <span class="level stretch">stretch</span></p>
+<p class="hint">1,000 kHz = 1 MHz. Find the wavelength, then divide by 4.</p>
+<p class="why">λ = 300 ÷ 1 = 300 m. Quarter-wave = 300 ÷ 4 = 75 m, as tall as a 20-story building.</p>
+</div>
+
+<div class="q" data-answer="24" data-unit="antennas">
+<p>A quarter-wave antenna for 2.4 GHz is 3.125 cm long. One for 100 MHz FM radio is 75 cm long. How many of the small ones, laid end to end, match one big one? <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the big length by the small length.</p>
+<p class="why">75 ÷ 3.125 = 24. That matches the frequencies: 2,400 MHz is 24 times 100 MHz. Twenty-four times the frequency needs an antenna one twenty-fourth the size.</p>
+</div>
+
+<div class="q">
+<p>An engineer changes a radio’s design so that it works at half the old frequency. What must happen to its quarter-wave antenna? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Halving the frequency makes the waves longer, not shorter.">It must be half as long</li>
+<li data-say="The wavelength changed, so the antenna has to change too.">It can stay the same</li>
+<li data-ok>It must be twice as long</li>
+</ul>
+<p class="why">Half the frequency means double the wavelength (λ = c ÷ f). A quarter of a doubled wavelength is twice as long as before.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Antenna table.</b> Copy the table and fill it in. Show your working for each wavelength.
+<div class="scroll"><table>
+<tr><th>Frequency</th><th>Wavelength</th><th>Half-wave</th><th>Quarter-wave</th></tr>
+<tr><td>150 MHz</td><td>? m</td><td>? m</td><td>? m</td></tr>
+<tr><td>300 MHz</td><td>? m</td><td>? cm</td><td>? cm</td></tr>
+<tr><td>1 GHz</td><td>? cm</td><td>? cm</td><td>? cm</td></tr>
+<tr><td>2.4 GHz</td><td>? cm</td><td>? cm</td><td>? cm</td></tr>
+<tr><td>5 GHz</td><td>? cm</td><td>? cm</td><td>? cm</td></tr>
+</table></div></li>
+<li><b>Antenna hunt.</b> Find five antennas at home or on a walk: on a car, a Wi-Fi router, a rooftop, a portable radio, a phone mast. Sketch each one and estimate its length. For each, write whether you think it uses a higher or a lower frequency than your walkie-talkie, and why.</li>
+<li><b>Signal experiment.</b> Pick one. (a) If you have a portable FM radio with a pull-out antenna, tune it to a weak station. Try the antenna fully out, half out and pushed in. Try it upright and flat. Then hold its tip. Record what each change does to the sound. (b) If not, use a phone or tablet that shows Wi-Fi signal bars. With permission, note the bars next to the router, two rooms away, and inside a metal cooking pot with the lid on. Wait ten seconds each time before reading.</li>
+<li><b>Plan your handset.</b> Draw your ESP32 board from above. Shade the antenna and draw a dashed keep-clear zone around it. Then sketch where you would put the power bank, the speaker and the microphone so that no metal sits in the zone.</li>
+<li><b>Explain it.</b> Tell a family member how a piece of metal connected at only one end can still carry a current. Use the bathtub. Write down their best question.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 150 MHz: λ = 300 ÷ 150 = 2 m, half 1 m, quarter 0.5 m. 300 MHz: λ = 1 m, half 50 cm, quarter 25 cm. 1 GHz: λ = 300 ÷ 1,000 = 0.3 m = 30 cm, half 15 cm, quarter 7.5 cm. 2.4 GHz: λ = 12.5 cm, half 6.25 cm, quarter 3.125 cm. 5 GHz: λ = 6 cm, half 3 cm, quarter 1.5 cm.</p>
+<p><b>2.</b> Antennas longer than about 3 cm usually use lower frequencies than your walkie-talkie: a car’s FM antenna (around 100 MHz), rooftop TV antennas (hundreds of MHz). Router antennas are for 2.4 GHz and 5 GHz, the same as or higher than yours. Their plastic sticks are often longer than 3 cm because they hold several antenna sections stacked up. Satellite dishes are different: the dish is a mirror that gathers waves onto a small antenna at its focus.</p>
+<p><b>3.</b> (a) Reception is usually best with the antenna fully out, since that is close to a quarter of an FM wavelength. Orientation changes it, and touching the tip often changes it too, because your body becomes part of the antenna. (b) Bars usually drop with distance and walls, and drop sharply or vanish inside the metal pot.</p>
+<p><b>4.</b> A good plan keeps the power bank, speaker magnet and wires at the USB end or behind the middle of the board, with the antenna end sticking out past everything else.</p>
+<p><b>5.</b> A good explanation: the current does not go around, it sloshes in and out like water in a tub. It can do that because it reverses direction billions of times each second.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>An <b>antenna</b> is a conductor in which charge sloshes back and forth. That oscillating current launches a radio wave.</li>
+<li><b>Receiving is the reverse.</b> A passing wave pushes the antenna’s electrons and makes a tiny current.</li>
+<li>Antenna size follows wavelength: <b>half-wave = λ ÷ 2</b>, <b>quarter-wave = λ ÷ 4</b>. At 2.4 GHz a quarter wave is about 3.1 cm.</li>
+<li>The ESP32’s antenna is a folded copper track at the end opposite USB.</li>
+<li>Keep metal, wires, the power bank and your hand away from it.</li>
+<li>Antennas work best pointing the same way. If the signal is poor, turn or move a handset.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  function sig(x, n) { return Number(Number(x).toPrecision(n || 3)).toLocaleString('en-US', { maximumFractionDigits: 12 }); }
+  function nice(m) {
+    if (m >= 1000) return sig(m / 1000) + ' km';
+    if (m >= 1) return sig(m) + ' m';
+    if (m >= 0.01) return sig(m * 100) + ' cm';
+    return sig(m * 1000) + ' mm';
+  }
+
+  // ---------- lab 1: transmit and receive ----------
+  var N = 440, hist = new Float32Array(N), phase = 0, on = false, raf = 0, last = 0, acc = 0, STEP = 1 / 120, CUT = 215;
+  var obsF = [1, 0.8, 0.3, 0.03], obsName = ['', 'wood', 'hand', 'metal'], obsFill = ['', '#df8537', '#ffc36a', '#9caeb7'];
+  var obsSay = ['Nothing is in the way.', 'The wooden door lets most of the wave through.', 'The hand soaks up much of the wave.', 'The metal sheet reflects nearly all of the wave.'];
+  var te = [].slice.call($('an-te').children), re = [].slice.call($('an-re').children), ys = [80, 110, 140, 170];
+  function obs() { return Number($('an-obs').value); }
+  function tilt() { return Number($('an-tilt').value); }
+  function fade(i) { return (1 - 0.5 * i / N) * (i > CUT ? obsF[obs()] : 1); }
+  function gain() { return 0.5 * obsF[obs()] * Math.cos(tilt() * Math.PI / 180); }
+  function paint() {
+    var d = '', i;
+    for (i = 0; i < N; i += 3) d += (i ? 'L' : 'M') + (78 + i) + ' ' + (125 - hist[i] * 46 * fade(i)).toFixed(1);
+    $('an-wave').setAttribute('d', d);
+    var a = hist[0] * 13, b = hist[N - 1] * 26 * gain();
+    te.forEach(function (c, k) { c.setAttribute('cy', (ys[k] - a).toFixed(1)); });
+    re.forEach(function (c, k) { c.setAttribute('cy', (ys[k] - b).toFixed(1)); });
+  }
+  function labels() {
+    var o = obs(), t = tilt(), pct = Math.round(100 * obsF[o] * Math.cos(t * Math.PI / 180));
+    $('an-to').textContent = t + '°' + (t === 0 ? ' (upright)' : t === 90 ? ' (lying flat)' : '');
+    $('an-rx').setAttribute('transform', 'rotate(' + (-t) + ' 540 190)');
+    $('an-block').style.display = o ? '' : 'none';
+    $('an-brect').setAttribute('fill', obsFill[o] || '#9caeb7');
+    $('an-btext').textContent = obsName[o];
+    $('an-meter').setAttribute('width', (2 * pct).toFixed(0));
+    $('an-go').textContent = on ? 'Stop transmitting' : 'Start transmitting';
+    $('an-read').textContent = (on ? '' : 'The transmitter is off. ') + obsSay[o] + ' The receiving antenna picks up about ' + pct + '% of the signal it would get upright with a clear path.';
+  }
+  function step() {
+    var y = 0;
+    if (on) { phase += 2 * Math.PI * 1.5 * STEP; y = Math.sin(phase); }
+    hist.copyWithin(1, 0); hist[0] = y;
+  }
+  function quiet() { for (var i = 0; i < N; i++) if (Math.abs(hist[i]) > 0.01) return false; return true; }
+  function tick(t) {
+    var dt = Math.min(0.1, (t - last) / 1000); last = t; acc += dt;
+    while (acc >= STEP) { step(); acc -= STEP; }
+    paint();
+    if (!on && quiet()) { raf = 0; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  $('an-go').onclick = function () {
+    on = !on; if (on) phase = 0; labels();
+    if (!raf) { last = performance.now(); acc = 0; raf = requestAnimationFrame(tick); }
+  };
+  $('an-tilt').oninput = $('an-obs').onchange = function () { labels(); paint(); };
+  labels(); paint();
+
+  // ---------- lab 2: antenna size ----------
+  var freq = 2412000000;
+  var things = [[0.007, 'a grain of rice'], [0.03, 'a paper clip'], [0.18, 'a pencil'], [1.4, 'you'], [8, 'a house'], [30, 'a ten-story building'], [100, 'a football field on its end'], [330, 'the Eiffel Tower']];
+  var ex = [['AM radio', 1e6], ['FM radio', 1e8], ['Toy walkie-talkie', 462e6], ['Mobile phone', 9e8], ['Your walkie-talkie', 2412e6], ['5 GHz Wi-Fi', 55e8]];
+  function fname(f) { return f >= 1e9 ? sig(f / 1e9, 4) + ' GHz' : f >= 1e6 ? sig(f / 1e6, 4) + ' MHz' : sig(f / 1e3, 4) + ' kHz'; }
+  function size() {
+    var lam = 300000000 / freq, q = lam / 4, best = things[0], i;
+    for (i = 0; i < things.length; i++) if (Math.abs(Math.log(things[i][0] / q)) < Math.abs(Math.log(best[0] / q))) best = things[i];
+    var sc = 130 / Math.max(q, best[0]), ha = Math.max(3, q * sc), ho = Math.max(3, best[0] * sc);
+    $('an-fo').textContent = fname(freq);
+    $('an-ant').setAttribute('d', 'M200 177V' + (177 - ha).toFixed(1));
+    $('an-obj').setAttribute('y', (180 - ho).toFixed(1)); $('an-obj').setAttribute('height', ho.toFixed(1));
+    $('an-antl').textContent = nice(q);
+    $('an-objl').textContent = nice(best[0]);
+    $('an-objn').textContent = best[1];
+    $('an-calc').textContent = 'λ = 300 ÷ ' + sig(freq / 1e6, 4) + ' MHz = ' + sig(lam, 4) + ' m (' + nice(lam) + '). Half-wave = λ ÷ 2 = ' + nice(lam / 2) + '. Quarter-wave = λ ÷ 4 = ' + nice(q) + '.';
+  }
+  ex.forEach(function (e) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = e[0];
+    b.onclick = function () { freq = e[1]; $('an-f').value = (Math.log(freq) / Math.LN10).toFixed(2); size(); };
+    $('an-ex').appendChild(b);
+  });
+  $('an-f').oninput = function () { freq = Math.pow(10, Number($('an-f').value)); size(); };
+  size();
+})();
+</script>
+</body>
+</html>

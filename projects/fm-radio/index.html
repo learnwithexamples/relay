@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM/AM radio project • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-page="project" data-project="fm-radio" data-path="projects/fm-radio/index.html">
+<main class="page">
+<p class="kicker">Project</p>
+<h1>FM/AM radio</h1>
+<p class="hook">Hundreds of radio stations are passing through your room right now. Build the machine that picks out one of them and turns it back into music.</p>
+<p>You will build a real broadcast receiver on a breadboard: an Si4732 radio chip, an ESP32 to control it, a small screen that shows the frequency and signal strength, four buttons, an amplifier and a speaker. Tap to tune, hold to search for the next station, and switch between FM and AM. It only listens. It never transmits.</p>
+<p><a class="cta" href="f01-big-picture.html" data-continue="fm-radio">Start →</a></p>
+<ol class="chain">
+<li><span>📡</span><b>Antenna</b>Radio waves make a tiny current in a wire.</li>
+<li><span>🎚</span><b>Tune</b>The chip picks one station out of hundreds.</li>
+<li><span>🔓</span><b>Demodulate</b>The sound is pulled back out of the wave.</li>
+<li><span>〰</span><b>Audio</b>A small wobbling voltage leaves the chip.</li>
+<li><span>📈</span><b>Amplifier</b>The signal is made strong enough.</li>
+<li><span>🔊</span><b>Speaker</b>Current becomes moving air.</li>
+</ol>
+<h2>1 · Learn what it needs</h2>
+<p>These are the tutorial lessons this project uses. Lessons you have already finished for another project stay ticked. Open a unit to see its lessons.</p>
+<div data-map="needs:fm-radio"></div>
+<h2>2 · Build it, step by step</h2>
+<p>Read the first step, “How it works”, before you start the tutorial. It shows you where everything is heading. Come back for the rest when the lessons above are ticked.</p>
+<div data-map="pages:fm-radio"></div>
+<h2 id="files" style="scroll-margin-top:80px">Project files</h2>
+<div class="cards">
+<a href="Firmware.zip" download>Arduino sketch ↓<p>Unzip and open Tuner/Tuner.ino. The sketch tour explains every line.</p></a>
+<a href="wiring.svg" download>Wiring diagram ↓<p>Print it and mark each wire as you connect it.</p></a>
+</div>
+<aside class="warn"><p>This project is designed on paper. The sketch has not been compiled yet and the hardware has not been bench-tested, so expect to do some debugging on the first build. How many stations you receive depends on where you live. The radio chip and the screen are 3.3 V parts: never connect them to 5 V. Keep the speaker away from ears.</p></aside>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequency, wavelength and the speed of light • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.fw-ex button{background:#e0efeb;color:#00564d;padding:6px 12px}
+#fw-n{width:130px}
+#fw-steps{margin:8px 0;padding-left:22px}
+</style>
+</head>
+<body data-lesson="r2">
+<main>
+<h1>Frequency, wavelength and the speed of light</h1>
+
+<p class="hook">One wave from your walkie-talkie is about as long as a phone. One wave from an FM radio station is as long as a small car. One wave from an AM station is as long as three football fields. Nobody has ever laid a ruler along a radio wave. So how can we know these lengths so exactly?</p>
+
+<div class="goals"><ul>
+<li>read and convert frequencies written in Hz, kHz, MHz and GHz</li>
+<li>use <b>wavelength = speed of light ÷ frequency</b> to find the length of any radio wave</li>
+<li>turn the formula around to find a frequency from a wavelength</li>
+<li>work out how long a radio wave takes to cross a room, in nanoseconds</li>
+<li>tame huge numbers by crossing off zeros</li>
+</ul></div>
+
+<h2>1 · Short names for huge frequencies</h2>
+<p>In <a href="r01-invisible-waves.html">the last lesson</a> you saw that your walkie-talkie’s wave wiggles about 2,400,000,000 times each second. Writing all those zeros is slow, and it is easy to drop one. So engineers use the same trick you met with kilohms in <a href="e05-ohms-law.html">the lesson on Ohm’s law</a>: a short word in front of the unit.</p>
+<div class="scroll"><table>
+<tr><th>Name</th><th>Symbol</th><th>Means</th><th>In hertz</th><th>Something at about this frequency</th></tr>
+<tr><td>hertz</td><td>Hz</td><td>one</td><td>1 Hz</td><td>A slow clock tick</td></tr>
+<tr><td>kilohertz</td><td>kHz</td><td>one thousand</td><td>1,000 Hz</td><td>A whistle. Your sample rate is 16 kHz.</td></tr>
+<tr><td>megahertz</td><td>MHz</td><td>one million</td><td>1,000,000 Hz</td><td>FM radio, near 100 MHz</td></tr>
+<tr><td>gigahertz</td><td>GHz</td><td>one billion</td><td>1,000,000,000 Hz</td><td>Wi-Fi and your walkie-talkie, 2.4 GHz</td></tr>
+</table></div>
+<p>Each step is 1,000 times bigger than the one before. So moving one step <em>down</em> the table to a smaller unit multiplies the number by 1,000. Moving one step <em>up</em> to a bigger unit divides it by 1,000.</p>
+<span class="math">2.4 GHz = 2,400 MHz = 2,400,000 kHz = 2,400,000,000 Hz</span>
+<p>These are all the same frequency. Multiplying by 1,000 slides the decimal point three places to the right. Fill the empty places with zeros.</p>
+
+<div class="example">
+<p><b>Your walkie-talkie transmits at 2.412 GHz. Write that in MHz and in Hz.</b></p>
+<ol>
+<li>GHz to MHz is one step to a smaller unit, so multiply by 1,000: 2.412 × 1,000 = 2,412 MHz.</li>
+<li>MHz to Hz is two more steps (MHz → kHz → Hz), so multiply by 1,000 twice: 2,412 × 1,000 × 1,000 = 2,412,000,000 Hz.</li>
+<li>Check: a GHz is a billion, and 2,412,000,000 is a bit more than two billion. Good.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="2437" data-unit="MHz">
+<p>Quick check. Many home Wi-Fi routers use 2.437 GHz. Write that in MHz.</p>
+<p class="hint">One step to a smaller unit. Multiply by 1,000.</p>
+<p class="why">2.437 × 1,000 = 2,437 MHz.</p>
+</div>
+
+<h2>2 · From frequency to wavelength</h2>
+<p>Imagine an antenna that sends waves for exactly one second and then stops. Think about what is now in the air.</p>
+<ul>
+<li>The very first wave left one second ago. It travels at the speed of light, so it is now 300,000,000 meters away.</li>
+<li>The last wave has only just left the antenna.</li>
+<li>In between, nose to tail, are all the waves sent during that second. How many? That is what frequency means: the number sent each second.</li>
+</ul>
+<p>So a line 300,000,000 meters long holds a number of waves equal to the frequency. To find the length of <em>one</em> wave, share the line out between them. That is a division.</p>
+<span class="math">wavelength = speed of light ÷ frequency</span>
+<p>Scientists write the speed of light as the letter <b>c</b>, frequency as <b>f</b>, and wavelength as the Greek letter <b>λ</b> (say “lambda”). So the short form is:</p>
+<span class="math">λ = c ÷ f &nbsp;&nbsp;&nbsp; with c = 300,000,000 m/s, f in Hz, λ in meters</span>
+<p>This is the same rule you used for sound in <a href="s02-pitch-loudness.html">the lesson on pitch</a>. Only the speed has changed, from 343 m/s to 300,000,000 m/s. “m/s” is short for meters each second.</p>
+
+<h3>Cross off the zeros</h3>
+<p>Dividing numbers with eight or nine zeros looks scary. It is not. If both numbers in a division end in zeros, you can cross off the <em>same number of zeros from each</em> and the answer does not change. That is because you divided both by the same amount. For example 600 ÷ 20 is the same as 60 ÷ 2. Both are 30.</p>
+
+<div class="example">
+<p><b>How long is one wave at 2.4 GHz?</b></p>
+<ol>
+<li>The formula needs hertz. Convert: 2.4 GHz = 2,400,000,000 Hz.</li>
+<li>Write the formula: λ = c ÷ f.</li>
+<li>Put the numbers in: λ = 300,000,000 ÷ 2,400,000,000.</li>
+<li>Cross off eight zeros from each: λ = 3 ÷ 24.</li>
+<li>Divide: 3 ÷ 24 = 0.125 m.</li>
+<li>Make it friendly. Multiply meters by 100 to get centimeters: 0.125 m = 12.5 cm.</li>
+<li>Check it is sensible: the frequency is huge, so the wave should be short. It is.</li>
+</ol>
+</div>
+
+<figure>
+<svg viewBox="0 0 600 210" width="600" role="img" aria-label="One complete wave at 2.4 gigahertz drawn above a ruler. The wave is 12.5 centimeters long.">
+<path d="M40 65q56 -86 112 0t112 0t112 0t112 0" fill="none" stroke="#9caeb7" stroke-width="3" stroke-dasharray="5 6"/>
+<path d="M40 65q112 -90 224 0t224 0" fill="none" stroke="#00a27e" stroke-width="5"/>
+<path d="M40 14V112M488 14V112" stroke="#bb4c13" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M40 122H488M40 114v16M488 114v16" stroke="#bb4c13" stroke-width="3"/>
+<rect x="30" y="150" width="558" height="44" rx="4" fill="#ffc36a" stroke="#193649" stroke-width="2"/>
+<path d="M40 150v18M75.8 150v12M111.7 150v12M147.5 150v12M183.4 150v12M219.2 150v18M255 150v12M290.9 150v12M326.7 150v12M362.6 150v12M398.4 150v18M434.2 150v12M470.1 150v12M505.9 150v12M541.8 150v12M577.6 150v18" stroke="#193649" stroke-width="2"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="40" y="188">0</text><text x="219" y="188">5</text><text x="398" y="188">10</text><text x="566" y="188">15 cm</text></g>
+<text x="264" y="142" font-size="17" font-weight="bold" fill="#bb4c13" text-anchor="middle">one wavelength = 12.5 cm</text>
+<text x="498" y="30" font-size="15" fill="#3d5a66">5 GHz: 6 cm</text>
+</svg>
+<figcaption>One complete wave is one hill plus one valley. At 2.4 GHz (solid green) that is 12.5 cm. The dotted grey wave is 5 GHz Wi-Fi: about twice the frequency, so about half the wavelength.</figcaption>
+</figure>
+
+<h3>A shortcut for radio</h3>
+<p>Radio frequencies are usually given in MHz. If you divide <em>both</em> numbers in the formula by one million, 300,000,000 becomes 300 and the frequency in Hz becomes the frequency in MHz. So:</p>
+<span class="math">wavelength in meters = 300 ÷ frequency in MHz</span>
+<p>An FM station at 100 MHz: 300 ÷ 100 = 3 m. Your walkie-talkie at 2,412 MHz: 300 ÷ 2,412 = 0.124 m, or 12.4 cm. People usually round that to “about 12.5 cm”, the value for 2.4 GHz exactly.</p>
+
+<div class="q" data-answer="2" data-unit="m">
+<p>Quick check. A ship’s radio uses 150 MHz. How long is one wave, in meters?</p>
+<p class="hint">Use the shortcut: 300 ÷ frequency in MHz.</p>
+<p class="why">300 ÷ 150 = 2 m. The long way gives the same: 300,000,000 ÷ 150,000,000 = 2 m.</p>
+</div>
+
+<p>Now try any frequency you like. Pick the unit, type a number, and watch every step of the working.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · wavelength calculator</small>
+<label>Frequency <input id="fw-n" type="number" min="0" step="any" value="2.4"></label>
+<label>Unit <select id="fw-u"><option value="1">Hz</option><option value="1000">kHz</option><option value="1000000">MHz</option><option value="1000000000" selected>GHz</option></select></label>
+<p style="margin:6px 0 2px">Or pick something familiar:</p>
+<div class="fw-ex" id="fw-ex"></div>
+<ol id="fw-steps"></ol>
+<p id="fw-like" class="readout"></p>
+<svg viewBox="0 0 600 120" width="600" role="img" aria-label="A scale of lengths from one millimeter to ten thousand kilometers with a marker at the calculated wavelength">
+<path d="M30 60H570" stroke="#193649" stroke-width="4"/>
+<path d="M30 48v24M84 52v16M138 48v24M192 52v16M246 48v24M300 52v16M354 48v24M408 52v16M462 48v24M516 52v16M570 48v24" stroke="#193649" stroke-width="3"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="34" y="94">1 mm</text><text x="138" y="94">10 cm</text><text x="246" y="94">10 m</text><text x="354" y="94">1 km</text><text x="462" y="94">100 km</text><text x="553" y="94">10,000 km</text></g>
+<g id="fw-mark"><path d="M0 46l-10 -18h20z" fill="#df8537" stroke="#193649" stroke-width="2"/></g>
+<text id="fw-marklabel" x="300" y="20" font-size="16" font-weight="bold" fill="#bb4c13" text-anchor="middle"></text>
+<text x="300" y="114" font-size="15" fill="#3d5a66" text-anchor="middle">each mark is 10 times longer than the one before</text>
+</svg>
+</section>
+
+<p>Try the examples in order from the top. What happens to the wavelength each time the frequency goes up?</p>
+<details><summary>Compare with what we found</summary>
+<p>Higher frequency always gives a shorter wavelength, and the pattern is exact. Make the frequency 10 times bigger and the wave becomes 10 times shorter. Double the frequency and the wavelength halves. The two numbers multiply to the same thing every time: 300,000,000.</p></details>
+
+<h2>3 · Turn the formula around</h2>
+<p>Three numbers are linked: the speed of light, the frequency and the wavelength. Just as with Ohm’s law, if you know two you can find the third.</p>
+<figure>
+<svg viewBox="0 0 560 190" width="560" role="img" aria-label="A triangle with c on top and f and lambda on the bottom, next to the three forms of the wave formula">
+<path d="M110 20L200 170H20Z" fill="#e7f5f1" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 100H158M110 100V170" stroke="#00796b" stroke-width="3"/>
+<g font-size="34" font-weight="bold" fill="#193649" text-anchor="middle"><text x="110" y="85">c</text><text x="78" y="150">f</text><text x="142" y="150">λ</text></g>
+<g font-size="20" fill="#173a43"><text x="232" y="55">Find wavelength:</text><text x="232" y="105">Find frequency:</text><text x="232" y="155">Always true:</text></g>
+<g font-size="21" font-weight="bold" fill="#00564d"><text x="432" y="55">λ = c ÷ f</text><text x="432" y="105">f = c ÷ λ</text><text x="432" y="155">c = f × λ</text></g>
+</svg>
+<figcaption>Cover the letter you want. One above the other means divide. Side by side means multiply.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>An engineer wants radio waves exactly 0.06 m long. What frequency must the transmitter use?</b></p>
+<ol>
+<li>Cover f. You see c over λ, so divide.</li>
+<li>f = c ÷ λ = 300,000,000 ÷ 0.06.</li>
+<li>Dividing by 0.06 is awkward. Multiply both numbers by 100 first: 30,000,000,000 ÷ 6.</li>
+<li>f = 5,000,000,000 Hz.</li>
+<li>Give it a short name: 5,000,000,000 Hz = 5 GHz. That is the other common kind of Wi-Fi.</li>
+</ol>
+</div>
+
+<h2>4 · How long does the trip take?</h2>
+<p>Radio waves are fast, but not instant. In <a href="r01-invisible-waves.html">the last lesson</a> you used <b>time = distance ÷ speed</b> for the Moon. Now use it for a house.</p>
+
+<div class="example">
+<p><b>Your friend is 30 m away. How long does the radio wave take to get there?</b></p>
+<ol>
+<li>time = distance ÷ speed = 30 ÷ 300,000,000.</li>
+<li>Cross off one zero from each: 3 ÷ 30,000,000.</li>
+<li>time = 0.0000001 seconds. That is one ten-millionth of a second.</li>
+</ol>
+</div>
+
+<p>Numbers like 0.0000001 are as awkward as 2,400,000,000. Small times get short names too. You met the first two in Unit 4.</p>
+<div class="scroll"><table>
+<tr><th>Name</th><th>Symbol</th><th>Means</th><th>In seconds</th></tr>
+<tr><td>millisecond</td><td>ms</td><td>one thousandth</td><td>0.001 s</td></tr>
+<tr><td>microsecond</td><td>µs</td><td>one millionth</td><td>0.000001 s</td></tr>
+<tr><td>nanosecond</td><td>ns</td><td>one billionth</td><td>0.000000001 s</td></tr>
+</table></div>
+<p>So 0.0000001 s is 0.1 µs, or 100 ns. Here is a handy fact that saves all the zeros. In one nanosecond, light travels 300,000,000 × 0.000000001 = 0.3 m. That is 30 cm, the length of a school ruler.</p>
+<span class="math">travel time in nanoseconds = distance in meters ÷ 0.3</span>
+<p>Check it with the example: 30 ÷ 0.3 = 100 ns. It agrees.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · radio against sound</small>
+<svg viewBox="0 0 600 170" width="600" role="img" aria-label="A race track with two lanes, one for a radio wave and one for a sound wave">
+<path d="M70 50H540M70 115H540" stroke="#9caeb7" stroke-width="3" stroke-dasharray="6 7"/>
+<path d="M70 22V143M540 22V143" stroke="#193649" stroke-width="4"/>
+<circle id="fw-rdot" cx="70" cy="50" r="11" fill="#00a27e" stroke="#193649" stroke-width="2"/>
+<circle id="fw-sdot" cx="70" cy="115" r="11" fill="#df8537" stroke="#193649" stroke-width="2"/>
+<g font-size="16" fill="#173a43"><text x="84" y="34" fill="#00564d" font-weight="bold">Radio wave</text><text x="84" y="99" fill="#bb4c13" font-weight="bold">Sound of a shout</text><text x="70" y="163" text-anchor="middle">You</text><text id="fw-far" x="540" y="163" text-anchor="end"></text></g>
+</svg>
+<label>Distance to your friend <input id="fw-d" type="range" min="1" max="300" step="1" value="30"> <output id="fw-do"></output></label>
+<button type="button" id="fw-race">Run the race</button>
+<p id="fw-rt" class="readout"></p>
+<p id="fw-stime" class="readout"></p>
+<p id="fw-cmp"></p>
+<p><small>The race is shown in slow motion so the sound takes three seconds to cross the screen. Even slowed down that much, the radio wave arrives before your eye can see it move.</small></p>
+</section>
+
+<div class="q" data-answer="10" data-unit="ns">
+<p>Quick check. A radio wave crosses a room 3 m wide. How many nanoseconds does it take?</p>
+<p class="hint">Light travels 0.3 m in one nanosecond. How many lots of 0.3 m fit into 3 m?</p>
+<p class="why">3 ÷ 0.3 = 10 ns. That is ten billionths of a second.</p>
+</div>
+
+<div class="relay">
+<p>Every number in this lesson shows up in your radio.</p>
+<ul>
+<li><b>Frequency.</b> The sketch sets Wi-Fi channel 1. Its center frequency is 2.412 GHz, which is 2,412 MHz or 2,412,000,000 Hz.</li>
+<li><b>Wavelength.</b> 300 ÷ 2,412 ≈ 0.124 m. Each wave leaving your handset is about 12.5 cm long, roughly the length of the handset itself. In <a href="r03-antennas.html">the next lesson</a> you will see why that decides the size of the antenna.</li>
+<li><b>Travel time.</b> Across 30 m the wave needs 0.1 µs. Collecting one packet of sound takes 7.5 ms, which is 7,500 µs. So the tiny delay you may hear between speaking and the other speaker is <em>not</em> the radio wave’s travel time. It is the electronics filling and emptying packets. You will add up that delay in <a href="r08-taking-turns.html">a later lesson</a>.</li>
+<li><b>Clock.</b> The ESP32’s processor ticks at 240 MHz. Its radio wave wiggles ten times faster than that.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Kilohertz (kHz)</dt><dd>One thousand hertz.</dd>
+<dt>Megahertz (MHz)</dt><dd>One million hertz.</dd>
+<dt>Gigahertz (GHz)</dt><dd>One billion hertz. Your walkie-talkie uses about 2.4 GHz.</dd>
+<dt>Wavelength (λ)</dt><dd>The length of one complete wave, from one crest to the next.</dd>
+<dt>Speed of light (c)</dt><dd>About 300,000,000 m/s. The speed of every radio wave.</dd>
+<dt>Wave formula</dt><dd>λ = c ÷ f. Wavelength equals the speed of light divided by the frequency.</dd>
+<dt>Microsecond (µs)</dt><dd>One millionth of a second.</dd>
+<dt>Nanosecond (ns)</dt><dd>One billionth of a second. Light travels 30 cm in one nanosecond.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. Write the formula first, convert the frequency to Hz (or use the 300 ÷ MHz shortcut), and cross off zeros before you divide. Use c = 300,000,000 m/s.</p>
+<section class="practice">
+
+<div class="q" data-answer="5000000" data-unit="Hz">
+<p>Write 5 MHz in hertz. <span class="level">warm-up</span></p>
+<p class="hint">Mega means one million. Multiply by 1,000,000.</p>
+<p class="why">5 × 1,000,000 = 5,000,000 Hz.</p>
+</div>
+
+<div class="q" data-answer="2.462" data-unit="GHz" data-tol="0.0005">
+<p>Wi-Fi channel 11 is at 2,462 MHz. Write that in GHz. <span class="level">warm-up</span></p>
+<p class="hint">GHz is one step bigger than MHz, so divide by 1,000. Slide the decimal point three places left.</p>
+<p class="why">2,462 ÷ 1,000 = 2.462 GHz.</p>
+</div>
+
+<div class="q">
+<p>Which of these is the highest frequency? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="900 kHz is 900,000 Hz. Convert the others to hertz and compare.">900 kHz</li>
+<li data-say="90 MHz is 90,000,000 Hz. One of the others is bigger.">90 MHz</li>
+<li data-ok>0.9 GHz</li>
+</ul>
+<p class="why">0.9 GHz = 900 MHz = 900,000,000 Hz. That beats 90 MHz (90,000,000 Hz) and 900 kHz (900,000 Hz). Always compare in the same unit.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="m">
+<p>An FM radio station broadcasts at 100 MHz. How long is one of its waves, in meters?</p>
+<p class="hint">λ = c ÷ f, or the shortcut 300 ÷ MHz.</p>
+<p class="why">300 ÷ 100 = 3 m. The long way: 300,000,000 ÷ 100,000,000 = 3 m.</p>
+</div>
+
+<div class="q" data-answer="300" data-unit="m">
+<p>An AM radio station broadcasts at 1,000 kHz. How long is one of its waves, in meters?</p>
+<p class="hint">First change 1,000 kHz into MHz or Hz. 1,000 kHz is the same as 1 MHz.</p>
+<p class="why">1,000 kHz = 1 MHz = 1,000,000 Hz. λ = 300,000,000 ÷ 1,000,000 = 300 m. That is about three football fields.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="cm">
+<p>Some Wi-Fi uses 5 GHz. How long is one wave, in centimeters?</p>
+<p class="hint">5 GHz = 5,000,000,000 Hz. Find meters first, then multiply by 100.</p>
+<p class="why">λ = 300,000,000 ÷ 5,000,000,000 = 3 ÷ 50 = 0.06 m. Then 0.06 × 100 = 6 cm.</p>
+</div>
+
+<div class="q" data-answer="200" data-unit="MHz">
+<p>A radio wave is 1.5 m long. What is its frequency, in MHz?</p>
+<p class="hint">Cover f on the triangle: f = c ÷ λ. You get hertz. Then change to MHz.</p>
+<p class="why">f = 300,000,000 ÷ 1.5 = 200,000,000 Hz = 200 MHz.</p>
+</div>
+
+<div class="q">
+<p>A student works out the wavelength of a 2.4 GHz wave like this: “300,000,000 ÷ 2.4 = 125,000,000 m.” What went wrong?</p>
+<ul class="choices">
+<li data-say="The speed of light is right. Look at the other number.">The speed of light is wrong</li>
+<li data-ok>The frequency was not converted from GHz to Hz</li>
+<li data-say="Dividing is correct for finding a wavelength. Look at the units.">The student should have multiplied instead of dividing</li>
+</ul>
+<p class="why">The formula needs hertz. 2.4 GHz is 2,400,000,000 Hz, which gives 0.125 m. An answer of 125 million meters for Wi-Fi should also fail the “is it sensible?” check.</p>
+</div>
+
+<div class="q" data-answer="200" data-unit="ns">
+<p>You test your walkie-talkies across a field, 60 m apart. How long does the radio wave take to cross, in nanoseconds?</p>
+<p class="hint">Light covers 0.3 m each nanosecond. Divide the distance by 0.3.</p>
+<p class="why">60 ÷ 0.3 = 200 ns. The long way: 60 ÷ 300,000,000 = 0.0000002 s = 200 ns.</p>
+</div>
+
+<div class="q" data-answer="80" data-unit="waves">
+<p>Your two handsets are 10 m apart. Each wave is 0.125 m long. How many complete waves fit, nose to tail, in the gap between them? <span class="level stretch">stretch</span></p>
+<p class="hint">How many lots of 0.125 m fit into 10 m? Divide.</p>
+<p class="why">10 ÷ 0.125 = 80 waves.</p>
+</div>
+
+<div class="q" data-answer="70" data-unit="ms">
+<p>A navigation satellite is 21,000 km away from your phone. How long does its radio signal take to reach you, in milliseconds? Use 300,000 km each second. <span class="level stretch">stretch</span></p>
+<p class="hint">Find seconds first: 21,000 ÷ 300,000. Then multiply by 1,000 to get milliseconds.</p>
+<p class="why">21,000 ÷ 300,000 = 0.07 s. Then 0.07 × 1,000 = 70 ms. Your phone finds where it is by measuring these tiny delays from several satellites.</p>
+</div>
+
+<div class="q" data-answer="75000" data-unit="times longer">
+<p>Filling one packet with sound takes 7,500 µs. The radio wave’s trip across 30 m takes 0.1 µs. How many times longer is the packet time than the trip? <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the big time by the small one. Dividing by 0.1 is the same as multiplying by 10.</p>
+<p class="why">7,500 ÷ 0.1 = 75,000 times. The radio wave’s flight is by far the quickest step in the whole chain.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. Keep your answer to task 2. You will use it in the next lesson.</p>
+<ol>
+<li><b>Fill in the table.</b> Copy it and work out each wavelength. Show the formula and your crossed-off zeros on each line.
+<div class="scroll"><table>
+<tr><th>Frequency</th><th>In Hz</th><th>Wavelength</th></tr>
+<tr><td>1,500 kHz</td><td>?</td><td>? m</td></tr>
+<tr><td>75 MHz</td><td>?</td><td>? m</td></tr>
+<tr><td>300 MHz</td><td>?</td><td>? m</td></tr>
+<tr><td>1.5 GHz</td><td>?</td><td>? cm</td></tr>
+<tr><td>6 GHz</td><td>?</td><td>? cm</td></tr>
+</table></div></li>
+<li><b>Draw your wave life-size.</b> With a ruler, draw a straight line exactly 12.5 cm long. Draw one complete wave along it: one hill, then one valley. Mark the halfway point and the quarter-way point and write the lengths next to them. Then find three things at home that are about 12.5 cm long.</li>
+<li><b>Frequency hunt.</b> Look for frequencies printed on things at home: the dial of an FM radio, the label on the back of a microwave oven, a Wi-Fi router’s box or settings page, a cordless phone. Do not open anything or unplug anything. List at least three, and work out the wavelength of each.</li>
+<li><b>Wavelength rope.</b> With a helper, stretch a skipping rope or a long piece of string along the floor. Hold one end and shake it side to side at a steady rate until you see a clear wave. Count how many shakes you make in 10 seconds and measure the distance between two crests with a tape measure. Work out the frequency (shakes ÷ 10), then the wave’s speed using speed = frequency × wavelength. Shake twice as fast: what happens to the wavelength?</li>
+<li><b>Explain it.</b> A family member says, “The delay in a walkie-talkie is because the radio wave takes time to travel.” Explain, with one calculation, why that cannot be the main reason.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 1,500 kHz = 1,500,000 Hz, λ = 300,000,000 ÷ 1,500,000 = 200 m. 75 MHz = 75,000,000 Hz, λ = 4 m. 300 MHz = 300,000,000 Hz, λ = 1 m. 1.5 GHz = 1,500,000,000 Hz, λ = 0.2 m = 20 cm. 6 GHz = 6,000,000,000 Hz, λ = 0.05 m = 5 cm.</p>
+<p><b>2.</b> Half is 6.25 cm. A quarter is 3.125 cm, about 3.1 cm. Things about 12.5 cm long: a phone, a short pencil, a toothbrush handle, the width of a paperback book.</p>
+<p><b>3.</b> Typical finds: FM dial 88 to 108 MHz (3.4 m down to 2.8 m), microwave oven 2,450 MHz (12.2 cm), Wi-Fi 2.4 GHz (12.5 cm) and 5 GHz (6 cm), cordless phone 1.9 GHz (about 16 cm).</p>
+<p><b>4.</b> Example: 15 shakes in 10 seconds is 1.5 Hz. If crests are 2 m apart, the speed is 1.5 × 2 = 3 m/s. Shaking twice as fast makes the wavelength about half as long, because the wave’s speed along the rope stays about the same. That is exactly why higher-frequency radio waves have shorter wavelengths: their speed is fixed at 300,000,000 m/s.</p>
+<p><b>5.</b> A good answer: across 30 m the wave takes 30 ÷ 300,000,000 = 0.0000001 s, which is 0.1 µs. Collecting one packet of sound takes 7,500 µs. The travel time is 75,000 times too small to notice.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>kHz, MHz and GHz mean thousand, million and billion hertz. Each step is × 1,000.</li>
+<li><b>λ = c ÷ f.</b> Wavelength = 300,000,000 ÷ frequency in Hz. Shortcut: meters = 300 ÷ MHz.</li>
+<li>Higher frequency means shorter wavelength. Double one and the other halves.</li>
+<li>At 2.4 GHz one wave is about 12.5 cm long.</li>
+<li>Radio travel time = distance ÷ c. Light covers 30 cm in one nanosecond, so 30 m takes only 100 ns (0.1 µs).</li>
+<li>Always convert to Hz and meters before using the formula, and check that the answer is sensible.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, C = 300000000;
+  function sig(x, n) { return Number(Number(x).toPrecision(n || 3)).toLocaleString('en-US', { maximumFractionDigits: 12 }); }
+  function whole(x) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: 6 }); }
+  function nice(m) {                       // a length in meters, in its friendliest unit
+    if (m >= 1000) return sig(m / 1000) + ' km';
+    if (m >= 1) return sig(m) + ' m';
+    if (m >= 0.01) return sig(m * 100) + ' cm';
+    return sig(m * 1000) + ' mm';
+  }
+  function like(m) {
+    var t = [[0.003, 'a grain of sand'], [0.008, 'a grain of rice'], [0.02, 'the width of your fingernail'], [0.08, 'your thumb'], [0.2, 'a phone'], [0.6, 'a school ruler'], [2, 'a baseball bat'], [7, 'a car'], [40, 'a bus'], [150, 'a football field'], [500, 'a few football fields'], [2000, 'a ten-minute walk'], [100000, 'the distance across a town or a county'], [2000000, 'the distance across a whole state or a small country']];
+    for (var i = 0; i < t.length; i++) if (m < t[i][0]) return t[i][1];
+    return 'the distance across a continent';
+  }
+
+  // ---------- lab 1: calculator ----------
+  var ex = [['Wall socket wiring', 60, 1], ['AM radio', 1000, 1000], ['FM radio', 100, 1000000], ['Toy walkie-talkie', 462, 1000000], ['GPS', 1.575, 1000000000], ['Your walkie-talkie', 2.412, 1000000000], ['Microwave oven', 2.45, 1000000000], ['5 GHz Wi-Fi', 5.5, 1000000000], ['Car radar', 77, 1000000000]];
+  ex.forEach(function (e) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = e[0];
+    b.onclick = function () { $('fw-n').value = e[1]; $('fw-u').value = String(e[2]); calc(); };
+    $('fw-ex').appendChild(b);
+  });
+  function calc() {
+    var n = Number($('fw-n').value), mult = Number($('fw-u').value), unit = $('fw-u').options[$('fw-u').selectedIndex].text;
+    var f = n * mult, steps = $('fw-steps');
+    if (!(f > 0) || !isFinite(f)) {
+      steps.innerHTML = '<li>Type a frequency bigger than zero.</li>'; $('fw-like').textContent = ''; $('fw-mark').style.display = 'none'; $('fw-marklabel').textContent = ''; return;
+    }
+    var lam = C / f, html = '';
+    html += '<li>Convert to hertz: ' + whole(n) + ' ' + unit + (mult > 1 ? ' × ' + whole(mult) : '') + ' = <b>' + whole(f) + ' Hz</b>.</li>';
+    html += '<li>Use the formula: λ = c ÷ f = 300,000,000 ÷ ' + whole(f) + ' = <b>' + sig(lam, 4) + ' m</b>.</li>';
+    html += '<li>In a friendly unit: <b>' + nice(lam) + '</b>.</li>';
+    if (mult >= 1000000) html += '<li>Shortcut check: 300 ÷ ' + whole(f / 1000000) + ' MHz = ' + sig(300 / (f / 1000000), 4) + ' m.</li>';
+    steps.innerHTML = html;
+    $('fw-like').textContent = 'One wave is ' + nice(lam) + ' long. That is roughly the size of ' + like(lam) + '.';
+    var x = 30 + 54 * (Math.log(lam) / Math.LN10 + 3), off = x < 30 || x > 570;
+    x = Math.max(30, Math.min(570, x));
+    $('fw-mark').style.display = '';
+    $('fw-mark').setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
+    $('fw-marklabel').setAttribute('x', Math.max(90, Math.min(510, x)).toFixed(1));
+    $('fw-marklabel').textContent = nice(lam) + (off ? ' (off the end of this scale)' : '');
+  }
+  $('fw-n').oninput = $('fw-u').onchange = calc;
+  calc();
+
+  // ---------- lab 2: race ----------
+  var raf = 0;
+  function race() {
+    var d = Number($('fw-d').value), ns = d / 0.3, ms = d / 343 * 1000;
+    $('fw-do').textContent = d + ' m';
+    $('fw-far').textContent = 'Friend, ' + d + ' m away';
+    $('fw-rt').textContent = 'Radio: ' + d + ' ÷ 300,000,000 = ' + (d / C).toFixed(9) + ' s = ' + sig(ns) + ' ns' + (ns >= 100 ? ' (' + sig(ns / 1000) + ' µs)' : '');
+    $('fw-stime').textContent = 'Sound: ' + d + ' ÷ 343 = ' + (d / 343).toFixed(4) + ' s = ' + sig(ms) + ' ms';
+    $('fw-cmp').textContent = 'While the sound of a shout is still crossing those ' + d + ' m, a radio wave could travel ' + sig(300000 * d / 343) + ' km.';
+  }
+  function reset() { if (raf) cancelAnimationFrame(raf); raf = 0; $('fw-rdot').setAttribute('cx', 70); $('fw-sdot').setAttribute('cx', 70); $('fw-race').textContent = 'Run the race'; }
+  $('fw-d').oninput = function () { reset(); race(); };
+  $('fw-race').onclick = function () {
+    reset();
+    var t0 = performance.now();
+    $('fw-rdot').setAttribute('cx', 540);
+    (function go(t) {
+      var p = Math.min(1, (t - t0) / 3000);
+      $('fw-sdot').setAttribute('cx', (70 + 470 * p).toFixed(1));
+      if (p < 1) raf = requestAnimationFrame(go); else { raf = 0; $('fw-race').textContent = 'Run it again'; }
+    })(t0);
+  };
+  race();
+})();
+</script>
+</body>
+</html>

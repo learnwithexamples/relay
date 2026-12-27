@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graduation: what next? • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#gr-chain g.gr-st{cursor:pointer}
+#gr-chain g.gr-st rect{fill:#fff;stroke:#193649;stroke-width:3}
+#gr-chain g.gr-st:hover rect{fill:#e7f5f1}
+#gr-chain g.gr-st.on rect{fill:#ffc36a}
+#gr-chain g.gr-st:focus{outline:none}
+#gr-chain g.gr-st:focus-visible rect{stroke:#bb4c13;stroke-width:5}
+.gr-panel{background:#e7f5f1;border-radius:8px;padding:12px 16px;margin:10px 0;min-height:11em}
+.gr-panel h3{margin:.1em 0 .4em}
+.gr-panel p{margin:.4em 0}
+.gr-idea{border:1px solid #d5dfda;border-radius:10px;padding:4px 18px 10px;margin:16px 0;background:#fff}
+.gr-idea h3{margin-bottom:.2em}
+.gr-tag{display:inline-block;font-size:.8em;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:#00564d;background:#e7f5f1;border-radius:20px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.gr-tag.hard{color:#bb4c13;background:#fff3e4}
+</style>
+</head>
+<body data-lesson="b7">
+<main>
+<h1>Graduation: what next?</h1>
+
+<p class="hook">At the very start of this course you read one sentence: voice → microphone → numbers → packets → radio waves → numbers → amplifier → speaker → air. Back then it was a list of words. Read it again now. Can you say what happens at every arrow, with the real numbers? If you can, you understand a machine that most adults think of as magic.</p>
+
+<div class="goals"><ul>
+<li>retell the complete journey of your voice, stage by stage, in the proper words</li>
+<li>prove what you know with a final quiz across all seven units</li>
+<li>say honestly what your radio can and cannot do</li>
+<li>choose a next project and explain the science behind it</li>
+</ul></div>
+
+<h2>1 · The whole chain, one last time</h2>
+<p>Here is the full <b>signal chain</b>: every stage your voice passes through, in order. Click or tap each stage. Before you read the panel, try to say out loud what happens there. Then check yourself.</p>
+
+<section class="lab"><small class="tag">Recap · the complete signal chain</small>
+<svg id="gr-chain" viewBox="0 0 700 330" width="700" role="group" aria-label="The signal chain in ten stages. The top row is the talking radio, the bottom row is the listening radio."></svg>
+<button type="button" id="gr-prev" class="ghost">← Previous stage</button>
+<button type="button" id="gr-next">Next stage →</button>
+<div class="gr-panel" id="gr-panel" aria-live="polite"></div>
+</section>
+
+<p>Here is the same chain as one table, with the key number at each stage. This is the page to show someone who asks, “So how does it actually work?”</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>Stage</th><th>What happens</th><th>Key numbers</th></tr>
+<tr><td>1</td><td>Voice</td><td>Vocal folds vibrate. A pressure wave travels through the air.</td><td>about 343 m/s; speech mostly 300–3,400 Hz</td></tr>
+<tr><td>2</td><td>Microphone (INMP441)</td><td>The wave pushes a tiny diaphragm. Its capacitance changes. A chip inside turns that into numbers.</td><td>powered by 3.3 V; 24-bit numbers</td></tr>
+<tr><td>3</td><td>Sampling</td><td>The ESP32 collects the numbers over I²S, keeps the top 16 bits, multiplies by 8 and clamps.</td><td>16,000 samples/s; −32,768 to 32,767</td></tr>
+<tr><td>4</td><td>Talk button</td><td>Pressing pulls the pin LOW. Two matching readings switch the sketch to TALK.</td><td>GPIO0 (BOOT) or GPIO32; pull-up about 45 kΩ</td></tr>
+<tr><td>5</td><td>Packet</td><td>120 samples are boxed up with a group tag and a sequence number.</td><td>240 + 4 + 4 = 248 bytes; 7.5 ms; about 133 a second</td></tr>
+<tr><td>6</td><td>Transmitter</td><td>The radio writes the bits onto a carrier wave (modulation). The antenna launches it.</td><td>Wi-Fi channel 1, 2.412 GHz; broadcast</td></tr>
+<tr><td>7</td><td>The air</td><td>An electromagnetic wave spreads out. Walls absorb it. Reflections add or cancel.</td><td>300,000,000 m/s; wavelength 12.5 cm</td></tr>
+<tr><td>8</td><td>Receiver</td><td>The other antenna catches a tiny signal. The radio recovers the bits and checks them. The sketch checks size and GROUP, then queues the packet.</td><td>queue holds 8 packets; ignored while talking</td></tr>
+<tr><td>9</td><td>Amplifier (MAX98357A)</td><td>Samples are divided by 4 and sent over I²S. The amplifier switches its outputs very fast so the average follows the sound wave.</td><td>runs on 5 V; 470 µF capacitor beside it</td></tr>
+<tr><td>10</td><td>Speaker</td><td>Current in the coil pushes against a magnet. The cone moves the air. A new sound wave reaches an ear.</td><td>4 Ω, 3 W</td></tr>
+</table></div>
+<p>Under all ten stages sits the power supply: a sealed 5 V USB power bank, the board’s regulator making 3.3 V, and one shared ground inside each handset. No wire joins radio A to radio B.</p>
+
+<div class="q">
+<p>Quick check. Between stage 6 and stage 8, what actually travels from one radio to the other?</p>
+<ul class="choices">
+<li data-say="Sound needs air and travels at about 343 m/s. The radios do not send sound to each other.">A very quiet sound wave</li>
+<li data-say="There is no wire between the radios, so no current can flow from one to the other.">An electric current</li>
+<li data-ok>An electromagnetic wave carrying a pattern that stands for numbers</li>
+</ul>
+<p class="why">The antenna turns an oscillating current into a radio wave. Your voice is not in the air between the radios. A description of it is, written as bits on a 2.4 GHz wave.</p>
+</div>
+
+<h2>2 · What your radio is, honestly</h2>
+<p>A good engineer can list a design’s limits as easily as its strengths. Each limit below is not a mistake. It is a choice that kept the project simple enough to understand completely. Each one is also the doorway to a next project.</p>
+<div class="scroll"><table>
+<tr><th>Limit</th><th>Why it is that way</th><th>Where you learned it</th></tr>
+<tr><td>Short range</td><td>A small on-board antenna, modest transmit power, and walls in the way. Nobody can promise you a distance.</td><td><a href="../../learn/r06-range.html">Range</a></td></tr>
+<tr><td>Not private</td><td>Broadcast and unencrypted. The GROUP tag is a filter, not a lock.</td><td><a href="../../learn/r08-taking-turns.html">Taking turns, delay and privacy</a></td></tr>
+<tr><td>One talker at a time</td><td>Half-duplex: a radio that is talking ignores incoming packets.</td><td><a href="../../learn/r08-taking-turns.html">Taking turns</a></td></tr>
+<tr><td>Clicks and gaps</td><td>Broadcast packets are never sent again. A lost packet is a 7.5 ms hole.</td><td><a href="../../learn/r07-packets-espnow.html">Packets and ESP-NOW</a></td></tr>
+<tr><td>Uses lots of airtime</td><td>Raw audio, 256,000 bits per second, with no compression.</td><td><a href="../../learn/d06-data-rate.html">Data rate</a></td></tr>
+<tr><td>Telephone-like sound</td><td>16,000 samples per second can only carry frequencies below 8,000 Hz.</td><td><a href="../../learn/d03-sampling.html">Sampling</a></td></tr>
+</table></div>
+
+<div class="warn"><p>The safety rules do not graduate. Only sealed 5 V USB power, never mains, and never open a battery or power bank. Never short + to −. Unplug before changing wires. Get adult help for soldering, cutting and drilling. Keep the speaker away from ears. And do not rely on these radios in an emergency.</p></div>
+
+<h2>3 · Ideas for your next project</h2>
+<p>Each idea names the science it uses, so you know which lessons to reread. They are <b>ideas to explore, not tested instructions</b>. Nobody has bench-tested these changes on this build. That makes them real engineering: predict, change one thing, test with the five-test card from <a href="w09-test-troubleshoot.html">test and troubleshoot</a>, and write down what happened. Always keep a copy of the original <code>Relay.ino</code> so you can go back.</p>
+
+<div class="gr-idea">
+<h3>A · A private group on a different channel <span class="gr-tag">starter</span></h3>
+<p><b>The idea.</b> Change the GROUP number so that your pair ignores other Relay radios, and move to a quieter Wi-Fi channel.</p>
+<p><b>The science.</b> A receiver keeps a packet only if its tag equals GROUP (<a href="../../learn/r07-packets-espnow.html">packets</a>). Channels 1, 6 and 11 do not overlap (<a href="../../learn/r05-channels.html">channels</a>), so if channel 1 is crowded where you live, 6 or 11 may lose fewer packets.</p>
+<p><b>Where to look.</b> GROUP is one constant at the top of the sketch. The channel number 1 appears in two places in <code>setup()</code>: in <code>esp_wifi_set_channel(1, …)</code> and in <code>peer.channel=1</code>. Both must change, and both radios must match. A new GROUP is still a filter, not a lock.</p>
+<p><b>Test it.</b> Rerun the wall experiment from <a href="w10-field-lab.html">the range lab</a> on channel 1 and on channel 11. Now the channel is your independent variable.</p>
+</div>
+
+<div class="gr-idea">
+<h3>B · A talk light <span class="gr-tag">starter</span></h3>
+<p><b>The idea.</b> An LED that glows while you are transmitting, so you can see you are “on air”.</p>
+<p><b>The science.</b> So far your sketch only <em>reads</em> pins. A GPIO pin can also be an <b>output</b>: the program sets it HIGH (3.3 V) or LOW (0 V). An LED needs a resistor in series to limit its current, by Ohm’s law (<a href="../../learn/e05-ohms-law.html">Ohm’s law</a>, <a href="../../learn/p03-transistors.html">diodes and LEDs</a>).</p>
+<figure>
+<svg viewBox="0 0 600 150" width="600" role="img" aria-label="A free GPIO pin connects through a 330 ohm resistor to an LED and then to ground">
+<rect x="14" y="40" width="120" height="70" rx="8" fill="#103b42"/>
+<text x="74" y="70" font-size="16" text-anchor="middle" fill="#e7f5f1">ESP32</text><text x="74" y="94" font-size="15" text-anchor="middle" fill="#ffc36a">free GPIO</text>
+<path d="M134 75H200l8 -14 16 28 16 -28 16 28 16 -28 8 14H360" fill="none" stroke="#193649" stroke-width="4"/>
+<path d="M360 55V95L396 75Z" fill="#00a27e" stroke="#193649" stroke-width="3"/><path d="M398 53V97" stroke="#193649" stroke-width="4"/>
+<path d="M398 75H500V100M478 100H522M486 110H514M494 120H506" fill="none" stroke="#193649" stroke-width="4"/>
+<path d="M388 44l14 -16M402 50l14 -16" stroke="#df8537" stroke-width="3"/>
+<g font-size="16" fill="#173a43"><text x="240" y="40" text-anchor="middle">330 Ω</text><text x="378" y="126" text-anchor="middle">LED</text><text x="540" y="112">GND</text></g>
+</svg>
+<figcaption>The LED’s longer leg faces the resistor. The shorter leg goes to ground.</figcaption>
+</figure>
+<div class="example">
+<p><b>How much current flows with a 330 Ω resistor?</b></p>
+<ol>
+<li>The pin gives 3.3 V. A red LED keeps about 2 V for itself. (That is typical. Yours may differ a little.)</li>
+<li>So the resistor gets about 3.3 − 2 = 1.3 V.</li>
+<li>I = V ÷ R = 1.3 ÷ 330 ≈ 0.004 A = 4 mA. That is gentle on the pin and still easy to see.</li>
+</ol>
+</div>
+<p><b>Where to look.</b> In <code>setup()</code> you would make the pin an output with <code>pinMode(…, OUTPUT)</code>. In <code>loop()</code>, <code>digitalWrite(…, speaking)</code> would copy the <code>speaking</code> variable onto the pin. Choose a pin the sketch does not already use, so not 0, 14, 22, 25, 26, 27, 32 or 33. On most classic ESP32 boards GPIO4, 16 or 17 are free. Pins 34 to 39 can only be inputs, so they cannot light an LED. Unplug USB before wiring.</p>
+</div>
+
+<div class="gr-idea">
+<h3>C · A range map of your home <span class="gr-tag">starter</span></h3>
+<p><b>The idea.</b> No code at all. Leave one radio in a fixed spot. Take the other to ten places and measure missed % at each, using the method from <a href="w10-field-lab.html">the range lab</a>. Draw a floor plan and color each spot by its result.</p>
+<p><b>The science.</b> Spreading out, absorption by walls, and reflections that add or cancel (<a href="../../learn/r06-range.html">range</a>). Your map will probably show surprises: a bad spot close by, a good one far away. Explaining them is the project.</p>
+</div>
+
+<div class="gr-idea">
+<h3>D · A volume knob <span class="gr-tag">medium</span></h3>
+<p><b>The idea.</b> Turn a knob to change the loudness, instead of editing DIV_SPEAKER and uploading again.</p>
+<p><b>The science.</b> A <b>potentiometer</b> is a resistor with a sliding contact. Turning the knob moves the contact, so it is an adjustable voltage divider (<a href="../../learn/e06-series-parallel.html">series, parallel and voltage dividers</a>). With its two ends on 3V3 and GND, the middle pin gives anything from 0 V to 3.3 V. The ESP32 has an <b>analog-to-digital converter (ADC)</b> that measures a voltage and gives a number, the same job the microphone’s chip does for sound (<a href="../../learn/d04-quantization.html">quantization</a>). It uses 12 bits, so the number runs from 0 to 2¹² − 1 = 4,095.</p>
+<p><b>Where to look.</b> <code>analogRead(34)</code> returns that number for GPIO34. Your program would turn it into a divider and use it in <code>play()</code> in place of DIV_SPEAKER. Take care never to divide by zero. The knob’s ends must go to 3V3 and GND, <b>never to 5 V</b>: the ESP32’s pins are built for 3.3 V at most.</p>
+</div>
+
+<div class="gr-idea">
+<h3>E · Hide the gaps <span class="gr-tag">medium</span></h3>
+<p><b>The idea.</b> When a packet is lost, the speaker gets nothing for 7.5 ms, which can sound like a click. Instead, the listener could play the previous packet again, a little quieter, to paper over the hole.</p>
+<p><b>The science.</b> Sequence numbers tell the receiver exactly how many packets went missing (<a href="../../learn/r07-packets-espnow.html">packets</a>). Speech changes slowly compared with 7.5 ms, so the last packet is a fair guess at the missing one. Real phone systems do this. Its name is <b>packet loss concealment</b>.</p>
+<p><b>Where to look.</b> The line in <code>loop()</code> that prints “Sequence jump” already knows a gap happened (<a href="w05-tour-listen.html">sketch tour 3</a>). Measure before and after with digit scores to find out whether it really helps.</p>
+</div>
+
+<div class="gr-idea">
+<h3>F · Compression <span class="gr-tag hard">hard</span></h3>
+<p><b>The idea.</b> Send the same speech using fewer bits.</p>
+<p><b>The science.</b> Your radio sends every sample as a full 16-bit number: 16,000 × 16 = 256,000 bits per second (<a href="../../learn/d06-data-rate.html">data rate</a>). But each sample is usually close to the one before it. A <b>codec</b> (short for coder-decoder) sends something smaller, such as how much the sample <em>changed</em>. One classic method, called ADPCM, uses 4 bits per sample instead of 16.</p>
+<div class="example">
+<p><b>What would 4 bits per sample buy?</b></p>
+<ol>
+<li>Data rate: 16,000 × 4 = 64,000 bits per second. That is one quarter of 256,000.</li>
+<li>A packet has 240 bytes for sound, which is 240 × 8 = 1,920 bits.</li>
+<li>At 4 bits per sample, that holds 1,920 ÷ 4 = 480 samples.</li>
+<li>480 ÷ 16,000 = 0.03 s. One packet would carry 30 ms of sound instead of 7.5 ms.</li>
+</ol>
+<p>The trade-off: fewer packets in the air, but each one lost now costs 30 ms, and waiting to fill a longer packet adds delay.</p>
+</div>
+<p>This means writing or borrowing real code and changing <code>Frame</code>. It is a big project. Understanding the trade-off is already worth a lot.</p>
+</div>
+
+<div class="gr-idea">
+<h3>G · Encryption <span class="gr-tag hard">hard</span></h3>
+<p><b>The idea.</b> Make the packets unreadable to anyone who does not know a secret.</p>
+<p><b>The science.</b> <b>Encryption</b> scrambles data using a secret number called a <b>key</b>. Only someone with the key can unscramble it (<a href="../../learn/r08-taking-turns.html">privacy</a>). ESP-NOW can encrypt packets sent to one named partner, but it cannot encrypt broadcasts. So an encrypted Relay would stop broadcasting to <code>FF:FF:FF:FF:FF:FF</code>. Each radio would need to know the other’s own MAC address, and both would need the same key.</p>
+<p>That is a real redesign of <code>setup()</code>, and a good one to do with an adult who programs. Notice what you would give up: “upload the same sketch twice and it just works”.</p>
+</div>
+
+<h2>4 · Where to learn more</h2>
+<ul>
+<li><a href="index.html#files">The project files page</a>: the sketch, the wiring diagram and the printable guides, all in one place.</li>
+<li><a href="https://docs.arduino.cc/language-reference/">The Arduino language reference</a>: every function such as <code>pinMode</code>, <code>digitalWrite</code> and <code>analogRead</code>, with examples.</li>
+<li><a href="https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/network/esp_now.html">Espressif’s ESP-NOW guide</a>: the official description of the radio protocol your sketch uses, including its limits.</li>
+<li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">Espressif’s installation guide</a> and the <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">DevKitC reference board guide</a>. Third-party boards may have different connector layouts.</li>
+<li><a href="https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf">The INMP441 microphone data sheet</a> and the <a href="https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts">MAX98357A amplifier pin guide</a>. A <b>data sheet</b> is the maker’s official description of a part. You now know enough to read the first pages of one.</li>
+<li>Your own notebook. It holds measurements nobody else has: your radios, in your home.</li>
+</ul>
+<p>The best way to keep learning is the method you have used all along: ask a question, predict, change one thing, measure, and write it down.</p>
+
+<div class="relay">
+<p>Hold one of your radios and look at it. You can now say what every part is for.</p>
+<ul>
+<li>The <b>INMP441</b> turns pressure waves into 24-bit numbers, 16,000 times a second, on 3.3 V.</li>
+<li>The <b>ESP32</b> runs 116 lines of C++ that you have read. It packs 120 samples into a 248-byte packet and broadcasts about 133 of them a second on channel 1 at 2.412 GHz.</li>
+<li>The zig-zag <b>antenna</b> launches waves 12.5 cm long, and catches them too.</li>
+<li>The <b>MAX98357A</b>, fed from 5 V with a 470 µF capacitor beside it, drives both ends of a 4 Ω <b>speaker</b> coil.</li>
+<li>The <b>power bank</b> supplies every joule of it.</li>
+</ul>
+<p>Nothing in there is magic any more.</p>
+</div>
+
+<dl class="vocab">
+<dt>Signal chain</dt><dd>Every stage a signal passes through, in order, from source to destination.</dd>
+<dt>Output pin</dt><dd>A GPIO pin the program sets HIGH or LOW, instead of reading it.</dd>
+<dt>Potentiometer</dt><dd>A resistor with a sliding contact, used as an adjustable voltage divider. The part behind most knobs.</dd>
+<dt>ADC (analog-to-digital converter)</dt><dd>A circuit that measures a voltage and gives a number.</dd>
+<dt>Packet loss concealment</dt><dd>Covering the gap left by a lost packet with a sensible guess.</dd>
+<dt>Codec</dt><dd>A method for squeezing sound into fewer bits and expanding it again.</dd>
+<dt>Encryption key</dt><dd>The secret number used to scramble and unscramble data.</dd>
+<dt>Data sheet</dt><dd>The maker’s official document describing exactly what a part does and needs.</dd>
+</dl>
+
+<h2>The final quiz</h2>
+<p>Thirteen questions, with at least one from every unit. Use paper and a calculator. If you get fewer than about 10 right on your first try, look at which ones you missed and reread those lessons. Then come back.</p>
+<section class="practice">
+
+<h3>Electricity</h3>
+<div class="q" data-answer="10" data-unit="mA">
+<p>A 3.3 V pin is connected across a 330 Ω resistor. What current flows, in milliamps? <span class="level">Unit 1</span></p>
+<p class="hint">I = V ÷ R gives amps. Then multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 330 = 0.01 A = 10 mA. See <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="W">
+<p>A radio draws 0.2 A from a 5 V supply. How much power is it using? <span class="level">Unit 1</span></p>
+<p class="hint">Power = volts × amps.</p>
+<p class="why">P = 5 × 0.2 = 1 W. See <a href="../../learn/e07-power-energy.html">power and energy</a>.</p>
+</div>
+
+<h3>The parts inside</h3>
+<div class="q" data-text="low|LOW|0">
+<p>The talk button pin has a pull-up resistor. While the button is pressed, does the program read HIGH or LOW? <span class="level">Unit 2</span></p>
+<p class="hint">Pressing the button connects the pin to ground.</p>
+<p class="why">LOW. The pull-up holds the pin HIGH until the button connects it to ground. See <a href="../../learn/p01-buttons-pullups.html">buttons and pull-ups</a>.</p>
+</div>
+
+<div class="q">
+<p>Why does neither speaker wire go to GND? <span class="level">Unit 2</span></p>
+<ul class="choices">
+<li data-say="The speaker is safe. This is about how the amplifier drives it.">Because the speaker would get an electric shock</li>
+<li data-ok>Because the amplifier drives both of its output terminals</li>
+<li data-say="The amplifier certainly uses ground, through its own GND pin.">Because the amplifier does not use ground at all</li>
+</ul>
+<p class="why">The MAX98357A has a bridge output: OUT+ and OUT− both move. Grounding either one would short an output. See <a href="../../learn/p05-amplifiers.html">amplifiers</a>.</p>
+</div>
+
+<h3>Sound</h3>
+<div class="q" data-answer="2.5" data-unit="ms">
+<p>A note has a frequency of 400 Hz. How long does one cycle take, in milliseconds? <span class="level">Unit 3</span></p>
+<p class="hint">Period = 1 ÷ frequency gives seconds. Multiply by 1,000 for milliseconds.</p>
+<p class="why">1 ÷ 400 = 0.0025 s = 2.5 ms. See <a href="../../learn/s02-pitch-loudness.html">pitch and loudness</a>.</p>
+</div>
+
+<h3>Sound as numbers</h3>
+<div class="q" data-answer="8000" data-unit="Hz">
+<p>The radio samples 16,000 times a second. What is the highest frequency it can capture correctly? <span class="level">Unit 4</span></p>
+<p class="hint">The limit is half the sample rate.</p>
+<p class="why">16,000 ÷ 2 = 8,000 Hz. Anything higher would show up as a false lower frequency (aliasing). See <a href="../../learn/d03-sampling.html">sampling</a>.</p>
+</div>
+
+<div class="q" data-answer="248" data-unit="bytes">
+<p>A packet holds 120 samples of 2 bytes each, plus a 4-byte group tag and a 4-byte sequence number. How many bytes is that? <span class="level">Unit 4</span></p>
+<p class="hint">120 × 2 first, then add the two 4-byte labels.</p>
+<p class="why">120 × 2 = 240. 240 + 4 + 4 = 248 bytes, just under the 250-byte limit. See <a href="../../learn/d06-data-rate.html">data rate</a>.</p>
+</div>
+
+<h3>Radio</h3>
+<div class="q" data-answer="12.5" data-unit="cm">
+<p>Radio waves travel at 300,000,000 m/s. Your radio uses about 2,400,000,000 Hz. What is the wavelength, in centimeters? <span class="level">Unit 5</span></p>
+<p class="hint">Wavelength = speed ÷ frequency gives meters. Multiply by 100 for centimeters.</p>
+<p class="why">300,000,000 ÷ 2,400,000,000 = 0.125 m = 12.5 cm. See <a href="../../learn/r02-frequency-wavelength.html">frequency and wavelength</a>.</p>
+</div>
+
+<div class="q">
+<p>In open space you double the distance between the radios. About how much power reaches the receiver now? <span class="level">Unit 5</span></p>
+<ul class="choices">
+<li data-say="The power spreads over an area, and area grows faster than distance.">Half as much</li>
+<li data-ok>A quarter as much</li>
+<li data-say="The wave keeps spreading out, so less of it reaches the antenna.">The same</li>
+</ul>
+<p class="why">Twice the distance spreads the same power over four times the area, so each bit of area gets one quarter. See <a href="../../learn/r06-range.html">range</a>.</p>
+</div>
+
+<div class="q">
+<p>A neighbor builds a Relay radio with the same sketch. What does the GROUP tag do about that? <span class="level">Unit 5</span></p>
+<ul class="choices">
+<li data-say="The tag travels in plain view. Nothing is scrambled.">It encrypts your voice so they cannot hear it</li>
+<li data-ok>Nothing: same tag, same channel, so they hear you. It is a filter, not a lock</li>
+<li data-say="GROUP does not change the channel. Both would still be on channel 1.">It moves your radios to a secret channel</li>
+</ul>
+<p class="why">The tag only lets a receiver throw away packets from other groups. Anyone with the same tag, or any compatible receiver, can still hear a broadcast. See <a href="../../learn/r08-taking-turns.html">privacy</a>.</p>
+</div>
+
+<div class="q">
+<p>Your partner hears you a fraction of a second late. Which part of the journey adds the most delay? <span class="level">Unit 5</span></p>
+<ul class="choices">
+<li data-say="Over 30 m the radio wave takes about 0.1 millionths of a second. That is nothing.">The radio wave flying across the room</li>
+<li data-ok>Filling packets and waiting in queues and buffers</li>
+<li data-say="A press takes two readings, but that happens once, not for every word.">The talk button’s debounce</li>
+</ul>
+<p class="why">Filling one packet takes 7.5 ms, which is 7,500 millionths of a second, and then the sound waits in queues and buffers. The flight through the air is thousands of times shorter. See <a href="../../learn/r08-taking-turns.html">delay</a>.</p>
+</div>
+
+<h3>The program</h3>
+<div class="q" data-answer="32767">
+<p>In <code>loop()</code>, a loud sample has the value 5,000 after the shift. The sketch multiplies it by GAIN_MIC (8) and then uses <code>constrain(v,-32767,32767)</code>. What number ends up in the packet? <span class="level">Unit 6</span></p>
+<p class="hint">Work out 5,000 × 8 first. Is that inside the allowed range?</p>
+<p class="why">5,000 × 8 = 40,000. That is above 32,767, so constrain clamps it to 32,767. This is clipping. See <a href="w04-tour-talk.html">sketch tour 2</a>.</p>
+</div>
+
+<h3>Build it</h3>
+<div class="q">
+<p>Radio B makes its test beep. Radio A prints TALK and its tx climbs, and A’s peak rises when you speak. But B’s rx never changes. Which is the best next check? <span class="level">Build</span></p>
+<ul class="choices">
+<li data-say="B’s beep already proved its amplifier and speaker.">Rewire B’s speaker</li>
+<li data-say="A’s peak already proved its microphone.">Replace A’s microphone</li>
+<li data-ok>Check that both have the same sketch, B’s talk button is up, and move the radios closer</li>
+</ul>
+<p class="why">Every single-radio test passed, so the fault is in the link: GROUP and channel, half-duplex, or signal strength. See <a href="w09-test-troubleshoot.html">test and troubleshoot</a>.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Your graduation project. Take your time over it. This is the work to be proud of.</p>
+<ol>
+<li><b>The poster.</b> On one large sheet, draw the whole signal chain with all ten stages, from mouth to ear. Label each stage with what happens there and at least one real number. Add the power supply underneath.</li>
+<li><b>Teach it.</b> Use your poster and your two radios to explain to a family member or friend how a walkie-talkie works, in about five minutes. Let them try the radios. Write down the hardest question they asked and your answer.</li>
+<li><b>Pick a next project.</b> Choose one idea from section 3, or invent your own. Write a one-page plan: what you will change, which lessons explain the science, what you predict will happen, and how you will test it fairly.</li>
+<li><b>Finish your notebook.</b> On the last page, write three things: the idea in this course that surprised you most, the thing that was hardest, and one question you still have.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A complete poster shows: voice → microphone → sampling → (talk button) → packet → transmitter and antenna → radio wave → receiver and queue → amplifier → speaker → ear. Useful numbers: 343 m/s, 16,000 samples a second, 16 bits, 120 samples, 248 bytes, 7.5 ms, about 133 packets a second, channel 1, 2.412 GHz, 12.5 cm, 300,000,000 m/s, 5 V and 3.3 V, 4 Ω.</p>
+<p><b>2.</b> A good explanation says clearly that sound itself does not cross between the radios. Numbers do, carried by a radio wave, and the speaker makes brand new sound.</p>
+<p><b>3.</b> A good plan changes one thing, makes a prediction before testing, and names a measurement: a digit score, missed %, the peak value or a runtime.</p>
+<p><b>4.</b> There is no wrong answer. A question you still have is the best possible place to start next.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Your voice crosses as <b>numbers on a radio wave</b>: sound → samples → packets → 2.4 GHz wave → packets → samples → sound.</li>
+<li>The numbers that define your radio: 16,000 samples a second, 16 bits, 120 samples in a 248-byte packet every 7.5 ms, channel 1.</li>
+<li>It is short-range, public and half-duplex by design. Each limit is a possible next project.</li>
+<li>For any change: predict, change one thing, test with the five-test card, write it down.</li>
+<li>The safety rules stay with you for every future project.</li>
+<li>You built it, and you can explain it. Congratulations.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  var F = {
+    a1: ['w01-big-picture.html', 'The big picture'], s1: ['../../learn/s01-what-is-sound.html', 'What is sound?'], s3: ['../../learn/s03-voice-shape.html', 'The shape of a voice'],
+    s4: ['../../learn/s04-microphones.html', 'Microphones'], s5: ['../../learn/s05-speakers.html', 'Speakers'], e8: ['../../learn/e08-capacitors.html', 'Capacitors'], e9: ['../../learn/e09-schematics.html', 'Reading schematics'],
+    d3: ['../../learn/d03-sampling.html', 'Sampling'], d4: ['../../learn/d04-quantization.html', 'Quantization'], d5: ['../../learn/d05-clocks-i2s.html', 'Clocks, data and I²S'], d6: ['../../learn/d06-data-rate.html', 'Data rate'],
+    p1: ['../../learn/p01-buttons-pullups.html', 'Buttons and pull-ups'], p2: ['../../learn/p02-electromagnets.html', 'Magnets and electromagnets'], p5: ['../../learn/p05-amplifiers.html', 'Amplifiers'],
+    r1: ['../../learn/r01-invisible-waves.html', 'Invisible waves'], r2: ['../../learn/r02-frequency-wavelength.html', 'Frequency and wavelength'], r3: ['../../learn/r03-antennas.html', 'Antennas'],
+    r4: ['../../learn/r04-modulation.html', 'Modulation'], r5: ['../../learn/r05-channels.html', 'Channels'], r6: ['../../learn/r06-range.html', 'Range'], r7: ['../../learn/r07-packets-espnow.html', 'Packets and ESP-NOW'],
+    r8: ['../../learn/r08-taking-turns.html', 'Taking turns, delay and privacy'], c3: ['../../learn/c03-decisions-loops.html', 'Decisions and loops'], c6: ['w04-tour-talk.html', 'Sketch tour 2'], c7: ['w05-tour-listen.html', 'Sketch tour 3']
+  };
+  // name (two short lines for the box), form the signal has here, what happens, links
+  var ST = [
+    ['Voice', '', 'Moving air', 'Your vocal folds vibrate and squeeze the air. A pattern of high and low pressure travels outward at about 343 m/s. The air itself only wobbles back and forth. Speech needs roughly 300 to 3,400 Hz to be understood.', ['s1', 's3']],
+    ['Micro-', 'phone', 'Pressure → a changing capacitance → numbers', 'The pressure wave pushes the INMP441’s tiny diaphragm. That changes the gap between two plates, so their capacitance changes. A chip inside the microphone measures this and sends out 24-bit numbers. It runs on 3.3 V only.', ['s4', 'e8']],
+    ['Sampling', '', 'A stream of numbers on three wires', 'The ESP32 clocks the numbers in over I²S: SCK on GPIO26, WS on GPIO25, SD on GPIO33, 16,000 samples a second. The sketch keeps the top 16 bits of each, multiplies by GAIN_MIC (8) and clamps the result to ±32,767.', ['d3', 'd4', 'd5', 'c6']],
+    ['Talk', 'button', 'One bit: HIGH or LOW', 'A pull-up resistor of roughly 45 kΩ holds GPIO0 HIGH. Pressing BOOT connects it to ground, so it reads LOW. After two matching readings in a row (debounce), the sketch switches to TALK and starts sending.', ['p1', 'c3']],
+    ['Packet', '', '248 bytes', '120 samples (240 bytes, 7.5 ms of sound) go into a Frame with a 4-byte GROUP tag, 0x524C9037, and a 4-byte sequence number. That makes 248 bytes, inside ESP-NOW’s 250-byte limit. About 133 packets leave every second.', ['d6', 'r7', 'c6']],
+    ['Trans-', 'mitter', 'Bits written onto a 2.412 GHz carrier', 'The ESP32’s radio changes a very fast carrier wave to stand for the bits. That is modulation. The oscillating current runs into the zig-zag antenna, which launches a radio wave. It is a broadcast on Wi-Fi channel 1: no router, no internet, no particular receiver.', ['r3', 'r4', 'r5']],
+    ['The air', '', 'An electromagnetic wave', 'Electric and magnetic fields travel at 300,000,000 m/s with a wavelength of 12.5 cm. They need no air. The power spreads out, walls absorb some, and reflections add or cancel. A packet that is spoiled on the way is never sent again.', ['r1', 'r2', 'r6']],
+    ['Receiver', '', 'A tiny current → bits → a queued packet', 'The other antenna turns the wave back into a tiny current. The radio recovers the bits and checks them for errors. The sketch’s onVoice() keeps the packet only if it is the right size, carries the right GROUP and this radio is not talking. It then waits in a queue of up to 8 packets.', ['r7', 'r8', 'c7']],
+    ['Ampli-', 'fier', 'Numbers → fast-switching power', 'play() divides each sample by DIV_SPEAKER (4), copies it to the left and right slots, and sends it over I²S on GPIO14, 27 and 22. The MAX98357A switches its two outputs on and off very fast so the average follows the sound wave. Its energy comes from the 5 V supply, with a 470 µF capacitor to cover short dips.', ['p5', 'e8', 'c7']],
+    ['Speaker', '', 'Current → force → moving air', 'Current through the 4 Ω coil makes it an electromagnet, which pushes and pulls against a permanent magnet. The cone moves with it and squeezes the air. A brand new sound wave, a copy of the first, travels to your partner’s ear.', ['p2', 's5', 's1']]
+  ];
+  function full(st) { return st[1] === '' ? st[0] : (st[0].slice(-1) === '-' ? st[0].slice(0, -1) + st[1] : st[0] + ' ' + st[1]); }
+  var cur = 0, svg = $('gr-chain'), s = '';
+  s += '<text x="20" y="24" font-size="16" font-weight="bold" fill="#00564d">Radio A · talking</text>';
+  s += '<text x="20" y="196" font-size="16" font-weight="bold" fill="#bb4c13">Radio B · listening</text>';
+  var P = [];
+  for (var i = 0; i < 6; i++) P[i] = i < 5 ? { x: 12 + i * 114, y: 40 } : { x: 582, y: 40 };
+  P[6] = { x: 582, y: 126 };
+  P[7] = { x: 582, y: 212 };
+  P[8] = { x: 354, y: 212 };
+  P[9] = { x: 126, y: 212 };
+  // connectors
+  s += '<g stroke="#193649" stroke-width="3" fill="none">';
+  for (i = 0; i < 5; i++) s += '<path d="M' + (P[i].x + 106) + ' 70H' + P[i + 1].x + '"/>';
+  s += '<path d="M582 242H460M354 242H232"/></g>';
+  s += '<g stroke="#00a27e" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round" fill="none"><path d="M635 100V126M635 186V212"/></g>';
+  ST.forEach(function (st, n) {
+    var p = P[n], two = st[1] !== '';
+    s += '<g class="gr-st" data-n="' + n + '" tabindex="0" role="button" aria-label="Stage ' + (n + 1) + ': ' + full(st) + '">' +
+      '<rect x="' + p.x + '" y="' + p.y + '" width="106" height="60" rx="10"/>' +
+      '<text x="' + (p.x + 12) + '" y="' + (p.y + 20) + '" font-size="15" font-weight="bold" fill="#00796b">' + (n + 1) + '</text>' +
+      '<text x="' + (p.x + 58) + '" y="' + (p.y + (two ? 28 : 37)) + '" font-size="16" text-anchor="middle" fill="#173a43">' + st[0] + '</text>' +
+      (two ? '<text x="' + (p.x + 58) + '" y="' + (p.y + 48) + '" font-size="16" text-anchor="middle" fill="#173a43">' + st[1] + '</text>' : '') + '</g>';
+  });
+  s += '<text x="20" y="250" font-size="15" fill="#173a43">to an ear</text><path d="M126 242H96" stroke="#193649" stroke-width="3"/>';
+  s += '<rect x="12" y="290" width="676" height="30" rx="6" fill="#fff3e4" stroke="#df8537" stroke-width="2"/>' +
+    '<text x="350" y="311" font-size="15" text-anchor="middle" fill="#173a43">Power for every stage: 5 V USB power bank → regulator → 3.3 V, with a shared ground</text>';
+  svg.innerHTML = s;
+  var groups = [].slice.call(svg.querySelectorAll('.gr-st'));
+  function show(n) {
+    cur = (n + ST.length) % ST.length;
+    var st = ST[cur];
+    groups.forEach(function (g, i) { g.classList.toggle('on', i === cur); });
+    $('gr-panel').innerHTML = '<h3>' + (cur + 1) + ' of ' + ST.length + ' · ' + full(st) + '</h3>' +
+      '<p><b>The signal here is:</b> ' + st[2] + '</p><p>' + st[3] + '</p><p><b>Lessons:</b> ' +
+      st[4].map(function (k) { return '<a href="' + F[k][0] + '">' + F[k][1] + '</a>'; }).join(' · ') + '</p>';
+  }
+  groups.forEach(function (g, i) {
+    g.addEventListener('click', function () { show(i); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); } });
+  });
+  $('gr-prev').onclick = function () { show(cur - 1); };
+  $('gr-next').onclick = function () { show(cur + 1); };
+  show(0);
+})();
+</script>
+</body>
+</html>

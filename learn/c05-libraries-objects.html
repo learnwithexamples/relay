@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libraries and objects: using code other people wrote • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.c5-code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.c5-key{font-size:1.15em;padding:18px 26px;touch-action:none;user-select:none;-webkit-user-select:none}
+.c5-key.c5-on{background:#bb4c13;border-color:#bb4c13}
+.c5-mon{min-height:7.5em;white-space:pre-wrap}
+.c5-num{width:4.5em}
+</style>
+</head>
+<body data-lesson="c5">
+<main>
+<h1>Libraries and objects: using code other people wrote</h1>
+
+<p class="hook">The FM/AM radio sketch is 150 lines long. The code that really tunes the radio chip, draws letters on a screen and talks to both over two shared wires is many thousands of lines. You will never see most of it. So where is it, and how does a short sketch get to use it?</p>
+
+<div class="goals"><ul>
+<li>explain what a library is and read the <code>#include</code> lines at the top of a sketch</li>
+<li>make an object and call its methods with dot notation, as in <code>radio.setVolume(35);</code></li>
+<li>tell a copy from a reference, and say what the <code>&amp;</code> in <code>int check(Key &amp;k)</code> does</li>
+<li>trace how <code>millis()</code> lets a sketch tell a quick tap from a long hold</li>
+<li>read three handy shorthands: <code>switch</code>/<code>case</code>, <code>a ? b : c</code> and format codes such as <code>%u</code></li>
+</ul></div>
+
+<h2>1 · Libraries: nobody writes everything</h2>
+<p>When you bake a cake, you do not grow the wheat, grind the flour and churn the butter first. You buy those ready-made and spend your time on the cake. Programmers work the same way. Someone has already written, tested and shared the code for nearly every common part. Using their code is not cheating. It is how all real software gets built.</p>
+<p>A <b>library</b> is a box of ready-made code with a manual. The box holds functions and new types. The manual tells you their names, what to put in, and what comes back. As with the vending machine in <a href="c04-functions-arrays.html">Functions, arrays and structs</a>, you do not need to know what happens inside.</p>
+<p>To open a box, a sketch writes one line near the top:</p>
+<pre><code>#include &lt;Wire.h&gt;</code></pre>
+<p><code>#include</code> means “bring in”. The name in angle brackets is a <b>header file</b>: the library’s list of contents. It tells the compiler every name in the box, so that when your sketch uses one, the compiler knows it. An <code>#include</code> line is an order to the compiler, not a statement, so it has <b>no semicolon</b>.</p>
+<p>Here is what the two project sketches bring in.</p>
+<div class="scroll"><table>
+<tr><th>Line</th><th>Sketch</th><th>What is in the box</th><th>Where it comes from</th></tr>
+<tr><td><code>#include &lt;Arduino.h&gt;</code></td><td>both</td><td>The everyday functions: <code>digitalRead</code>, <code>delay</code>, <code>millis</code>, <code>Serial</code> …</td><td>built in</td></tr>
+<tr><td><code>#include &lt;WiFi.h&gt;</code></td><td>walkie-talkie</td><td>Switching the ESP32’s radio on</td><td>built in</td></tr>
+<tr><td><code>#include &lt;esp_now.h&gt;</code></td><td>walkie-talkie</td><td>Sending and receiving ESP-NOW packets</td><td>built in</td></tr>
+<tr><td><code>#include &lt;esp_wifi.h&gt;</code></td><td>walkie-talkie</td><td>Extra radio controls, used to choose channel 1</td><td>built in</td></tr>
+<tr><td><code>#include &lt;driver/i2s.h&gt;</code></td><td>walkie-talkie</td><td>The I²S link to the microphone and amplifier</td><td>built in</td></tr>
+<tr><td><code>#include &lt;Wire.h&gt;</code></td><td>FM/AM radio</td><td>The I²C bus: two wires shared by several chips</td><td>built in</td></tr>
+<tr><td><code>#include &lt;SI4735.h&gt;</code></td><td>FM/AM radio</td><td>Everything needed to control the radio receiver chip</td><td><b>you install it</b>: “PU2CLR SI4735”</td></tr>
+<tr><td><code>#include &lt;Adafruit_GFX.h&gt;</code></td><td>FM/AM radio</td><td>Drawing text, lines and boxes on small screens</td><td><b>you install it</b>: “Adafruit GFX Library”</td></tr>
+<tr><td><code>#include &lt;Adafruit_SSD1306.h&gt;</code></td><td>FM/AM radio</td><td>Driving one kind of screen, the SSD1306 OLED</td><td><b>you install it</b>: “Adafruit SSD1306”</td></tr>
+</table></div>
+<p>“Built in” means the library arrived on your computer together with the ESP32 board package, so there is nothing more to do. The other three were written by people outside that project. You fetch them once with the Arduino IDE’s <b>Library Manager</b>, a search box that downloads a library and puts it where the compiler can find it. When it offers to install other libraries that yours depends on, say yes. Libraries are built on top of libraries.</p>
+<p>Where the “box” picture breaks down: a real box is used up as you take things out. A library is not. A thousand sketches can include the same library, and only the parts a sketch really uses are put on the chip.</p>
+
+<div class="q">
+<p>Quick check. You press Verify on the radio sketch and the compiler stops with <code>SI4735.h: No such file or directory</code>. What is the most likely cause?</p>
+<ul class="choices">
+<li data-say="The compiler never even looks at the chip. It stopped while reading the first lines of the sketch.">The radio chip is wired wrongly</li>
+<li data-ok>The “PU2CLR SI4735” library has not been installed</li>
+<li data-say="An #include line must not have a semicolon. And the message is about a file that cannot be found.">The #include line needs a semicolon</li>
+</ul>
+<p class="why">The compiler tried to bring in the header file and could not find it on the computer. Installing the library with the Library Manager puts it there.</p>
+</div>
+
+<h2>2 · Objects: a struct that can do things</h2>
+<p>In <a href="c04-functions-arrays.html">the last lesson</a> a struct was a lunchbox: one box with labeled compartments for data. Many libraries hand you something one step cleverer: a box that holds its data <em>and</em> comes with its own functions for working on that data.</p>
+<p>Think of a TV and its remote control. The TV keeps its own settings inside: the channel, the volume. You never open the case to change them. You press a button, and the TV changes itself.</p>
+<ul>
+<li>A type like that is called a <b>class</b>. It is the blueprint.</li>
+<li>A variable made from the blueprint is called an <b>object</b>.</li>
+<li>The functions that belong to it are called <b>methods</b>. They are the buttons on the remote.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 660 250" width="660" role="img" aria-label="Left: a struct called keyUp with four data compartments. Right: an object called radio with data compartments and three method buttons.">
+<g font-size="16" fill="#173a43"><text x="20" y="24" font-weight="bold">A struct: data only</text><text x="300" y="24" font-weight="bold">An object: data plus methods</text></g>
+<rect x="20" y="36" width="230" height="200" rx="12" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<rect x="300" y="36" width="344" height="200" rx="12" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="17" font-weight="bold" fill="#193649"><text x="36" y="62">Key keyUp</text><text x="316" y="62">SI4735 radio</text></g>
+<g fill="#fff" stroke="#9caeb7" stroke-width="2"><rect x="36" y="74" width="198" height="32" rx="5"/><rect x="36" y="112" width="198" height="32" rx="5"/><rect x="36" y="150" width="198" height="32" rx="5"/><rect x="36" y="188" width="198" height="32" rx="5"/><rect x="316" y="100" width="130" height="32" rx="5"/><rect x="316" y="138" width="130" height="32" rx="5"/><rect x="316" y="176" width="130" height="32" rx="5"/></g>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#173a43"><text x="46" y="95">pin    32</text><text x="46" y="133">down   false</text><text x="46" y="171">held   false</text><text x="46" y="209">since  0</text><text x="326" y="121">frequency</text><text x="326" y="159">volume</text><text x="326" y="197">and more</text></g>
+<text x="316" y="90" font-size="15" fill="#173a43">data, kept inside</text>
+<text x="466" y="90" font-size="15" fill="#173a43">methods</text>
+<g fill="#fff3e4" stroke="#df8537" stroke-width="3"><rect x="462" y="100" width="170" height="32" rx="16"/><rect x="462" y="138" width="170" height="32" rx="16"/><rect x="462" y="176" width="170" height="32" rx="16"/></g>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#193649" text-anchor="middle"><text x="547" y="121">setVolume(35)</text><text x="547" y="159">getFrequency()</text><text x="547" y="197">frequencyUp()</text></g>
+</svg>
+<figcaption>The struct <code>Key</code> from the radio sketch only stores data. The object <code>radio</code> stores data too, but you reach it by pressing its “buttons”: its methods.</figcaption>
+</figure>
+
+<h3>Making an object, and asking it to do something</h3>
+<p>You make an object exactly as you make any variable: the type, then a name you choose. This real line makes one object of type <code>SI4735</code> and calls it <code>radio</code>:</p>
+<pre><code>SI4735 radio;</code></pre>
+<p>To press one of its buttons, write the object’s name, a dot, the method’s name, and parentheses:</p>
+<pre><code>radio.setVolume(35);</code></pre>
+<p>Read it as “radio, set your volume to 35”. This is <b>dot notation</b>. In a struct, the dot reached a member, as in <code>f.seq</code>. Here it reaches a method. The value in the parentheses is called an <b>argument</b>: the actual value you hand over when you call.</p>
+<p>You have been doing this since <a href="c01-what-is-a-program.html">lesson 1</a>. In <code>Serial.println("READY");</code> the object is <code>Serial</code> and the method is <code>println</code>. Some libraries make an object for you ahead of time. <code>Serial</code> is one. <code>WiFi</code> in the walkie-talkie sketch and <code>Wire</code> in the radio sketch are two more.</p>
+
+<h3>Methods that act, and methods that answer</h3>
+<p>Like any function, a method may hand a value back, or just do a job. All of these lines are in the radio sketch.</p>
+<div class="scroll"><table>
+<tr><th>Call</th><th>You hand over</th><th>It hands back</th></tr>
+<tr><td><code>radio.setVolume(volume);</code></td><td>one number, 0 to 63</td><td>nothing. It just acts.</td></tr>
+<tr><td><code>radio.frequencyUp();</code></td><td>nothing</td><td>nothing. It tunes one step higher.</td></tr>
+<tr><td><code>b.now = radio.getFrequency();</code></td><td>nothing</td><td>the frequency the chip is tuned to, as a number</td></tr>
+<tr><td><code>int rssi = radio.getCurrentRSSI();</code></td><td>nothing</td><td>the signal strength it last measured</td></tr>
+<tr><td><code>screen.setCursor(0, 18);</code></td><td>two numbers: pixels across and pixels down</td><td>nothing. The next text will start there.</td></tr>
+<tr><td><code>hasScreen = screen.begin(SSD1306_SWITCHCAPVCC, 0x3C);</code></td><td>two settings</td><td><code>true</code> if a screen answered, <code>false</code> if not</td></tr>
+</table></div>
+<p>When a method hands a value back, you nearly always catch it in a variable, as the last four rows do. Calling <code>radio.getFrequency();</code> on a line by itself is allowed, but the answer is thrown away.</p>
+<p>Try it. This is a pretend <code>radio</code> object. Its data is shown inside the box, but remember that a sketch cannot see in there. It can only call methods.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · remote control for a pretend radio object</small>
+<svg viewBox="0 0 640 190" width="640" role="img" aria-label="The pretend radio object, showing the frequency and volume stored inside it and a dial with a marker">
+<rect x="10" y="8" width="620" height="174" rx="14" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<text x="28" y="36" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649">radio</text>
+<text x="100" y="36" font-size="15" fill="#173a43">an object of type SI4735 (pretend)</text>
+<g fill="#fff" stroke="#9caeb7" stroke-width="2"><rect x="28" y="50" width="262" height="60" rx="6"/><rect x="306" y="50" width="306" height="60" rx="6"/></g>
+<g font-size="15" fill="#173a43"><text x="40" y="72">frequency, kept inside</text><text x="318" y="72">volume, kept inside</text></g>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649"><text id="c5-ob-f" x="40" y="99"></text><text id="c5-ob-v" x="318" y="99"></text></g>
+<rect x="370" y="84" width="210" height="16" rx="4" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<rect id="c5-ob-vbar" x="370" y="84" width="0" height="16" rx="4" fill="#00a27e"/>
+<path d="M40 140H600M40 132V148M180 134V146M320 134V146M460 134V146M600 132V148" stroke="#193649" stroke-width="3" fill="none"/>
+<circle id="c5-ob-dot" cx="40" cy="140" r="9" fill="#df8537" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="40" y="172">87.9 MHz</text><text x="320" y="172" text-anchor="middle">the FM band</text><text x="600" y="172" text-anchor="end">107.9 MHz</text></g>
+</svg>
+<p>
+<button type="button" class="c5-code" id="c5-ob-up">radio.frequencyUp();</button>
+<button type="button" class="c5-code" id="c5-ob-dn">radio.frequencyDown();</button>
+<button type="button" class="c5-code" id="c5-ob-get">radio.getFrequency()</button>
+</p>
+<label><span class="c5-code">radio.setVolume(</span> <input type="number" class="c5-num" id="c5-ob-n" min="0" max="63" value="35" aria-label="Volume argument, 0 to 63"> <span class="c5-code">);</span> <button type="button" id="c5-ob-set">Run this call</button></label>
+<pre class="c5-mon" id="c5-ob-log" aria-live="polite"></pre>
+<p><small>Things to find out. Which calls change what is inside the object? Which one hands something back? What happens at the top of the band? The sketch stores an FM frequency as a count of 10 kHz pieces, so 9910 means 99.10 MHz, and one FM step in the Americas is 20 of them (0.2 MHz).</small></p>
+</section>
+
+<div class="q">
+<p>Quick check. Which of these calls hands a value back to the sketch?</p>
+<ul class="choices">
+<li data-say="This one just acts. Nothing comes back, and nothing is caught with an = sign.">radio.frequencyUp();</li>
+<li data-ok>radio.getFrequency()</li>
+<li data-say="This one takes a value IN. Nothing comes back.">radio.setVolume(35);</li>
+</ul>
+<p class="why"><code>getFrequency()</code> answers a question: “what are you tuned to?” The other two give an order. Names starting with <code>get</code> usually answer, and names starting with <code>set</code> usually take a value and act.</p>
+</div>
+
+<h3>Objects that need to be told something when they are made</h3>
+<p>The next line in the radio sketch makes the screen object. It has parentheses after the name:</p>
+<pre><code>Adafruit_SSD1306 screen(128, 64, &amp;Wire, -1);</code></pre>
+<p>Some objects cannot be built without a few facts. The values in the parentheses go to a special set-up function inside the class, called the <b>constructor</b>, which runs once at the moment the object is made. For this screen, the library’s manual says the four values mean:</p>
+<ul>
+<li><code>128</code>: the screen is 128 pixels wide.</li>
+<li><code>64</code>: it is 64 pixels tall.</li>
+<li><code>&amp;Wire</code>: “here is the I²C bus to use”. <code>Wire</code> is the ready-made object that runs the two bus wires, which you will meet in <a href="t05-i2c.html">Unit 7</a>. The <code>&amp;</code> in front means “that very one, not a copy of it”. That is all you need for now.</li>
+<li><code>-1</code>: the pin number of the screen’s reset wire. This screen has none, and −1 is the library’s way of saying “no pin”.</li>
+</ul>
+<p><code>SI4735 radio;</code> has no parentheses because that class needs no facts up front.</p>
+
+<h3>Finding out what a method needs</h3>
+<p>Nobody remembers all of this. You look it up. There are two good places:</p>
+<ul>
+<li><b>The examples.</b> Almost every library comes with small working sketches. In the Arduino IDE they appear under File, then Examples, then the library’s name. Finding an example that does nearly what you want is the fastest way to learn a library.</li>
+<li><b>The manual</b> (its <b>documentation</b>). It lists each method by its first line, which you learned to read in <a href="c04-functions-arrays.html">the last lesson</a>: return type, name, parameters.</li>
+</ul>
+<div class="example">
+<p><b>The manual for the radio chip’s library lists these three methods. What does the call <code>radio.setFM(8790, 10790, 9910, 20);</code> ask for?</b></p>
+<pre><code>void setVolume(uint8_t volume);      <span class="c">// 0 is quietest, 63 is loudest</span>
+uint16_t getFrequency();
+void setFM(uint16_t fromFreq, uint16_t toFreq, uint16_t initialFreq, uint16_t step);</code></pre>
+<ol>
+<li>Find the entry. <code>setFM</code> returns <code>void</code>, so nothing comes back. It has four parameters.</li>
+<li>Match the arguments to the parameters <em>in order</em>: fromFreq = 8790, toFreq = 10790, initialFreq = 9910, step = 20.</li>
+<li>The manual says FM frequencies are counted in pieces of 10 kHz. So 8790 is 87.9 MHz and 10790 is 107.9 MHz.</li>
+<li>In words: “switch to FM, covering 87.9 to 107.9 MHz, start at 99.1 MHz, and move 0.2 MHz per step.”</li>
+</ol>
+<p>The order is everything. Swap the first two numbers and the compiler will not complain, because both are just numbers. The radio would simply get nonsense.</p>
+</div>
+
+<h2>3 · References: work on the real one, not a copy</h2>
+<p>You saw in <a href="c02-variables.html">Variables, types and constants</a> that reading a variable <em>copies</em> its value. The same thing happens when you call a function. The parameter is a fresh box, and the argument’s value is copied into it. If the function changes its parameter, only the copy changes.</p>
+<p>It is like handing a friend a photocopy of your homework. They can scribble on it all day. Your own page stays clean. But sometimes you <em>want</em> them to fix your real page. Then you hand over the page itself.</p>
+<p>In C++ you ask for that by putting <code>&amp;</code> between the type and the name of a parameter. That makes the parameter a <b>reference</b>: not a new box, but a second name for the caller’s own box.</p>
+<pre><code>void addCopy(int n)  { n = n + 1; }    <span class="c">// n is a copy of the argument</span>
+void addReal(int &amp;n) { n = n + 1; }    <span class="c">// n is another name for the argument itself</span></code></pre>
+
+<section class="lab"><small class="tag">Virtual experiment · copy or the real one?</small>
+<svg viewBox="0 0 640 180" width="640" role="img" aria-label="The variable a in the main program, and what the parameter n is during each call">
+<text x="130" y="24" font-size="16" fill="#173a43" text-anchor="middle" font-weight="bold">in your sketch</text>
+<text x="490" y="24" font-size="16" fill="#173a43" text-anchor="middle" font-weight="bold">inside the function</text>
+<rect x="50" y="40" width="160" height="110" rx="10" fill="#e7f5f1" stroke="#00796b" stroke-width="4"/>
+<text x="130" y="68" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649">a</text>
+<rect x="72" y="80" width="116" height="54" rx="6" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<text id="c5-rf-a" x="130" y="118" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="30" font-weight="bold" fill="#193649">5</text>
+<g id="c5-rf-copy" style="display:none">
+<rect x="410" y="40" width="160" height="110" rx="10" fill="#fff3e4" stroke="#df8537" stroke-width="4"/>
+<text x="490" y="68" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649">n (a copy)</text>
+<rect x="432" y="80" width="116" height="54" rx="6" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<text id="c5-rf-n" x="490" y="118" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="26" font-weight="bold" fill="#193649"></text>
+<path d="M216 95H400M388 86l12 9-12 9" stroke="#9caeb7" stroke-width="4" fill="none" stroke-dasharray="8 7"/>
+<text x="308" y="84" text-anchor="middle" font-size="15" fill="#173a43">value copied across</text>
+<text x="490" y="172" text-anchor="middle" font-size="15" fill="#bb4c13">thrown away when the call ends</text>
+</g>
+<g id="c5-rf-ref" style="display:none">
+<rect x="410" y="66" width="160" height="58" rx="29" fill="#fff3e4" stroke="#df8537" stroke-width="4"/>
+<text x="490" y="102" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="19" font-weight="bold" fill="#193649">n</text>
+<path d="M404 95H222M234 86l-12 9 12 9" stroke="#df8537" stroke-width="5" fill="none"/>
+<text x="313" y="84" text-anchor="middle" font-size="15" fill="#173a43">n is a second name</text>
+<text x="313" y="122" text-anchor="middle" font-size="15" fill="#173a43">for this same box</text>
+</g>
+</svg>
+<p>
+<button type="button" class="c5-code" id="c5-rf-c">addCopy(a);</button>
+<button type="button" class="c5-code" id="c5-rf-r">addReal(a);</button>
+<button type="button" class="ghost" id="c5-rf-z">Start again with a = 5</button>
+</p>
+<p class="readout" id="c5-rf-say" aria-live="polite"></p>
+</section>
+
+<p>The radio sketch uses a reference in the function you are about to study:</p>
+<pre><code>int check(Key &amp;k) {</code></pre>
+<p>The sketch has four buttons, and each has its own <code>Key</code> struct: <code>keyUp</code>, <code>keyDown</code>, <code>keyBand</code> and <code>keyVol</code>. The call <code>check(keyUp)</code> makes <code>k</code> a second name for the real <code>keyUp</code>. When the function stores something in <code>k.down</code>, it is writing in <code>keyUp</code> itself, so the value is still there on the next call. That memory is the whole point, as section 4 shows.</p>
+<p>You have already seen one other reference. In the walkie-talkie sketch, <code>void play(const Frame &amp;f)</code> takes a reference for a different reason: to avoid copying 248 bytes on every call. The word <code>const</code> is its promise not to change the frame.</p>
+<p><small>C++ uses the <code>&amp;</code> sign in a few places: in a parameter such as <code>Key &amp;k</code>, and in front of a name such as <code>&amp;Wire</code>. The details differ, but the idea you need is the same both times: <em>the real thing, not a copy</em>. The double sign <code>&amp;&amp;</code> is unrelated. It is still the “and” from <a href="c03-decisions-loops.html">Decisions and loops</a>.</small></p>
+
+<h2>4 · millis(): telling a tap from a hold</h2>
+<p>On the FM/AM radio, a quick tap on a tuning button moves one step. Holding the same button down starts a search for the next station. One button, two jobs. The only difference is <em>time</em>, so the sketch needs a clock.</p>
+<p>You met it briefly in <a href="c03-decisions-loops.html">lesson 3</a>. <code>millis()</code> hands back the number of milliseconds since the chip started, as a 32-bit unsigned number that the sketches keep in a <code>uint32_t</code>. It is a stopwatch that is always running. To time something, you do what you would do with a wall clock: write down the time when it starts, and later subtract.</p>
+<span class="math">how long so far = millis() now − millis() written down at the start</span>
+<p>Here is the struct that remembers one button, and the function that watches it. Both are copied exactly from the radio sketch. <code>HOLD_MS</code> is a constant set to 600.</p>
+<pre><code>struct Key {
+  int pin;
+  bool down;
+  bool held;
+  uint32_t since;
+};
+
+<span class="c">// 0 = nothing happened, 1 = short tap (on release), 2 = held down for HOLD_MS</span>
+int check(Key &amp;k) {
+  bool now = !digitalRead(k.pin);       <span class="c">// pull-up: LOW means pressed</span>
+  int event = 0;
+  if (now &amp;&amp; !k.down) { k.since = millis(); k.held = false; }
+  if (now &amp;&amp; k.down &amp;&amp; !k.held &amp;&amp; millis() - k.since >= HOLD_MS) { k.held = true; event = 2; }
+  if (!now &amp;&amp; k.down &amp;&amp; !k.held) event = 1;
+  k.down = now;
+  return event;
+}</code></pre>
+<p><code>loop()</code> calls <code>check()</code> for each button about 50 times a second. Every call compares two things: <code>now</code>, whether the button is pressed at this moment, and <code>k.down</code>, whether it was pressed <em>on the previous call</em>. The three <code>if</code> lines ask three questions.</p>
+<div class="scroll"><table>
+<tr><th>Line</th><th>The question</th><th>If yes</th></tr>
+<tr><td>first <code>if</code></td><td>Pressed now, but not last time? Then a press has <b>just started</b>.</td><td>Write down the time in <code>k.since</code>. Clear <code>k.held</code>.</td></tr>
+<tr><td>second <code>if</code></td><td>Pressed now and last time, not yet reported as a hold, and has it lasted at least 600 ms?</td><td>Set <code>k.held</code> so this is reported only once. The answer is <b>2</b>.</td></tr>
+<tr><td>third <code>if</code></td><td>Not pressed now, but pressed last time, and it never became a hold? Then a short press has <b>just ended</b>.</td><td>The answer is <b>1</b>.</td></tr>
+</table></div>
+<p>Then <code>k.down = now;</code> saves this reading, ready to be “last time” on the next call. On almost every call none of the three questions is true and the function returns 0.</p>
+<figure>
+<svg viewBox="0 0 660 250" width="660" role="img" aria-label="Two timelines. A 200 millisecond tap makes check return 1 at the moment of release. A 900 millisecond hold makes check return 2 at 600 milliseconds and 0 at release.">
+<path d="M360 30V214" stroke="#bb4c13" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="366" y="24" font-size="15" fill="#bb4c13" font-weight="bold">HOLD_MS = 600</text>
+<g font-size="16" fill="#173a43" font-weight="bold"><text x="14" y="76">Tap</text><text x="14" y="160">Hold</text></g>
+<path d="M110 82H610M110 166H610" stroke="#9caeb7" stroke-width="3"/>
+<rect x="110" y="58" width="83" height="24" fill="#00796b"/>
+<rect x="110" y="142" width="250" height="24" fill="#00796b"/><rect x="360" y="142" width="125" height="24" fill="#df8537"/>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M193 84V102M187 94l6 9 6-9"/><path d="M360 168V186M354 178l6 9 6-9"/><path d="M485 168V186M479 178l6 9 6-9"/></g>
+<g font-size="15" fill="#173a43"><text x="110" y="50">pressed for 200 ms</text><text x="110" y="134">pressed for 900 ms</text>
+<text x="200" y="118">let go early: returns 1</text>
+<text x="352" y="204" text-anchor="end">at 600 ms: returns 2</text><text x="492" y="204">let go: returns 0</text></g>
+<path d="M110 222V232M235 222V232M360 222V232M485 222V232M610 222V232" stroke="#193649" stroke-width="2"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="110" y="248">0</text><text x="235" y="248">300</text><text x="360" y="248">600</text><text x="485" y="248">900</text><text x="610" y="248">1,200 ms</text></g>
+</svg>
+<figcaption>Time since the press began. A tap is reported when it <em>ends</em>. A hold is reported the moment it has lasted 600 ms, while the button is still down.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>Trace a tap. The button goes down when <code>millis()</code> is 5,000 and comes up 200 ms later. <code>check()</code> runs every 20 ms.</b></p>
+<ol>
+<li><b>Call at 5,000.</b> <code>now</code> is true, <code>k.down</code> is false. The first <code>if</code> fires: <code>k.since</code> = 5000, <code>k.held</code> = false. The second needs <code>k.down</code> to be true, so no. The third needs <code>!now</code>, so no. Then <code>k.down</code> = true. Returns <b>0</b>.</li>
+<li><b>Calls at 5,020 to 5,180.</b> Pressed now and last time, so only the second <code>if</code> could fire. At 5,180 the time so far is 5,180 − 5,000 = 180 ms. Is 180 ≥ 600? No. Each call returns <b>0</b>.</li>
+<li><b>Call at 5,200.</b> The button is up: <code>now</code> is false. <code>k.down</code> is still true from last time and <code>k.held</code> is false. The third <code>if</code> fires: <code>event</code> = 1. Then <code>k.down</code> = false. Returns <b>1</b>.</li>
+<li><b>Call at 5,220.</b> Not pressed now, not pressed last time. Returns <b>0</b>. The tap was reported exactly once.</li>
+</ol>
+</div>
+<div class="example">
+<p><b>Trace a hold. The button goes down at 8,000 and stays down for 900 ms.</b></p>
+<ol>
+<li><b>Call at 8,000.</b> A new press: <code>k.since</code> = 8000. Returns <b>0</b>.</li>
+<li><b>Calls at 8,020 to 8,580.</b> At 8,580 the time so far is 580 ms. Not yet 600. Each returns <b>0</b>.</li>
+<li><b>Call at 8,600.</b> 8,600 − 8,000 = 600, and 600 ≥ 600 is true. The second <code>if</code> fires: <code>k.held</code> = true, <code>event</code> = 2. Returns <b>2</b>. The search starts while your finger is still down.</li>
+<li><b>Calls at 8,620 to 8,880.</b> Still pressed, but <code>!k.held</code> is now false, so the second <code>if</code> cannot fire again. Each returns <b>0</b>.</li>
+<li><b>Call at 8,900.</b> Released. The third <code>if</code> needs <code>!k.held</code>, which is false. Returns <b>0</b>. So a hold is never followed by an extra tap.</li>
+</ol>
+</div>
+<p>Now do it with your own finger. Each pass of the pretend <code>loop()</code> runs the real logic of <code>check()</code>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · tap or hold?</small>
+<p>
+<button type="button" class="c5-key" id="c5-hd-key">Press and hold me</button>
+<button type="button" class="ghost" id="c5-hd-tap">Play a 200 ms tap</button>
+<button type="button" class="ghost" id="c5-hd-long">Play a 900 ms hold</button>
+</p>
+<label>HOLD_MS <input id="c5-hd-h" type="range" min="200" max="1200" step="100" value="600"> <output id="c5-hd-ho"></output></label>
+<svg viewBox="0 0 640 112" width="640" role="img" aria-label="A bar that grows while the button is down, with a marker at HOLD_MS">
+<text x="20" y="22" font-size="16" fill="#173a43">millis() − k.since: how long this press has lasted</text>
+<rect x="20" y="36" width="600" height="30" rx="5" fill="#fff" stroke="#9caeb7" stroke-width="2"/>
+<rect id="c5-hd-bar" x="20" y="36" width="0" height="30" rx="5" fill="#00796b"/>
+<path id="c5-hd-mark" d="M320 28V76" stroke="#bb4c13" stroke-width="4" stroke-dasharray="6 5"/>
+<text id="c5-hd-mt" x="320" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#bb4c13">HOLD_MS</text>
+<g font-size="15" fill="#173a43"><text x="20" y="98">0</text><text x="620" y="98" text-anchor="end">1,200 ms</text></g>
+</svg>
+<div class="scroll"><table>
+<tr><th>millis()</th><th>now</th><th>k.down</th><th>k.held</th><th>k.since</th><th>time so far</th></tr>
+<tr class="c5-code"><td id="c5-hd-ms"></td><td id="c5-hd-now"></td><td id="c5-hd-down"></td><td id="c5-hd-held"></td><td id="c5-hd-since"></td><td id="c5-hd-dur"></td></tr>
+</table></div>
+<p class="readout" id="c5-hd-say" aria-live="off"></p>
+<p><b>What check() reported</b> (a 1 or a 2 lasts for a single pass, so they are logged here):</p>
+<pre class="c5-mon" id="c5-hd-log" aria-live="polite"></pre>
+<p><small>The table shows the values after the latest pass. A pass runs every 20 ms while anything is happening, and the display rests when it is not. The real <code>millis()</code> never stops. With a keyboard, move to the big button and hold the space bar. Try this: change HOLD_MS to 200 and tap normally. Can you still make a “short tap”?</small></p>
+</section>
+
+<div class="q" data-answer="1" data-tol="0">
+<p>Quick check. A button is pressed for 300 ms and then let go. <code>HOLD_MS</code> is 600. What number does <code>check()</code> return on the call that sees the release?</p>
+<p class="hint">Did the press last long enough to become a hold? Which of the three <code>if</code> lines fires when a short press ends?</p>
+<p class="why">300 ms is less than 600 ms, so <code>k.held</code> is still false. At the release, <code>!now &amp;&amp; k.down &amp;&amp; !k.held</code> is true and <code>event</code> becomes 1: a short tap.</p>
+</div>
+
+<p>Here is how <code>loop()</code> in the radio sketch uses the answer for the TUNE UP button:</p>
+<pre><code>if ((e = check(keyUp)))   { if (e == 1) step(true);  else seek(true);  changed = true; }</code></pre>
+<p>That first part looks like the famous bug from <a href="c03-decisions-loops.html">lesson 3</a>, a single <code>=</code> inside an <code>if</code>. Here it is done on purpose. It stores the answer from <code>check()</code> in <code>e</code>, and then the <code>if</code> asks whether <code>e</code> is anything other than 0 (remember, 0 counts as false). The extra pair of parentheses is the programmer’s way of telling the compiler “yes, I meant one equals sign”. Inside, a 1 means step once and anything else, which can only be 2, means search.</p>
+
+<h2>5 · switch and case: a tidy chain of ifs</h2>
+<p>The radio can also be worked from the serial monitor by typing a letter. A new method does the reading: <code>Serial.read()</code> hands back the next character that was typed, or −1 if nothing is waiting.</p>
+<p>A single character is written in <em>single</em> quotes: <code>'u'</code>. Its type is called <code>char</code>, and inside the chip it is just a small number, as you saw in <a href="d02-bytes-numbers.html">Bytes, big numbers and negative numbers</a>: <code>'u'</code> is 117. Double quotes, as in <code>"u"</code>, make a string instead.</p>
+<p>The sketch must compare the character against six letters. With what you know, that would be a long chain: <code>if (c == 'u') … else if (c == 'd') … else if …</code> C++ has a neater way to write “compare one value against a list”:</p>
+<pre><code>switch (Serial.read()) {              <span class="c">// the same controls from the Serial Monitor</span>
+  case 'u': step(true);  changed = true; break;
+  case 'd': step(false); changed = true; break;
+  case 'U': seek(true);  changed = true; break;
+  case 'D': seek(false); changed = true; break;
+  case 'b': nextBand();  changed = true; break;
+  case 'v': louder();    changed = true; break;
+}</code></pre>
+<ul>
+<li><code>switch (value)</code> works out the value once.</li>
+<li>Each <code>case</code> is a label. The chip jumps to the label that equals the value and starts running from there.</li>
+<li><code>break;</code> means “leave the switch now”. Carry on after the closing brace.</li>
+<li>If no label matches, nothing inside runs. That is what happens on nearly every pass, when the value is −1.</li>
+</ul>
+<p>There is one trap. A <code>case</code> is only a place to jump <em>in</em>. It is not a fence. If you forget the <code>break</code>, the chip keeps going straight into the next case’s statements. This is called <b>fall-through</b>, and it is a classic bug. The experiment has a switch to try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · feed characters to the switch</small>
+<label>Type one character <input type="text" id="c5-sw-in" maxlength="1" size="2" value="d" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="One character to send"></label>
+<button type="button" id="c5-sw-send">Send it</button>
+<button type="button" class="ghost" id="c5-sw-none">Send nothing</button>
+<br>
+<label><input type="checkbox" id="c5-sw-bug"> Bug mode: delete the <code>break</code> from the 'u' line</label>
+<pre><code id="c5-sw-code"></code></pre>
+<p><button type="button" id="c5-sw-next">Next step</button></p>
+<p class="readout" id="c5-sw-say" aria-live="polite"></p>
+<p id="c5-sw-did"></p>
+<p><small>Try <code>d</code>, then <code>D</code> (capital letters are different characters), then <code>x</code>, then nothing at all. Then switch on bug mode and send <code>u</code>.</small></p>
+</section>
+
+<h2>6 · Two more shorthands you will meet</h2>
+<h3>The one-line if/else: a ? b : c</h3>
+<p>In <a href="c03-decisions-loops.html">lesson 3</a> you met <code>down ? "TALK" : "LISTEN"</code>. The pattern is <code>condition ? value-if-true : value-if-false</code>. Its proper name is the <b>ternary operator</b>, because it has three parts. It does not run statements. It <em>picks a value</em>. Both project sketches use it wherever a value depends on a yes-or-no question:</p>
+<pre><code>Serial.println(up ? "Searching up..." : "Searching down...");    <span class="c">// radio sketch</span>
+p.bck_io_num=input?26:14;                                         <span class="c">// walkie-talkie sketch</span></code></pre>
+<p>The second line picks a pin number: 26 when setting up the microphone, 14 when setting up the amplifier.</p>
+<div class="example">
+<p><b>The VOL button calls <code>louder()</code>. <code>VOL_STEP</code> is 7 and <code>VOL_MAX</code> is 63. What does this line do when <code>volume</code> is 35? And when it is 63?</b></p>
+<pre><code>volume = volume + VOL_STEP > VOL_MAX ? VOL_STEP : volume + VOL_STEP;   <span class="c">// wraps round to quiet</span></code></pre>
+<ol>
+<li>Split it into its three parts. Condition: <code>volume + VOL_STEP > VOL_MAX</code>. Value if true: <code>VOL_STEP</code>. Value if false: <code>volume + VOL_STEP</code>. Whichever value is picked gets stored in <code>volume</code>.</li>
+<li>With 35: the condition is 35 + 7 &gt; 63, which is 42 &gt; 63. False. So the value is 35 + 7 = 42. The new volume is 42.</li>
+<li>With 63: the condition is 63 + 7 &gt; 63, which is 70 &gt; 63. True. So the value is <code>VOL_STEP</code>. The new volume is 7.</li>
+<li>In words: “go up by 7, unless that would pass the top. Then start again at 7.” One button can reach every level.</li>
+</ol>
+</div>
+
+<div class="q">
+<p>Quick check. <code>up</code> is false. What does <code>Serial.println(up ? "Searching up..." : "Searching down...");</code> print?</p>
+<ul class="choices">
+<li data-say="The value before the colon is used only when the condition is true.">Searching up...</li>
+<li data-ok>Searching down...</li>
+<li data-say="The ternary picks exactly one of its two values.">Both, one after the other</li>
+</ul>
+<p class="why">The condition is false, so the value after the colon is picked.</p>
+</div>
+
+<h3>Format codes: text with gaps to fill in</h3>
+<p><code>Serial.println</code> prints one thing. To print a whole line that mixes words and numbers, both sketches use <code>Serial.printf</code>. The “f” stands for “formatted”. You give it a string with gaps in it, and then one value for each gap, in order. Each gap is marked by a <b>format code</b> that starts with a percent sign.</p>
+<div class="scroll"><table>
+<tr><th>Code</th><th>The gap is filled with</th></tr>
+<tr><td><code>%d</code></td><td>a whole number that may be negative</td></tr>
+<tr><td><code>%u</code></td><td>a whole number that is never negative (u for unsigned)</td></tr>
+<tr><td><code>%s</code></td><td>a string</td></tr>
+<tr><td><code>\n</code></td><td>not a gap: it means “start a new line”</td></tr>
+</table></div>
+<p>You only need to <em>read</em> these, not write them. Here is the status line from the radio sketch:</p>
+<pre><code>Serial.printf("%s %s rssi=%d snr=%d volume=%u\n", b.name, text, rssi, snr, volume);</code></pre>
+<p>Five gaps, five values. If <code>b.name</code> is <code>"FM"</code>, <code>text</code> is <code>"99.1 MHz"</code>, <code>rssi</code> is 42, <code>snr</code> is 18 and <code>volume</code> is 35, the monitor shows <code>FM 99.1 MHz rssi=42 snr=18 volume=35</code>.</p>
+<p>Where did <code>"99.1 MHz"</code> come from? From a cousin called <code>snprintf</code>, which fills the gaps in the same way but writes the result into an array of characters instead of sending it to the monitor:</p>
+<pre><code>char text[16];
+if (band == 0) snprintf(text, sizeof text, "%u.%u MHz", b.now / 100, (b.now % 100) / 10);</code></pre>
+<p><code>char text[16];</code> is an array of 16 characters: room for a short piece of text. The second argument, <code>sizeof text</code>, tells <code>snprintf</code> how big the array is so that it never writes past the end.</p>
+<div class="example">
+<p><b>The radio is tuned to 99.1 MHz, so <code>b.now</code> holds 9910. What text does the <code>snprintf</code> line make?</b></p>
+<ol>
+<li>First gap: <code>b.now / 100</code> = 9910 / 100 = 99 (integer division drops the .10).</li>
+<li>Second gap: <code>b.now % 100</code> is the remainder, 10. Then 10 / 10 = 1.</li>
+<li>Drop them into <code>"%u.%u MHz"</code>: <code>99.1 MHz</code>.</li>
+</ol>
+<p>The sketch never needed a number with a decimal point. It printed two whole numbers with a dot between them.</p>
+</div>
+
+<div class="relay" data-project="fm-radio">
+<p>The radio sketch is mostly a conversation with two objects that libraries gave it.</p>
+<ul>
+<li><b>Three libraries to install</b> with the Library Manager: “PU2CLR SI4735”, “Adafruit SSD1306” and “Adafruit GFX Library”. <code>Wire.h</code> is built in.</li>
+<li><b><code>SI4735 radio;</code></b> is the radio chip. The sketch calls about a dozen of its methods: <code>setFM</code>, <code>setAM</code>, <code>setVolume</code>, <code>frequencyUp</code>, <code>seekStationUp</code>, <code>getFrequency</code>, <code>getCurrentRSSI</code> and others.</li>
+<li><b><code>Adafruit_SSD1306 screen(128, 64, &amp;Wire, -1);</code></b> is the screen. <code>screen.print(text);</code> draws into the object’s own memory, and <code>screen.display();</code> sends the finished picture to the glass.</li>
+<li><b><code>check(keyUp)</code></b> and its three sisters turn four buttons into taps and holds, using <code>millis()</code> and a reference to each button’s <code>Key</code>.</li>
+<li><b>The <code>switch</code></b> gives you the same six controls from the keyboard: <code>u d U D b v</code>.</li>
+</ul>
+<p>One honest note: this sketch was designed on paper. It has not yet been compiled or tried on real hardware, so treat the first upload as an experiment.</p>
+</div>
+
+<div class="relay">
+<p>The walkie-talkie sketch installs nothing extra. All four of its libraries come with the ESP32 board package. It shows two styles of library side by side:</p>
+<ul>
+<li><b>Object style.</b> <code>WiFi.mode(WIFI_STA);</code> and <code>WiFi.setSleep(false);</code> call methods on the ready-made <code>WiFi</code> object, just like <code>Serial.begin(115200);</code>.</li>
+<li><b>Plain-function style.</b> <code>esp_now_init()</code>, <code>esp_now_send(…)</code> and <code>i2s_read(…)</code> are ordinary functions with no object and no dot. Many older libraries are written this way. You use them exactly like <code>delay()</code>.</li>
+<li><b>The same timing trick.</b> <code>if(millis()-lastReport>=1000)</code> is “now minus the time I wrote down”, used to print the status line once a second.</li>
+<li><b>Ternaries and format codes.</b> <code>Serial.println(down?"TALK":"LISTEN");</code> picks a word. The status line is a <code>Serial.printf</code> with <code>%d</code> for <code>peak</code> and <code>%lu</code> for the counters. <code>%lu</code> is a <code>%u</code> for a longer type of number.</li>
+</ul>
+<p>It has only one keyboard command, <code>b</code> for the test beep, so it uses a plain <code>if(Serial.read()=='b')</code> instead of a <code>switch</code>.</p>
+</div>
+
+<dl class="vocab">
+<dt>Library</dt><dd>A collection of ready-made code that a sketch can use, with a manual that says how.</dd>
+<dt>#include</dt><dd>A line at the top of a sketch that brings in a library’s header file. It has no semicolon.</dd>
+<dt>Header file (.h)</dt><dd>A library’s list of contents, telling the compiler the names of its functions and types.</dd>
+<dt>Library Manager</dt><dd>The part of the Arduino IDE that finds, downloads and installs libraries.</dd>
+<dt>Class</dt><dd>A type that holds data and also has its own functions. It is the blueprint for objects.</dd>
+<dt>Object</dt><dd>A variable made from a class, such as radio or screen.</dd>
+<dt>Method</dt><dd>A function that belongs to an object. You call it with a dot: radio.setVolume(35).</dd>
+<dt>Argument</dt><dd>The actual value you put in the parentheses when you call a function or method.</dd>
+<dt>Constructor</dt><dd>The set-up function that runs once when an object is made. It receives the values in parentheses after the object’s name.</dd>
+<dt>Documentation</dt><dd>A library’s manual: the list of its methods, what each needs and what each gives back.</dd>
+<dt>Reference (&amp;)</dt><dd>A second name for an existing variable. A reference parameter lets a function change the caller’s real variable.</dd>
+<dt>millis()</dt><dd>Hands back the number of milliseconds since the chip started. Subtract two readings to measure time.</dd>
+<dt>char</dt><dd>A type that holds one character, written in single quotes, such as 'u'.</dd>
+<dt>switch / case</dt><dd>A way to compare one value against a list of labels and jump to the one that matches.</dd>
+<dt>break</dt><dd>Leaves a switch. Without it, the code falls through into the next case.</dd>
+<dt>Ternary operator (? :)</dt><dd>A one-line if/else that picks one of two values: condition ? value-if-true : value-if-false.</dd>
+<dt>Format code</dt><dd>A marker such as %d, %u or %s in a printf string, showing where a value should be dropped in.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Work on paper and trace the code line by line. Do not guess. If you get stuck, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which line lets a sketch use the I²C bus library? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="An #include line is not a statement. It has no semicolon, and the name goes in angle brackets.">include Wire;</li>
+<li data-ok>#include &lt;Wire.h&gt;</li>
+<li data-say="This calls a method on the Wire object. It only works after the library has been brought in.">Wire.begin(21, 22);</li>
+</ul>
+<p class="why"><code>#include</code>, then the header file’s name in angle brackets, and no semicolon.</p>
+</div>
+
+<div class="q" data-text="screen">
+<p>In the statement <code>screen.setCursor(0, 18);</code> what is the name of the <em>object</em>? <span class="level">warm-up</span></p>
+<p class="hint">The object comes before the dot. The method comes after it.</p>
+<p class="why">The object is <code>screen</code>. The method is <code>setCursor</code>. The arguments are 0 and 18.</p>
+</div>
+
+<div class="q" data-answer="56" data-tol="0">
+<p><code>volume</code> holds 49. The VOL button is tapped once, so this line runs. What is in <code>volume</code> afterward? (<code>VOL_STEP</code> is 7, <code>VOL_MAX</code> is 63.) <span class="level">warm-up</span></p>
+<pre><code>volume = volume + VOL_STEP > VOL_MAX ? VOL_STEP : volume + VOL_STEP;</code></pre>
+<p class="hint">Work out the condition first: is 49 + 7 bigger than 63?</p>
+<p class="why">49 + 7 = 56, and 56 &gt; 63 is false. So the value after the colon is used: 49 + 7 = 56.</p>
+</div>
+
+<div class="q" data-answer="7" data-tol="0">
+<p><code>volume</code> holds 56. The VOL button is tapped <b>twice</b>. What is in <code>volume</code> now?</p>
+<p class="hint">Do one tap at a time. After the first tap, is the volume at the top?</p>
+<p class="why">First tap: 56 + 7 = 63, and 63 &gt; 63 is false, so volume becomes 63. Second tap: 63 + 7 = 70, and 70 &gt; 63 is true, so volume becomes <code>VOL_STEP</code>, which is 7.</p>
+</div>
+
+<div class="q" data-answer="8192" data-unit="pixels">
+<p>The screen object is made with <code>Adafruit_SSD1306 screen(128, 64, &amp;Wire, -1);</code> Using the first two arguments, how many pixels does the screen have in total?</p>
+<p class="hint">The first two arguments are the width and the height in pixels.</p>
+<p class="why">128 × 64 = 8,192 pixels. That is 2¹³, a very “binary” number.</p>
+</div>
+
+<div class="q" data-text="101.7 MHz|101.7MHz|101.7">
+<p>The radio is on FM and <code>b.now</code> holds 10170. What text does this line put into <code>text</code>? Type it exactly.</p>
+<pre><code>snprintf(text, sizeof text, "%u.%u MHz", b.now / 100, (b.now % 100) / 10);</code></pre>
+<p class="hint">First gap: 10170 / 100 with integer division. Second gap: the remainder of that division, then divided by 10.</p>
+<p class="why">10170 / 100 = 101. The remainder 10170 % 100 is 70, and 70 / 10 = 7. Dropped into the gaps: <code>101.7 MHz</code>.</p>
+</div>
+
+<div class="q" data-answer="10600" data-tol="0">
+<p>A tuning button goes down, and the first call of <code>check()</code> to see it runs when <code>millis()</code> is 10,000. <code>check()</code> runs every 20 ms and <code>HOLD_MS</code> is 600. The button stays down. What is <code>millis()</code> on the call that returns 2?</p>
+<p class="hint"><code>k.since</code> is 10,000. You need the first call where <code>millis() - k.since</code> is 600 or more.</p>
+<p class="why"><code>k.since</code> = 10,000. At 10,580 the time so far is 580, not enough. At 10,600 it is 600, and 600 ≥ 600 is true, so that call returns 2.</p>
+</div>
+
+<div class="q">
+<p>After <code>check()</code> has returned 2, the finger stays on the button for another full second and then lets go. What does <code>check()</code> return on the call that sees the release?</p>
+<ul class="choices">
+<li data-say="The third if needs !k.held to be true. After a hold, k.held is true.">1, because the button was released</li>
+<li data-say="The second if needs now to be true. The button is no longer pressed.">2 again</li>
+<li data-ok>0</li>
+</ul>
+<p class="why">At the release, <code>now</code> is false, so the first two <code>if</code> lines cannot fire. The third needs <code>!k.held</code>, but <code>k.held</code> was set to true when the hold was reported. So <code>event</code> stays 0. A hold never causes an extra tap.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. Someone retypes the first line of the function as <code>int check(Key k) {</code> with the <code>&amp;</code> missing. The sketch still compiles. What goes wrong?</p>
+<ul class="choices">
+<li data-say="Nothing here runs twice. Think about what k is now, and where k.down = now; gets written.">Every tap is reported twice</li>
+<li data-ok>The buttons never do anything: check() returns 0 every time</li>
+<li data-say="A copy is slightly slower to make, but a Key is tiny. The real damage is somewhere else.">It works the same, only a little slower</li>
+</ul>
+<p class="why">Now <code>k</code> is a copy. <code>k.down = now;</code> and <code>k.since = millis();</code> are written into the copy, which is thrown away when the call ends. The real <code>keyUp.down</code> stays false forever. So every call thinks the press has only just started, no hold is ever timed, and no release is ever noticed. The function has lost its memory.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. A <code>break</code> has gone missing from the <code>'U'</code> line. What happens when you type <code>U</code>?</p>
+<pre><code>  case 'U': seek(true);  changed = true;
+  case 'D': seek(false); changed = true; break;</code></pre>
+<ul class="choices">
+<li data-say="The compiler accepts a case with no break. That is why this bug is so sneaky.">The sketch does not compile</li>
+<li data-say="The chip does jump to case 'U'. The trouble comes after that.">Nothing happens</li>
+<li data-ok>The radio searches up, and then straight away searches down</li>
+</ul>
+<p class="why">The chip jumps to <code>case 'U'</code> and runs <code>seek(true)</code>. With no <code>break</code> it falls through into the next line and runs <code>seek(false)</code> as well, until it finally meets a <code>break</code>.</p>
+</div>
+
+<div class="q" data-answer="8000" data-tol="0">
+<p>In both sketches, <code>lastReport</code> is the time of the last status line. It holds 7,000. The test is <code>millis() - lastReport >= 1000</code>. What is the smallest value of <code>millis()</code> that makes the test true? <span class="level stretch">stretch</span></p>
+<p class="hint">You need “now minus 7,000” to reach 1,000.</p>
+<p class="why">8,000 − 7,000 = 1,000, and 1,000 ≥ 1,000 is true. At 7,999 the difference is 999, which is not enough.</p>
+</div>
+
+<div class="q">
+<p>What does this line print? <span class="level stretch">stretch</span></p>
+<pre><code>Serial.printf("%s vol %u of %d\n", "AM", 35, 63);</code></pre>
+<ul class="choices">
+<li data-say="The format codes are gaps. They are replaced, not printed.">%s vol %u of %d</li>
+<li data-ok>AM vol 35 of 63</li>
+<li data-say="The values fill the gaps in order: the first value goes to the first gap.">35 vol 63 of AM</li>
+</ul>
+<p class="why">Three gaps, three values, matched in order: <code>%s</code> takes <code>"AM"</code>, <code>%u</code> takes 35 and <code>%d</code> takes 63. The <code>\n</code> ends the line.</p>
+</div>
+
+<div class="q" data-answer="49.7" data-unit="days">
+<p><code>millis()</code> hands back a <code>uint32_t</code>, whose largest value is 4,294,967,295. After that it overflows back to 0. One day is 86,400,000 milliseconds. About how many days does that take? Give one decimal place. <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the largest value by the number of milliseconds in a day.</p>
+<p class="why">4,294,967,295 ÷ 86,400,000 ≈ 49.7 days. A radio left on for seven weeks would see its clock wrap round. (Because of the way unsigned subtraction also wraps, “now minus start” still gives the right answer across the wrap. That is one reason sketches always subtract.)</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>An object at home.</b> Pick a machine with buttons: a microwave, a washing machine, a TV. Describe it as an object. Write its class name, three pieces of data it keeps inside, and four methods. For each method say what arguments it needs and whether it hands anything back. Then write three calls in dot notation, such as <code>oven.setMinutes(2);</code></li>
+<li><b>Trace check() by hand.</b> Draw a table with the columns: millis(), now, k.since, k.held, k.down (after the call), returned. Start with <code>k.down</code> false, <code>k.held</code> false and <code>k.since</code> 0.
+<ul>
+<li>Trace A, with <code>HOLD_MS</code> = 600. Calls happen at 1,000, 1,020, 1,040, 1,060, 1,080 and 1,100. The button is pressed during the calls at 1,020, 1,040 and 1,060 only.</li>
+<li>Trace B, with a pretend <code>HOLD_MS</code> = 60 to keep it short. Start fresh. Calls happen every 20 ms from 2,000 to 2,120. The button is pressed from 2,000 to 2,100 and is up at 2,120.</li>
+</ul></li>
+<li><b>The volume ladder.</b> The radio starts with <code>volume</code> = 35. Write the value after each of 8 taps on VOL. Then answer: how many taps does it take to get back to 35 for the first time? Why can the volume never be 0 with this code?</li>
+<li><b>Sort the libraries.</b> From memory, list the libraries each project sketch includes. Mark each one B (built in with the ESP32 board package) or I (install with the Library Manager). Then check yourself against the table in section 1.</li>
+<li><b>Explain it.</b> Tell a family member why programmers use libraries instead of writing everything themselves. Use the cake idea or one of your own. Then ask them for one risk of using other people’s code, and write down what they say.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good answer keeps data and methods apart. For example, class <code>Microwave</code>, object <code>oven</code>. Data: seconds left, power level, door open or shut. Methods: <code>setMinutes(2)</code> takes a number and hands nothing back, <code>start()</code> takes nothing, <code>getSecondsLeft()</code> hands back a number, <code>isDoorOpen()</code> hands back true or false.</p>
+<p><b>2.</b> Trace A. 1,000: now false, returns 0. 1,020: now true, a new press, k.since = 1020, k.held false, k.down becomes true, returns 0. 1,040: 20 ms so far, returns 0. 1,060: 40 ms so far, returns 0. 1,080: now false while k.down is true and k.held is false, so it returns 1, and k.down becomes false. 1,100: returns 0.</p>
+<p>Trace B. 2,000: new press, k.since = 2000, returns 0. 2,020: 20 ms, returns 0. 2,040: 40 ms, returns 0. 2,060: 60 ≥ 60, k.held becomes true, returns 2. 2,080 and 2,100: k.held is true, returns 0. 2,120: released, but k.held is true, so it returns 0, and k.down becomes false.</p>
+<p><b>3.</b> 42, 49, 56, 63, 7, 14, 21, 28. Keep going: 35 comes on the 9th tap. The ladder has nine rungs (7, 14, 21, 28, 35, 42, 49, 56, 63). The volume is never 0 because when it passes the top, the line stores <code>VOL_STEP</code>, which is 7, not 0.</p>
+<p><b>4.</b> Walkie-talkie: Arduino.h, WiFi.h, esp_now.h, esp_wifi.h and driver/i2s.h, all B. FM/AM radio: Arduino.h and Wire.h are B. SI4735.h, Adafruit_GFX.h and Adafruit_SSD1306.h are I.</p>
+<p><b>5.</b> Good reasons: it saves a huge amount of time, the code has already been tested by many people, and you can use a chip without knowing every detail of it. Fair risks: the library might have its own bugs, it might change in a later version, and it is harder to fix code that you did not write.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>library</b> is ready-made code. <code>#include &lt;Name.h&gt;</code> brings it in. Some are built in, and others you install once with the Library Manager.</li>
+<li>An <b>object</b> keeps its own data and has <b>methods</b>. <code>SI4735 radio;</code> makes one. <code>radio.setVolume(35);</code> asks it to act. <code>radio.getFrequency()</code> asks it a question.</li>
+<li>Values in parentheses when an object is made go to its <b>constructor</b>. The manual and the examples tell you what each one means.</li>
+<li>A <b>reference</b> parameter, as in <code>int check(Key &amp;k)</code>, is the caller’s real variable under a second name, not a copy.</li>
+<li>To time something, save <code>millis()</code> at the start and subtract later. That is how <code>check()</code> returns 1 for a tap and 2 for a hold.</li>
+<li><code>switch</code>/<code>case</code> jumps to a matching label and needs a <code>break</code>. <code>a ? b : c</code> picks a value. <code>%d</code>, <code>%u</code> and <code>%s</code> are gaps in a <code>printf</code> string.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  function num(n) { return Number(n).toLocaleString('en-US'); }
+
+  // ---------- 1. Remote control for a pretend radio object ----------
+  var ob = { f: 9910, v: 35, log: [] };
+  function mhz(f) { return Math.floor(f / 100) + '.' + Math.floor((f % 100) / 10) + ' MHz'; }
+  function obDraw() {
+    $('c5-ob-f').textContent = ob.f + ' (' + mhz(ob.f) + ')';
+    $('c5-ob-v').textContent = ob.v;
+    $('c5-ob-vbar').setAttribute('width', (210 * ob.v / 63).toFixed(1));
+    $('c5-ob-dot').setAttribute('cx', (40 + 560 * (ob.f - 8790) / 2000).toFixed(1));
+    $('c5-ob-log').textContent = ob.log.length ? ob.log.slice(-4).join('\n')
+      : 'Click a method call above. Each call you run is explained here.';
+  }
+  function obSay(code, note) { ob.log.push(code + '\n    ' + note); obDraw(); }
+  $('c5-ob-up').onclick = function () {
+    var old = ob.f, wrap = ob.f >= 10790;
+    ob.f = wrap ? 8790 : ob.f + 20;
+    obSay('radio.frequencyUp();', 'Nothing comes back. Inside the object, frequency went from ' + old + ' to ' + ob.f + '.' +
+      (wrap ? ' It was at the top of the band, so it wrapped round to the bottom.' : ''));
+  };
+  $('c5-ob-dn').onclick = function () {
+    var old = ob.f, wrap = ob.f <= 8790;
+    ob.f = wrap ? 10790 : ob.f - 20;
+    obSay('radio.frequencyDown();', 'Nothing comes back. Inside the object, frequency went from ' + old + ' to ' + ob.f + '.' +
+      (wrap ? ' It was at the bottom of the band, so it wrapped round to the top.' : ''));
+  };
+  $('c5-ob-get').onclick = function () {
+    obSay('uint16_t f = radio.getFrequency();', 'The method hands back ' + ob.f + ', so f now holds ' + ob.f + '. That is ' + mhz(ob.f) + '. Nothing inside the object changed.');
+  };
+  $('c5-ob-set').onclick = function () {
+    var raw = $('c5-ob-n').value.trim(), n = Number(raw);
+    if (raw === '' || !isFinite(n) || n !== Math.floor(n) || n < 0 || n > 63) {
+      obSay('radio.setVolume(' + (raw === '' ? '' : raw) + ');', 'Not run. The manual says the argument must be a whole number from 0 to 63.');
+      return;
+    }
+    var old = ob.v; ob.v = n;
+    obSay('radio.setVolume(' + n + ');', 'Nothing comes back. Inside the object, volume went from ' + old + ' to ' + n + '.');
+  };
+  obDraw();
+
+  // ---------- 2. Copy or reference ----------
+  var rf = 5;
+  function rfShow(which, text) {
+    $('c5-rf-copy').style.display = which === 'copy' ? '' : 'none';
+    $('c5-rf-ref').style.display = which === 'ref' ? '' : 'none';
+    $('c5-rf-a').textContent = rf;
+    $('c5-rf-say').textContent = text;
+  }
+  $('c5-rf-c').onclick = function () {
+    $('c5-rf-n').textContent = rf + ' → ' + (rf + 1);
+    rfShow('copy', 'addCopy(a): the value ' + rf + ' was copied into a new box called n. The function added 1 to the copy, and then the copy was thrown away. a is still ' + rf + '.');
+  };
+  $('c5-rf-r').onclick = function () {
+    var old = rf; rf = rf + 1;
+    rfShow('ref', 'addReal(a): n was a second name for a’s own box. Adding 1 to n changed a from ' + old + ' to ' + rf + '.');
+  };
+  $('c5-rf-z').onclick = function () { rf = 5; rfShow('', 'int a = 5;  Now call one of the two functions.'); };
+  rfShow('', 'int a = 5;  Now call one of the two functions.');
+
+  // ---------- 3. Tap or hold: the real logic of check() ----------
+  var HD = { down: false, held: false, since: 0, now: false, pressed: false, until: 0, next: 0, raf: 0,
+             active: -99999, len: 0, t0: performance.now(), log: [] };
+  var HOLD = 600;
+  function ms() { return Math.floor(performance.now() - HD.t0); }
+  function pass(t) {                       // one call of check(), at millis() = t
+    var now = HD.pressed || t < HD.until, event = 0;
+    if (now && !HD.down) { HD.since = t; HD.held = false; }
+    if (now && HD.down && !HD.held && t - HD.since >= HOLD) { HD.held = true; event = 2; }
+    if (!now && HD.down && !HD.held) event = 1;
+    if (!now && HD.down) {
+      HD.len = t - HD.since;
+      if (HD.held) HD.log.push('millis() = ' + num(t) + ': released after ' + num(HD.len) + ' ms. Returned 0, because the hold was already reported.');
+    }
+    if (event === 1) HD.log.push('millis() = ' + num(t) + ': returned 1. A short tap of ' + num(t - HD.since) + ' ms. The radio would move one step.');
+    if (event === 2) HD.log.push('millis() = ' + num(t) + ': returned 2. Held for ' + num(t - HD.since) + ' ms. The radio would start a search.');
+    HD.down = now; HD.now = now;
+    if (now) HD.active = t;
+  }
+  function hdDraw(t) {
+    var dur = HD.down ? t - HD.since : HD.len;
+    $('c5-hd-ms').textContent = num(t);
+    $('c5-hd-now').textContent = HD.now;
+    $('c5-hd-down').textContent = HD.down;
+    $('c5-hd-held').textContent = HD.held;
+    $('c5-hd-since').textContent = num(HD.since);
+    $('c5-hd-dur').textContent = HD.down ? num(dur) + ' ms' : 'not pressed';
+    $('c5-hd-bar').setAttribute('width', (Math.min(Math.max(dur, 0), 1200) * 0.5).toFixed(1));
+    $('c5-hd-bar').setAttribute('fill', HD.down ? (HD.held ? '#df8537' : '#00796b') : '#9caeb7');
+    $('c5-hd-key').classList.toggle('c5-on', HD.pressed || t < HD.until);
+    $('c5-hd-say').textContent = HD.down
+      ? (HD.held ? 'Held. check() returned 2 once, when the time passed HOLD_MS. Now it returns 0 until you let go.'
+                 : 'Down. Is ' + num(dur) + ' ≥ ' + num(HOLD) + '? Not yet. check() returns 0 and keeps timing.')
+      : 'Up. check() returns 0 on every pass.' + (HD.len ? ' The gray bar shows your last press: ' + num(HD.len) + ' ms.' : '');
+    $('c5-hd-log').textContent = HD.log.length ? HD.log.slice(-5).join('\n') : 'Nothing yet. Press the big button.';
+  }
+  function hdFrame() {
+    var t = ms();
+    if (t - HD.next > 2000) HD.next = t;
+    while (HD.next <= t) { pass(HD.next); HD.next += 20; }
+    hdDraw(t);
+    if (HD.pressed || t < HD.until || t - HD.active < 1200) HD.raf = requestAnimationFrame(hdFrame);
+    else HD.raf = 0;
+  }
+  function hdWake() { if (!HD.raf) { HD.next = ms(); HD.raf = requestAnimationFrame(hdFrame); } }
+  function hdPress(on) { HD.pressed = on; if (on) HD.until = 0; hdWake(); }
+  var key = $('c5-hd-key');
+  key.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    try { key.setPointerCapture(e.pointerId); } catch (x) {}
+    hdPress(true);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(function (n) {
+    key.addEventListener(n, function () { if (HD.pressed) hdPress(false); });
+  });
+  key.addEventListener('keydown', function (e) {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) hdPress(true);
+  });
+  key.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') hdPress(false); });
+  key.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  function hdPlay(len) { HD.pressed = false; HD.until = ms() + len; hdWake(); }
+  $('c5-hd-tap').onclick = function () { hdPlay(200); };
+  $('c5-hd-long').onclick = function () { hdPlay(900); };
+  function hdHold() {
+    HOLD = Number($('c5-hd-h').value);
+    $('c5-hd-ho').textContent = num(HOLD) + ' ms';
+    var x = 20 + HOLD * 0.5;
+    $('c5-hd-mark').setAttribute('d', 'M' + x + ' 28V76');
+    $('c5-hd-mt').setAttribute('x', Math.min(Math.max(x, 60), 520));
+    hdDraw(ms());
+  }
+  $('c5-hd-h').oninput = hdHold;
+  hdHold();
+
+  // ---------- 4. switch / case stepper ----------
+  var keys = ['u', 'd', 'U', 'D', 'b', 'v'];
+  var calls = ['step(true)', 'step(false)', 'seek(true)', 'seek(false)', 'nextBand()', 'louder()'];
+  var pad = ['  ', ' ', '  ', ' ', '  ', '    '];
+  var meaning = ['one step up', 'one step down', 'search up', 'search down', 'swap between FM and AM', 'louder'];
+  var SW = { steps: [], at: 0, did: [] };
+  function swLines() {
+    var bug = $('c5-sw-bug').checked, out = ['switch (Serial.read()) {'];
+    keys.forEach(function (k, i) {
+      out.push("  case '" + k + "': " + calls[i] + ';' + pad[i] + 'changed = true;' + (bug && i === 0 ? '          // the break is gone' : ' break;'));
+    });
+    out.push('}');
+    return out;
+  }
+  function swDraw() {
+    var code = $('c5-sw-code'), step = SW.steps[SW.at], lines = swLines();
+    code.textContent = '';
+    lines.forEach(function (text, i) {
+      var s = document.createElement('span');
+      s.textContent = text;
+      if (step && step.l === i) s.className = 'hl';
+      code.appendChild(s);
+      if (i < lines.length - 1) code.appendChild(document.createTextNode('\n'));
+    });
+    var last = SW.at >= SW.steps.length - 1;
+    $('c5-sw-say').textContent = step ? 'Step ' + (SW.at + 1) + ' of ' + SW.steps.length + ': ' + step.t : 'Type a character and press “Send it”.';
+    $('c5-sw-next').disabled = !step || last;
+    $('c5-sw-did').textContent = step && last
+      ? (SW.did.length ? 'What the radio did: ' + SW.did.join(', then ') + '.' + (SW.did.length > 1 ? ' One step up and then one step down: it ends where it started. A missing break made the u key useless.' : '')
+                       : 'What the radio did: nothing.')
+      : '';
+  }
+  function swSend(ch) {
+    var bug = $('c5-sw-bug').checked, s = [], did = [], m = keys.indexOf(ch), q = "'" + ch + "'";
+    if (ch === '') s.push({ l: 0, t: 'Nothing was typed, so Serial.read() hands back −1.' });
+    else s.push({ l: 0, t: 'Serial.read() hands back the character ' + q + '. To the chip that is the number ' + ch.charCodeAt(0) + '.' });
+    if (m < 0) s.push({ l: 7, t: 'No case label equals that value, so nothing inside the switch runs. The chip carries on after the closing brace.' });
+    else {
+      s.push({ l: m + 1, t: 'The value equals the label ' + q + ', so the chip jumps straight to that line.' });
+      s.push({ l: m + 1, t: 'It runs ' + calls[m] + '; and then changed = true;' });
+      did.push(calls[m] + ' (' + meaning[m] + ')');
+      if (bug && m === 0) {
+        s.push({ l: 2, t: 'There is no break, so the chip does not leave. It falls through into the next case and runs step(false); as well.' });
+        did.push(calls[1] + ' (' + meaning[1] + ')');
+        s.push({ l: 7, t: 'Now it meets the break on the d line and leaves the switch.' });
+      } else s.push({ l: 7, t: 'break; means leave the switch. The chip carries on after the closing brace.' });
+    }
+    SW.steps = s; SW.at = 0; SW.did = did; swDraw();
+  }
+  $('c5-sw-send').onclick = function () { swSend($('c5-sw-in').value.slice(0, 1)); };
+  $('c5-sw-none').onclick = function () { swSend(''); };
+  $('c5-sw-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') swSend($('c5-sw-in').value.slice(0, 1)); });
+  $('c5-sw-next').onclick = function () { if (SW.at < SW.steps.length - 1) { SW.at++; swDraw(); } };
+  $('c5-sw-bug').onchange = function () { SW.steps = []; SW.at = 0; SW.did = []; swDraw(); };
+  swDraw();
+})();
+</script>
+</body>
+</html>

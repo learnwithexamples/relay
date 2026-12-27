@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch tour 3: listening, from packet to speaker • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#c7-log,#c7-lines{white-space:pre-wrap;min-height:3em}
+.c7-num{width:110px}
+#c7-read{padding-left:22px}
+</style>
+</head>
+<body data-lesson="k3">
+<main>
+<h1>Sketch tour 3: listening, from packet to speaker</h1>
+
+<p class="hook">A packet can land on the antenna at any instant, even while <code>loop()</code> is halfway through a line. How does the sketch catch it without fumbling, play the pieces in the right order, and notice when one never arrived?</p>
+
+<div class="goals"><ul>
+<li>explain each test a packet must pass in <code>onVoice()</code> before it is kept</li>
+<li>run the 8-slot inbox queue by hand and predict when <code>queueDrops</code> goes up</li>
+<li>use sequence numbers to count lost packets</li>
+<li>follow a sample through <code>play()</code> to the amplifier, and work out the test beep’s pitch and length</li>
+<li>read the once-a-second status line like a doctor reads a chart</li>
+</ul></div>
+
+<h2>1 · onVoice(): the doorbell</h2>
+<p>In <a href="w03-tour-setup.html">Tour 1</a>, <code>setup()</code> told the radio library “run <code>onVoice</code> whenever a packet arrives”. That made it a callback. Your sketch never calls <code>onVoice</code> itself. The radio does, the moment a packet comes in, a bit like a doorbell that rings whatever you happen to be doing.</p>
+<pre><code>void onVoice(const uint8_t*,const uint8_t* data,int size) {
+  if(speaking || size!=sizeof(Frame)) return;
+  Frame f;
+  memcpy(&amp;f,data,sizeof f);
+  if(f.group==GROUP &amp;&amp; !xQueueSend(inbox,&amp;f,0)) ++dropped;
+}</code></pre>
+<p>The radio library hands over three things: the sender’s address, the place where the received bytes are (<code>data</code>), and how many bytes there are (<code>size</code>). The first one has no name because the sketch never uses it. The <code>const uint8_t*</code> spelling is boilerplate for “the place where a row of bytes starts”.</p>
+<p>Then the packet faces three tests.</p>
+<ol>
+<li><b>Are we talking?</b> <code>if(speaking || …) return;</code> If this radio is in talk mode, leave at once. This one line is what makes the walkie-talkie half-duplex (<a href="../../learn/r08-taking-turns.html">Taking turns</a>).</li>
+<li><b>Is it the right size?</b> <code>size!=sizeof(Frame)</code>. Anything that is not exactly 248 bytes cannot be one of our Frames. Leave.</li>
+<li><b>Is it our group?</b> First <code>memcpy</code> copies the 248 bytes into a Frame of our own called <code>f</code>, so the fields get their labels back. Then <code>f.group==GROUP</code> checks the tag (<a href="../../learn/r07-packets-espnow.html">Packets and ESP-NOW</a>).</li>
+</ol>
+<p>The last line packs a lot in. Read it slowly:</p>
+<ul>
+<li><code>xQueueSend(inbox,&amp;f,0)</code> tries to put a copy of <code>f</code> at the back of the inbox. The 0 means “do not wait if it is full”. It answers true if the packet went in and false if there was no room.</li>
+<li><code>!</code> flips that answer, so <code>!xQueueSend(…)</code> is true when the packet did <em>not</em> fit.</li>
+<li><code>&amp;&amp;</code> only looks at its right-hand side if the left-hand side is true. So a packet from another group is never even offered to the queue.</li>
+</ul>
+<p>All together: “if this packet is from our group, try to queue it, and if that fails, count one more in <code>dropped</code>.”</p>
+
+<figure>
+<svg viewBox="0 0 640 250" width="640" role="img" aria-label="Flow chart of onVoice: a packet is tested for talk mode, size, group and room in the queue">
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<rect x="6" y="30" width="84" height="50" rx="8" fill="#fff3e4" stroke="#193649" stroke-width="2"/><text x="48" y="52">Packet</text><text x="48" y="70">arrives</text>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="2"><path d="M160 10l54 45 -54 45 -54 -45z"/><path d="M280 10l54 45 -54 45 -54 -45z"/><path d="M400 10l54 45 -54 45 -54 -45z"/><path d="M520 10l54 45 -54 45 -54 -45z"/></g>
+<text x="160" y="52">Listening</text><text x="160" y="70">mode?</text>
+<text x="280" y="52">248</text><text x="280" y="70">bytes?</text>
+<text x="400" y="52">Our</text><text x="400" y="70">GROUP?</text>
+<text x="520" y="52">Room in</text><text x="520" y="70">inbox?</text>
+<rect x="100" y="130" width="354" height="40" rx="8" fill="#f1f4f3" stroke="#9caeb7" stroke-width="2"/><text x="277" y="155">Ignored. Nothing is counted.</text>
+<rect x="466" y="130" width="108" height="40" rx="8" fill="#fbe5dc" stroke="#bb4c13" stroke-width="2"/><text x="520" y="155">++dropped</text>
+<rect x="420" y="200" width="214" height="40" rx="8" fill="#d5f0e6" stroke="#00796b" stroke-width="2"/><text x="527" y="225">Joins the back of the inbox</text>
+</g>
+<g stroke="#193649" stroke-width="2.5" fill="none"><path d="M90 55H104M214 55H224M334 55H344M454 55H464M160 100V128M280 100V128M400 100V128M520 100V128"/><path d="M574 55H606V198" stroke="#00796b"/></g>
+<g font-size="14" fill="#bb4c13"><text x="166" y="120">no</text><text x="286" y="120">no</text><text x="406" y="120">no</text><text x="526" y="120">no</text></g>
+<g font-size="14" fill="#00564d" text-anchor="middle"><text x="219" y="44">yes</text><text x="339" y="44">yes</text><text x="459" y="44">yes</text><text x="594" y="44">yes</text></g>
+</svg>
+<figcaption>Four questions, in the order the code asks them. Only a “no” at the last one is counted.</figcaption>
+</figure>
+
+<p>Notice what <code>onVoice</code> does <em>not</em> do. It does not play any sound. It files the packet and gets out fast, so the radio is free to catch the next one. The slow job of playing is left to <code>loop()</code>.</p>
+
+<div class="q">
+<p>Quick check. A neighbor’s ESP-NOW weather gadget broadcasts a 32-byte packet on channel 1. What does your radio do with it?</p>
+<ul class="choices">
+<li data-say="It never reaches the queue. Check the very first if line.">Queues it and plays noise</li>
+<li data-ok>Ignores it, because <code>size!=sizeof(Frame)</code></li>
+<li data-say="dropped only counts packets from our group that found the inbox full.">Adds one to <code>dropped</code></li>
+</ul>
+<p class="why">32 is not 248, so <code>onVoice</code> returns on its first line. Nothing is counted.</p>
+</div>
+
+<h2>2 · The inbox: a waiting line</h2>
+<p>Why not play each packet the instant it arrives? Because radio packets do not arrive like clockwork. Two may come almost together and then nothing for a moment. The speaker, though, needs a perfectly steady stream. A <b>queue</b> sits between the two. It is a waiting line where the first one in is the first one out, exactly like a line at a shop.</p>
+<p>The inbox has 8 slots. Each packet is 7.5 ms of sound, so a full inbox holds 8 × 7.5 = 60 ms. If a ninth packet arrives while it is full, the <em>new</em> packet is thrown away and <code>dropped</code> goes up by one.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · run the inbox by hand</small>
+<p>You are the radio waves and the <code>loop()</code>. Make packets arrive, lose some, and run passes of <code>loop()</code> to play them. Try to cause a queue drop and a sequence jump.</p>
+<svg viewBox="0 0 640 190" width="640" role="img" aria-label="The inbox queue with eight slots between the onVoice function and the play function">
+<rect x="6" y="56" width="104" height="70" rx="8" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<rect x="538" y="56" width="96" height="70" rx="8" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="58" y="86">onVoice()</text><text id="c7-in" x="58" y="110" font-weight="bold"></text><text x="586" y="86">play()</text><text id="c7-out" x="586" y="110" font-weight="bold"></text>
+<text x="148" y="46" text-anchor="start">back of the line</text><text x="512" y="46" text-anchor="end">front</text></g>
+<g id="c7-slots"></g>
+<g stroke="#193649" stroke-width="2.5" fill="none"><path d="M112 91H130M516 91H534"/></g>
+<g font-size="16" fill="#173a43"><text id="c7-count" x="134" y="160"></text><text id="c7-mode" x="134" y="182" font-weight="bold"></text></g>
+</svg>
+<button type="button" id="c7-arr">1 packet arrives</button><button type="button" id="c7-burst">Clump of 5 arrives</button><button type="button" id="c7-lose" class="ghost">1 packet lost in the air</button><button type="button" id="c7-other" class="ghost">Stranger’s packet (other group)</button><br>
+<button type="button" id="c7-pass">Run one pass of loop()</button><button type="button" id="c7-talk" class="ghost">Press talk button</button><button type="button" id="c7-reset" class="ghost">Restart</button>
+<p id="c7-say" class="readout" aria-live="polite"></p>
+<p><small>Serial monitor:</small></p>
+<pre id="c7-log" aria-live="polite"></pre>
+</section>
+
+<p>Things to try, in order. Predict each result before you click.</p>
+<ol>
+<li>Let 3 packets arrive, then run one pass. How many are played?</li>
+<li>Let a clump of 5 arrive twice without running a pass. What happens to the last two?</li>
+<li>Lose one packet in the air, then let one arrive and run a pass. What does the serial monitor say?</li>
+<li>Fill a few slots, then press the talk button. Where did the packets go?</li>
+</ol>
+<details><summary>Compare with what we found</summary>
+<p><b>1.</b> Two. A pass plays at most 2. <b>2.</b> Slots fill to 8, the 9th and 10th are thrown away, and <code>queueDrops</code> becomes 2. Later, when the packet after the gap is played, you also get a “Sequence jump”. <b>3.</b> “Sequence jump”, because the number that arrives is not the previous number plus one. <b>4.</b> They are wiped by <code>xQueueReset(inbox)</code>, the line you met in <a href="w04-tour-talk.html">Tour 2</a>. They are never played and never counted.</p></details>
+
+<h2>3 · Taking packets out of the line</h2>
+<p>Back in <code>loop()</code>, inside the <code>else</code> branch that runs while listening:</p>
+<pre><code>    for(int k=0;k&lt;2 &amp;&amp; xQueueReceive(inbox,&amp;f,0)==pdTRUE;k++){
+      if(received &amp;&amp; f.seq!=previous+1) Serial.println("Sequence jump");
+      previous=f.seq; ++received; play(f);
+    }</code></pre>
+<p>This <code>for</code> loop has a two-part condition.</p>
+<ul>
+<li><code>k&lt;2</code>: go round at most twice.</li>
+<li><code>xQueueReceive(inbox,&amp;f,0)==pdTRUE</code>: take the packet at the front of the inbox and put it in <code>f</code>, without waiting. <code>pdTRUE</code> is the library’s way of saying “yes, there was one”.</li>
+</ul>
+<p>So each pass plays 0, 1 or 2 packets. Why two? One pass lasts 7.5 ms and one packet holds 7.5 ms of sound, so on average one packet arrives per pass. If only one could be played per pass, a line that had built up could never get shorter. Allowing two lets the radio catch up after a clump.</p>
+<p>Inside the loop:</p>
+<ul>
+<li><code>if(received &amp;&amp; f.seq!=previous+1)</code> checks the sequence number. Each packet should be numbered one more than the one before. If not, at least one packet is missing, and the sketch prints <code>Sequence jump</code>. The <code>received &amp;&amp;</code> part skips the check for the very first packet ever, when there is no “previous” yet. (A number used as a condition counts as false when it is 0 and true otherwise.)</li>
+<li><code>previous=f.seq;</code> remembers this number for next time. <code>++received;</code> counts the packet. <code>play(f);</code> sends it to the speaker.</li>
+</ul>
+
+<div class="example">
+<p><b>Packets arrive numbered 41, 42, 45, 46. What is printed, and how many were lost?</b></p>
+<ol>
+<li>41 then 42: 42 = 41 + 1. Fine.</li>
+<li>42 then 45: 45 is not 42 + 1. The sketch prints <code>Sequence jump</code> once.</li>
+<li>The missing numbers are 43 and 44. That is 45 − 42 − 1 = 2 packets, or 15 ms of sound.</li>
+<li>45 then 46: fine again.</li>
+</ol>
+<p>The missing sound is simply skipped. You may hear a tiny click. Nothing asks for the packets again (<a href="../../learn/r07-packets-espnow.html">no retries for broadcasts</a>).</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="packets">
+<p>Quick check. Your radio plays packet 118 and the next one it plays is 123. How many packets went missing in between?</p>
+<p class="hint">Write out the numbers that should have come between 118 and 123 and count them.</p>
+<p class="why">119, 120, 121 and 122 are missing. That is 123 − 118 − 1 = 4 packets.</p>
+</div>
+
+<h2>4 · play(): numbers for the amplifier</h2>
+<pre><code>void play(const Frame &amp;f) {
+  int16_t stereo[2*N];
+  for(int i=0;i&lt;N;i++) stereo[2*i]=stereo[2*i+1]=f.sample[i]/DIV_SPEAKER;
+  size_t bytes=0;
+  if(i2s_write(I2S_NUM_1,stereo,sizeof stereo,&amp;bytes,pdMS_TO_TICKS(30))!=ESP_OK ||
+     bytes!=sizeof stereo) ++errors;
+}</code></pre>
+<ul>
+<li><code>const Frame &amp;f</code> is boilerplate for “lend me the Frame to look at. I promise not to change it.”</li>
+<li><code>int16_t stereo[2*N];</code> makes room for 240 sixteen-bit numbers: a left and a right slot for each of the 120 samples. You met this layout in <a href="../../learn/c04-functions-arrays.html">Functions, arrays and structs</a>.</li>
+<li>The <code>for</code> line divides each sample by <code>DIV_SPEAKER</code> (4) and stores the result twice, at index <code>2*i</code> and at <code>2*i+1</code>. Writing <code>a=b=value</code> puts the same value in both. The amplifier chip can be set to play the left slot, the right slot or the average of both. With the same number in both, it sounds the same whichever way it is set.</li>
+<li><code>i2s_write</code> is the mirror image of <code>i2s_read</code> from Tour 2. It hands <code>sizeof stereo</code> bytes to I²S port 1, waiting up to 30 ms for space in the buffers. If it fails or only part gets through, <code>errors</code> goes up.</li>
+</ul>
+<p>From there the I²S hardware clocks the bits out on GPIO22 (<a href="../../learn/d05-clocks-i2s.html">Bits on a wire</a>), the MAX98357A turns them into a strong switching signal (<a href="../../learn/p05-amplifiers.html">Amplifiers</a>) and the speaker cone moves (<a href="../../learn/s05-speakers.html">Speakers</a>).</p>
+
+<div class="example">
+<p><b>Follow two samples through <code>play()</code>.</b></p>
+<ol>
+<li>Sample 9,600: 9,600 ÷ 4 = 2,400. Both slots get 2,400.</li>
+<li>Sample −32,767 (a clipped one): −32,767 ÷ 4 = −8,191.75. Whole-number division in C++ drops the fraction, so both slots get −8,191.</li>
+<li>Size check: 240 numbers × 2 bytes = 480 bytes handed to <code>i2s_write</code>.</li>
+</ol>
+</div>
+<p>Put Tours 2 and 3 together: a microphone value is multiplied by 8 before the radio and divided by 4 after it. If nothing clips, the speaker gets 8 ÷ 4 = 2 times the microphone’s number.</p>
+
+<h2>5 · The test beep</h2>
+<p>These lines sit just above the receive loop. They let you test the speaker with no second radio.</p>
+<pre><code>    if(Serial.read()=='b'){
+      for(int i=0;i&lt;N;i++) f.sample[i]=(i%20&lt;10)?1200:-1200;
+      for(int k=0;k&lt;20;k++) play(f);
+    }</code></pre>
+<p><code>Serial.read()</code> takes one character that you typed into the serial monitor, or gives −1 if nothing is waiting. <code>'b'</code> in single quotes means the letter b itself. If you sent a b, the sketch builds a fake Frame of sound.</p>
+<p>The new symbol is <code>%</code>, the <b>remainder</b> operator. <code>i%20</code> is what is left over when <code>i</code> is divided by 20. As <code>i</code> counts 0, 1, 2, … the remainder counts 0 to 19 and then starts again at 0. So <code>(i%20&lt;10)?1200:-1200</code> gives ten samples of +1,200, then ten of −1,200, over and over. That shape is a <b>square wave</b>.</p>
+<figure>
+<svg viewBox="0 0 620 200" width="620" role="img" aria-label="A square wave: ten samples high at plus 1200, ten samples low at minus 1200, repeating every 20 samples">
+<path d="M30 110H590" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M30 60H170V160H310V60H450V160H590" fill="none" stroke="#00a27e" stroke-width="4"/>
+<g stroke="#193649" stroke-width="2" fill="none"><path d="M30 44V34H310V44"/></g>
+<g font-size="15" fill="#173a43"><text x="170" y="24" text-anchor="middle" font-weight="bold">one cycle = 20 samples</text>
+<text x="330" y="52">+1,200</text><text x="180" y="152">−1,200</text><text x="596" y="105" text-anchor="end">0</text>
+<g text-anchor="middle"><text x="34" y="190">i = 0</text><text x="170" y="190">10</text><text x="310" y="190">20</text><text x="450" y="190">30</text><text x="586" y="190">40</text></g></g>
+</svg>
+<figcaption>The first 40 samples of the beep. The pattern fits into a 120-sample Frame exactly 6 times.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>What pitch is the beep, how long does it last, and how loud is it?</b></p>
+<ol>
+<li>Pitch: one cycle takes 20 samples, and there are 16,000 samples each second. 16,000 ÷ 20 = 800 cycles per second = 800 Hz (<a href="../../learn/s02-pitch-loudness.html">Pitch and loudness</a>).</li>
+<li>Length: the same Frame is played 20 times. 20 × 120 = 2,400 samples. 2,400 ÷ 16,000 = 0.15 s.</li>
+<li>Loudness: <code>play()</code> divides by 4, so the amplifier gets ±300. The biggest possible is ±32,767, so this is under 1% of full size. It is a gentle beep on purpose.</li>
+</ol>
+</div>
+<p>Two details. The beep code is inside the <code>else</code> branch, so it only works while the radio is listening. And the beep never touches the radio: nothing is sent.</p>
+
+<div class="q" data-answer="7">
+<p>Quick check. What is <code>47 % 20</code>?</p>
+<p class="hint">How many whole 20s fit in 47? What is left over?</p>
+<p class="why">Two 20s make 40. 47 − 40 = 7. Since 7 is less than 10, sample 47 of the beep is +1,200.</p>
+</div>
+
+<h2>6 · The status line</h2>
+<p>The last lines of <code>loop()</code> run on every pass, talking or listening.</p>
+<pre><code>  if(millis()-lastReport&gt;=1000){
+    lastReport=millis();
+    Serial.printf("peak=%d tx=%lu rx=%lu errors=%lu queueDrops=%lu\n",peak,
+      (unsigned long)sent,(unsigned long)received,(unsigned long)errors,(unsigned long)dropped);
+    peak=0;
+  }
+}</code></pre>
+<p><code>millis()</code> gives the number of milliseconds since the board was powered on. <code>millis()-lastReport</code> is how long ago the last report was. When that reaches 1,000 ms, the sketch notes the time, prints one line and sets <code>peak</code> back to 0.</p>
+<p><code>Serial.printf</code> prints text with gaps to fill in. Each <code>%d</code> or <code>%lu</code> is a <b>placeholder</b> that is replaced by the next value in the list after the text. <code>\n</code> means “start a new line”. The <code>(unsigned long)</code> parts are boilerplate that make the number types match the placeholders.</p>
+<div class="scroll"><table>
+<tr><th>Printed as</th><th>Variable</th><th>Meaning</th><th>Resets?</th></tr>
+<tr><td><code>peak</code></td><td><code>peak</code></td><td>Loudest microphone sample in the last second, after ×8 and before the limit.</td><td>Every second</td></tr>
+<tr><td><code>tx</code></td><td><code>sent</code></td><td>Packets this radio has tried to send.</td><td>Only at power-on</td></tr>
+<tr><td><code>rx</code></td><td><code>received</code></td><td>Packets taken from the inbox and played.</td><td>Only at power-on</td></tr>
+<tr><td><code>errors</code></td><td><code>errors</code></td><td>Sends the radio refused, plus speaker writes that failed.</td><td>Only at power-on</td></tr>
+<tr><td><code>queueDrops</code></td><td><code>dropped</code></td><td>Packets from our group that found the inbox full.</td><td>Only at power-on</td></tr>
+</table></div>
+<p>Four of the five numbers are running totals. To learn what happened in the last second, subtract the previous line from the newest one. A healthy second of talking adds about 133 to <code>tx</code>. A healthy second of listening to a friend adds about 133 to <code>rx</code>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · status line decoder</small>
+<p>Pick a situation, or type your own numbers for the second line. The decoder subtracts the lines and explains each number.</p>
+<label>Situation <select id="c7-case"></select></label>
+<pre id="c7-lines"></pre>
+<p>Second line:
+<label>peak <input class="c7-num" id="c7-f0" type="number" min="0"></label>
+<label>tx <input class="c7-num" id="c7-f1" type="number" min="0"></label>
+<label>rx <input class="c7-num" id="c7-f2" type="number" min="0"></label>
+<label>errors <input class="c7-num" id="c7-f3" type="number" min="0"></label>
+<label>queueDrops <input class="c7-num" id="c7-f4" type="number" min="0"></label></p>
+<ul id="c7-read" aria-live="polite"></ul>
+<p><small>The example numbers are invented for practice. Your real radios will print their own, and the build has not been bench-tested, so treat the advice as a starting point.</small></p>
+</section>
+
+<div class="relay">
+<p>When your friend holds their button and speaks, this is the journey inside <em>your</em> handset:</p>
+<ul>
+<li>The ESP32’s radio hears a 248-byte broadcast on channel 1 and rings the doorbell: <code>onVoice</code> runs.</li>
+<li>You are not talking, the size is 248 and the tag is 0x524C9037, so the Frame joins the back of the 8-slot inbox.</li>
+<li>Within a pass or two of <code>loop()</code>, it reaches the front. Its sequence number is checked, <code>rx</code> goes up, and <code>play()</code> divides its 120 samples by 4 and writes each to the left and right slots.</li>
+<li>I²S port 1 clocks 480 bytes out of GPIO22 to the MAX98357A, and the speaker turns them into 7.5 ms of your friend’s voice.</li>
+</ul>
+<p>If you type b in the serial monitor and hear a short 800 Hz beep, everything from <code>play()</code> onward is proven to work, with no radio involved at all. You will use that trick in <a href="w09-test-troubleshoot.html">Test and troubleshoot</a>.</p>
+</div>
+
+<dl class="vocab">
+<dt>Queue</dt><dd>A waiting line for data. The first item in is the first item out.</dd>
+<dt>Queue drop</dt><dd>A packet thrown away because the queue was already full.</dd>
+<dt>Sequence jump</dt><dd>The message printed when a packet’s number is not exactly one more than the packet played before it.</dd>
+<dt>Remainder (<code>%</code>)</dt><dd>What is left over after a whole-number division. <code>47 % 20</code> is 7.</dd>
+<dt>Square wave</dt><dd>A wave that jumps between one high value and one low value, with nothing in between.</dd>
+<dt><code>millis()</code></dt><dd>The number of milliseconds since the board was switched on.</dd>
+<dt>Placeholder</dt><dd>A marker such as <code>%d</code> in a <code>printf</code> text that is replaced by a value when the line is printed.</dd>
+<dt>Running total</dt><dd>A count that keeps growing and is never set back, like <code>tx</code> and <code>rx</code>.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Have the code blocks in view. For status-line questions, subtract first.</p>
+<section class="practice">
+
+<div class="q" data-answer="60" data-unit="ms">
+<p>The inbox has 8 slots and each packet holds 7.5 ms of sound. How many milliseconds of sound can wait in a full inbox? <span class="level">warm-up</span></p>
+<p class="hint">Multiply the number of slots by the time in each.</p>
+<p class="why">8 × 7.5 = 60 ms.</p>
+</div>
+
+<div class="q">
+<p>You are holding your talk button. Your friend’s packet arrives. What happens to it? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="While speaking is true, onVoice returns before it ever reaches the queue.">It waits in the inbox until you let go</li>
+<li data-ok>It is ignored. <code>onVoice</code> returns on its first line</li>
+<li data-say="dropped is only counted for packets that pass every test and then find the inbox full.">It is counted in <code>queueDrops</code></li>
+</ul>
+<p class="why"><code>if(speaking || …) return;</code> throws it away at once. That is why you must take turns.</p>
+</div>
+
+<div class="q" data-answer="2500">
+<p>A sample of 10,000 arrives in a packet. What number does <code>play()</code> write to the amplifier’s slots? <span class="level">warm-up</span></p>
+<p class="hint">Look for the division in <code>play()</code>.</p>
+<p class="why">10,000 ÷ <code>DIV_SPEAKER</code> = 10,000 ÷ 4 = 2,500.</p>
+</div>
+
+<div class="q" data-answer="480" data-unit="bytes">
+<p><code>stereo</code> holds 2 × 120 numbers of type <code>int16_t</code>. How many bytes is <code>sizeof stereo</code>?</p>
+<p class="hint">How many bytes in one 16-bit number?</p>
+<p class="why">240 numbers × 2 bytes = 480 bytes.</p>
+</div>
+
+<div class="q">
+<p>The inbox already holds 8 packets and a 9th arrives from your group. What happens?</p>
+<ul class="choices">
+<li data-say="The queue does not push old packets out. xQueueSend simply fails for the new one.">The oldest packet is pushed out to make room</li>
+<li data-ok>The new packet is thrown away and <code>dropped</code> goes up by 1</li>
+<li data-say="The 0 in xQueueSend(inbox,&amp;f,0) means do not wait at all.">onVoice waits until a slot is free</li>
+</ul>
+<p class="why"><code>xQueueSend</code> with a wait of 0 fails at once when the queue is full, so <code>++dropped</code> runs. The newest sound is lost.</p>
+</div>
+
+<div class="q" data-answer="400" data-unit="Hz">
+<p>Someone changes the beep line to <code>(i%40&lt;20)?1200:-1200</code>. What is the pitch of the beep now?</p>
+<p class="hint">How many samples does one full cycle take now? Divide 16,000 by that.</p>
+<p class="why">One cycle is 40 samples. 16,000 ÷ 40 = 400 Hz. A longer cycle means a lower note.</p>
+</div>
+
+<div class="q" data-answer="600">
+<p>After the <code>&gt;&gt;16</code> shift, a microphone sample is 300. Nothing is lost on the way. What number reaches the amplifier in the other handset?</p>
+<p class="hint">Two steps: × <code>GAIN_MIC</code> in the sender, ÷ <code>DIV_SPEAKER</code> in the receiver.</p>
+<p class="why">300 × 8 = 2,400 goes in the packet. 2,400 ÷ 4 = 600 goes to the amplifier.</p>
+</div>
+
+<div class="q" data-answer="33" data-unit="packets">
+<p>Two status lines one second apart show <code>rx=800</code> and then <code>rx=900</code>. Your friend talked for that whole second and sent 133 packets. About how many did you not play?</p>
+<p class="hint">First find how many you did play in that second.</p>
+<p class="why">900 − 800 = 100 played. 133 − 100 = 33 missing, about a quarter of them. Move closer or get rid of a wall.</p>
+</div>
+
+<div class="q" data-answer="2" data-unit="packets">
+<p>The inbox holds 6 packets. On each of the next 4 passes, <code>loop()</code> plays 2 and then 1 new packet arrives. How many are waiting after the 4th pass?</p>
+<p class="hint">What is the change in one pass? Do that four times.</p>
+<p class="why">Each pass: minus 2, plus 1, so the line gets shorter by 1. 6 → 5 → 4 → 3 → 2. This is how the radio catches up after a clump.</p>
+</div>
+
+<div class="q" data-answer="0.225" data-unit="s" data-tol="0.003">
+<p>You change <code>k&lt;20</code> in the beep to <code>k&lt;30</code>. How long does the beep last now, in seconds? <span class="level stretch">stretch</span></p>
+<p class="hint">30 Frames of 120 samples each. Divide the total samples by 16,000.</p>
+<p class="why">30 × 120 = 3,600 samples. 3,600 ÷ 16,000 = 0.225 s.</p>
+</div>
+
+<div class="q">
+<p>Which of these would <em>not</em> make your radio print “Sequence jump”? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="A packet lost in the air leaves a gap in the numbers. That is a jump.">One of your friend’s packets is lost in the air</li>
+<li data-say="A dropped packet never gets played, so the numbers either side of it are not neighbors.">Your inbox was full and dropped a packet</li>
+<li data-ok>Your friend stops talking for ten seconds and then talks again</li>
+<li data-say="After a restart their counter begins again at 1, which is not your previous number plus one.">Your friend’s radio is unplugged and plugged in again</li>
+</ul>
+<p class="why">The sender’s counter <code>sent</code> is never reset between presses, so the first packet after a pause is still numbered exactly one more than the last packet before it.</p>
+</div>
+
+<div class="q">
+<p>You and your friend both held your talk buttons for two seconds at the same time. Then you both let go, and your friend talks again. What does your serial monitor show when their first new packet is played? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Think about the packets they sent while you were also talking. Did your radio play those?">Nothing special</li>
+<li data-ok>“Sequence jump”, because the packets they sent while you were talking were ignored</li>
+<li data-say="queueDrops only counts packets that found the inbox full. Ignored packets are not counted.">A big rise in <code>queueDrops</code></li>
+</ul>
+<p class="why">While <code>speaking</code> was true your radio ignored about 266 of their packets. The next one you play is far more than “previous + 1”, so the jump is reported. The message is honest: you really did miss that sound.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>You need paper, a pencil and about ten small things to be packets (coins, buttons or scraps of paper).</p>
+<ol>
+<li><b>Paper inbox.</b> Draw 8 boxes in a row. Number ten paper scraps 1 to 10. Ask someone to hand you scraps in order, one, two or three at a time, whenever they like. After each handful you “run a pass”: take up to 2 from the front and say the numbers aloud. If a scrap arrives when all 8 boxes are full, put it in a “dropped” pile. Now and then your helper secretly keeps one back (lost in the air). Call out “sequence jump” whenever you notice a gap. Write down your final <code>rx</code> and <code>queueDrops</code>.</li>
+<li><b>Decode these.</b> For each pair of status lines, one second apart, write what the radio was doing and whether anything is wrong.
+<div class="scroll"><table>
+<tr><th></th><th>First line</th><th>Next line</th></tr>
+<tr><td>A</td><td>peak=91 tx=0 rx=266 errors=0 queueDrops=0</td><td>peak=104 tx=0 rx=399 errors=0 queueDrops=0</td></tr>
+<tr><td>B</td><td>peak=7020 tx=532 rx=399 errors=0 queueDrops=0</td><td>peak=58800 tx=665 rx=399 errors=0 queueDrops=0</td></tr>
+<tr><td>C</td><td>peak=0 tx=0 rx=40 errors=0 queueDrops=0</td><td>peak=0 tx=0 rx=107 errors=0 queueDrops=0</td></tr>
+</table></div></li>
+<li><b>Draw the beep.</b> On squared paper draw 40 samples of the test beep as it leaves <code>play()</code>, after the ÷ 4. Label the high and low values and mark one full cycle. Underneath, write the sum that gives its frequency.</li>
+<li><b>Explain it.</b> Tell a family member why the radio needs a waiting line for packets. Use a shop or a bus stop as your example. Write down their best question.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Your <code>rx</code> is the number of scraps you said aloud. <code>rx</code> + dropped pile + scraps kept back + any still in the boxes should add up to 10.</p>
+<p><b>2.</b> A: listening. <code>rx</code> rose by 133, a full second of a friend’s voice with nothing lost. Healthy. B: talking. <code>tx</code> rose by 133, but the peak of 58,800 is above 32,767, so the voice is clipping. Back away from the microphone. C: listening and receiving 67 packets, about half a second of sound, but <code>peak=0</code> twice in a row suggests this radio’s own microphone is delivering only zeros. Check its wiring.</p>
+<p><b>3.</b> Ten samples at +300, ten at −300, repeated twice. One cycle = 20 samples. 16,000 ÷ 20 = 800 Hz.</p>
+<p><b>4.</b> A good answer: people (packets) arrive in clumps but the till (speaker) serves at a steady speed, so a line smooths things out. If the line is full, newcomers are turned away.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><code>onVoice()</code> is called by the radio. A packet is kept only if this radio is listening, the size is 248 bytes, the group tag matches and the inbox has room.</li>
+<li>The inbox is an 8-slot queue (60 ms of sound). A full inbox turns new packets away and <code>queueDrops</code> counts them.</li>
+<li>Each pass of <code>loop()</code> plays at most 2 packets. A packet whose number is not “previous + 1” prints <code>Sequence jump</code>.</li>
+<li><code>play()</code> divides each sample by 4, writes it to both the left and right slots and hands 480 bytes to I²S port 1.</li>
+<li>The test beep is 20 Frames of a square wave with 20 samples per cycle: 16,000 ÷ 20 = 800 Hz for 0.15 s.</li>
+<li>The status line prints once a second. <code>peak</code> restarts each second. The other four are running totals, so subtract to see what changed.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- lab: inbox queue ----------
+  var slots = [], Q;
+  (function build() {
+    var g = $('c7-slots');
+    for (var i = 0; i < 8; i++) {
+      // slot 0 is the front of the line and is drawn on the right
+      var x = 130 + (7 - i) * 48;
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', x + 3); r.setAttribute('y', 60); r.setAttribute('width', 42); r.setAttribute('height', 62); r.setAttribute('rx', 6);
+      r.setAttribute('stroke', '#193649'); r.setAttribute('stroke-width', 2);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', x + 24); t.setAttribute('y', 97); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', 17); t.setAttribute('font-weight', 'bold'); t.setAttribute('fill', '#173a43');
+      g.appendChild(r); g.appendChild(t); slots.push([r, t]);
+    }
+  })();
+  function init() { Q = { q: [], next: 1, received: 0, previous: 0, dropped: 0, speaking: false, log: [], lastIn: '', lastOut: '' }; }
+  function say(line) { Q.log.push(line); if (Q.log.length > 7) Q.log.shift(); }
+  function arriveOne() {
+    var s = Q.next++;
+    if (Q.speaking) { Q.lastIn = 'ignored'; return 'Packet ' + s + ' reached the antenna, but speaking is true, so onVoice returned at once.'; }
+    if (Q.q.length >= 8) { Q.dropped++; Q.lastIn = 'full!'; return 'Packet ' + s + ' found all 8 slots full. xQueueSend failed, so ++dropped ran. queueDrops is now ' + Q.dropped + '.'; }
+    Q.q.push(s); Q.lastIn = '#' + s + ' in';
+    return 'Packet ' + s + ' passed every test and joined the back of the line.';
+  }
+  function draw(msg) {
+    slots.forEach(function (s, i) {
+      var has = i < Q.q.length;
+      s[0].setAttribute('fill', has ? '#ffc36a' : '#f1f4f3');
+      s[1].textContent = has ? Q.q[i] : '';
+    });
+    $('c7-in').textContent = Q.lastIn; $('c7-out').textContent = Q.lastOut;
+    $('c7-count').textContent = 'waiting: ' + Q.q.length + ' of 8  ·  rx=' + Q.received + '  ·  queueDrops=' + Q.dropped;
+    $('c7-mode').textContent = Q.speaking ? 'Mode: TALK (incoming packets are ignored)' : 'Mode: LISTEN';
+    $('c7-talk').textContent = Q.speaking ? 'Release talk button' : 'Press talk button';
+    $('c7-say').textContent = msg;
+    $('c7-log').textContent = Q.log.length ? Q.log.join('\n') : '(nothing printed yet)';
+  }
+  $('c7-arr').onclick = function () { draw(arriveOne()); };
+  $('c7-burst').onclick = function () {
+    var before = Q.dropped, first = Q.next;
+    for (var i = 0; i < 5; i++) arriveOne();
+    var lost = Q.dropped - before;
+    draw('Packets ' + first + ' to ' + (Q.next - 1) + ' arrived almost together. ' + (Q.speaking ? 'All were ignored because speaking is true.' : lost ? lost + ' of them found the inbox full and were dropped. queueDrops is now ' + Q.dropped + '.' : 'All five fitted in the line.'));
+  };
+  $('c7-lose').onclick = function () { var s = Q.next++; Q.lastIn = ''; draw('Packet ' + s + ' faded away before it reached your antenna. onVoice never ran, so your radio does not know yet. It will find out from the next sequence number.'); };
+  $('c7-other').onclick = function () { Q.lastIn = 'not ours'; draw('A 248-byte packet with a different group tag arrived. f.group==GROUP was false, so it was never offered to the queue. Nothing is counted.'); };
+  $('c7-pass').onclick = function () {
+    if (Q.speaking) { draw('speaking is true, so loop() takes the sending branch. The receive loop does not run.'); return; }
+    var played = [], jump = 0;
+    for (var k = 0; k < 2 && Q.q.length; k++) {
+      var s = Q.q.shift();
+      if (Q.received && s !== Q.previous + 1) { say('Sequence jump'); jump++; }
+      Q.previous = s; Q.received++; played.push(s);
+    }
+    Q.lastOut = played.length ? '#' + played.join(', #') : '(silence)';
+    draw(played.length
+      ? 'This pass took ' + played.length + ' packet' + (played.length > 1 ? 's' : '') + ' from the front (' + played.join(' and ') + ') and played ' + (played.length > 1 ? 'them' : 'it') + '. rx is now ' + Q.received + '.' + (jump ? ' A number was not previous + 1, so "Sequence jump" was printed.' : '')
+      : 'The inbox was empty. xQueueReceive did not give pdTRUE, so the for loop ended at once. The speaker plays silence.');
+  };
+  $('c7-talk').onclick = function () {
+    Q.speaking = !Q.speaking; var n = Q.q.length; Q.q = []; Q.lastIn = ''; say(Q.speaking ? 'TALK' : 'LISTEN');
+    draw('Mode changed, so xQueueReset(inbox) ran. ' + (n ? n + ' waiting packet' + (n > 1 ? 's were' : ' was') + ' wiped without being played or counted.' : 'The inbox was already empty.'));
+  };
+  $('c7-reset').onclick = function () { init(); draw('Power on. The inbox is empty and the radio is listening.'); };
+  init(); draw('Power on. The inbox is empty and the radio is listening.');
+
+  // ---------- lab: status line decoder ----------
+  var cases = [
+    ['Quiet room, nobody talking', [88, 0, 0, 0, 0], [104, 0, 0, 0, 0]],
+    ['You talk for the whole second', [96, 400, 0, 0, 0], [9416, 533, 0, 0, 0]],
+    ['You shout right into the microphone', [9416, 533, 0, 0, 0], [148320, 666, 0, 0, 0]],
+    ['Friend talks, good signal', [112, 0, 1200, 0, 0], [96, 0, 1333, 0, 0]],
+    ['Friend talks from far away', [112, 0, 1200, 0, 0], [120, 0, 1290, 0, 0]],
+    ['Packets arriving in clumps', [80, 0, 1200, 0, 0], [72, 0, 1321, 0, 9]],
+    ['Microphone not delivering data', [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
+    ['Radio refusing to send', [8200, 133, 0, 133, 0], [7900, 266, 0, 266, 0]]
+  ];
+  var names = ['peak', 'tx', 'rx', 'errors', 'queueDrops'], sel = $('c7-case'), prev;
+  cases.forEach(function (c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c[0]; sel.appendChild(o); });
+  function line(a) { return names.map(function (n, i) { return n + '=' + a[i]; }).join(' '); }
+  function cur() { return names.map(function (n, i) { var v = Math.round(Number($('c7-f' + i).value)); return v > 0 ? v : 0; }); }
+  function decode() {
+    var now = cur(), d = now.map(function (v, i) { return v - prev[i]; }), out = [], bad = false;
+    $('c7-lines').textContent = line(prev) + '\n' + line(now);
+    for (var i = 1; i < 5; i++) if (d[i] < 0) bad = true;
+    if (bad) out.push('A running total went down. That can only happen if the board restarted in between. Check the power cable.');
+    else {
+      var pk = now[0];
+      out.push(pk === 0 ? 'peak=0: every microphone sample in the last second was zero. Even a quiet room usually gives a small number, so suspect the microphone wiring.'
+        : pk > 32767 ? 'peak=' + Relay.fmt(pk, 0) + ' is above 32,767, so at least one sample was clipped by constrain. Too loud or too close.'
+        : 'peak=' + Relay.fmt(pk, 0) + ': the loudest sample was ' + Relay.fmt(pk / 32767 * 100, 1) + '% of the limit. No clipping.');
+      out.push('tx changed by ' + d[1] + '. ' + (d[1] === 0 ? 'This radio did not send in the last second.' : d[1] >= 125 ? 'That is about 133, so the talk button was down for the whole second.' : 'That is ' + d[1] + ' × 7.5 ms = ' + Relay.fmt(d[1] * 7.5, 0) + ' ms of talking.'));
+      out.push('rx changed by ' + d[2] + '. ' + (d[2] === 0 ? 'No packets were played in the last second.' : d[2] >= 125 ? 'About 133: a full second of sound was played. A good link.' : 'That is ' + Relay.fmt(d[2] * 7.5, 0) + ' ms of sound. If the other radio talked for the whole second, about ' + (133 - d[2]) + ' packets (' + Relay.fmt((133 - d[2]) / 133 * 100, 0) + '%) went missing.'));
+      out.push('errors changed by ' + d[3] + '. ' + (d[3] === 0 ? 'Nothing failed.' : 'A send was refused or a speaker write failed ' + d[3] + ' time' + (d[3] > 1 ? 's' : '') + '.' + (d[3] >= d[1] && d[1] > 0 ? ' Every send failed, so nothing is going out on the air.' : '')));
+      out.push('queueDrops changed by ' + d[4] + '. ' + (d[4] === 0 ? 'The inbox never overflowed.' : d[4] + ' packet' + (d[4] > 1 ? 's' : '') + ' arrived to find the inbox full. Packets are coming in clumps faster than loop() plays them.'));
+    }
+    var ul = $('c7-read'); ul.innerHTML = '';
+    out.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+  function load() { var c = cases[Number(sel.value)]; prev = c[1]; c[2].forEach(function (v, i) { $('c7-f' + i).value = v; }); decode(); }
+  sel.onchange = load;
+  names.forEach(function (n, i) { $('c7-f' + i).oninput = decode; });
+  load();
+})();
+</script>
+</body>
+</html>

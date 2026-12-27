@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chips and the ESP32 microcontroller • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.p4-hot{cursor:pointer;outline:none}
+.p4-halo{fill:transparent;stroke:none}
+.p4-hot.on .p4-halo,.p4-hot:focus .p4-halo{stroke:#df8537;stroke-width:4}
+.p4-wire{cursor:pointer}
+</style>
+</head>
+<body data-lesson="p4">
+<main>
+<h1>Chips and the ESP32 microcontroller</h1>
+
+<p class="hook">In <a href="p03-transistors.html">the last lesson</a> one transistor was a switch you could draw on a napkin. The black square at the heart of your walkie-talkie holds millions of them, and it is smaller than your little fingernail. How do you get millions of switches to listen to a button, read a microphone and run a radio, all at once?</p>
+
+<div class="goals"><ul>
+<li>explain what an integrated circuit (a chip) is</li>
+<li>name the four things packed inside a microcontroller</li>
+<li>work out how many clock ticks fit in a slice of time</li>
+<li>tell flash memory from RAM, and an input pin from an output pin</li>
+<li>find and name every important part on the ESP32 board</li>
+</ul></div>
+
+<h2>1 · A whole circuit on a crumb of silicon</h2>
+<p>Imagine building a city by carrying in one brick at a time. Now imagine printing the whole city in one go, streets and all. That second way is how chips are made.</p>
+<p>An <b>integrated circuit</b> (IC for short) is a complete circuit built on one small piece of silicon. The transistors, the resistors and the tiny wires between them are all made together, layer by layer, in a factory. “Integrated” just means “joined into one piece”. The everyday name for an integrated circuit is a <b>chip</b>.</p>
+<p>The silicon itself is thin and fragile, so it is sealed inside a small black plastic block called a <b>package</b>. Metal legs or pads on the package connect the silicon to the outside world. When you look at a chip, the black block is all you see. The real circuit is hidden inside it.</p>
+<p>Your two handsets contain several chips. Each one has a single job.</p>
+<div class="scroll"><table>
+<tr><th>Chip</th><th>Where it is</th><th>Its job</th></tr>
+<tr><td>ESP32</td><td>Under the metal lid on the main board</td><td>The microcontroller. Runs the program and the radio.</td></tr>
+<tr><td>Flash memory chip</td><td>Under the same metal lid</td><td>Stores the program.</td></tr>
+<tr><td>USB-serial chip</td><td>Near the USB port</td><td>Translates between the computer and the ESP32.</td></tr>
+<tr><td>Voltage regulator</td><td>Near the USB port</td><td>Turns 5 V into a steady 3.3 V.</td></tr>
+<tr><td>INMP441</td><td>The microphone board</td><td>A microphone with its own measuring chip inside.</td></tr>
+<tr><td>MAX98357A</td><td>The amplifier board</td><td>Makes the signal strong enough for the speaker.</td></tr>
+</table></div>
+
+<div class="q">
+<p>Quick check. What does the black plastic block of a chip do?</p>
+<ul class="choices">
+<li data-say="The thinking is done by the silicon inside. The plastic is only a shell.">It does the calculating</li>
+<li data-ok>It protects the silicon and holds the metal legs that connect it to the board</li>
+<li data-say="Chips do not store energy like a battery. They use power from the supply.">It stores electricity for later</li>
+</ul>
+<p class="why">The plastic block is the package. It is a strong shell around a tiny, fragile piece of silicon, and its legs carry signals in and out.</p>
+</div>
+
+<h2>2 · A microcontroller is a tiny complete computer</h2>
+<p>Some chips do one fixed thing forever. A <b>microcontroller</b> is different. It is a small computer on a chip that follows a <b>program</b>, which is a list of instructions that a person wrote. Change the program and the same chip does a new job. (You will read the walkie-talkie’s program line by line in Unit 6.)</p>
+<p>Think of a small restaurant kitchen. There is a cook, a recipe book, a counter to work on and a hatch for orders and plates. A microcontroller has the same four things.</p>
+<figure>
+<svg viewBox="0 0 620 330" width="620" role="img" aria-label="Block diagram of a microcontroller: a processor in the middle, connected to flash memory, RAM, a clock, input and output pins and a radio with an antenna">
+<rect x="10" y="10" width="600" height="310" rx="14" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M310 108V70M225 165H170M395 165H450M225 195H170M395 195H450M310 222V262"/></g>
+<g fill="#fff" stroke="#193649" stroke-width="3">
+<rect x="225" y="108" width="170" height="114" rx="8"/>
+<rect x="225" y="24" width="170" height="46" rx="8"/>
+<rect x="24" y="96" width="146" height="62" rx="8"/><rect x="24" y="182" width="146" height="62" rx="8"/>
+<rect x="450" y="96" width="146" height="62" rx="8"/><rect x="450" y="182" width="146" height="62" rx="8"/>
+<rect x="225" y="262" width="170" height="46" rx="8"/>
+</g>
+<g font-size="17" fill="#173a43" text-anchor="middle">
+<text x="310" y="150" font-weight="bold">Processor</text><text x="310" y="174">follows the</text><text x="310" y="196">program</text>
+<text x="310" y="53"><tspan font-weight="bold">Clock</tspan> · the beat</text>
+<text x="97" y="122" font-weight="bold">Flash memory</text><text x="97" y="145">keeps the program</text>
+<text x="97" y="208" font-weight="bold">RAM</text><text x="97" y="231">working space</text>
+<text x="523" y="122" font-weight="bold">GPIO pins</text><text x="523" y="145">in and out</text>
+<text x="523" y="208" font-weight="bold">Radio</text><text x="523" y="231">to the antenna</text>
+<text x="310" y="291"><tspan font-weight="bold">Power</tspan> · 3.3 V and GND</text>
+</g>
+</svg>
+<figcaption>What a microcontroller contains. The processor is the cook. Flash memory is the recipe book. RAM is the counter. The pins and the radio are the hatch to the outside world.</figcaption>
+</figure>
+<ul>
+<li>The <b>processor</b> is the part that actually follows the instructions, one small step at a time. A step might be “add these two numbers” or “check whether this pin is HIGH”. The ESP32 has two processors side by side, called <b>cores</b>. While one core runs your program, the other can look after the radio.</li>
+<li><b>Memory</b> holds the program and the numbers it is working on. There are two kinds. You will meet them in section 4.</li>
+<li><b>Inputs and outputs</b> are the pins that connect the chip to buttons, microphones and amplifiers.</li>
+<li>The ESP32 also has a complete <b>radio</b> built in. It can send and receive on the 2.4 GHz band used by Wi-Fi and Bluetooth. That is rare luck for us. With most microcontrollers you would need to add a separate radio board.</li>
+</ul>
+<p>One honest detail. In the ESP32, the flash memory is a second small chip that sits right beside the main one, under the same metal lid. Everything else in the drawing is on the single ESP32 chip, which is a square only about 5 mm across.</p>
+
+<h2>3 · The clock: 240 million ticks a second</h2>
+<p>A rowing crew stays together because someone calls the beat: stroke, stroke, stroke. Millions of transistors need a beat too, or they would trip over each other.</p>
+<p>The <b>clock</b> of a chip is a signal that flips between LOW and HIGH at a steady rate. Each flip-and-back is one <b>tick</b>. On each tick the processor moves forward a little. A very simple step, such as adding two numbers, takes roughly one tick.</p>
+<p>We count “times per second” in <b>hertz</b> (Hz). 1 Hz means once per second. A million times per second is one <b>megahertz</b> (MHz). The ESP32’s clock runs at up to <b>240 MHz</b>.</p>
+<span class="math">240 MHz = 240,000,000 ticks every second</span>
+<p>Where the analogy breaks down: a rowing crew does one big thing per beat. A processor does one <em>tiny</em> thing per tick. It only seems clever because it does so many of them.</p>
+
+<div class="example">
+<p><b>Your walkie-talkie measures the sound from the microphone 16,000 times each second. How many clock ticks does the processor get between one measurement and the next?</b></p>
+<ol>
+<li>Ticks in one second: 240,000,000.</li>
+<li>Measurements in one second: 16,000.</li>
+<li>Share the ticks out between the measurements: 240,000,000 ÷ 16,000.</li>
+<li>Cancel three zeros from both numbers: 240,000 ÷ 16 = 15,000 ticks.</li>
+</ol>
+<p>So the processor can take about 15,000 small steps for every single sound measurement. That is why a chip this small can keep up with your voice with time to spare.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="times slower">
+<p>Quick check. To save battery, the ESP32’s clock can be turned down from 240 MHz to 80 MHz. How many times slower is that?</p>
+<p class="hint">Divide the fast speed by the slow speed.</p>
+<p class="why">240 ÷ 80 = 3. At 80 MHz every job takes three times as long, but the chip uses less power.</p>
+</div>
+
+<h2>4 · Two kinds of memory</h2>
+<p>You probably own a notebook and have used a whiteboard. Writing in the notebook is slow, but the words are still there next year. A whiteboard is quick to write on and quick to wipe, and it is wiped clean at the end of the day. The ESP32 has one memory of each kind.</p>
+<ul>
+<li><b>Flash memory</b> is the notebook. It keeps what is written in it even with the power off. Your program lives here. That is why you only upload the program once, and the radio still works after weeks in a drawer.</li>
+<li><b>RAM</b> is the whiteboard. It is fast working space for whatever the program is doing right now: the last sound measurements, the packet being built, the counters. When the power goes off, RAM forgets everything. (RAM stands for “random-access memory”. The name is old and not very helpful.)</li>
+</ul>
+<p>Memory size is counted in <b>bytes</b>. For now, think of one byte as a small box that can hold one whole number from 0 to 255. Unit 4 explains why it is that range. Your board has:</p>
+<div class="scroll"><table>
+<tr><th>Memory</th><th>Size</th><th>Keeps its contents with power off?</th><th>Used for</th></tr>
+<tr><td>Flash</td><td>about 4,000,000 bytes (4 megabytes)</td><td>Yes</td><td>The program</td></tr>
+<tr><td>RAM</td><td>about 520,000 bytes (520 kilobytes)</td><td>No</td><td>Numbers being worked on right now</td></tr>
+</table></div>
+
+<div class="example">
+<p><b>One second of sound in your walkie-talkie is 16,000 measurements, and each one takes 2 bytes. If the whole RAM were free, how many seconds of sound could it hold?</b></p>
+<ol>
+<li>Bytes for one second of sound: 16,000 × 2 = 32,000 bytes.</li>
+<li>RAM size: about 520,000 bytes.</li>
+<li>Seconds that fit: 520,000 ÷ 32,000 = 16.25. About 16 seconds.</li>
+</ol>
+<p>In real life much of the RAM is busy with other work, so even less would fit. This is one reason the walkie-talkie does not record anything. It sends each little piece of sound within a few thousandths of a second and then reuses the same memory for the next piece.</p>
+</div>
+
+<div class="q">
+<p>Quick check. You unplug the power bank, wait a minute and plug it in again. What has survived?</p>
+<ul class="choices">
+<li data-ok>The program in flash memory</li>
+<li data-say="RAM is the whiteboard. It is wiped the moment power is lost.">The last sounds held in RAM</li>
+<li data-say="Flash keeps its contents without power, so not everything is lost.">Nothing. You must upload the program again.</li>
+</ul>
+<p class="why">Flash keeps the program with no power. RAM starts empty, and the program simply starts again from its first line.</p>
+</div>
+
+<h2>5 · GPIO pins: the chip’s ears and hands</h2>
+<p>A brain in a jar cannot do much. The processor needs ways to sense the world and to act on it. Those are its pins.</p>
+<p><b>GPIO</b> stands for “general-purpose input/output”. A GPIO pin is a metal pin whose job is not fixed. The program decides what each one does.</p>
+<ul>
+<li>Set as an <b>input</b>, a pin is an ear. The chip <em>measures</em> the voltage that something outside puts on the pin and reports it as HIGH or LOW. You used this for the talk button in <a href="p01-buttons-pullups.html">lesson 1 of this unit</a>.</li>
+<li>Set as an <b>output</b>, a pin is a hand. The chip <em>sets</em> the voltage itself. Two transistors inside connect the pin either up to 3.3 V (HIGH) or down to GND (LOW).</li>
+</ul>
+<p>Each GPIO pin has a number, such as GPIO26. The number is the pin’s name inside the program. It has nothing to do with where the pin sits on the board, so always read the labels printed beside the pins.</p>
+<p>Two limits matter:</p>
+<ul>
+<li><b>Voltage.</b> The ESP32 works at 3.3 V. Its pins send 3.3 V for HIGH and expect no more than 3.3 V coming in.</li>
+<li><b>Current.</b> An output pin is for <em>signals</em>, not for power. As a rule of thumb, keep it under about 20 mA. That is enough for one LED and far too little for a speaker.</li>
+</ul>
+<div class="warn"><p>Never connect a GPIO pin to the 5 V pin, and never push a jumper wire from 5 V onto a pin “to see what happens”. The chip is built for 3.3 V and 5 V can damage it for good. Unplug the USB cable before you move any wire.</p></div>
+
+<p>Your walkie-talkie uses eight GPIO pins and three power pins. Explore them here. You do not need to know what the audio signals mean yet. Unit 4 covers that. For now, notice which way each signal travels.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · which pin does what</small>
+<svg id="p4-pinsvg" viewBox="0 0 620 370" width="620" role="img" aria-label="The ESP32 in the middle with wires to the microphone on the left, the amplifier on the right and the talk buttons at the bottom left">
+<g fill="#fff" stroke="#9caeb7" stroke-width="3">
+<rect x="10" y="20" width="130" height="230" rx="10"/><rect x="480" y="20" width="130" height="230" rx="10"/><rect x="10" y="272" width="130" height="88" rx="10"/>
+</g>
+<rect x="230" y="10" width="160" height="350" rx="10" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<g font-size="16" font-weight="bold" fill="#173a43" text-anchor="middle"><text x="75" y="45">Microphone</text><text x="545" y="45">Amplifier</text><text x="310" y="38">ESP32</text></g>
+<g id="p4-wires"></g>
+</svg>
+<div id="p4-pinbtns"></div>
+<p id="p4-pininfo" class="readout" aria-live="polite"></p>
+<p><b>Test yourself.</b> <button type="button" id="p4-quiz">Ask me a pin</button> <span id="p4-quizq"></span></p>
+<p id="p4-quizbtns" hidden><button type="button" class="ghost" data-a="in">Input</button><button type="button" class="ghost" data-a="out">Output</button><button type="button" class="ghost" data-a="pwr">Power pin</button></p>
+<p id="p4-quizfb" class="readout" aria-live="polite"></p>
+<p><small>The arrow on the orange wire shows which way the signal or the power travels. “Input” and “output” are always named from the ESP32’s point of view.</small></p>
+</section>
+
+<div class="q">
+<p>Quick check. The microphone sends its measurements along a wire to GPIO33. How must the program set GPIO33?</p>
+<ul class="choices">
+<li data-ok>As an input, because the ESP32 is listening on that pin</li>
+<li data-say="An output pin sets the voltage itself. Here the microphone sets the voltage and the ESP32 only reads it.">As an output, because data is moving</li>
+<li data-say="GPIO33 is a signal pin. Power comes from 3V3, 5V and GND.">As a power pin</li>
+</ul>
+<p class="why">Whoever sets the voltage on the wire is the output. The microphone sets it, so the microphone’s pin is the output and the ESP32’s pin is the input.</p>
+</div>
+
+<h2>6 · A tour of the development board</h2>
+<p>The bare ESP32 chip is too small to wire by hand, and it needs helpers: a steady 3.3 V supply, an antenna and a way to talk to your computer. A <b>development board</b> (dev board) is a small circuit board that carries the chip and all of its helpers, with every useful pin brought out to a row you can plug wires onto.</p>
+<p>Click each numbered part of the board below, or use the Next part button. Try to visit all nine.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · board tour</small>
+<svg viewBox="0 0 640 300" width="640" role="img" aria-label="Top view of an ESP32 development board with nine numbered parts to click">
+<rect x="30" y="40" width="590" height="220" rx="12" fill="#103b42"/>
+<g class="p4-hot" data-i="0" tabindex="0" role="button" aria-label="Part 1, USB-C port">
+<rect class="p4-halo" x="8" y="114" width="70" height="72" rx="8"/>
+<rect x="14" y="122" width="56" height="56" rx="8" fill="#c9d3d8" stroke="#193649" stroke-width="3"/><rect x="18" y="139" width="26" height="22" rx="10" fill="#193649"/></g>
+<g class="p4-hot" data-i="1" tabindex="0" role="button" aria-label="Part 2, USB-serial chip">
+<rect class="p4-halo" x="142" y="120" width="78" height="60" rx="6"/>
+<rect x="150" y="128" width="62" height="44" fill="#193649" stroke="#9caeb7" stroke-width="3"/></g>
+<g class="p4-hot" data-i="2" tabindex="0" role="button" aria-label="Part 3, voltage regulator">
+<rect class="p4-halo" x="228" y="68" width="84" height="54" rx="6"/>
+<rect x="246" y="74" width="20" height="12" fill="#9caeb7"/><rect x="236" y="84" width="40" height="30" fill="#193649" stroke="#9caeb7" stroke-width="3"/></g>
+<g class="p4-hot" data-i="3" tabindex="0" role="button" aria-label="Part 4, EN button">
+<rect class="p4-halo" x="46" y="52" width="110" height="50" rx="6"/>
+<rect x="84" y="58" width="38" height="38" rx="5" fill="#e7f5f1"/><circle cx="103" cy="77" r="10" fill="#193649"/><text x="127" y="100" font-size="15" fill="#fff">EN</text></g>
+<g class="p4-hot" data-i="4" tabindex="0" role="button" aria-label="Part 5, BOOT button">
+<rect class="p4-halo" x="46" y="190" width="126" height="58" rx="6"/>
+<rect x="84" y="204" width="38" height="38" rx="5" fill="#e7f5f1"/><circle cx="103" cy="223" r="10" fill="#193649"/><text x="127" y="208" font-size="15" fill="#fff">BOOT</text></g>
+<g class="p4-hot" data-i="5" tabindex="0" role="button" aria-label="Part 6, ESP-WROOM-32 module under its metal lid">
+<rect class="p4-halo" x="304" y="72" width="212" height="156" rx="8"/>
+<rect x="310" y="78" width="200" height="144" rx="6" fill="#c9d3d8" stroke="#9caeb7" stroke-width="3"/><text x="410" y="150" font-size="17" font-weight="bold" fill="#193649" text-anchor="middle">ESP-WROOM-32</text><text x="410" y="174" font-size="16" fill="#193649" text-anchor="middle">metal lid</text></g>
+<g class="p4-hot" data-i="6" tabindex="0" role="button" aria-label="Part 7, antenna">
+<rect class="p4-halo" x="518" y="44" width="98" height="184" rx="8"/>
+<rect x="522" y="78" width="90" height="144" fill="#0b2a30"/><path d="M532 212V92H550V200H568V92H586V200H602V92" fill="none" stroke="#ffc36a" stroke-width="5"/></g>
+<g class="p4-hot" data-i="7" tabindex="0" role="button" aria-label="Part 8, pin rows">
+<rect class="p4-halo" x="146" y="42" width="360" height="24" rx="8"/><rect class="p4-halo" x="176" y="236" width="330" height="20" rx="8"/>
+<g id="p4-pinrow" fill="#ffc36a"></g></g>
+<g class="p4-hot" data-i="8" tabindex="0" role="button" aria-label="Part 9, power light">
+<rect class="p4-halo" x="240" y="190" width="62" height="34" rx="6"/>
+<circle cx="256" cy="207" r="8" fill="#df8537" stroke="#ffc36a" stroke-width="2"/></g>
+<g pointer-events="none"><g fill="#ffc36a" stroke="#193649" stroke-width="2">
+<circle cx="57" cy="150" r="12"/><circle cx="181" cy="150" r="12"/><circle cx="296" cy="99" r="12"/><circle cx="62" cy="77" r="12"/><circle cx="62" cy="223" r="12"/><circle cx="330" cy="98" r="12"/><circle cx="567" cy="58" r="12"/><circle cx="160" cy="54" r="12"/><circle cx="286" cy="207" r="12"/></g>
+<g font-size="16" font-weight="bold" fill="#193649" text-anchor="middle">
+<text x="57" y="156">1</text><text x="181" y="156">2</text><text x="296" y="105">3</text><text x="62" y="83">4</text><text x="62" y="229">5</text><text x="330" y="104">6</text><text x="567" y="64">7</text><text x="160" y="60">8</text><text x="286" y="213">9</text></g></g>
+</svg>
+<button type="button" id="p4-prev" class="ghost">← Previous part</button><button type="button" id="p4-next">Next part →</button> <output id="p4-seen"></output>
+<h3 id="p4-name"></h3>
+<p id="p4-info" aria-live="polite"></p>
+<p><small>This drawing is a typical board. Yours may have parts in different places, and 30 or 38 pins instead of the 28 drawn here. The labels printed on your own board are what count.</small></p>
+</section>
+
+<h3>Why it must be a “classic” ESP32</h3>
+<p>“ESP32” is a family name. Its newer relatives have names like ESP32-C3, ESP32-S2 and ESP32-S3. They are good chips, but they are not the same chip. Some of the pin numbers this project uses do not exist on them, and some have only one audio connection where our program uses two (one for the microphone and one for the amplifier). The program in this course was written for the original chip, which people call the <b>classic ESP32</b>. On the board, look for the words <b>ESP-WROOM-32</b> or <b>ESP32-WROOM-32</b> on the metal lid.</p>
+
+<div class="relay">
+<p>Each handset has one ESP32 dev board, and it does almost everything.</p>
+<ul>
+<li><b>Flash</b> holds the walkie-talkie program. You upload it once through the USB port. After that a power bank is all the board needs.</li>
+<li><b>RAM</b> holds the sound that is passing through right now. The waiting line for received packets has room for 8 packets of 248 bytes each. That is only 8 × 248 = 1,984 bytes, a tiny corner of the RAM.</li>
+<li><b>Eight GPIO pins</b> do the work. Two are inputs for the talk buttons (GPIO0 and GPIO32). Three connect the microphone (26, 25, 33). Three connect the amplifier (14, 27, 22).</li>
+<li><b>The BOOT button</b> has two lives. While the chip is starting up, it can tell the chip to wait for a new program. Once the program is running, it is simply the button on GPIO0, so we use it as the talk button.</li>
+<li><b>The regulator</b> feeds 3.3 V to the chip and to the microphone. The amplifier skips the regulator and takes 5 V straight from the USB power. The next lesson shows why.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Integrated circuit (IC, chip)</dt><dd>A complete circuit with many transistors, built together on one small piece of silicon.</dd>
+<dt>Package</dt><dd>The plastic block and metal legs that protect a chip and connect it to a board.</dd>
+<dt>Microcontroller</dt><dd>A small computer on one chip: processor, memory, and input and output pins.</dd>
+<dt>Program</dt><dd>A list of instructions, written by a person, that a processor follows.</dd>
+<dt>Processor (core)</dt><dd>The part of a computer that follows the program’s instructions one step at a time.</dd>
+<dt>Clock</dt><dd>A steady on-off signal that keeps every part of a chip in step. Each beat is a tick.</dd>
+<dt>Hertz (Hz)</dt><dd>The unit for “times per second”. 1 megahertz (MHz) is a million times per second.</dd>
+<dt>Flash memory</dt><dd>Memory that keeps its contents with the power off. It stores the program.</dd>
+<dt>RAM</dt><dd>Fast working memory that is wiped when the power goes off.</dd>
+<dt>Byte</dt><dd>A small unit of memory that can hold one whole number from 0 to 255.</dd>
+<dt>GPIO</dt><dd>General-purpose input/output. A pin the program can use as an input or an output.</dd>
+<dt>Input</dt><dd>A pin that measures a voltage set by something outside the chip.</dd>
+<dt>Output</dt><dd>A pin whose voltage the chip sets itself, HIGH (3.3 V) or LOW (0 V).</dd>
+<dt>Development board</dt><dd>A circuit board that carries a chip together with its power supply, USB port, buttons and pins.</dd>
+<dt>EN button</dt><dd>The reset button. It restarts the program from the beginning.</dd>
+<dt>BOOT button</dt><dd>The button on GPIO0. Held during start-up it makes the chip wait for a new program.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. For the big numbers, cancel zeros before you divide. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which part of the board stores your program while the radio sits in a drawer with no power? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="RAM is wiped as soon as the power is gone.">RAM</li>
+<li data-ok>Flash memory</li>
+<li data-say="The regulator only makes 3.3 V. It stores nothing.">The voltage regulator</li>
+<li data-say="The clock keeps the beat. It does not store anything.">The clock</li>
+</ul>
+<p class="why">Flash is the notebook. It keeps the program with no power at all.</p>
+</div>
+
+<div class="q" data-answer="3.3" data-unit="V">
+<p>The program sets an ESP32 output pin HIGH. What voltage would a multimeter show between that pin and GND? <span class="level">warm-up</span></p>
+<p class="hint">It is the voltage the regulator makes for the chip.</p>
+<p class="why">HIGH connects the pin to the chip’s own supply, 3.3 V. LOW connects it to GND, 0 V.</p>
+</div>
+
+<div class="q" data-text="en|enable|the en button|en button|reset|rst">
+<p>Your radio is acting strangely and you want the program to start again from its first line, without unplugging anything. Which button do you press? Type its two-letter name. <span class="level">warm-up</span></p>
+<p class="hint">Its name is short for “enable”.</p>
+<p class="why">EN restarts the chip. The program in flash is not erased. It just begins again.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="times faster">
+<p>A popular beginner’s microcontroller has a 16 MHz clock. The ESP32 runs at 240 MHz. How many times faster does the ESP32’s clock tick?</p>
+<p class="hint">Divide the bigger clock speed by the smaller one.</p>
+<p class="why">240 ÷ 16 = 15 times faster.</p>
+</div>
+
+<div class="q" data-answer="1000" data-unit="ticks">
+<p>That 16 MHz microcontroller ticks 16,000,000 times a second. If it had to handle 16,000 sound measurements a second, how many ticks would it get for each one?</p>
+<p class="hint">16,000,000 ÷ 16,000. Cancel three zeros from each number first.</p>
+<p class="why">16,000,000 ÷ 16,000 = 16,000 ÷ 16 = 1,000 ticks. The ESP32 gets 15,000, which is 15 times more room to work.</p>
+</div>
+
+<div class="q">
+<p>GPIO14 carries a timing signal from the ESP32 to the amplifier. From the ESP32’s point of view, GPIO14 is…</p>
+<ul class="choices">
+<li data-say="An input listens. Here the ESP32 is the one setting the voltage on the wire.">an input</li>
+<li data-ok>an output</li>
+<li data-say="Power pins are 3V3, 5V and GND. GPIO14 carries a signal.">a power pin</li>
+</ul>
+<p class="why">The ESP32 sets the voltage on that wire and the amplifier reads it. The one that sets the voltage is the output.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. A friend wires the microphone like this: VDD to the 5V pin, GND to GND, and the three signal wires to GPIO26, 25 and 33. What is wrong?</p>
+<ul class="choices">
+<li data-say="GND to GND is exactly right. Every part shares the same ground.">GND should not go to GND</li>
+<li data-ok>The microphone must be powered from 3V3, not 5V</li>
+<li data-say="Those are the correct three pins for the microphone.">The signal wires are on the wrong pins</li>
+</ul>
+<p class="why">The microphone runs on 3.3 V only. Fed from 5 V it could be damaged, and it would send 5 V signals into ESP32 pins that are built for 3.3 V.</p>
+</div>
+
+<div class="q" data-answer="1984" data-tol="0.5" data-unit="bytes">
+<p>The waiting line for received packets holds 8 packets. Each packet is 248 bytes. How many bytes of RAM does the full waiting line need?</p>
+<p class="hint">Multiply. You can do 8 × 250 and then take away 8 × 2.</p>
+<p class="why">8 × 248 = 1,984 bytes. Out of about 520,000 bytes of RAM, that is very little.</p>
+</div>
+
+<div class="q">
+<p>You click Upload on the computer. The message “Connecting…” appears and nothing else happens. Which fix matches what you learned on the board tour?</p>
+<ul class="choices">
+<li data-say="EN alone restarts the old program. The chip needs to be told to wait for a new one.">Press EN again and again</li>
+<li data-ok>Hold the BOOT button until writing starts, then let go</li>
+<li data-say="The antenna is for radio. Uploading goes through the USB cable.">Move the board closer to the Wi-Fi router</li>
+</ul>
+<p class="why">Holding BOOT keeps GPIO0 LOW while the chip starts. That tells the chip to wait for a new program from USB instead of running the old one.</p>
+</div>
+
+<div class="q" data-answer="825" data-unit="mA">
+<p>Suppose someone connected a 4 Ω speaker straight between a 3.3 V output pin and GND. Use Ohm’s law to find the current the speaker would try to draw, in milliamps. <span class="level stretch">stretch</span></p>
+<p class="hint">I = V ÷ R gives amps. Multiply by 1,000 for milliamps.</p>
+<p class="why">I = 3.3 ÷ 4 = 0.825 A = 825 mA. A pin should supply no more than about 20 mA, so this is roughly 40 times too much. A pin cannot drive a speaker. That is the amplifier’s job, in the next lesson.</p>
+</div>
+
+<div class="q" data-answer="125" data-unit="seconds">
+<p>One second of sound takes 32,000 bytes. Flash memory holds about 4,000,000 bytes. If the flash were completely empty, how many seconds of sound could it store? <span class="level stretch">stretch</span></p>
+<p class="hint">4,000,000 ÷ 32,000. Cancel three zeros from each first.</p>
+<p class="why">4,000,000 ÷ 32,000 = 4,000 ÷ 32 = 125 seconds, just over two minutes. Sound eats memory quickly.</p>
+</div>
+
+<div class="q" data-answer="0.34" data-tol="0.006" data-unit="W">
+<p>The regulator lowers 5 V to 3.3 V, so 1.7 V is dropped across the regulator itself. If 0.2 A flows through it, how much power does the regulator turn into heat? Use P = V × I from <a href="e07-power-energy.html">Unit 1</a>. <span class="level stretch">stretch</span></p>
+<p class="hint">Use the voltage across the regulator (1.7 V), not 5 V.</p>
+<p class="why">P = 1.7 × 0.2 = 0.34 W. That is why the regulator feels warm when the radio is busy. It is normal.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Draw the board from memory.</b> Close this page. Draw the dev board and label as many of the nine parts as you can. Under each label write one short sentence saying what the part does. Then open the tour again and fix anything you missed in a different color.</li>
+<li><b>Microcontroller hunt.</b> Find five things at home that probably have a microcontroller inside (clue: they have buttons and seem to “decide” things). For each one, write one input and one output. Example: microwave oven. Input: the keypad. Output: the display.</li>
+<li><b>Pin table.</b> Copy this table and fill in the last two columns without looking.
+<div class="scroll"><table>
+<tr><th>ESP32 pin</th><th>Connects to</th><th>Input, output or power?</th></tr>
+<tr><td>3V3</td><td>?</td><td>?</td></tr>
+<tr><td>GPIO0</td><td>?</td><td>?</td></tr>
+<tr><td>GPIO33</td><td>?</td><td>?</td></tr>
+<tr><td>GPIO22</td><td>?</td><td>?</td></tr>
+<tr><td>5V / VIN</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Tick count.</b> Your walkie-talkie collects sound for 0.0075 seconds before it sends a packet. How many clock ticks happen in that time at 240,000,000 ticks per second? Show your working.</li>
+<li><b>Explain it.</b> Tell a family member the difference between flash and RAM using the notebook and whiteboard idea. Then ask them: “Which one would a phone use for its photos?” Write down what they said and whether you agree.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> The nine parts: USB-C port (power and data), USB-serial chip (translator), voltage regulator (5 V to 3.3 V), EN button (restart), BOOT button (wait for a new program, and our talk button), the module under its metal lid (ESP32 chip and flash), antenna (radio waves in and out), pin rows (where wires connect), power light.</p>
+<p><b>2.</b> Good examples: washing machine (input: door switch, output: motor), TV remote (input: buttons, output: infrared light), digital thermometer (input: temperature sensor, output: display), electric toothbrush, game controller, toaster with a timer.</p>
+<p><b>3.</b> 3V3: microphone VDD, power. GPIO0: BOOT button, input. GPIO33: microphone SD, input. GPIO22: amplifier DIN, output. 5V / VIN: amplifier VIN, power.</p>
+<p><b>4.</b> 240,000,000 × 0.0075 = 1,800,000 ticks. One way: 240,000,000 × 0.01 = 2,400,000, and 0.0075 is three quarters of 0.01, so 2,400,000 × 3 ÷ 4 = 1,800,000.</p>
+<p><b>5.</b> Photos must survive when the phone is off, so they go in flash (the notebook). The app you are using right now works in RAM (the whiteboard).</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>chip</b> (integrated circuit) is a whole circuit of transistors made on one piece of silicon.</li>
+<li>A <b>microcontroller</b> is a tiny computer: processor, memory and input/output pins. The ESP32 adds a radio.</li>
+<li>The <b>clock</b> sets the pace: 240 MHz is 240,000,000 ticks a second, about 15,000 for each sound measurement.</li>
+<li><b>Flash</b> keeps the program without power. <b>RAM</b> is working space and forgets.</li>
+<li>A <b>GPIO</b> pin is an input (measures a voltage) or an output (sets 3.3 V or 0 V). It carries signals, not power, and never more than 3.3 V.</li>
+<li>The dev board adds USB, a 3.3 V regulator, EN and BOOT buttons and an antenna. Use a <b>classic ESP32</b>.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- pin explorer ----------
+  var pins = [
+    { n: '3V3', side: 'L', y: 75, far: 'VDD', kind: 'pwr', flow: 'out',
+      t: '3V3 → microphone VDD. A power pin. It carries the steady 3.3 V made by the regulator. The microphone runs on 3.3 V only.' },
+    { n: 'GND', side: 'L', y: 110, far: 'GND', kind: 'pwr', flow: 'none', label: 'GND (mic)',
+      t: 'GND → microphone GND. The shared zero-volt point and the way back for current. Every part in one handset connects to GND.' },
+    { n: 'GPIO26', side: 'L', y: 145, far: 'SCK', kind: 'out', flow: 'out',
+      t: 'GPIO26 → microphone SCK. An OUTPUT. The ESP32 sends a fast, steady timing beat that tells the microphone when to send each bit.' },
+    { n: 'GPIO25', side: 'L', y: 180, far: 'WS', kind: 'out', flow: 'out',
+      t: 'GPIO25 → microphone WS. An OUTPUT. A slower beat from the ESP32 that marks where each sound measurement begins.' },
+    { n: 'GPIO33', side: 'L', y: 215, far: 'SD', kind: 'in', flow: 'in',
+      t: 'GPIO33 ← microphone SD. An INPUT. This is the wire your voice arrives on, as a stream of HIGHs and LOWs set by the microphone.' },
+    { n: 'GPIO0', side: 'L', y: 300, far: 'BOOT button', kind: 'in', flow: 'in',
+      t: 'GPIO0 ← BOOT button. An INPUT with a pull-up. Not pressed reads HIGH. Pressed connects the pin to GND, reads LOW and means “talk”.' },
+    { n: 'GPIO32', side: 'L', y: 338, far: 'Extra button', kind: 'in', flow: 'in',
+      t: 'GPIO32 ← optional extra talk button. An INPUT with a pull-up, working exactly like GPIO0. The other side of the button goes to GND.' },
+    { n: '5V / VIN', side: 'R', y: 75, far: 'VIN', kind: 'pwr', flow: 'out',
+      t: '5V / VIN → amplifier VIN. A power pin. It passes the 5 V from the USB port straight to the amplifier, without going through the regulator.' },
+    { n: 'GND', side: 'R', y: 110, far: 'GND', kind: 'pwr', flow: 'none', label: 'GND (amp)',
+      t: 'GND → amplifier GND. The same shared zero-volt point again. The speaker’s large current returns this way.' },
+    { n: 'GPIO14', side: 'R', y: 145, far: 'BCLK', kind: 'out', flow: 'out',
+      t: 'GPIO14 → amplifier BCLK. An OUTPUT. The timing beat for the amplifier, one tick for each bit.' },
+    { n: 'GPIO27', side: 'R', y: 180, far: 'LRC', kind: 'out', flow: 'out',
+      t: 'GPIO27 → amplifier LRC. An OUTPUT. The slower beat that marks the start of each sound measurement for the amplifier.' },
+    { n: 'GPIO22', side: 'R', y: 215, far: 'DIN', kind: 'out', flow: 'out',
+      t: 'GPIO22 → amplifier DIN. An OUTPUT. The sound itself, sent as a stream of HIGHs and LOWs for the amplifier to turn back into sound.' }
+  ];
+  var wires = $('p4-wires'), btns = $('p4-pinbtns'), cur = -1;
+  pins.forEach(function (p, i) {
+    var L = p.side === 'L', x1 = L ? 140 : 480, x2 = L ? 230 : 390, mid = (x1 + x2) / 2;
+    var g = svg('g', { 'class': 'p4-wire' });
+    g.appendChild(svg('line', { x1: x1, y1: p.y, x2: x2, y2: p.y, stroke: 'transparent', 'stroke-width': 26 }));
+    p.line = svg('line', { x1: x1, y1: p.y, x2: x2, y2: p.y, stroke: '#9caeb7', 'stroke-width': 3 });
+    g.appendChild(p.line);
+    var toRight = (L && p.flow === 'in') || (!L && p.flow === 'out');
+    p.arrow = svg('path', { d: toRight ? 'M' + (mid - 11) + ' ' + (p.y - 12) + 'L' + (mid + 13) + ' ' + p.y + 'L' + (mid - 11) + ' ' + (p.y + 12) + 'Z'
+      : 'M' + (mid + 11) + ' ' + (p.y - 12) + 'L' + (mid - 13) + ' ' + p.y + 'L' + (mid + 11) + ' ' + (p.y + 12) + 'Z', fill: '#bb4c13', visibility: 'hidden' });
+    if (p.flow !== 'none') g.appendChild(p.arrow);
+    g.appendChild(svg('text', { x: L ? 240 : 380, y: p.y + 5, 'font-size': 15, fill: '#173a43', 'text-anchor': L ? 'start' : 'end' }, p.n));
+    g.appendChild(svg('text', { x: L ? 130 : 490, y: p.y + 5, 'font-size': 15, fill: '#173a43', 'text-anchor': L ? 'end' : 'start' }, p.far));
+    g.onclick = function () { pick(i); };
+    wires.appendChild(g);
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ghost'; b.textContent = p.label || p.n;
+    b.onclick = function () { pick(i); };
+    btns.appendChild(b); p.btn = b;
+  });
+  function pick(i) {
+    cur = i;
+    pins.forEach(function (p, j) {
+      var on = j === i;
+      p.line.setAttribute('stroke', on ? '#df8537' : '#9caeb7');
+      p.line.setAttribute('stroke-width', on ? 6 : 3);
+      p.arrow.setAttribute('visibility', on ? 'visible' : 'hidden');
+      p.btn.className = on ? '' : 'ghost';
+      p.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('p4-pininfo').textContent = pins[i].t;
+  }
+  pick(4);
+
+  var quizPin = null, score = 0, asked = 0, last = -1;
+  var words = { 'in': 'an input', out: 'an output', pwr: 'a power pin' };
+  $('p4-quiz').onclick = function () {
+    var i; do { i = Math.floor(Math.random() * pins.length); } while (i === last);
+    last = i; quizPin = pins[i];
+    $('p4-quizq').textContent = 'On the ESP32, what is ' + (quizPin.label || quizPin.n) + '?';
+    $('p4-quizbtns').hidden = false; $('p4-quizfb').textContent = '';
+    $('p4-quiz').textContent = 'Ask me another';
+  };
+  [].slice.call($('p4-quizbtns').querySelectorAll('button')).forEach(function (b) {
+    b.onclick = function () {
+      if (!quizPin) return;
+      asked++;
+      var ok = b.getAttribute('data-a') === quizPin.kind;
+      if (ok) score++;
+      $('p4-quizfb').textContent = (ok ? '✓ Yes. ' : 'Not quite. ') + (quizPin.label || quizPin.n) + ' is ' + words[quizPin.kind] + '. Score: ' + score + ' of ' + asked + '.';
+      pick(pins.indexOf(quizPin));
+      quizPin = null; $('p4-quizbtns').hidden = true;
+    };
+  });
+
+  // ---------- board tour ----------
+  var row = $('p4-pinrow'), k;
+  for (k = 0; k < 14; k++) {
+    row.appendChild(svg('circle', { cx: 185 + 24 * k, cy: 54, r: 6 }));
+    row.appendChild(svg('circle', { cx: 185 + 24 * k, cy: 246, r: 6 }));
+  }
+  var parts = [
+    ['USB-C port', 'Two jobs in one socket. It brings in 5 V power from a computer or a power bank. It also carries data, so the computer can send a new program and read the messages your radio prints. A “charge-only” cable has no data wires, so it can power the board but cannot upload.'],
+    ['USB-serial chip', 'A translator. Your computer speaks USB. The ESP32 speaks a much simpler language called serial, which is just bits sent one after another on a wire. This chip translates both ways. During an upload it can also “press” EN and BOOT for you through two tiny transistors. It is often marked CH340 or CP2102.'],
+    ['Voltage regulator', 'Takes the 5 V from USB and gives out a steady 3.3 V, the voltage the ESP32 chip and the microphone need. The pin labeled 3V3 comes from here. The extra 1.7 V is turned into heat, so this part feels warm. That is normal.'],
+    ['EN button', 'EN is short for “enable”. It is the reset button. Press it and the chip stops, then starts the program again from its first line. Nothing is erased.'],
+    ['BOOT button', 'This button connects GPIO0 to GND. If it is held down at the moment the chip starts, the chip waits for a new program from USB instead of running the old one. Once the program is running it is an ordinary button, and the walkie-talkie uses it as the talk button.'],
+    ['The module (ESP-WROOM-32)', 'Under this metal lid sit the ESP32 chip, the flash memory chip and a tiny crystal that keeps the clock steady. The lid is a shield. It keeps radio noise from leaking in or out. Never pry it off.'],
+    ['Antenna', 'The zig-zag copper track at the end of the module. This is where radio waves leave and arrive. Keep wires, metal, the power bank and your fingers away from it, or the range gets worse. Unit 5 explains how an antenna works.'],
+    ['Pin rows', 'Two rows of metal pins along the long edges. Some are power pins (3V3, 5V or VIN, GND). Most are GPIO pins. Every pin has its name printed beside it. Always go by the printed name, never by counting from a corner, because boards differ.'],
+    ['Power light', 'A small LED that glows whenever the board has power. If it is dark, check the cable and the power bank before anything else. Not every board has one, and some boards have a second LED that the program can control.']
+  ];
+  var hots = [].slice.call(document.querySelectorAll('.p4-hot')), seen = {}, at = 0;
+  function show(i) {
+    at = (i + parts.length) % parts.length; seen[at] = 1;
+    hots.forEach(function (h) { h.classList.toggle('on', Number(h.getAttribute('data-i')) === at); });
+    $('p4-name').textContent = (at + 1) + ' · ' + parts[at][0];
+    $('p4-info').textContent = parts[at][1];
+    var n = Object.keys(seen).length;
+    $('p4-seen').textContent = n === parts.length ? 'All 9 parts explored ✓' : 'Parts explored: ' + n + ' of ' + parts.length;
+  }
+  hots.forEach(function (h) {
+    var i = Number(h.getAttribute('data-i'));
+    h.addEventListener('click', function () { show(i); });
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); } });
+  });
+  $('p4-next').onclick = function () { show(at + 1); };
+  $('p4-prev').onclick = function () { show(at - 1); };
+  show(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnets and electromagnets • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="p2">
+<main>
+<h1>Magnets and electromagnets</h1>
+
+<p class="hook">A speaker is a paper cone that has to move in and out hundreds or thousands of times a second, following every detail of a voice. Nothing touches it to push it. The only thing going in is electric current through two thin wires. How can a current push on something?</p>
+
+<div class="goals"><ul>
+<li>describe magnetic poles and predict when two magnets attract or repel</li>
+<li>explain what a magnetic field is and read a field-line picture</li>
+<li>show that an electric current makes a magnetic field, and that a coil makes it stronger</li>
+<li>calculate ampere-turns to compare electromagnets</li>
+<li>explain how a coil near a magnet is pushed and pulled, and how a moving magnet makes a voltage</li>
+</ul></div>
+
+<h2>1 · Every magnet has two poles</h2>
+<p>You have used magnets on a fridge. A <b>magnet</b> is an object that pulls on iron and pushes or pulls on other magnets without touching them. The kind on your fridge is a <b>permanent magnet</b>: it stays magnetic all the time, with no battery.</p>
+<p>Every magnet has two ends that behave differently. They are called <b>poles</b>: a north pole (N) and a south pole (S). The rule for poles will remind you of the rule for charges in <a href="e01-charge.html">the first electricity lesson</a>:</p>
+<ul>
+<li>Two poles of the <b>same</b> kind push apart. N repels N, and S repels S.</li>
+<li>Two <b>different</b> poles pull together. N attracts S.</li>
+</ul>
+<p>Be careful, though. Poles are <em>not</em> charges. A magnet does not pull on a charged balloon the way it pulls on iron. And there is one big difference. You can have a + charge all by itself. You can never have an N pole by itself. Snap a magnet in half and you do not get one N piece and one S piece. You get two smaller magnets, each with its own N and S.</p>
+<p>Magnets only pull strongly on a few metals: iron, nickel, cobalt, and mixtures that contain them, such as most steel. Copper, aluminum, gold, plastic and wood are not pulled.</p>
+
+<div class="q">
+<p>Quick check. You hold the N pole of one magnet near the N pole of another. What do you feel?</p>
+<ul class="choices">
+<li data-say="Poles of different kinds pull together. These two are the same kind.">They pull together</li>
+<li data-ok>They push apart</li>
+<li data-say="Magnets always act on each other. Only the direction changes.">Nothing</li>
+</ul>
+<p class="why">Same poles repel. Turn one magnet around and they will snap together.</p>
+</div>
+
+<h2>2 · The magnetic field</h2>
+<p>A magnet can move a paper clip without touching it. Something must fill the space around the magnet. We call it the <b>magnetic field</b>: the region around a magnet where its force can be felt. The field is strong close to the poles and fades quickly as you move away.</p>
+<p>You cannot see a field, but you can map it. A <b>compass</b> is a tiny magnet on a pivot, free to turn. Put a compass anywhere near a magnet and its needle turns to line up with the field at that spot. Join up the directions and you get <b>field lines</b>. By agreement, the arrows on field lines point away from N and toward S.</p>
+
+<figure>
+<svg viewBox="0 0 560 240" width="560" role="img" aria-label="A bar magnet with curved field lines leaving the north pole and entering the south pole, and two compasses lined up with the field">
+<g fill="none" stroke="#9caeb7" stroke-width="3">
+<path d="M360 110A80 40 0 0 0 200 110M360 110A80 75 0 0 0 200 110M360 130A80 40 0 0 1 200 130M360 130A80 75 0 0 1 200 130M360 120H470M90 120H200"/>
+</g>
+<g fill="#9caeb7"><path d="M288 63v14l-14-7zM288 28v14l-14-7zM288 163v14l-14-7zM288 198v14l-14-7zM420 113v14l14-7zM140 113v14l14-7z"/></g>
+<rect x="200" y="100" width="80" height="40" fill="#00796b"/><rect x="280" y="100" width="80" height="40" fill="#df8537"/>
+<rect x="200" y="100" width="160" height="40" fill="none" stroke="#193649" stroke-width="4"/>
+<g font-size="24" font-weight="bold" fill="#fff" text-anchor="middle"><text x="240" y="129">S</text><text x="320" y="129">N</text></g>
+<g stroke="#193649" stroke-width="3" fill="#fff"><circle cx="500" cy="120" r="24"/><circle cx="60" cy="120" r="24"/></g>
+<g stroke-width="6" stroke-linecap="round"><path d="M500 120H516" stroke="#bb4c13"/><path d="M500 120H484" stroke="#193649"/><path d="M60 120H76" stroke="#bb4c13"/><path d="M60 120H44" stroke="#193649"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="500" y="170">compass</text><text x="60" y="170">compass</text></g>
+</svg>
+<figcaption>Field lines around a bar magnet. They leave the N pole, curve around, and enter the S pole. The red tip of each compass needle points along the field.</figcaption>
+</figure>
+
+<p>The Earth is a giant, weak magnet. That is why a compass far from any other magnet turns to point north. It is following the Earth’s field lines.</p>
+
+<h2>3 · Surprise: electric current makes magnetism</h2>
+<p>For a long time people thought electricity and magnetism were two separate things. Then in 1820 a Danish teacher, Hans Christian Ørsted, was showing a class a wire connected to a battery. A compass happened to be lying near the wire. When he switched the current on, the compass needle swung. When he switched it off, the needle swung back.</p>
+<p>The discovery was this: <b>an electric current makes a magnetic field around the wire it flows in.</b> Three facts go with it:</p>
+<ul>
+<li>No current, no field. The magnetism can be switched on and off.</li>
+<li>More current gives a stronger field.</li>
+<li>Reverse the current and the field points the opposite way.</li>
+</ul>
+<p>The field around one straight wire is weak. It circles around the wire like rings on a finger, and it takes a lot of current to move even a compass. To make it useful we need a trick.</p>
+
+<h2>4 · Coils: the electromagnet</h2>
+<p>The trick is to wind the wire into a <b>coil</b>, which is many loops side by side. The same current passes through every loop, one after another. Each loop makes its own small field, and inside the coil all those fields point the same way and add up. A coil carrying current behaves just like a bar magnet, with an N pole at one end and an S pole at the other. It is called an <b>electromagnet</b>.</p>
+<p>How strong is it? Two things you already understand decide:</p>
+<span class="math">strength number = current × number of turns</span>
+<p>The answer is measured in <b>ampere-turns</b>. A coil of 20 turns carrying 1 A has 1 × 20 = 20 ampere-turns. For coils of the same size and shape, the one with more ampere-turns is the stronger magnet.</p>
+<p>A third thing helps a lot: what is inside the coil. Slide a piece of iron through the middle, called a <b>core</b>, and the iron itself becomes magnetized while the current flows. This makes the electromagnet hundreds of times stronger than the same coil wrapped around air.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · build an electromagnet</small>
+<svg viewBox="0 0 640 320" width="640" role="img" aria-label="A coil of wire around a core with field lines looping from one end to the other and pole labels at each end">
+<g id="em-field"></g>
+<rect id="em-core" x="190" y="120" width="260" height="60" rx="6" stroke="#193649" stroke-width="3"/>
+<g id="em-turns"></g>
+<g font-size="40" font-weight="bold" text-anchor="middle"><text id="em-pl" x="150" y="165"></text><text id="em-pr" x="490" y="165"></text></g>
+<g font-size="16" fill="#173a43"><text x="20" y="300">Paper clips lifted:</text></g>
+<g id="em-clips"></g>
+</svg>
+<label>Current <input id="em-i" type="range" min="-2" max="2" step="0.1" value="1.5"> <output id="em-io"></output></label>
+<label>Turns <input id="em-n" type="range" min="5" max="50" step="5" value="30"> <output id="em-no"></output></label>
+<label><input type="checkbox" id="em-iron" checked> Iron core</label>
+<p id="em-say" class="readout"></p>
+<p><small>The little arrows on the coil show which way conventional current flows across the front of the turns. A minus sign on the current means the battery has been turned around. The drawing shows one turn for every five.</small></p>
+</section>
+
+<p>Things to try. Slide the current through zero and watch the poles. Take the iron core out. Find two very different settings that lift the same number of paper clips.</p>
+
+<div class="example">
+<p><b>Coil A has 40 turns and carries 0.5 A. Coil B has 10 turns and carries 2 A. They are the same size with the same core. Which is stronger?</b></p>
+<ol>
+<li>Write the rule: ampere-turns = current × turns.</li>
+<li>Coil A: 0.5 × 40 = 20 ampere-turns.</li>
+<li>Coil B: 2 × 10 = 20 ampere-turns.</li>
+<li>They are equally strong. Many turns with a small current can do the same job as few turns with a big current.</li>
+</ol>
+<p>This matters for battery-powered things. Winding more turns is a way to get a strong magnet without a large current.</p>
+</div>
+
+<p>Which end is north? There is a neat rule. Curl the fingers of your <em>right</em> hand around the coil in the direction the conventional current flows around it. Your thumb then points to the N end. Check it against the experiment: when the arrows on the front point down, N is on the right.</p>
+
+<div class="q" data-answer="45">
+<p>Quick check. A coil has 30 turns and carries 1.5 A. How many ampere-turns is that?</p>
+<p class="hint">Multiply the current by the number of turns.</p>
+<p class="why">1.5 × 30 = 45 ampere-turns.</p>
+</div>
+
+<h2>5 · A coil near a magnet: push and pull</h2>
+<p>Now put the two kinds of magnet together. Fix a permanent magnet in place. Hang a light coil next to it. Send current through the coil and it becomes an electromagnet, so it has poles, so the permanent magnet pushes or pulls it.</p>
+<ul>
+<li>Current one way: the coil’s near end is N, facing the magnet’s N. Same poles repel. The coil is <b>pushed away</b>.</li>
+<li>Current the other way: the coil’s near end is S. Different poles attract. The coil is <b>pulled in</b>.</li>
+<li>More current: a stronger electromagnet, so a bigger force.</li>
+</ul>
+<p>This is called the <b>motor effect</b>: a wire or coil carrying current in a magnetic field feels a force. Electric motors use it to spin. A speaker uses it to move back and forth.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · coil and magnet</small>
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="A fixed bar magnet on the left and a coil attached to a paper cone on the right that moves as the current changes">
+<rect x="40" y="85" width="80" height="60" fill="#00796b"/><rect x="120" y="85" width="80" height="60" fill="#df8537"/>
+<rect x="40" y="85" width="160" height="60" fill="none" stroke="#193649" stroke-width="4"/>
+<g font-size="26" font-weight="bold" fill="#fff" text-anchor="middle"><text x="80" y="124">S</text><text x="160" y="124">N</text></g>
+<path d="M320 60V170" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 6"/>
+<g id="mo-coil">
+<path d="M350 95L440 35V195L350 135Z" fill="#e7f5f1" stroke="#193649" stroke-width="3" stroke-linejoin="round"/>
+<rect x="290" y="80" width="60" height="70" rx="5" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<path d="M300 80V150M310 80V150M320 80V150M330 80V150M340 80V150" stroke="#df8537" stroke-width="5"/>
+<g font-size="24" font-weight="bold" text-anchor="middle"><text id="mo-l" x="298" y="70"></text><text id="mo-r" x="342" y="70"></text></g>
+</g>
+<path id="mo-arrow" fill="none" stroke="#bb4c13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="120" y="172">fixed magnet</text><text x="320" y="192">rest position</text><text x="562" y="110">paper cone</text><text x="562" y="130">moves with</text><text x="562" y="150">the coil</text></g>
+</svg>
+<label>Coil current <input id="mo-i" type="range" min="-1" max="1" step="0.05" value="0"> <output id="mo-io"></output></label>
+<button type="button" id="mo-ac">Send a back-and-forth current</button>
+<p id="mo-say" class="readout"></p>
+<p><small>This is a simplified model. In a real speaker the magnet is shaped so the coil sits inside a narrow gap, but the idea is the same: current in the coil, force on the coil.</small></p>
+</section>
+
+<p>Press the button and watch. A current that keeps changing direction makes the coil shake back and forth. Glue the coil to a paper cone and the cone shakes the air. Shaking air is sound. You have just invented the loudspeaker. You will meet it properly in <a href="s05-speakers.html">Unit 3</a>.</p>
+
+<h2>6 · The reverse trick: a moving magnet makes a voltage</h2>
+<p>If electricity can make magnetism, can magnetism make electricity? In 1831 the English scientist Michael Faraday found that it can, with one condition. A magnet sitting still next to a coil does nothing. But <b>move</b> the magnet, and a voltage appears across the ends of the coil while it moves. This is called <b>induction</b>.</p>
+<ul>
+<li>The voltage is only there while the field through the coil is <em>changing</em>.</li>
+<li>Faster movement gives a bigger voltage. So do more turns.</li>
+<li>Moving the other way gives a voltage of the opposite sign.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · make a voltage by moving a magnet</small>
+<svg viewBox="0 0 640 210" width="640" role="img" aria-label="A bar magnet that slides into a coil connected to a voltage meter">
+<g id="in-mag"><rect x="0" y="85" width="60" height="30" fill="#00796b"/><rect x="60" y="85" width="60" height="30" fill="#df8537"/><rect x="0" y="85" width="120" height="30" fill="none" stroke="#193649" stroke-width="3"/>
+<g font-size="20" font-weight="bold" fill="#fff" text-anchor="middle"><text x="30" y="107">S</text><text x="90" y="107">N</text></g></g>
+<rect x="330" y="68" width="120" height="64" rx="6" fill="none" stroke="#193649" stroke-width="3"/>
+<path d="M342 68V132M356 68V132M370 68V132M384 68V132M398 68V132M412 68V132M426 68V132M440 68V132" stroke="#df8537" stroke-width="5"/>
+<path d="M342 132V175H560V152M440 68V30H560V50" fill="none" stroke="#193649" stroke-width="3"/>
+<circle cx="560" cy="100" r="52" fill="#fff" stroke="#193649" stroke-width="4"/>
+<path d="M525 80A40 40 0 0 1 595 80M560 52V66" fill="none" stroke="#9caeb7" stroke-width="3"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="522" y="100">−</text><text x="598" y="100">+</text><text x="560" y="147">volts</text><text x="390" y="155">coil</text></g>
+<path id="in-needle" d="M560 122V66" stroke="#bb4c13" stroke-width="4" stroke-linecap="round"/>
+<circle cx="560" cy="122" r="5" fill="#193649"/>
+</svg>
+<label>Magnet position (drag slowly, then quickly) <input id="in-pos" type="range" min="0" max="100" step="1" value="10" style="width:260px"></label>
+<p id="in-say" class="readout"></p>
+<p><small>A simple model: the needle shows a voltage that depends on how fast you move the magnet.</small></p>
+</section>
+
+<p>Induction is how power stations make electricity: they spin magnets past coils. It is how one kind of microphone works: sound moves a tiny coil near a magnet, and the voltage copies the sound. And it is a first clue to radio. A changing magnetic field can push charge around in a wire that it never touches. You will follow that clue in <a href="r01-invisible-waves.html">Unit 5</a>.</p>
+
+<div class="q">
+<p>Quick check. A strong magnet is resting, perfectly still, inside a coil. What does a voltmeter across the coil show?</p>
+<ul class="choices">
+<li data-say="Strength alone is not enough. The field through the coil has to be changing.">A large steady voltage</li>
+<li data-ok>Zero</li>
+<li data-say="There is no small steady voltage either. Still magnet, no voltage at all.">A small steady voltage</li>
+</ul>
+<p class="why">Induction needs change. A still magnet, however strong, gives no voltage. Only moving it (or moving the coil) does.</p>
+</div>
+
+<div class="relay">
+<p>The biggest magnet in your handset is on the back of the speaker.</p>
+<ul>
+<li><b>The speaker</b> has a ring-shaped permanent magnet and a small coil of very thin copper wire glued to the cone. The speaker’s “4 Ω” is mostly the resistance of that wire.</li>
+<li><b>The amplifier</b> (the MAX98357A board) pushes current through the coil, first one way and then the other, following the shape of your friend’s voice. Each change of direction changes the push on the cone. That is the motor effect from section 5, hundreds or thousands of times a second.</li>
+<li><b>The two speaker wires</b> are simply the two ends of the coil. Current has to go in one and out the other.</li>
+<li><b>The microphone</b> in this project (the INMP441) does <em>not</em> use a magnet. It works with a tiny capacitor, which you will see in <a href="s04-microphones.html">Unit 3</a>.</li>
+<li><b>The antenna</b> depends on the link between changing currents and fields that Ørsted and Faraday discovered. That story is in <a href="r03-antennas.html">Unit 5</a>.</li>
+</ul>
+<p>Practical tip: the speaker magnet will grab loose screws and metal scraps from your desk. Keep the area tidy so nothing sharp ends up stuck against the cone.</p>
+</div>
+
+<div class="warn"><p>Small, strong magnets (the shiny silver kind) are dangerous if swallowed and can pinch skin hard when two snap together. Never put a magnet in your mouth, and keep them away from small children. A fridge magnet is fine for every activity in this lesson. Also, do not make a “nail and battery” electromagnet by wiring a coil straight across a battery. A coil of wire has almost no resistance, so that is very nearly a short circuit, and the wire and battery get hot. Use the virtual one above.</p></div>
+
+<div class="try">
+<p><b>Map a field.</b> You need a fridge magnet and a compass. A compass app on a phone works too, with an adult’s OK. Lay the magnet on a table. Move the compass slowly in a circle around it, about 10 cm away, and watch the needle turn. Find the two spots where the needle points straight at the magnet or straight away from it. Those spots are in line with the poles. Then move the compass farther away, a step at a time. How far must you go before the needle ignores the magnet and points north again?</p>
+</div>
+
+<dl class="vocab">
+<dt>Magnet</dt><dd>An object that pulls on iron and pushes or pulls on other magnets without touching them.</dd>
+<dt>Permanent magnet</dt><dd>A magnet that stays magnetic all the time without any current.</dd>
+<dt>Pole (N and S)</dt><dd>One of the two ends of a magnet. Same poles repel and different poles attract.</dd>
+<dt>Magnetic field</dt><dd>The region around a magnet or a current where magnetic force acts.</dd>
+<dt>Field lines</dt><dd>Lines drawn to show the direction of a field. They point from N to S outside a magnet.</dd>
+<dt>Compass</dt><dd>A small magnet free to turn, which lines up with the field around it.</dd>
+<dt>Coil</dt><dd>Wire wound into many loops so the fields of the loops add up.</dd>
+<dt>Electromagnet</dt><dd>A coil that acts as a magnet while current flows through it.</dd>
+<dt>Core</dt><dd>The material inside a coil. An iron core makes an electromagnet much stronger.</dd>
+<dt>Ampere-turns</dt><dd>Current × number of turns. A number for comparing the strength of similar coils.</dd>
+<dt>Motor effect</dt><dd>The force on a wire or coil that carries current in a magnetic field.</dd>
+<dt>Induction</dt><dd>Making a voltage in a coil by changing the magnetic field through it.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. For electromagnet questions, write “ampere-turns = current × turns” first.</p>
+<section class="practice">
+
+<div class="q">
+<p>The S pole of one magnet is brought near the N pole of another. What happens? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>They attract</li>
+<li data-say="Repelling happens with two poles of the same kind.">They repel</li>
+<li data-say="Poles always act on each other when they are close.">Nothing</li>
+</ul>
+<p class="why">Different poles attract.</p>
+</div>
+
+<div class="q">
+<p>Which of these will a fridge magnet pick up? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Aluminum is a metal, but magnets do not pull on it.">A piece of aluminum foil</li>
+<li data-ok>A steel paper clip</li>
+<li data-say="Copper conducts electricity very well, but a magnet does not pull on it.">A copper wire</li>
+<li data-say="Plastic is not pulled by magnets.">A plastic button</li>
+</ul>
+<p class="why">Steel is mostly iron, one of the few metals magnets pull on. Being a good conductor of electricity has nothing to do with it.</p>
+</div>
+
+<div class="q" data-answer="15">
+<p>A coil has 30 turns and carries 0.5 A. How many ampere-turns? <span class="level">warm-up</span></p>
+<p class="hint">Current × turns.</p>
+<p class="why">0.5 × 30 = 15 ampere-turns.</p>
+</div>
+
+<div class="q">
+<p>Coil A has 20 turns and carries 1.5 A. Coil B has 100 turns and carries 0.2 A. They are the same size with the same core. Which is the stronger electromagnet?</p>
+<ul class="choices">
+<li data-ok>Coil A</li>
+<li data-say="More turns helps, but work out current × turns for each before deciding.">Coil B</li>
+<li data-say="Work out both: 1.5 × 20 and 0.2 × 100. They are not equal.">They are equal</li>
+</ul>
+<p class="why">A: 1.5 × 20 = 30 ampere-turns. B: 0.2 × 100 = 20 ampere-turns. A is stronger, even though it has fewer turns.</p>
+</div>
+
+<div class="q" data-answer="120" data-unit="turns">
+<p>You need 60 ampere-turns, but your supply can only give 0.5 A. How many turns must the coil have?</p>
+<p class="hint">Turns = ampere-turns ÷ current.</p>
+<p class="why">60 ÷ 0.5 = 120 turns. Check: 0.5 × 120 = 60.</p>
+</div>
+
+<div class="q">
+<p>An electromagnet is lifting six paper clips. You swap the two battery wires so the current flows the other way, at the same size. What happens?</p>
+<ul class="choices">
+<li data-say="The strength depends on the size of the current, which has not changed.">It drops all the clips for good</li>
+<li data-ok>The N and S poles swap ends, and it still lifts six clips</li>
+<li data-say="Reversing the current does not change its size, so the strength is the same.">It lifts twelve clips</li>
+</ul>
+<p class="why">Reversing the current reverses the field, so the poles swap. The strength is the same. Unmagnetized steel clips are attracted to either pole.</p>
+</div>
+
+<div class="q">
+<p>A coil hangs next to the N pole of a fixed magnet. With the current flowing, the coil is pushed away. You reverse the current. What happens now?</p>
+<ul class="choices">
+<li data-say="Reversing the current swaps the coil’s poles, so the force must change direction.">It is pushed away harder</li>
+<li data-ok>It is pulled toward the magnet</li>
+<li data-say="There is still current, so the coil is still an electromagnet and still feels a force.">It hangs still</li>
+</ul>
+<p class="why">Pushed away means the coil’s near end was N. Reversing the current makes that end S, and S is attracted to the magnet’s N.</p>
+</div>
+
+<div class="q" data-answer="880">
+<p>The current in a speaker coil goes one way, then the other, 440 complete times each second. Each complete cycle pushes the cone out once and pulls it in once. How many times is the cone pushed out in 2 seconds?</p>
+<p class="hint">One push out per cycle. How many cycles in 2 seconds?</p>
+<p class="why">440 cycles each second × 2 seconds = 880 cycles, so 880 pushes out.</p>
+</div>
+
+<div class="q">
+<p>Which of these gives the biggest voltage across a coil?</p>
+<ul class="choices">
+<li data-say="A still magnet gives no voltage at all, however strong it is.">Holding a very strong magnet still inside the coil</li>
+<li data-say="Slow movement gives only a small voltage.">Sliding a magnet slowly into the coil</li>
+<li data-ok>Pushing a magnet quickly into the coil</li>
+</ul>
+<p class="why">Induction depends on how fast the field through the coil changes. Faster movement means a faster change and a bigger voltage.</p>
+</div>
+
+<div class="q" data-answer="100">
+<p>A coil of 200 turns is made of wire with a total resistance of 4 Ω. It is connected to 2 V. How many ampere-turns does it have? <span class="level stretch">stretch</span></p>
+<p class="hint">Two steps. First use Ohm’s law, I = V ÷ R, to find the current. Then multiply by the turns.</p>
+<p class="why">I = 2 ÷ 4 = 0.5 A. Then 0.5 × 200 = 100 ampere-turns.</p>
+</div>
+
+<div class="q">
+<p>A coil has 50 turns and carries 0.4 A. It is rewound with 100 turns of thinner wire. The thinner, longer wire has more resistance, so the current falls to 0.1 A. Compared with before, the new electromagnet is: <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Twice the turns, but check what happened to the current. Work out both products.">Twice as strong</li>
+<li data-say="Work out both: 0.4 × 50 and 0.1 × 100.">The same strength</li>
+<li data-ok>Half as strong</li>
+</ul>
+<p class="why">Before: 0.4 × 50 = 20 ampere-turns. After: 0.1 × 100 = 10 ampere-turns. Doubling the turns did not help because the current fell to a quarter.</p>
+</div>
+
+<div class="q">
+<p>A speaker is playing a steady hum. Someone swaps its two wires over at the amplifier. What changes? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="There is still a complete loop through the coil, so current still flows.">The speaker goes silent</li>
+<li data-ok>The cone now moves in when it used to move out, but it sounds the same</li>
+<li data-say="The size of the current is unchanged, so the force is the same size.">The sound gets louder</li>
+</ul>
+<p class="why">Swapping the wires reverses the current in the coil, so every push becomes a pull and every pull a push. The cone still shakes just as fast and just as far, so one speaker alone sounds the same.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. You need a fridge magnet for tasks 2 and 3.</p>
+<ol>
+<li><b>Draw the field.</b> Draw a bar magnet with its N and S poles labeled. Add at least six field lines with arrows. Then draw four small compasses at different places and show which way each needle points.</li>
+<li><b>Predict, then test.</b> List ten small things from around your home (for example a coin, a key, a spoon, a nail, kitchen foil, a soda can, a paper clip, a pencil, a zipper, a safety pin). Make a table with three columns: object, my prediction (pulled or not), what happened. Test each one with a fridge magnet. Write down anything that surprised you.</li>
+<li><b>Through paper.</b> Hold a paper clip to a fridge magnet with one sheet of paper in between. Add sheets one at a time. How many sheets before the clip falls? Write two sentences: does the field pass through paper, and what does distance do to it?</li>
+<li><b>Fill in the table.</b> Work out each missing value. Show the calculation.
+<div class="scroll"><table>
+<tr><th>Current</th><th>Turns</th><th>Ampere-turns</th></tr>
+<tr><td>0.2 A</td><td>150</td><td>?</td></tr>
+<tr><td>1.5 A</td><td>40</td><td>?</td></tr>
+<tr><td>? A</td><td>200</td><td>50</td></tr>
+<tr><td>0.4 A</td><td>?</td><td>100</td></tr>
+</table></div></li>
+<li><b>Explain it.</b> Explain to a family member how a speaker turns current into movement. Use the words coil, magnet, pole, attract and repel. Draw them a sketch as you talk.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Lines should leave the N end, curve around both sides, and enter the S end, with arrows pointing from N toward S. Lines never cross. Each compass needle should lie along the nearest line, pointing the same way as its arrow.</p>
+<p><b>2.</b> Things made of steel get pulled: most paper clips, nails, safety pins and many spoons. Foil, aluminum soda cans, pencils and brass keys do not. Coins depend on the country and year: some have steel or nickel inside and some do not. Surprises are the point, so write them down.</p>
+<p><b>3.</b> The field goes straight through paper, because paper is not magnetic. The clip falls after some number of sheets only because the clip is farther from the magnet, and the field gets weak quickly with distance.</p>
+<p><b>4.</b> Row 1: 0.2 × 150 = 30. Row 2: 1.5 × 40 = 60. Row 3: 50 ÷ 200 = 0.25 A. Row 4: 100 ÷ 0.4 = 250 turns.</p>
+<p><b>5.</b> A good explanation: current in the coil makes it an electromagnet with N and S poles. The fixed magnet repels it when like poles face and attracts it when the current reverses. The coil is glued to the cone, so the cone moves in and out and pushes the air.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Magnets have <b>N and S poles</b>. Same poles repel, different poles attract.</li>
+<li>A <b>magnetic field</b> fills the space around a magnet. Field lines run from N to S.</li>
+<li>An <b>electric current makes a magnetic field</b>. Reverse the current and the field reverses. Stop the current and it vanishes.</li>
+<li>A coil is an <b>electromagnet</b>. Its strength grows with <b>current × turns</b>, and an iron core multiplies it.</li>
+<li>A coil carrying current near a magnet feels a force (the <b>motor effect</b>). That is how a speaker moves.</li>
+<li>A <b>changing</b> magnetic field makes a voltage in a coil (<b>induction</b>). A still magnet makes none.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+  function sign(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), 2); }
+
+  // ---------- lab 1: electromagnet ----------
+  var RY = [40, 70, 100];
+  function drawEm() {
+    var I = Number($('em-i').value), n = Number($('em-n').value), iron = $('em-iron').checked;
+    var at = Math.abs(I) * n, eff = at * (iron ? 1 : 0.1), right = I > 0;
+    $('em-io').textContent = sign(I) + ' A';
+    $('em-no').textContent = n + ' turns';
+    $('em-core').setAttribute('fill', iron ? '#9caeb7' : '#fff');
+    $('em-core').setAttribute('stroke-dasharray', iron ? 'none' : '6 6');
+    // turns (one drawn for every five)
+    var nv = n / 5, h = '', x, k;
+    for (k = 0; k < nv; k++) {
+      x = 320 + (k - (nv - 1) / 2) * 23;
+      h += '<path d="M' + (x - 6) + ' 110L' + (x + 6) + ' 190" stroke="#df8537" stroke-width="7" stroke-linecap="round"/>';
+      if (I !== 0) h += '<path d="' + (right ? 'M' + (x - 7) + ' 144h14l-7 13z' : 'M' + (x - 7) + ' 156h14l-7 -13z') + '" fill="#193649"/>';
+    }
+    $('em-turns').innerHTML = h;
+    // field lines
+    var lines = eff <= 0 ? 0 : eff > 60 ? 3 : eff > 25 ? 2 : 1, f = '';
+    var op = (0.35 + 0.65 * Math.min(1, eff / 100)).toFixed(2), w = (2 + 3 * Math.min(1, eff / 100)).toFixed(1);
+    for (k = 0; k < lines; k++) {
+      var top = 135 - RY[k], bot = 165 + RY[k];
+      f += '<path d="M450 135A130 ' + RY[k] + ' 0 0 0 190 135M450 165A130 ' + RY[k] + ' 0 0 1 190 165" fill="none" stroke="#00796b" stroke-width="' + w + '" opacity="' + op + '"/>';
+      [top, bot].forEach(function (y) {
+        f += '<path d="' + (right ? 'M328 ' + (y - 8) + 'v16l-16 -8z' : 'M312 ' + (y - 8) + 'v16l16 -8z') + '" fill="#00796b" opacity="' + op + '"/>';
+      });
+    }
+    $('em-field').innerHTML = f;
+    // poles
+    var L = $('em-pl'), R = $('em-pr');
+    L.textContent = I === 0 ? '' : right ? 'S' : 'N';
+    R.textContent = I === 0 ? '' : right ? 'N' : 'S';
+    L.setAttribute('fill', right ? '#00796b' : '#bb4c13');
+    R.setAttribute('fill', right ? '#bb4c13' : '#00796b');
+    // paper clips
+    var clips = Math.min(12, Math.round(eff / 8)), c = '';
+    for (k = 0; k < clips; k++) c += '<rect x="' + (170 + k * 36) + '" y="284" width="28" height="12" rx="6" fill="none" stroke="#193649" stroke-width="3"/>';
+    if (!clips) c = '<text x="170" y="300" font-size="16" fill="#173a43">none</text>';
+    $('em-clips').innerHTML = c;
+    $('em-say').textContent = I === 0
+      ? 'No current, so no magnetic field. Unlike a fridge magnet, an electromagnet can be switched off.'
+      : 'Ampere-turns = ' + fmt(Math.abs(I), 1) + ' A × ' + n + ' turns = ' + fmt(at, 1) + '. ' +
+        (iron ? 'With the iron core it lifts ' : 'With only air inside it is far weaker and lifts ') + clips + (clips === 1 ? ' paper clip' : ' paper clips') +
+        '. North pole on the ' + (right ? 'right' : 'left') + '.';
+  }
+  $('em-i').oninput = $('em-n').oninput = $('em-iron').onchange = drawEm;
+  drawEm();
+
+  // ---------- lab 2: coil and magnet ----------
+  var acOn = false, acStart = 0;
+  function drawMo() {
+    var I = Number($('mo-i').value), dx = 45 * I;
+    $('mo-io').textContent = sign(I) + ' A';
+    $('mo-coil').setAttribute('transform', 'translate(' + dx.toFixed(1) + ',0)');
+    var near = I > 0 ? 'N' : 'S', far = I > 0 ? 'S' : 'N';
+    $('mo-l').textContent = I === 0 ? '' : near; $('mo-r').textContent = I === 0 ? '' : far;
+    $('mo-l').setAttribute('fill', I > 0 ? '#bb4c13' : '#00796b'); $('mo-r').setAttribute('fill', I > 0 ? '#00796b' : '#bb4c13');
+    var a = '';
+    if (Math.abs(I) >= 0.05) {
+      var x0 = 320 + dx, x1 = x0 + 70 * I, s = I > 0 ? -1 : 1;
+      a = 'M' + x0.toFixed(1) + ' 28H' + x1.toFixed(1) + 'M' + (x1 + 12 * s).toFixed(1) + ' 18L' + x1.toFixed(1) + ' 28L' + (x1 + 12 * s).toFixed(1) + ' 38';
+    }
+    $('mo-arrow').setAttribute('d', a);
+    $('mo-say').textContent = I === 0
+      ? 'No current: the coil is not a magnet, so it feels no force and rests in the middle.'
+      : I > 0
+        ? 'The coil’s near end is N. It faces the magnet’s N. Same poles repel, so the coil is pushed away. More current, bigger push.'
+        : 'The current is reversed, so the coil’s near end is S. It faces the magnet’s N. Different poles attract, so the coil is pulled in.';
+  }
+  function acFrame(now) {
+    if (!acOn) return;
+    var t = (now - acStart) / 1000;
+    if (t > 5) { stopAc(); return; }
+    $('mo-i').value = (Math.round(Math.sin(2 * Math.PI * 1.2 * t) * 20) / 20).toFixed(2);
+    drawMo();
+    requestAnimationFrame(acFrame);
+  }
+  function stopAc() { acOn = false; $('mo-ac').textContent = 'Send a back-and-forth current'; $('mo-i').value = 0; drawMo(); }
+  $('mo-ac').onclick = function () {
+    if (acOn) { stopAc(); return; }
+    acOn = true; acStart = performance.now(); $('mo-ac').textContent = 'Stop'; requestAnimationFrame(acFrame);
+  };
+  $('mo-i').oninput = function () { if (acOn) { acOn = false; $('mo-ac').textContent = 'Send a back-and-forth current'; } drawMo(); };
+  drawMo();
+
+  // ---------- lab 3: induction ----------
+  var lastPos = Number($('in-pos').value), lastT = 0, volt = 0, running = false, peak = 0;
+  function drawIn(moving) {
+    var pos = Number($('in-pos').value);
+    $('in-mag').setAttribute('transform', 'translate(' + (40 + 2.6 * pos).toFixed(1) + ',0)');
+    $('in-needle').setAttribute('transform', 'rotate(' + (volt * 55).toFixed(1) + ' 560 122)');
+    var big = Math.abs(volt);
+    $('in-say').textContent = big < 0.03
+      ? 'Magnet still: the needle sits at zero, wherever the magnet is.' + (peak ? ' Biggest swing so far: ' + Math.round(peak * 100) + '% of the scale.' : ' Move the slider to move the magnet.')
+      : (volt > 0 ? 'Magnet moving toward the coil: the needle swings to +.' : 'Magnet moving away: the needle swings to −.') + (big > 0.6 ? ' Fast movement, big voltage.' : ' Slow movement, small voltage.');
+  }
+  function decay() {
+    volt *= 0.9;
+    if (Math.abs(volt) < 0.02) { volt = 0; running = false; drawIn(); return; }
+    drawIn(); requestAnimationFrame(decay);
+  }
+  $('in-pos').oninput = function () {
+    var now = performance.now(), pos = Number($('in-pos').value);
+    var dt = Math.min(Math.max(now - lastT, 16), 120), v = (pos - lastPos) / dt * 7;
+    lastPos = pos; lastT = now;
+    volt = Math.max(-1, Math.min(1, 0.5 * volt + v));
+    peak = Math.max(peak, Math.abs(volt));
+    drawIn();
+    if (!running) { running = true; requestAnimationFrame(decay); }
+  };
+  drawIn();
+})();
+</script>
+</body>
+</html>

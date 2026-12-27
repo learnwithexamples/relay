@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Series, parallel and voltage dividers • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>@keyframes e6run{to{stroke-dashoffset:-38}}</style>
+</head>
+<body data-lesson="e6">
+<main>
+<h1>Series, parallel and voltage dividers</h1>
+
+<p class="hook">On some old strings of holiday lights, one dead bulb makes the whole string go dark. In your home, one dead bulb changes nothing for the others. Both are just bulbs on wires. So what is different?</p>
+
+<div class="goals"><ul>
+<li>tell a series connection from a parallel connection</li>
+<li>add resistors in series and find how they share the voltage</li>
+<li>use a voltage divider to make a smaller voltage from a bigger one</li>
+<li>add up the currents in parallel branches</li>
+<li>explain why every module in your radio is connected in parallel across the power wires</li>
+</ul></div>
+
+<h2>1 · Two ways to join parts</h2>
+<p>In <a href="e05-ohms-law.html">lesson 5</a> every circuit had one battery and one resistor. Real circuits have many parts. There are only two basic ways to join them.</p>
+<p>Think of cars and toll booths. If two toll booths stand one after the other on a single road, every car must pass through both. If two booths stand side by side, each car picks one, and the traffic splits.</p>
+<ul>
+<li>Parts are in <b>series</b> when they sit one after another on a single path. All the current must go through every one of them.</li>
+<li>Parts are in <b>parallel</b> when they sit side by side, each on its own path between the same two points. The current splits up. Each separate path is called a <b>branch</b>.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 600 222" width="600" role="img" aria-label="Left: a battery and two resistors in one loop, in series. Right: a battery with two resistors side by side, in parallel.">
+<g stroke="#193649" fill="none" stroke-width="4">
+<path d="M40 100V40H80l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H170l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H260V180H40V120M22 100H58M30 120H50"/>
+<path d="M350 100V40H540V74l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V180H350V120M332 100H368M340 120H360M450 40V74l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V180"/>
+</g>
+<circle cx="450" cy="40" r="6" fill="#193649"/><circle cx="450" cy="180" r="6" fill="#193649"/>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text x="116" y="72">R1</text><text x="206" y="72">R2</text><text x="420" y="116">R1</text><text x="510" y="116">R2</text>
+<text x="150" y="212" font-weight="bold">Series: one path</text><text x="450" y="212" font-weight="bold">Parallel: two branches</text></g>
+</svg>
+<figcaption>Trace each loop with a finger, starting at the long line of the battery (the + side). On the left there is only one way round. On the right the path splits at the top dot and joins again at the bottom dot.</figcaption>
+</figure>
+
+<p>A dot where three or more wires meet is called a <b>junction</b>. Current can split or join there.</p>
+
+<h2>2 · Series: one path, one current, shared voltage</h2>
+<p>Remember the straw from lesson 5. Tape two straws end to end and blowing gets harder, because the air must squeeze through both. Resistors in series work the same way. Their resistances simply add.</p>
+<span class="math">total resistance = R1 + R2</span>
+<p>Two more facts follow.</p>
+<ul>
+<li><b>The current is the same everywhere in the loop.</b> You saw this in <a href="e04-current.html">lesson 4</a>. There is one path, and charge does not pile up or vanish, so whatever flows through R1 must also flow through R2.</li>
+<li><b>The voltage is shared out.</b> The battery’s push gets used up bit by bit around the loop. Each resistor takes a share. The share across one part is called its <b>voltage drop</b>. All the drops add up to the battery voltage.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · two resistors in series</small>
+<svg viewBox="0 0 600 312" width="600" role="img" aria-label="A battery and two resistors in one loop, with the voltage across each resistor and the current shown">
+<path stroke="#193649" fill="none" stroke-width="5" d="M70 140V60H170l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H330l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H530V240H70V164M40 140H100M55 164H85"/>
+<path id="ser-flow" stroke="#00a27e" stroke-dasharray="2 17" stroke-width="7" stroke-linecap="round" fill="none" d="M70 140V60H170l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H330l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12H530V240H70V164"/>
+<g font-size="18" fill="#173a43"><text x="18" y="146">+</text><text x="30" y="172">−</text><text id="ser-vb" x="110" y="158"></text>
+<g text-anchor="middle"><text id="ser-n1" x="206" y="28"></text><text id="ser-n2" x="366" y="28"></text>
+<text id="ser-v1" x="206" y="100" font-weight="bold" font-size="21" fill="#00564d"></text><text id="ser-v2" x="366" y="100" font-weight="bold" font-size="21" fill="#bb4c13"></text>
+<text id="ser-i" x="300" y="162" font-weight="bold" font-size="30"></text><text x="300" y="190" font-size="16">the same current in every part of the loop</text></g>
+<text x="70" y="264" font-size="15">How the battery voltage is shared:</text></g>
+<rect id="ser-b1" x="70" y="272" height="30" width="230" fill="#00796b"/><rect id="ser-b2" x="300" y="272" height="30" width="230" fill="#df8537"/>
+<g font-size="15" fill="#fff" font-weight="bold" text-anchor="middle"><text id="ser-t1" x="185" y="292">R1</text><text id="ser-t2" x="415" y="292">R2</text></g>
+</svg>
+<label>Battery <input id="ser-v" type="range" min="1" max="9" value="5"> <output id="ser-vo"></output></label>
+<label>R1 <input id="ser-r1" type="range" min="100" max="1000" step="100" value="300"> <output id="ser-r1o"></output></label>
+<label>R2 <input id="ser-r2" type="range" min="100" max="1000" step="100" value="500"> <output id="ser-r2o"></output></label>
+<p id="ser-out" class="readout"></p>
+<p><small>Things to try. Make R1 and R2 equal. Then make R2 much bigger than R1. Which resistor gets the bigger share of the voltage?</small></p>
+</section>
+
+<p>Did you spot the pattern? <b>The bigger resistor gets the bigger share.</b> Equal resistors get equal shares. And the two shares always add up to the battery voltage.</p>
+
+<div class="example">
+<p><b>A 5 V supply is connected across a 100 Ω resistor and a 400 Ω resistor in series. Find the current and the voltage across each resistor.</b></p>
+<ol>
+<li>Add the resistances: 100 + 400 = 500 Ω.</li>
+<li>Use Ohm’s law on the whole loop: I = V ÷ R = 5 ÷ 500 = 0.01 A (10 mA).</li>
+<li>That same 0.01 A flows through both. Use V = I × R on each one.</li>
+<li>Across the 100 Ω: V = 0.01 × 100 = 1 V.</li>
+<li>Across the 400 Ω: V = 0.01 × 400 = 4 V.</li>
+<li>Check: 1 V + 4 V = 5 V. The shares add up to the supply.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="20" data-unit="mA">
+<p>Quick check. A 5 V supply is connected across 100 Ω and 150 Ω in series. What current flows, in milliamps?</p>
+<p class="hint">Add the two resistances first. Then I = V ÷ R, and change amps to milliamps.</p>
+<p class="why">Total resistance = 100 + 150 = 250 Ω. I = 5 ÷ 250 = 0.02 A = 20 mA.</p>
+</div>
+
+<p>Now the holiday lights make sense. Those old strings were wired in series. A dead bulb is a gap in the only path, just like an open switch, so the current stops for every bulb.</p>
+
+<h2>3 · The voltage divider</h2>
+<p>Look at the worked example again. The 400 Ω resistor is 400 out of 500, or four fifths, of the total resistance. It got 4 V out of 5 V, which is four fifths of the voltage. That is no accident.</p>
+<p><b>In a series chain, each resistor gets the same fraction of the voltage as its fraction of the total resistance.</b></p>
+<p>Engineers use this trick on purpose. Two resistors in series, with a wire taken from the point between them, make a <b>voltage divider</b>. It turns a bigger voltage into a smaller one. In words:</p>
+<span class="math">output voltage = supply voltage × (bottom resistor ÷ total resistance)</span>
+
+<section class="lab"><small class="tag">Virtual experiment · voltage divider</small>
+<svg viewBox="0 0 560 310" width="560" role="img" aria-label="Two resistors stacked between 5 volts and 0 volts, with an output wire from the middle and a gauge showing the output voltage">
+<path stroke="#193649" fill="none" stroke-width="5" d="M140 34V60l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V168l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V268M140 150H290"/>
+<circle cx="140" cy="34" r="6" fill="#bb4c13"/><circle cx="140" cy="268" r="6" fill="#193649"/><circle cx="140" cy="150" r="6" fill="#193649"/><circle cx="290" cy="150" r="6" fill="#00a27e"/>
+<rect x="470" y="34" width="40" height="234" fill="#e7f5f1" stroke="#9caeb7" stroke-width="2"/>
+<rect id="div-bar" x="470" y="151" width="40" height="117" fill="#00a27e"/>
+<g font-size="17" fill="#173a43"><text x="155" y="30">5 V (+)</text><text x="155" y="292">0 V (−)</text>
+<text x="112" y="92" text-anchor="end">R1</text><text id="div-n1" x="112" y="114" text-anchor="end"></text>
+<text x="112" y="200" text-anchor="end">R2</text><text id="div-n2" x="112" y="222" text-anchor="end"></text>
+<text id="div-v1" x="166" y="104" fill="#bb4c13" font-weight="bold"></text><text id="div-v2" x="166" y="232" fill="#00564d" font-weight="bold"></text>
+<text x="302" y="134">Output</text><text id="div-out" x="302" y="166" font-size="26" font-weight="bold" fill="#00564d"></text>
+<text x="518" y="46">5 V</text><text x="518" y="272">0 V</text></g>
+</svg>
+<label>R1 (top) <input id="div-r1" type="range" min="1" max="10" value="2"> <output id="div-r1o"></output></label>
+<label>R2 (bottom) <input id="div-r2" type="range" min="1" max="10" value="2"> <output id="div-r2o"></output></label>
+<p id="div-read" class="readout"></p>
+<p><small>The output is measured between the middle point and 0 V, so it is the voltage across R2. Challenge: find three different settings that all give exactly 2.5 V. What do they have in common?</small></p>
+</section>
+
+<p>The answer to the challenge: only the <em>ratio</em> matters. 2 kΩ and 2 kΩ give the same output as 7 kΩ and 7 kΩ. Two equal resistors always cut the voltage in half.</p>
+
+<div class="example">
+<p><b>A divider has 10 kΩ on top and 20 kΩ on the bottom, across 3.3 V. What is the output?</b></p>
+<ol>
+<li>Total resistance = 10 + 20 = 30 kΩ.</li>
+<li>The bottom resistor’s fraction = 20 ÷ 30 = two thirds.</li>
+<li>Output = 3.3 × 20 ÷ 30 = 2.2 V.</li>
+</ol>
+<p>Both resistances were in kilohms, so the units cancel in the fraction. You only need to convert to ohms when you want the current.</p>
+</div>
+
+<p>One honest warning. The simple rule only holds when the thing connected to the output takes almost no current. If it takes a lot, it acts like an extra resistor beside R2 and pulls the output down. A divider is for making a <em>signal</em>, not for powering a motor or a speaker.</p>
+
+<div class="q" data-answer="1.65" data-unit="V">
+<p>Quick check. Two equal 10 kΩ resistors are in series across 3.3 V. What is the voltage at the point between them, measured from 0 V?</p>
+<p class="hint">Equal resistors get equal shares.</p>
+<p class="why">Each resistor gets half. 3.3 ÷ 2 = 1.65 V.</p>
+</div>
+
+<h2>4 · Parallel: full voltage for every branch, and the currents add</h2>
+<p>Now put the two toll booths side by side. In a parallel circuit both ends of every branch are joined straight to the same two wires. That gives two new rules.</p>
+<ul>
+<li><b>Every branch gets the full voltage.</b> Voltage is always measured between two points (<a href="e03-voltage.html">lesson 3</a>). Each branch connects the same two points, so each has the same voltage across it.</li>
+<li><b>The branch currents add up.</b> Each branch draws its own current, set by Ohm’s law, as if the other branches were not there. The supply must deliver the total.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · two branches in parallel</small>
+<svg viewBox="0 0 600 300" width="600" role="img" aria-label="A 5 volt battery feeding two resistor branches side by side, with the current in each branch and the total shown">
+<g stroke="#193649" fill="none" stroke-width="5"><path d="M70 140V50H300V114l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V250H70V164M40 140H100M55 164H85M300 50H460V62M460 98V114l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V250H300"/><path id="par-lever" d="M460 62V98"/><circle cx="460" cy="62" r="5" fill="#fff"/><circle cx="460" cy="98" r="5" fill="#fff"/></g>
+<circle cx="300" cy="50" r="7" fill="#193649"/><circle cx="300" cy="250" r="7" fill="#193649"/>
+<g stroke="#00a27e" stroke-dasharray="2 17" stroke-width="7" stroke-linecap="round" fill="none">
+<path id="par-f0" d="M70 140V50H300M300 250H70V164"/>
+<path id="par-f1" d="M300 50V114l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V250"/>
+<path id="par-f2" d="M300 50H460V114l-12 6 24 12 -24 12 24 12 -24 12 24 12 -12 6V250H300"/></g>
+<g font-size="17" fill="#173a43"><text x="18" y="146">+</text><text x="30" y="172">−</text><text x="110" y="158">5 V</text>
+<text id="par-tot" x="185" y="34" text-anchor="middle" font-weight="bold" font-size="20"></text>
+<text id="par-n1" x="324" y="140"></text><text id="par-i1" x="324" y="166" font-weight="bold" fill="#00564d"></text>
+<text id="par-n2" x="484" y="140"></text><text id="par-i2" x="484" y="166" font-weight="bold" fill="#00564d"></text>
+<text x="185" y="282" text-anchor="middle" font-size="16">Each branch gets the full 5 V</text></g>
+</svg>
+<button type="button" id="par-sw">Disconnect branch 2</button><br>
+<label>R1 <input id="par-r1" type="range" min="100" max="1000" step="100" value="200"> <output id="par-r1o"></output></label>
+<label>R2 <input id="par-r2" type="range" min="100" max="1000" step="100" value="500"> <output id="par-r2o"></output></label>
+<p id="par-out" class="readout"></p>
+<p><small>Things to try. Disconnect branch 2 and watch branch 1. Does its current change? Then make both resistors equal and look at the total.</small></p>
+</section>
+
+<p>Disconnecting branch 2 did nothing to branch 1. That is why your home is wired in parallel. One lamp failing, or being switched off, leaves every other lamp with its full voltage.</p>
+
+<h3>More branches means less resistance</h3>
+<p>This surprises people. Adding a resistor in parallel makes the total resistance go <em>down</em>. Opening a second toll booth lets more cars through, even though you added a booth. The lab works it out for you: divide the supply voltage by the total current to find the one resistor that would draw the same current.</p>
+
+<div class="example">
+<p><b>Two 100 Ω resistors are connected in parallel across 5 V. What single resistor would draw the same total current?</b></p>
+<ol>
+<li>Each branch has the full 5 V. Branch current = 5 ÷ 100 = 0.05 A.</li>
+<li>Add the branches: 0.05 + 0.05 = 0.1 A in total.</li>
+<li>Use R = V ÷ I on the whole thing: 5 ÷ 0.1 = 50 Ω.</li>
+</ol>
+<p>Two equal resistors in parallel act like one resistor of <b>half</b> the value. With unequal resistors, do the same three steps. The answer is always smaller than the smallest branch.</p>
+</div>
+
+<div class="q">
+<p>Quick check. A 5 V supply feeds one lamp. You connect a second, identical lamp in parallel with the first. What happens to the total current from the supply?</p>
+<ul class="choices">
+<li data-say="That would be true in series, where the lamps share one path. In parallel each lamp gets its own branch.">It halves</li>
+<li data-say="The first lamp’s current stays the same, but the second lamp needs current too.">It stays the same</li>
+<li data-ok>It doubles</li>
+</ul>
+<p class="why">Each lamp gets the full 5 V and draws its own current. Two equal branch currents add to twice as much.</p>
+</div>
+
+<div class="try"><p>Get two drinking straws. Blow through one and notice the effort. Now join the two end to end (series) and blow again. It is harder. Last, hold the two side by side in your mouth (parallel) and blow. It is easier than one straw alone. Same lungs, three different resistances.</p></div>
+
+<h2>5 · Power rails: why your modules are in parallel</h2>
+<p>Each module in your radio is designed for one particular voltage. So every module is connected in parallel across the same pair of power wires. These shared power wires are called <b>rails</b>. One rail carries the positive voltage. The other is the return wire, called <b>GND</b> (short for ground), which is the 0 V side.</p>
+
+<figure>
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="A 5 volt USB supply feeding a 5 volt rail and a ground rail. The amplifier and the ESP32 board each connect across the two rails. The microphone connects between the 3.3 volt pin of the ESP32 board and ground.">
+<g fill="none" stroke-width="5"><path stroke="#bb4c13" d="M60 95V40H330M180 40V90M330 40V90"/><path stroke="#193649" d="M60 145V200H570M180 150V200M330 150V200M510 150V200"/><path stroke="#df8537" d="M390 112H450"/></g>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="20" y="95" width="80" height="50" rx="6" fill="#fff3e4" stroke="#df8537"/><rect x="125" y="90" width="110" height="60" rx="6"/><rect x="270" y="90" width="120" height="60" rx="6"/><rect x="450" y="90" width="120" height="60" rx="6"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="60" y="118">5 V</text><text x="60" y="137">USB</text><text x="180" y="126">Amplifier</text><text x="330" y="116">ESP32</text><text x="330" y="136">board</text><text x="510" y="126">Microphone</text>
+<text x="255" y="28" fill="#bb4c13" font-weight="bold">5 V rail</text><text x="420" y="100" fill="#bb4c13" font-weight="bold">3.3 V</text><text x="300" y="226" font-weight="bold">GND rail (0 V)</text></g>
+</svg>
+<figcaption>The amplifier and the ESP32 board both sit across the 5 V rail and GND, so both get 5 V. The board makes its own 3.3 V, and the microphone sits between that and GND.</figcaption>
+</figure>
+
+<p>What if you wired the amplifier and the ESP32 board in series instead? They would have to share the 5 V, so neither would get enough. Worse, the same current would be forced through both, even though one needs much more than the other. Parallel wiring lets each part take exactly the current it needs.</p>
+
+<div class="relay">
+<p>All three ideas from this lesson are in your radio.</p>
+<ul>
+<li><b>Parallel.</b> The amplifier’s VIN and GND pins and the ESP32 board both connect across 5 V and GND. The microphone connects across 3V3 and GND. The currents add up in the USB cable. If the board takes 150 mA and the amplifier takes 250 mA at some moment, the cable carries 400 mA.</li>
+<li><b>Series.</b> The USB cable itself has a little resistance, and it is in series with everything. When the speaker demands a big current, the cable takes a bigger voltage drop and less than 5 V reaches the board. The capacitor in <a href="e08-capacitors.html">lesson 8</a> is there to help with exactly this.</li>
+<li><b>Voltage divider.</b> The talk button and a resistor inside the ESP32 form a divider that switches a pin between 3.3 V and 0 V. You will take it apart in <a href="p01-buttons-pullups.html">Unit 2</a>.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Series</dt><dd>Parts joined one after another on a single path, so the same current flows through each.</dd>
+<dt>Parallel</dt><dd>Parts joined side by side between the same two points, so each gets the same voltage.</dd>
+<dt>Branch</dt><dd>One of the separate paths in a parallel circuit.</dd>
+<dt>Junction</dt><dd>A point where three or more wires meet and current can split or join.</dd>
+<dt>Voltage drop</dt><dd>The share of the voltage that appears across one part in a circuit.</dd>
+<dt>Voltage divider</dt><dd>Two resistors in series that make a smaller voltage at the point between them.</dd>
+<dt>Rail</dt><dd>A shared power wire that carries one voltage to many parts.</dd>
+<dt>GND (ground)</dt><dd>The 0 V rail, where current returns to the supply. More about it in lesson 9.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Sketch each circuit on paper before you calculate. Decide first: series or parallel? Then pick the rule.</p>
+<section class="practice">
+
+<div class="q" data-answer="320" data-unit="Ω">
+<p>A 100 Ω resistor and a 220 Ω resistor are in series. What is their total resistance? <span class="level">warm-up</span></p>
+<p class="hint">In series, resistances add.</p>
+<p class="why">100 + 220 = 320 Ω.</p>
+</div>
+
+<div class="q">
+<p>Two different resistors are in series in one loop. The current through the first is 10 mA. What is the current through the second? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Current is not used up as it goes round. Whatever enters a resistor leaves it.">Less than 10 mA</li>
+<li data-ok>Exactly 10 mA</li>
+<li data-say="There is only one path. The current cannot change along it, whatever the resistances are.">It depends on which resistor is bigger</li>
+</ul>
+<p class="why">A series loop has one path, so the current is the same at every point. Only the voltage is shared differently.</p>
+</div>
+
+<div class="q" data-answer="2.5" data-unit="V">
+<p>Two equal resistors are in series across a 5 V supply. What is the voltage across each one? <span class="level">warm-up</span></p>
+<p class="hint">Equal resistors take equal shares.</p>
+<p class="why">Each gets half: 5 ÷ 2 = 2.5 V.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="mA">
+<p>A 5 V supply is connected across a 200 Ω resistor and a 300 Ω resistor in series. What current flows, in milliamps?</p>
+<p class="hint">Find the total resistance, then use I = V ÷ R. Multiply amps by 1,000.</p>
+<p class="why">Total = 200 + 300 = 500 Ω. I = 5 ÷ 500 = 0.01 A = 10 mA.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="V">
+<p>In the same circuit (5 V across 200 Ω and 300 Ω in series), what is the voltage across the 300 Ω resistor?</p>
+<p class="hint">You know the current is 0.01 A. Use V = I × R on just that resistor. Or use its fraction of the total resistance.</p>
+<p class="why">V = 0.01 × 300 = 3 V. Check with fractions: 300 is three fifths of 500, and three fifths of 5 V is 3 V.</p>
+</div>
+
+<div class="q" data-answer="70" data-unit="mA">
+<p>A 5 V supply feeds two parallel branches: a 100 Ω resistor and a 250 Ω resistor. What is the total current from the supply, in milliamps?</p>
+<p class="hint">Each branch gets the full 5 V. Find each branch current, then add.</p>
+<p class="why">Branch 1: 5 ÷ 100 = 0.05 A = 50 mA. Branch 2: 5 ÷ 250 = 0.02 A = 20 mA. Total = 50 + 20 = 70 mA.</p>
+</div>
+
+<div class="q">
+<p>Three lamps are in parallel across a supply. One lamp burns out and becomes a gap. What happens to the other two?</p>
+<ul class="choices">
+<li data-say="That is what happens in a series string, where the gap breaks the only path.">They both go out</li>
+<li data-ok>They stay just as bright as before</li>
+<li data-say="Each lamp still has the same voltage across it, so its own current does not change.">They get brighter, because they share the spare current</li>
+</ul>
+<p class="why">Each remaining branch still connects straight across the supply and gets the full voltage. Its current is set by its own resistance. The supply simply delivers less total current.</p>
+</div>
+
+<div class="q" data-answer="402" data-unit="mA">
+<p>Suppose that at one moment your ESP32 board draws 150 mA, the amplifier draws 250 mA and the microphone draws 2 mA. They are all in parallel. How much current flows in the USB cable?</p>
+<p class="hint">Parallel branch currents add.</p>
+<p class="why">150 + 250 + 2 = 402 mA. The cable and the power bank must supply the total of every branch.</p>
+</div>
+
+<div class="q" data-answer="2.2" data-unit="V">
+<p>A voltage divider has 10 kΩ on top and 20 kΩ on the bottom, across 3.3 V. What is the voltage across the bottom resistor? <span class="level stretch">stretch</span></p>
+<p class="hint">What fraction of the total resistance is the bottom resistor? It gets that fraction of 3.3 V.</p>
+<p class="why">Total = 30 kΩ. The bottom resistor is 20 ÷ 30 = two thirds of it. 3.3 × 20 ÷ 30 = 2.2 V.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="Ω">
+<p>Two 8 Ω speakers are connected in parallel across 4 V. What single resistance would draw the same total current? <span class="level stretch">stretch</span></p>
+<p class="hint">Find each branch current, add them, then use R = V ÷ I with the total.</p>
+<p class="why">Each branch: 4 ÷ 8 = 0.5 A. Total = 1 A. R = 4 ÷ 1 = 4 Ω. Two equal resistances in parallel act like half of one.</p>
+</div>
+
+<div class="q">
+<p>A friend says: “The microphone needs 3.3 V and the amplifier needs 5 V, so I will wire them in series and let them share the supply.” What is the main mistake? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Series wiring uses no extra wire. The problem is electrical.">Series wiring uses too much wire</li>
+<li data-ok>In series the same current must flow through both, and the voltage each gets depends on the other part</li>
+<li data-say="In series the current is the same in both parts. It does not split.">In series the current would split unevenly between them</li>
+</ul>
+<p class="why">The amplifier needs hundreds of milliamps at times and the microphone only a milliamp or two. In series they would be forced to carry the same current, and their voltage shares would swing around as the sound changed. In parallel across rails, each gets a steady voltage and takes its own current.</p>
+</div>
+
+<div class="q" data-answer="4.5" data-unit="V">
+<p>A thin USB cable has 0.5 Ω of resistance in total. It is in series with your radio. At a loud moment the radio draws 1 A. The power bank gives 5 V. What voltage actually reaches the radio? <span class="level stretch">stretch</span></p>
+<p class="hint">First find the voltage drop across the cable with V = I × R. The radio gets what is left.</p>
+<p class="why">Cable drop = 1 × 0.5 = 0.5 V. The radio gets 5 − 0.5 = 4.5 V. This is why short, thick cables are better for power.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Series table.</b> Copy the table and fill in every gap. Each row is two resistors in series across a supply.
+<div class="scroll"><table>
+<tr><th>Supply</th><th>R1</th><th>R2</th><th>Total R</th><th>Current</th><th>V across R1</th><th>V across R2</th></tr>
+<tr><td>9 V</td><td>100 Ω</td><td>200 Ω</td><td>?</td><td>? mA</td><td>?</td><td>?</td></tr>
+<tr><td>5 V</td><td>1 kΩ</td><td>4 kΩ</td><td>?</td><td>? mA</td><td>?</td><td>?</td></tr>
+<tr><td>3.3 V</td><td>10 kΩ</td><td>10 kΩ</td><td>?</td><td>? mA</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Parallel problem.</b> A 5 V supply feeds a 50 Ω resistor and a 200 Ω resistor in parallel. Draw the circuit. Work out each branch current, the total current, and the single resistance that would draw the same total.</li>
+<li><b>Draw both.</b> Draw a battery with two lamps in series, and a battery with two lamps in parallel. On each drawing mark where you could put one switch that turns off <em>both</em> lamps. On the parallel drawing, also mark where a switch would turn off only one lamp.</li>
+<li><b>Series or parallel at home?</b> Decide which each of these is, and write one sentence saying how you know: (a) the two or three cells inside a flashlight or TV remote, (b) the sockets on a power strip, (c) a light switch and the lamp it controls. Just look and think. Do not open anything that plugs into the wall.</li>
+<li><b>Explain it.</b> Tell a family member why one dead bulb does not turn off the rest of the lights in your home. Use the words parallel, branch and voltage.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: total 300 Ω, current 9 ÷ 300 = 0.03 A = 30 mA, drops 3 V and 6 V. Row 2: total 5 kΩ = 5,000 Ω, current 5 ÷ 5,000 = 0.001 A = 1 mA, drops 1 V and 4 V. Row 3: total 20 kΩ = 20,000 Ω, current 3.3 ÷ 20,000 = 0.000165 A = 0.165 mA, drops 1.65 V and 1.65 V.</p>
+<p><b>2.</b> Branch currents: 5 ÷ 50 = 0.1 A (100 mA) and 5 ÷ 200 = 0.025 A (25 mA). Total = 0.125 A (125 mA). Same as one resistor of 5 ÷ 0.125 = 40 Ω, which is smaller than either branch.</p>
+<p><b>3.</b> In series a switch anywhere in the loop turns off both lamps. In parallel a switch next to the battery, before the junction, turns off both. A switch inside one branch turns off only that lamp.</p>
+<p><b>4.</b> (a) Series: the cells sit end to end, + touching −, so their voltages add as you saw in lesson 3. (b) Parallel: every socket gives the same full voltage, and unplugging one thing does not turn off the others. (c) Series: the switch must be on the same path as the lamp so that opening it breaks the lamp’s loop.</p>
+<p><b>5.</b> A good answer: each lamp is on its own branch, joined straight across the supply wires. Every branch gets the full voltage. A dead bulb only breaks its own branch.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Series:</b> one path. Resistances add, the current is the same everywhere, and the voltage is shared.</li>
+<li>In series, the bigger resistor gets the bigger share of the voltage. The shares add up to the supply.</li>
+<li>A <b>voltage divider</b> is two resistors in series. Output = supply × (bottom ÷ total). Two equal resistors give half.</li>
+<li><b>Parallel:</b> every branch gets the full voltage, and the branch currents add.</li>
+<li>Adding a parallel branch lowers the total resistance. Two equal resistors in parallel act like half of one.</li>
+<li>Your radio’s modules sit in parallel across power rails so each gets its proper voltage and takes its own current.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+  function speed(el, ma) { el.style.animation = 'e6run ' + Math.max(0.25, 12 / Math.max(0.5, ma)) + 's linear infinite'; }
+
+  // ---- series ----
+  function series() {
+    var v = Number($('ser-v').value), r1 = Number($('ser-r1').value), r2 = Number($('ser-r2').value);
+    var rt = r1 + r2, i = v / rt, v1 = i * r1, v2 = i * r2, w = 460 * r1 / rt;
+    $('ser-vo').textContent = v + ' V'; $('ser-r1o').textContent = fmt(r1) + ' Ω'; $('ser-r2o').textContent = fmt(r2) + ' Ω';
+    $('ser-vb').textContent = v + ' V';
+    $('ser-n1').textContent = 'R1 = ' + fmt(r1) + ' Ω'; $('ser-n2').textContent = 'R2 = ' + fmt(r2) + ' Ω';
+    $('ser-v1').textContent = fmt(v1, 2) + ' V'; $('ser-v2').textContent = fmt(v2, 2) + ' V';
+    $('ser-i').textContent = fmt(i * 1000, 2) + ' mA';
+    $('ser-b1').setAttribute('width', w); $('ser-b2').setAttribute('x', 70 + w); $('ser-b2').setAttribute('width', 460 - w);
+    $('ser-t1').setAttribute('x', 70 + w / 2); $('ser-t2').setAttribute('x', 70 + w + (460 - w) / 2);
+    speed($('ser-flow'), i * 1000);
+    $('ser-out').innerHTML = 'Total resistance = ' + fmt(r1) + ' + ' + fmt(r2) + ' = ' + fmt(rt) + ' Ω<br>' +
+      'Current = ' + v + ' ÷ ' + fmt(rt) + ' = ' + fmt(i, 5) + ' A = ' + fmt(i * 1000, 2) + ' mA<br>' +
+      'Voltage across R1 = ' + fmt(i, 5) + ' × ' + fmt(r1) + ' = ' + fmt(v1, 2) + ' V<br>' +
+      'Voltage across R2 = ' + fmt(i, 5) + ' × ' + fmt(r2) + ' = ' + fmt(v2, 2) + ' V<br>' +
+      'Together the two drops make ' + v + ' V, the whole battery voltage. (Numbers here are rounded.)';
+  }
+  $('ser-v').oninput = $('ser-r1').oninput = $('ser-r2').oninput = series;
+
+  // ---- divider ----
+  function divider() {
+    var r1 = Number($('div-r1').value), r2 = Number($('div-r2').value), rt = r1 + r2, out = 5 * r2 / rt, h = 234 * out / 5;
+    $('div-r1o').textContent = r1 + ' kΩ'; $('div-r2o').textContent = r2 + ' kΩ';
+    $('div-n1').textContent = r1 + ' kΩ'; $('div-n2').textContent = r2 + ' kΩ';
+    $('div-v1').textContent = fmt(5 - out, 2) + ' V across R1'; $('div-v2').textContent = fmt(out, 2) + ' V across R2';
+    $('div-out').textContent = fmt(out, 2) + ' V';
+    $('div-bar').setAttribute('y', 268 - h); $('div-bar').setAttribute('height', h);
+    $('div-read').innerHTML = 'R2 is ' + r2 + ' kΩ out of ' + rt + ' kΩ in total, so it gets ' + r2 + ' ÷ ' + rt + ' of the voltage.<br>' +
+      'Output = 5 × ' + r2 + ' ÷ ' + rt + ' = ' + fmt(out, 2) + ' V';
+  }
+  $('div-r1').oninput = $('div-r2').oninput = divider;
+
+  // ---- parallel ----
+  var on2 = true;
+  function parallel() {
+    var r1 = Number($('par-r1').value), r2 = Number($('par-r2').value);
+    var i1 = 5 / r1, i2 = on2 ? 5 / r2 : 0, it = i1 + i2;
+    $('par-r1o').textContent = fmt(r1) + ' Ω'; $('par-r2o').textContent = fmt(r2) + ' Ω';
+    $('par-n1').textContent = 'R1 ' + fmt(r1) + ' Ω'; $('par-n2').textContent = 'R2 ' + fmt(r2) + ' Ω';
+    $('par-i1').textContent = fmt(i1 * 1000, 1) + ' mA'; $('par-i2').textContent = fmt(i2 * 1000, 1) + ' mA';
+    $('par-tot').textContent = 'Total: ' + fmt(it * 1000, 1) + ' mA';
+    $('par-lever').setAttribute('d', on2 ? 'M460 62V98' : 'M460 62L488 92');
+    $('par-f2').style.display = on2 ? '' : 'none';
+    $('par-sw').textContent = on2 ? 'Disconnect branch 2' : 'Connect branch 2';
+    speed($('par-f0'), it * 1000); speed($('par-f1'), i1 * 1000); speed($('par-f2'), Math.max(i2 * 1000, 1));
+    $('par-out').innerHTML = 'Branch 1: 5 ÷ ' + fmt(r1) + ' = ' + fmt(i1 * 1000, 1) + ' mA<br>' +
+      (on2 ? 'Branch 2: 5 ÷ ' + fmt(r2) + ' = ' + fmt(i2 * 1000, 1) + ' mA<br>' : 'Branch 2: disconnected, 0 mA<br>') +
+      'Total from the battery = ' + fmt(i1 * 1000, 1) + ' + ' + fmt(i2 * 1000, 1) + ' = ' + fmt(it * 1000, 1) + ' mA<br>' +
+      'To the battery this looks like one resistor of 5 ÷ ' + fmt(it, 4) + ' = ' + fmt(5 / it, 1) + ' Ω';
+  }
+  $('par-r1').oninput = $('par-r2').oninput = parallel;
+  $('par-sw').onclick = function () { on2 = !on2; parallel(); };
+
+  series(); divider(); parallel();
+})();
+</script>
+</body>
+</html>

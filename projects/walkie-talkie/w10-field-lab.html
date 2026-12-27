@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make it handheld and run the range lab • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.fl-digits{font:700 30px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;margin:10px 0;min-height:1.4em;color:#193649}
+.fl-digits span{padding:0 2px;border-radius:6px}
+.fl-digits span.on{background:#ffc36a}
+.fl-tbl input[type=number]{width:84px;padding:5px 6px}
+.fl-tbl td{vertical-align:middle;white-space:nowrap}
+.fl-tbl tr.fl-head td{background:#e7f5f1;font-weight:700}
+.fl-tbl tr.fl-head input[type=text]{width:240px;max-width:60vw;padding:5px 8px}
+.fl-tbl tr.fl-avg td{font-weight:700;color:#00564d;border-bottom:2px solid #9caeb7}
+.fl-note{color:#bb4c13;font-weight:650;white-space:normal}
+.fl-calc input[type=number]{width:104px}
+</style>
+</head>
+<body data-lesson="b6">
+<main>
+<h1>Make it handheld and run the range lab</h1>
+
+<p class="hook">Your radios work across a table. But a walkie-talkie that only works on a table is not much use. Will it work with a wall in the way? Does moving it the width of your hand really change anything? Nobody can tell you the answer for <em>your</em> radios in <em>your</em> home, because nobody has measured it there. So you will measure it.</p>
+
+<div class="goals"><ul>
+<li>lay out a handheld radio so the microphone, speaker and antenna can all do their jobs</li>
+<li>design a fair test with one thing changed and everything else held steady</li>
+<li>measure packet loss with the tx and rx counters and work out “missed %”</li>
+<li>record repeated trials, average them and draw a bar chart</li>
+<li>estimate how long a power bank will run a radio, then check the estimate</li>
+</ul></div>
+
+<div class="warn"><p><b>Plan for short distances.</b> This is a public, unencrypted classroom experiment. Anyone nearby with a compatible receiver could hear you. The GROUP number only filters traffic. Use made-up messages. Do not rely on these radios for emergencies, or for 1–3 km through buildings.</p></div>
+
+<h2>1 · Make it handheld</h2>
+<p>Right now each radio is a loose bundle of boards. A loose bundle works, but wires get tugged and bare metal can touch things it should not. A handheld build fixes each part in a good place. “Good” has a reason behind it for every part, and you already know the reasons.</p>
+
+<figure>
+<svg viewBox="0 0 700 330" width="700" role="img" aria-label="A handheld layout: speaker behind a grille at the top, ESP32 board in the middle with its antenna end at the top edge away from the battery, microphone at the bottom beside a hole, boards on spacers, and the power bank strapped outside the case">
+<rect x="150" y="14" width="270" height="302" rx="18" fill="#e7f5f1" stroke="#193649" stroke-width="4"/>
+<circle cx="230" cy="92" r="52" fill="#fff" stroke="#193649" stroke-width="3"/>
+<g fill="#193649"><circle cx="212" cy="74" r="4"/><circle cx="230" cy="74" r="4"/><circle cx="248" cy="74" r="4"/><circle cx="212" cy="92" r="4"/><circle cx="230" cy="92" r="4"/><circle cx="248" cy="92" r="4"/><circle cx="212" cy="110" r="4"/><circle cx="230" cy="110" r="4"/><circle cx="248" cy="110" r="4"/></g>
+<rect x="318" y="30" width="78" height="190" rx="6" fill="#103b42"/>
+<path d="M330 40h54v10h-54v10h54v10h-54" fill="none" stroke="#ffc36a" stroke-width="4"/>
+<rect x="340" y="196" width="34" height="30" rx="4" fill="#9caeb7" stroke="#193649" stroke-width="2"/>
+<rect x="306" y="24" width="102" height="58" rx="8" fill="none" stroke="#bb4c13" stroke-width="3" stroke-dasharray="7 6"/>
+<rect x="180" y="168" width="100" height="50" rx="6" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="230" y="199" font-size="15" text-anchor="middle" fill="#173a43">amplifier</text>
+<rect x="188" y="252" width="62" height="40" rx="6" fill="#fff" stroke="#193649" stroke-width="3"/>
+<circle cx="219" cy="304" r="5" fill="#193649"/>
+<path d="M357 226V300" stroke="#193649" stroke-width="5"/><rect x="345" y="262" width="24" height="14" rx="3" fill="#df8537"/>
+<rect x="470" y="150" width="96" height="166" rx="12" fill="#fff3e4" stroke="#193649" stroke-width="4"/>
+<path d="M357 300Q357 326 420 322T518 316" fill="none" stroke="#193649" stroke-width="5"/>
+<path d="M420 190h50M420 280h50" stroke="#df8537" stroke-width="7"/>
+<g font-size="15" fill="#173a43">
+<text x="140" y="60" text-anchor="end">Speaker held by</text><text x="140" y="80" text-anchor="end">its rim, behind</text><text x="140" y="100" text-anchor="end">a grille of holes</text>
+<text x="140" y="262" text-anchor="end">Microphone, its</text><text x="140" y="282" text-anchor="end">sound hole lined</text><text x="140" y="302" text-anchor="end">up with a hole</text>
+<text x="436" y="44">Antenna end: keep</text><text x="436" y="64">metal, wires and the</text><text x="436" y="84">battery away</text>
+<text x="518" y="226" text-anchor="middle">Sealed</text><text x="518" y="246" text-anchor="middle">power bank</text><text x="518" y="266" text-anchor="middle">strapped</text><text x="518" y="286" text-anchor="middle">outside</text>
+<text x="436" y="124">USB and BOOT</text><text x="436" y="144">stay reachable</text>
+</g>
+<text x="375" y="254" font-size="15" fill="#173a43">strain</text><text x="375" y="290" font-size="15" fill="#173a43">relief</text>
+</svg>
+<figcaption>One possible layout. Yours can differ, as long as each rule below is kept. The orange dashed box is the antenna’s keep-clear zone.</figcaption>
+</figure>
+
+<ol class="steps">
+<li><b>Test the layout on cardboard first.</b> Before making any holes, cut a piece of cardboard the size of your case and lay the parts on it. Check that every wire reaches without being stretched. The suggested cases are about 100 × 68 × 50 mm on the outside, so check your parts really fit before buying. A mock-up costs nothing. A hole in the wrong place cannot be undone.</li>
+<li><b>Mount the speaker by its rim, behind a grille.</b> A grille is a pattern of small holes. Fix the speaker by its outer rim only, so the cone is free to move. Never glue or press on the cone. As you saw in <a href="../../learn/s05-speakers.html">the speakers lesson</a>, a panel around the speaker stops sound from the back of the cone cancelling sound from the front.</li>
+<li><b>Leave the microphone port clear.</b> The microphone’s tiny sound hole must line up with an opening. No tape, glue or case wall may cover it (<a href="../../learn/s04-microphones.html">microphones</a>).</li>
+<li><b>Keep the antenna away from metal and the battery.</b> The zig-zag antenna is at the end of the ESP32 board opposite the USB socket. Metal near an antenna soaks up and reflects radio waves (<a href="../../learn/r03-antennas.html">antennas</a>). Put that end near the edge of the case, and keep wires, screws, the speaker’s magnet and the power bank away from it.</li>
+<li><b>Support the boards on insulated spacers.</b> The underside of each board is covered in bare solder joints. Resting on anything that conducts, they could short together (<a href="../../learn/e05-ohms-law.html">Ohm’s law</a>). Plastic or nylon spacers hold the boards up and apart.</li>
+<li><b>Keep USB and BOOT reachable.</b> You need the USB socket for power and for new sketches. Unless you fitted the extra button on GPIO32, you also need to press BOOT to talk.</li>
+<li><b>Add cable strain relief.</b> Fix each cable to the case near where it enters, with a cable tie or clip, so that a tug pulls on the case and not on a solder joint or the USB socket.</li>
+<li><b>Strap the sealed power bank outside.</b> Keep batteries external. Use a strap or hook-and-loop tape. It stays easy to charge and swap, and it stays away from the antenna.</li>
+<li><b>Recheck all five tests after assembly.</b> Run the whole card from <a href="w09-test-troubleshoot.html">test and troubleshoot</a> again. Moving parts into a case often loosens a wire.</li>
+</ol>
+
+<div class="warn"><p><b>Remove all the electronics before drilling or cutting</b>, and ask an adult to do the drilling and cutting. <b>Never drill, cut or open a power bank.</b> A damaged battery cell can catch fire. Unplug USB before you move any wire.</p></div>
+
+<div class="q">
+<p>Quick check. A friend tapes the power bank flat against the antenna end of the ESP32 “to save space”. What is the likely result?</p>
+<ul class="choices">
+<li data-say="The battery stores the same energy wherever it sits.">The battery runs down faster</li>
+<li data-ok>A weaker radio link, because metal sits right beside the antenna</li>
+<li data-say="The microphone is not affected by where the battery is.">The microphone clips</li>
+</ul>
+<p class="why">A power bank contains metal. Metal close to an antenna absorbs and reflects radio waves, so less signal gets out and less gets in.</p>
+</div>
+
+<h2>2 · Plan a fair test</h2>
+<p>Now the experiment. The question is: <b>does a wall change the message?</b></p>
+<p>You met the idea of a <b>fair test</b> in <a href="../../learn/e05-ohms-law.html">the Ohm’s law lesson</a>: change one thing and keep everything else the same. Scientists have names for the three kinds of “thing”. Each is called a <b>variable</b>, which just means something that can vary.</p>
+<div class="scroll"><table>
+<tr><th>Kind of variable</th><th>Meaning</th><th>In this experiment</th></tr>
+<tr><td><b>Independent variable</b></td><td>The one thing you change on purpose.</td><td>The <b>condition</b>: open room, wall between, or receiver moved 10 cm.</td></tr>
+<tr><td><b>Dependent variable</b></td><td>What you measure. It may depend on what you changed.</td><td>Missed % of packets, and digits heard correctly out of 10.</td></tr>
+<tr><td><b>Controlled variables</b></td><td>Everything you hold steady so it cannot spoil the result.</td><td>Distance, the direction each radio faces, voice level, the height of each radio, who talks.</td></tr>
+</table></div>
+<p>Radio links are jumpy. Reflections, people walking past and other Wi-Fi all change from second to second, as you saw in <a href="../../learn/r06-range.html">the range lesson</a>. One measurement could be lucky or unlucky. So you do each condition <b>three times</b> and take the <b>average</b>: add the three results and divide by 3. Each go is called a <b>trial</b>.</p>
+
+<div class="example">
+<p><b>Three trials in the open room give missed percentages of 2%, 6% and 4%. What is the average?</b></p>
+<ol>
+<li>Add them: 2 + 6 + 4 = 12.</li>
+<li>Divide by the number of trials: 12 ÷ 3 = 4.</li>
+<li>The average is 4% missed. Notice the trials ranged from 2% to 6%. That spread tells you how jumpy the link is.</li>
+</ol>
+</div>
+
+<div class="q">
+<p>Quick check. For the “wall between” trials, your partner walks to the next room, which is also 3 m farther away. Why is that not a fair test of the wall?</p>
+<ul class="choices">
+<li data-say="Three trials is the right number. Something else changed.">There are not enough trials</li>
+<li data-ok>Two things changed at once: the wall and the distance</li>
+<li data-say="The digits should be fresh each time. That is part of the method.">The digits were different</li>
+</ul>
+<p class="why">If the result gets worse you cannot tell whether the wall or the extra distance did it. Keep the distance the same: for example 2 m apart in one room, then 2 m apart with the wall between.</p>
+</div>
+
+<h2>3 · The wall experiment</h2>
+<p>You need a partner, both radios, a notebook each and a clock. Work in a safe indoor area. Use two serial monitors (two computers) if you can, one per radio, so that you can read the counters. With no serial monitors you can still do the experiment: just compare the digit scores.</p>
+
+<ol class="steps">
+<li><b>Set up.</b> Start <b>2 m apart</b> in an open room. Mark both spots, for example with tape on the floor. Note the direction each radio faces and how high it is held.</li>
+<li><b>Read both counters before.</b> Write down the talker’s <code>tx</code> and the listener’s <code>rx</code> from the status line.</li>
+<li><b>Talk.</b> The talker holds talk and reads out <b>ten random digits, one per second</b>, at a normal steady voice, then releases. Use the digit maker below so the digits are truly random.</li>
+<li><b>Listen.</b> The listener writes down the digits they hear. No guessing from lip-reading: face away if you are in the same room.</li>
+<li><b>Read both counters after.</b> Wait a second after release, then write down <code>tx</code> and <code>rx</code> again.</li>
+<li><b>Score it.</b> Compare the two lists of digits. Count how many of the 10 are right, in the right place.</li>
+<li><b>Repeat three times per condition</b>, with <b>fresh digits each time</b>. Keep direction, distance, voice level and radio height the same wherever you can.</li>
+<li><b>Change the condition</b> and do three more trials. The three conditions are: open room; same distance with a wall between; then, from the wall position, move the receiver 10 cm sideways.</li>
+</ol>
+
+<section class="lab"><small class="tag">Tool · random digit maker and pacer</small>
+<p>For the talker’s screen only. The listener must not see it.</p>
+<div class="fl-digits" id="fl-digits" aria-live="off"></div>
+<button type="button" id="fl-new">Ten fresh digits</button>
+<button type="button" id="fl-pace">Pace me: one per second</button>
+<p class="readout" id="fl-pacesay" aria-live="polite">Press “Ten fresh digits” before every trial.</p>
+<p><small>Why random? If you always said 1 2 3 4…, your partner’s brain would fill in digits that never arrived. Random digits cannot be guessed, so a right answer means it was really heard.</small></p>
+</section>
+
+<h2>4 · From counters to “missed %”</h2>
+<p>The talker’s tx counts packets it <em>tried</em> to send. The listener’s rx counts packets it <em>accepted and played</em>. Both are running totals, so first find the change, written with <b>Δ</b> (delta), which means <b>final minus initial</b>.</p>
+<span class="math">missed % = 100 × (Δtx − Δrx) ÷ Δtx</span>
+<p>In words: find how many packets went missing, divide by how many were sent, and multiply by 100 to make a percentage.</p>
+
+<div class="example">
+<p><b>Before the trial the talker shows tx=2,150 and the listener rx=1,900. Afterwards they show tx=3,450 and rx=3,135. What percentage was missed?</b></p>
+<ol>
+<li>Δtx = 3,450 − 2,150 = 1,300 packets sent.</li>
+<li>Δrx = 3,135 − 1,900 = 1,235 packets received.</li>
+<li>Missing = 1,300 − 1,235 = 65 packets.</li>
+<li>Missed % = 100 × 65 ÷ 1,300 = 5%.</li>
+<li>Check it is sensible: ten seconds of talking should be about 10 × 133 = 1,330 packets. 1,300 is close. Good.</li>
+</ol>
+</div>
+
+<section class="lab fl-calc"><small class="tag">Tool · packet-loss calculator</small>
+<p>Example, or your own readings:</p>
+<label>Δtx <input id="fl-tx" type="number" min="1" value="1300"></label>
+<label>Δrx <input id="fl-rx" type="number" min="0" value="1235"></label>
+<p class="readout" id="fl-loss" aria-live="polite"></p>
+<p><small>Δ means final minus initial. This measures missed attempts end to end. Local errors and queue drops count too, not only packets lost in the air. Repeat the trial if a device rebooted (its counters start again from 0). With no serial monitors, just compare digit scores.</small></p>
+</section>
+
+<div class="q" data-answer="10" data-unit="%">
+<p>Quick check. In one trial Δtx = 1,200 and Δrx = 1,080. What percentage was missed?</p>
+<p class="hint">Missing = 1,200 − 1,080. Then missing ÷ 1,200 × 100.</p>
+<p class="why">1,200 − 1,080 = 120 missing. 120 ÷ 1,200 = 0.1, and 0.1 × 100 = 10%.</p>
+</div>
+
+<h2>5 · Record your results</h2>
+<p>Type your counter readings and digit scores here. The table works out Δtx, Δrx and missed % for each trial, then the average for each condition, and draws the bars. Everything you type is saved on this device, so you can come back later. Copy the final table into your notebook too.</p>
+
+<section class="lab"><small class="tag">Lab notebook · results table and charts</small>
+<div class="scroll"><table class="fl-tbl" id="fl-table"></table></div>
+<button type="button" id="fl-clear" class="ghost">Clear the table</button>
+<button type="button" id="fl-demo" class="ghost">Fill with made-up example numbers</button>
+<p class="readout" id="fl-saved" aria-live="polite"></p>
+<svg id="fl-chart" viewBox="0 0 700 290" width="700" role="img" aria-label="Bar charts of average missed percent and average digits right for each condition"></svg>
+<p><small>tx is read on the talker’s radio, rx on the listener’s. The fourth condition is yours to invent, for example “4 m apart, open room” or “hand over the antenna”. The example numbers are invented to show how the chart works. They are not what your radios will do.</small></p>
+</section>
+
+<h2>6 · Graph it and draw conclusions</h2>
+<p>In your notebook, draw your own bar chart of <b>average digit score against condition</b>. Put the conditions along the bottom and “digits right out of 10” up the side, from 0 to 10. Draw a second chart for average missed %. Then answer these.</p>
+<ul>
+<li>Did the wall change the missed %? Did it change the digit score? By how much, compared with the spread between trials?</li>
+<li>Did moving the receiver just 10 cm matter?</li>
+<li><b>Do the missed packets predict every wrong digit?</b></li>
+</ul>
+<details><summary>Show what to think about</summary>
+<p><b>The wall.</b> Walls absorb some radio energy, so a weaker signal and more missed packets would be no surprise. But at 2 m the signal may still be strong enough that you see little change. Either result is a real finding. Report what you measured.</p>
+<p><b>The 10 cm move.</b> Indoors, waves reach the receiver by several paths: straight, and bounced off walls and furniture. Where two paths arrive out of step, they cancel. In <a href="../../learn/r06-range.html">the range lesson</a> you saw that the pattern of good and bad spots repeats over about half a wavelength, and half of 12.5 cm is only about 6 cm. So a 10 cm move can take the antenna from a bad spot to a good one, or the other way round.</p>
+<p><b>Packets and digits.</b> Not every lost packet costs a digit. Losing packets during a pause might be harmless. Losing the first sound of “six” could change your answer. And a digit can be wrong with no packet lost at all: a mumbled word, a noisy room or clipping can do it. Missed % measures the radio link. The digit score measures the whole chain, including two humans.</p>
+<p><b>Honesty.</b> If the difference between two conditions is smaller than the difference between trials of the same condition, you cannot claim the condition caused it. Say so, and do more trials.</p>
+</details>
+
+<h2>7 · How long might a power bank last?</h2>
+<p>In <a href="../../learn/e07-power-energy.html">power, energy and battery life</a> you learned that energy = power × time, and that power banks are labeled in milliamp-hours (mAh). The label’s mAh refers to the battery cell inside, which works at about 3.7 V, not the 5 V at the USB socket. Turning 3.7 V into 5 V wastes some energy as heat. <b>Efficiency</b> is the fraction that is left.</p>
+
+<div class="example">
+<p><b>Example only. A 5,000 mAh power bank, 80% efficient, runs a radio that uses an assumed average of 1 W. How long does it last?</b></p>
+<ol>
+<li>Change mAh to Ah: 5,000 ÷ 1,000 = 5 Ah.</li>
+<li>Energy stored in the cell: 5 Ah × 3.7 V = 18.5 Wh.</li>
+<li>Energy that reaches the USB socket: 18.5 × 0.80 = 14.8 Wh.</li>
+<li>Time = energy ÷ power = 14.8 Wh ÷ 1 W = 14.8 hours.</li>
+</ol>
+<p>The 1 W is an assumption, not a measurement. The actual current, the audio volume and the bank’s automatic shut-off all change the result. This is a <b>model</b>: a calculation that predicts. The way to test a model is to measure the real runtime.</p>
+</div>
+
+<section class="lab fl-calc"><small class="tag">Tool · runtime estimate</small>
+<label>Capacity <input id="fl-mah" type="number" min="100" step="100" value="5000"> mAh</label>
+<label>Efficiency <input id="fl-eff" type="number" min="10" max="100" value="80"> %</label>
+<label>Average load <input id="fl-w" type="number" min="0.1" step="0.1" value="1"> W</label>
+<p class="readout" id="fl-run" aria-live="polite"></p>
+<p><small>The cell voltage is taken as 3.7 V. This is an estimate, not a promise. Measure your own runtime to test it.</small></p>
+</section>
+
+<div class="relay">
+<p>Every number in this lab comes straight from the sketch you read in Unit 6.</p>
+<ul>
+<li><b>tx</b> goes up by one for every packet the talker tries to send: 16,000 samples a second ÷ 120 samples a packet ≈ 133 a second. Ten seconds of digits is about 1,330 packets.</li>
+<li><b>rx</b> goes up only for packets that arrive whole, carry the GROUP tag <code>0x524C9037</code>, and are taken from the 8-packet queue. So the gap between Δtx and Δrx is everything lost on the way.</li>
+<li>Broadcast packets are <b>never sent again</b>, as you saw in <a href="../../learn/r07-packets-espnow.html">packets and ESP-NOW</a>. Each one lost is a 7.5 ms hole in the sound. That is why the counters are such an honest measure.</li>
+<li>If the listener’s radio restarts during a trial, its rx starts again from 0 and the sum goes wrong. Watch for a second READY line and repeat that trial.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Grille</dt><dd>A pattern of small holes that lets sound through while protecting the speaker.</dd>
+<dt>Strain relief</dt><dd>Fixing a cable to the case so a tug does not pull on a joint or socket.</dd>
+<dt>Variable</dt><dd>Anything in an experiment that can change.</dd>
+<dt>Independent variable</dt><dd>The one thing you change on purpose.</dd>
+<dt>Dependent variable</dt><dd>The thing you measure to see whether it changed.</dd>
+<dt>Controlled variable</dt><dd>Something you keep the same so the test is fair.</dd>
+<dt>Trial</dt><dd>One run of an experiment. Repeating trials shows how much results jump about.</dd>
+<dt>Average</dt><dd>Add the results and divide by how many there are.</dd>
+<dt>Packet loss (missed %)</dt><dd>The percentage of packets sent that were not received: 100 × (Δtx − Δrx) ÷ Δtx.</dd>
+<dt>Efficiency</dt><dd>The fraction of energy that comes out in useful form. 80% efficient means 20% is lost as heat.</dd>
+<dt>Model</dt><dd>A calculation that predicts what should happen. It must be tested by measuring.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. A calculator is fine. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="1330" data-unit="packets">
+<p>Before a trial the talker’s status line shows tx=2150. After, it shows tx=3480. What is Δtx? <span class="level">warm-up</span></p>
+<p class="hint">Final minus initial.</p>
+<p class="why">3,480 − 2,150 = 1,330 packets.</p>
+</div>
+
+<div class="q">
+<p>In the wall experiment, which is the independent variable? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is what you measure, so it is a dependent variable.">The missed %</li>
+<li data-ok>The condition: open room, wall between, or moved 10 cm</li>
+<li data-say="You keep that the same, so it is a controlled variable.">The distance between the radios</li>
+</ul>
+<p class="why">The independent variable is the one thing you change on purpose.</p>
+</div>
+
+<div class="q">
+<p>Why must the talker use fresh random digits for every trial? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The radio sends samples of sound. It does not care which digits they are.">Some digits are harder for the radio to send</li>
+<li data-ok>So the listener cannot fill in missing digits from memory or by guessing</li>
+<li data-say="The counters count packets, whatever is said.">So the tx counter goes up faster</li>
+</ul>
+<p class="why">A brain is very good at guessing what it expects. Random, fresh digits make sure a right answer was really heard.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="%">
+<p>In a wall trial, Δtx = 1,330 and Δrx = 1,197. What is the missed %?</p>
+<p class="hint">Missing = 1,330 − 1,197. Then missing ÷ 1,330 × 100.</p>
+<p class="why">1,330 − 1,197 = 133 missing. 133 ÷ 1,330 = 0.1, so 10% missed.</p>
+</div>
+
+<div class="q" data-answer="8" data-unit="digits">
+<p>The digit scores for three trials of one condition are 7, 9 and 8 out of 10. What is the average score?</p>
+<p class="hint">Add the three scores, then divide by 3.</p>
+<p class="why">7 + 9 + 8 = 24. 24 ÷ 3 = 8.</p>
+</div>
+
+<div class="q" data-answer="1333" data-unit="packets">
+<p>You hold talk for exactly 10 seconds. One packet is made every 7.5 ms. About how many packets is that? Round to a whole number.</p>
+<p class="hint">10 seconds = 10,000 ms. Divide by 7.5.</p>
+<p class="why">10,000 ÷ 7.5 ≈ 1,333 packets. If your Δtx for a ten-digit trial is far from this, you held the button for much more or less than 10 seconds.</p>
+</div>
+
+<div class="q" data-answer="487.5" data-unit="ms">
+<p>A trial sends 1,300 packets and 5% are missed. Each packet holds 7.5 ms of sound. How many milliseconds of sound were lost?</p>
+<p class="hint">First find 5% of 1,300. Then multiply by 7.5.</p>
+<p class="why">5% of 1,300 = 0.05 × 1,300 = 65 packets. 65 × 7.5 = 487.5 ms. That is about half a second, scattered through ten seconds of speech.</p>
+</div>
+
+<div class="q">
+<p>Your partner reports Δrx = 1,400, but your Δtx was only 1,300. What is the most likely explanation?</p>
+<ul class="choices">
+<li data-say="A wall can only lose packets. It cannot create extra ones.">The wall made extra packets</li>
+<li data-ok>The two readings were not taken over the same interval, or a number was misread</li>
+<li data-say="Clipping changes the sample values, not the number of packets.">The microphone was clipping</li>
+</ul>
+<p class="why">A listener cannot receive more of your packets than you sent. Check the subtraction and make sure both of you read “before” and “after” for the same stretch of talking.</p>
+</div>
+
+<div class="q">
+<p>One trial shows 6% missed, yet the listener got all 10 digits right. How can that be?</p>
+<ul class="choices">
+<li data-say="The counters are simple and reliable. There is a better explanation.">The counters must be wrong</li>
+<li data-ok>The lost packets were tiny gaps, or fell in pauses, so no digit was spoiled</li>
+<li data-say="Broadcast packets are never sent again.">The radio sent the lost packets again</li>
+</ul>
+<p class="why">Each packet is only 7.5 ms. A spoken digit lasts hundreds of milliseconds, and there are pauses between digits. A few short holes need not change what you hear.</p>
+</div>
+
+<div class="q" data-answer="6.25" data-unit="cm">
+<p>The radio wave is 12.5 cm long. Good and bad reception spots can be about half a wavelength apart. How far is that? <span class="level stretch">stretch</span></p>
+<p class="hint">Half means divide by 2.</p>
+<p class="why">12.5 ÷ 2 = 6.25 cm. That is why moving a receiver just 10 cm is worth testing.</p>
+</div>
+
+<div class="q" data-answer="14.8" data-unit="hours">
+<p>A 10,000 mAh power bank (3.7 V cell, 80% efficient) runs a radio that uses an assumed average of 2 W. Estimate the runtime. <span class="level stretch">stretch</span></p>
+<p class="hint">Ah × 3.7 gives Wh. Multiply by 0.8. Then divide by the watts.</p>
+<p class="why">10 Ah × 3.7 V = 37 Wh. 37 × 0.8 = 29.6 Wh. 29.6 ÷ 2 W = 14.8 hours. Twice the battery but twice the load gives the same answer as the example.</p>
+</div>
+
+<div class="q">
+<p>Open room trials gave 3%, 9% and 6% missed. Wall trials gave 5%, 8% and 8%. What is the most honest conclusion? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The averages are 6% and 7%. But look at how much single trials jump about.">The wall clearly makes the link worse</li>
+<li data-ok>The averages (6% and 7%) differ by less than the trials jump about, so the wall’s effect is not proven yet</li>
+<li data-say="The wall average is slightly higher, not lower.">The wall makes the link better</li>
+</ul>
+<p class="why">Open: (3 + 9 + 6) ÷ 3 = 6%. Wall: (5 + 8 + 8) ÷ 3 = 7%. Open-room trials alone ranged from 3% to 9%. A 1% difference is lost in that spread. More trials are needed.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>This is the biggest hands-on task of the course. Spread it over a few days. An adult must do any drilling or cutting.</p>
+<ol>
+<li><b>Cardboard mock-up.</b> Lay out one radio on cardboard. Draw round each part and label it. Mark the antenna’s keep-clear zone, the microphone hole and the speaker grille. Show it to an adult before any holes are made in a real case.</li>
+<li><b>Build and retest.</b> Mount both radios. Then run all five tests from the test card again and record pass or fail for each.</li>
+<li><b>Run the wall experiment.</b> Three conditions, three trials each. Record every counter reading and every digit list in your notebook, and type the numbers into the results table above.</li>
+<li><b>Graph and conclude.</b> Draw both bar charts in your notebook. Write a short conclusion: what you changed, what you measured, what you found, and one thing that might have made the test unfair.</li>
+<li><b>Test the battery model.</b> Estimate the runtime for your power bank with the tool above. Then, starting with a fully charged bank, note the time, leave the radio switched on where an adult can keep an eye on it, and check it every half hour or so until it stops. Compare with your estimate.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good mock-up keeps metal and the battery away from the antenna end, leaves the mic hole clear, holds the speaker by its rim, and keeps USB and BOOT reachable.</p>
+<p><b>2.</b> All five tests should pass on both radios. If one fails after mounting, a wire has probably come loose: use the wizard in the last lesson.</p>
+<p><b>3.</b> Each Δtx should be somewhere near 1,330 for ten digits at one per second. Missed % must be between 0 and 100. If Δrx is bigger than Δtx, or a counter went down, repeat that trial.</p>
+<p><b>4.</b> A good conclusion compares the averages <em>and</em> mentions how much the trials varied. Possible unfairness: voice level changed, someone walked through, a radio was held differently, a neighbor’s Wi-Fi got busy.</p>
+<p><b>5.</b> Your measured runtime will probably not match the estimate, because the 1 W load was only an assumption. If the radio ran much longer, its real average power is lower than you assumed. If the bank switched off after a few quiet minutes, that is automatic shut-off, not an empty battery.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Handheld rules: speaker by its rim behind a grille, mic hole clear, antenna away from metal and battery, boards on insulated spacers, strain relief, power bank outside.</li>
+<li>Take the electronics out before drilling. Never drill or open a power bank. Recheck all five tests afterwards.</li>
+<li>A fair test changes one variable, measures another, and holds the rest steady. Repeat trials and average them.</li>
+<li><b>Missed % = 100 × (Δtx − Δrx) ÷ Δtx</b>, where Δ means final minus initial.</li>
+<li>Missed packets measure the radio link. Digit scores measure the whole chain. They do not always agree.</li>
+<li>A runtime estimate is a model. Measure to test it.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- digit maker and pacer ----------
+  var digits = [], timer = null;
+  function showDigits(on) {
+    $('fl-digits').innerHTML = digits.map(function (d, i) { return '<span' + (i === on ? ' class="on"' : '') + '>' + d + '</span>'; }).join('');
+  }
+  function stopPace() { if (timer) { clearInterval(timer); timer = null; } $('fl-pace').textContent = 'Pace me: one per second'; }
+  $('fl-new').onclick = function () {
+    stopPace(); digits = [];
+    for (var i = 0; i < 10; i++) digits.push(Math.floor(Math.random() * 10));
+    showDigits(-1);
+    $('fl-pacesay').textContent = 'Read the counters, hold talk, then read these out one per second.';
+  };
+  $('fl-pace').onclick = function () {
+    if (timer) { stopPace(); showDigits(-1); $('fl-pacesay').textContent = 'Stopped.'; return; }
+    if (!digits.length) $('fl-new').onclick();
+    var i = 0;
+    $('fl-pace').textContent = 'Stop';
+    $('fl-pacesay').textContent = 'Hold talk now. Say each digit as it lights up.';
+    showDigits(0);
+    timer = setInterval(function () {
+      i++;
+      if (i >= 10) { stopPace(); showDigits(-1); $('fl-pacesay').textContent = 'Release talk. Wait a second, then read both counters.'; return; }
+      showDigits(i);
+    }, 1000);
+  };
+
+  // ---------- packet-loss calculator ----------
+  function loss() {
+    var t = Number($('fl-tx').value), r = Number($('fl-rx').value);
+    $('fl-loss').textContent = ($('fl-tx').value !== '' && $('fl-rx').value !== '' && t > 0 && r >= 0 && r <= t)
+      ? '100 × (' + fmt(t, 0) + ' − ' + fmt(r, 0) + ') ÷ ' + fmt(t, 0) + ' = ' + (100 * (t - r) / t).toFixed(2) + '% missed'
+      : 'Check the counter differences and use the same interval.';
+  }
+  $('fl-tx').oninput = $('fl-rx').oninput = loss; loss();
+
+  // ---------- runtime estimate ----------
+  function run() {
+    var mah = Number($('fl-mah').value), eff = Number($('fl-eff').value), w = Number($('fl-w').value);
+    if (!(mah > 0 && eff > 0 && eff <= 100 && w > 0)) { $('fl-run').textContent = 'Enter a capacity, an efficiency from 1 to 100 and a load above 0.'; return; }
+    var wh = mah / 1000 * 3.7, out = wh * eff / 100;
+    $('fl-run').textContent = fmt(mah, 0) + ' mAh ÷ 1,000 = ' + fmt(mah / 1000, 2) + ' Ah. × 3.7 V = ' + fmt(wh, 2) + ' Wh. × ' + fmt(eff / 100, 2) + ' = ' + fmt(out, 2) +
+      ' Wh. ÷ ' + fmt(w, 2) + ' W = about ' + fmt(out / w, 1) + ' hours.';
+  }
+  $('fl-mah').oninput = $('fl-eff').oninput = $('fl-w').oninput = run; run();
+
+  // ---------- results table ----------
+  var KEY = 'relay.b6.results';
+  var CONDS = ['Open room', 'Same distance, wall between', 'Move receiver 10 cm', ''];
+  var SHORT = ['Open', 'Wall', '+10 cm', 'Yours'];
+  var FIELDS = ['txb', 'txa', 'rxb', 'rxa', 'dig'];
+  var D = {};
+  try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(D)); $('fl-saved').textContent = 'Saved on this device.'; } catch (e) { $('fl-saved').textContent = 'Could not save on this device. Copy your numbers into your notebook.'; } }
+  function num(k) { var v = D[k]; return (v == null || v === '') ? NaN : Number(v); }
+
+  var html = '<tr><th>Trial</th><th>tx before</th><th>tx after</th><th>rx before</th><th>rx after</th><th>Δtx</th><th>Δrx</th><th>Missed %</th><th>Digits right / 10</th></tr>';
+  CONDS.forEach(function (name, c) {
+    html += '<tr class="fl-head"><td colspan="9">' + (c < 3 ? 'Condition ' + (c + 1) + ' · ' + name
+      : 'Condition 4 · <input type="text" id="fl-name" placeholder="your own condition (optional)" aria-label="Name of your own condition">') + '</td></tr>';
+    for (var t = 0; t < 3; t++) {
+      html += '<tr><td>' + (t + 1) + '</td>';
+      FIELDS.forEach(function (f, i) {
+        var k = c + '_' + t + '_' + f, lab = ['tx before', 'tx after', 'rx before', 'rx after', 'digits right'][i];
+        var cell = '<td><input type="number" min="0"' + (f === 'dig' ? ' max="10"' : '') + ' data-k="' + k + '" aria-label="Condition ' + (c + 1) + ' trial ' + (t + 1) + ' ' + lab + '"></td>';
+        if (f === 'dig') html += '<td id="fl-dtx' + c + t + '"></td><td id="fl-drx' + c + t + '"></td><td id="fl-m' + c + t + '"></td>';
+        html += cell;
+      });
+      html += '</tr>';
+    }
+    html += '<tr class="fl-avg"><td colspan="7">Average for this condition</td><td id="fl-am' + c + '"></td><td id="fl-ad' + c + '"></td></tr>';
+  });
+  $('fl-table').innerHTML = html;
+  var inputs = [].slice.call($('fl-table').querySelectorAll('input[data-k]'));
+  inputs.forEach(function (inp) {
+    if (D[inp.dataset.k] != null) inp.value = D[inp.dataset.k];
+    inp.oninput = function () { D[inp.dataset.k] = inp.value; store(); calc(); };
+  });
+  $('fl-name').value = D.name || '';
+  $('fl-name').oninput = function () { D.name = $('fl-name').value; store(); calc(); };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  function calc() {
+    var avgM = [], avgD = [];
+    for (var c = 0; c < 4; c++) {
+      var ms = [], ds = [];
+      for (var t = 0; t < 3; t++) {
+        var p = c + '_' + t + '_', txb = num(p + 'txb'), txa = num(p + 'txa'), rxb = num(p + 'rxb'), rxa = num(p + 'rxa'), dg = num(p + 'dig');
+        var dtx = txa - txb, drx = rxa - rxb, cellM = $('fl-m' + c + t);
+        $('fl-dtx' + c + t).textContent = isNaN(dtx) ? '' : fmt(dtx, 0);
+        $('fl-drx' + c + t).textContent = isNaN(drx) ? '' : fmt(drx, 0);
+        cellM.className = '';
+        if (isNaN(dtx) || isNaN(drx)) cellM.textContent = '';
+        else if (dtx < 0 || drx < 0) { cellM.textContent = 'A counter went down. Reboot? Repeat.'; cellM.className = 'fl-note'; }
+        else if (dtx === 0) { cellM.textContent = 'Δtx is 0. Nothing was sent.'; cellM.className = 'fl-note'; }
+        else if (drx > dtx) { cellM.textContent = 'Δrx is more than Δtx. Check.'; cellM.className = 'fl-note'; }
+        else { var m = 100 * (dtx - drx) / dtx; ms.push(m); cellM.textContent = m.toFixed(1) + '%'; }
+        if (!isNaN(dg) && dg >= 0 && dg <= 10) ds.push(dg);
+      }
+      avgM[c] = ms.length ? ms.reduce(function (a, b) { return a + b; }, 0) / ms.length : NaN;
+      avgD[c] = ds.length ? ds.reduce(function (a, b) { return a + b; }, 0) / ds.length : NaN;
+      $('fl-am' + c).textContent = ms.length ? avgM[c].toFixed(1) + '% (' + ms.length + ' of 3 trials)' : '';
+      $('fl-ad' + c).textContent = ds.length ? fmt(avgD[c], 1) + ' (' + ds.length + ' of 3)' : '';
+    }
+    chart(avgM, avgD);
+  }
+
+  function chart(avgM, avgD) {
+    var top = Math.max.apply(null, avgM.filter(function (x) { return !isNaN(x); }).concat([0]));
+    var maxM = top <= 10 ? 10 : top <= 25 ? 25 : top <= 50 ? 50 : 100;
+    var s = '';
+    function panel(x0, title, vals, max, unit, color) {
+      var base = 230, h = 170, w = 300;
+      s += '<text x="' + (x0 + w / 2) + '" y="24" font-size="17" font-weight="bold" text-anchor="middle" fill="#173a43">' + title + '</text>';
+      [0, 0.5, 1].forEach(function (f) {
+        var y = base - h * f;
+        s += '<path d="M' + (x0 + 40) + ' ' + y + 'H' + (x0 + w) + '" stroke="#9caeb7" stroke-width="' + (f ? 1 : 3) + '"/>' +
+          '<text x="' + (x0 + 34) + '" y="' + (y + 5) + '" font-size="15" text-anchor="end" fill="#173a43">' + fmt(max * f, 1) + '</text>';
+      });
+      var any = false;
+      vals.forEach(function (v, i) {
+        var bx = x0 + 52 + i * 63, name = i === 3 && D.name ? D.name.slice(0, 7) : SHORT[i];
+        s += '<text x="' + (bx + 24) + '" y="' + (base + 22) + '" font-size="15" text-anchor="middle" fill="#173a43">' + esc(name) + '</text>';
+        if (isNaN(v)) return;
+        any = true;
+        var bh = Math.max(2, h * Math.min(v, max) / max);
+        s += '<rect x="' + bx + '" y="' + (base - bh) + '" width="48" height="' + bh + '" rx="4" fill="' + color + '"/>' +
+          '<text x="' + (bx + 24) + '" y="' + (base - bh - 7) + '" font-size="15" font-weight="bold" text-anchor="middle" fill="#173a43">' + fmt(v, 1) + unit + '</text>';
+      });
+      if (!any) s += '<text x="' + (x0 + 40 + (w - 40) / 2) + '" y="' + (base - h / 2) + '" font-size="16" text-anchor="middle" fill="#3d5a66">no results yet</text>';
+    }
+    panel(10, 'Average missed %', avgM, maxM, '%', '#bb4c13');
+    panel(370, 'Average digits right / 10', avgD, 10, '', '#00796b');
+    s += '<text x="350" y="280" font-size="15" text-anchor="middle" fill="#3d5a66">Lower is better on the left. Higher is better on the right.</text>';
+    $('fl-chart').innerHTML = s;
+  }
+
+  function fill() { inputs.forEach(function (inp) { inp.value = D[inp.dataset.k] != null ? D[inp.dataset.k] : ''; }); $('fl-name').value = D.name || ''; }
+  function hasData() { return Object.keys(D).some(function (k) { return D[k] !== '' && D[k] != null; }); }
+  $('fl-clear').onclick = function () {
+    if (hasData() && !confirm('Erase every number in the results table on this device?')) return;
+    D = {}; store(); fill(); calc(); $('fl-saved').textContent = 'Table cleared.';
+  };
+  $('fl-demo').onclick = function () {
+    if (hasData() && !confirm('Replace what is in the table with made-up example numbers?')) return;
+    var ex = [ // [tx before, tx after, rx before, rx after, digits] — invented for illustration only
+      [0, 1330, 0, 1303, 10], [1330, 2650, 1303, 2570, 9], [2650, 3990, 2570, 3883, 10],
+      [3990, 5310, 3883, 5097, 8], [5310, 6650, 5097, 6276, 9], [6650, 7970, 6276, 7517, 8],
+      [7970, 9300, 7517, 8807, 9], [9300, 10620, 8807, 10074, 10], [10620, 11950, 10074, 11338, 9]
+    ];
+    D = {};
+    ex.forEach(function (row, n) { var c = Math.floor(n / 3), t = n % 3; FIELDS.forEach(function (f, i) { D[c + '_' + t + '_' + f] = String(row[i]); }); });
+    store(); fill(); calc(); $('fl-saved').textContent = 'Made-up example loaded. Clear the table before typing your real results.';
+  };
+  calc();
+})();
+</script>
+</body>
+</html>

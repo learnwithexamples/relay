@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch tour 1: waking everything up • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#c5-steps{list-style:none;padding:0;margin:10px 0;display:grid;gap:5px}
+#c5-steps li{margin:0}
+#c5-steps button{width:100%;text-align:left;margin:0;background:#eef4f2;color:#193649;font:13.5px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid transparent;overflow-wrap:anywhere}
+#c5-steps button.done{background:#d5f0e6}
+#c5-steps button.now{border-color:#df8537;background:#fff3e4}
+.c5-lamp rect{transition:fill .25s}
+#c5-serial,#c5-code{min-height:2.6em;white-space:pre-wrap}
+</style>
+</head>
+<body data-lesson="k1">
+<main>
+<h1>Sketch tour 1: waking everything up</h1>
+
+<p class="hook">When power reaches the ESP32, nothing works yet. The microphone is silent, the radio is off and the button pins are just bare metal. About twenty lines of code run once and change all that. What does each line switch on, and why in that order?</p>
+
+<div class="goals"><ul>
+<li>find your way around the real 116-line sketch</li>
+<li>explain the top of the file: the includes, the constants and the counters</li>
+<li>say what every line of <code>setup()</code> wakes up</li>
+<li>read the <code>condition ? a : b</code> shortcut used in <code>audio()</code></li>
+<li>tell apart lines you can explain from “boilerplate you can trust for now”</li>
+</ul></div>
+
+<h2>1 · A map of the whole sketch</h2>
+<p>In lessons <a href="../../learn/c01-what-is-a-program.html">1</a> to <a href="../../learn/c04-functions-arrays.html">4</a> of this unit you learned the pieces of C++: statements, variables, <code>if</code>, <code>for</code>, functions, arrays and structs. Now you will read the real program, <code>Relay.ino</code>. It is only 116 lines long. The same file runs on both radios.</p>
+
+<figure>
+<svg viewBox="0 0 620 330" width="620" role="img" aria-label="Map of the sketch file showing which lines each part takes and which tour covers it">
+<g stroke="#193649" stroke-width="2">
+<rect x="20" y="14" width="250" height="58" fill="#e7f5f1"/>
+<rect x="20" y="72" width="250" height="20" fill="#fff3e4"/>
+<rect x="20" y="92" width="250" height="56" fill="#e7f5f1"/>
+<rect x="20" y="148" width="250" height="22" fill="#fff3e4"/>
+<rect x="20" y="170" width="250" height="56" fill="#e7f5f1"/>
+<rect x="20" y="226" width="250" height="92" fill="#ffc36a"/>
+</g>
+<g font-size="16" fill="#173a43">
+<text x="32" y="38">Lines 1–22</text><text x="32" y="60">top matter</text>
+<text x="32" y="88">23–28 onVoice()</text>
+<text x="32" y="116">Lines 29–48</text><text x="32" y="138">audio()</text>
+<text x="32" y="165">49–55 play()</text>
+<text x="32" y="194">Lines 56–76</text><text x="32" y="216">setup()</text>
+<text x="32" y="262">Lines 77–116</text><text x="32" y="284">loop()</text>
+</g>
+<g font-size="16" fill="#00564d" font-weight="bold">
+<text x="300" y="48">Tour 1 (this lesson)</text>
+<text x="300" y="88">Tour 3</text>
+<text x="300" y="126">Tour 1 (this lesson)</text>
+<text x="300" y="165">Tour 3</text>
+<text x="300" y="204">Tour 1 (this lesson)</text>
+<text x="300" y="262">Tour 2: the talking half</text>
+<text x="300" y="286">Tour 3: the listening half</text>
+</g>
+<g stroke="#9caeb7" stroke-width="2"><path d="M272 43H294M272 83H294M272 121H294M272 160H294M272 199H294M272 268H294"/></g>
+</svg>
+<figcaption>The sketch from top to bottom. Green parts are covered in this lesson. <code>loop()</code> is the biggest part, so it gets two tours.</figcaption>
+</figure>
+
+<p>As you read, sort every line into one of two piles.</p>
+<ul>
+<li><b>Lines you can explain.</b> Most of the sketch. They use ideas from the science units and from lessons 1 to 4.</li>
+<li><b>Boilerplate.</b> <b>Boilerplate</b> is code that has to be written a certain way because a library demands it. Real engineers copy it from the library’s instructions. You need to know <em>what it is for</em>, not how every symbol works. This lesson says so honestly each time.</li>
+</ul>
+
+<h2>2 · The top of the file</h2>
+<pre><code>// Relay • Classic ESP32 only, Espressif Arduino core 2.0.17.
+// Same program on both radios. Broadcast is public. No recordings saved.
+#include &lt;Arduino.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+#include &lt;driver/i2s.h&gt;</code></pre>
+<p>The first two lines are comments. They are notes for people. The second one is a promise worth reading: anyone nearby could pick up the broadcast, and the sketch never stores your voice.</p>
+<p>Each <code>#include</code> line borrows a <b>library</b>: a big pile of code that somebody else already wrote and tested. Writing <code>#include</code> is like putting a toolbox on your desk before you start work.</p>
+<div class="scroll"><table>
+<tr><th>Library</th><th>Tools it gives the sketch</th><th>Science behind it</th></tr>
+<tr><td><code>Arduino.h</code></td><td><code>pinMode</code>, <code>digitalRead</code>, <code>Serial</code>, <code>millis</code>, <code>delay</code></td><td><a href="../../learn/p01-buttons-pullups.html">Buttons and pull-ups</a></td></tr>
+<tr><td><code>WiFi.h</code></td><td>Switching the radio hardware on</td><td><a href="../../learn/r03-antennas.html">Antennas</a>, <a href="../../learn/r04-modulation.html">modulation</a></td></tr>
+<tr><td><code>esp_now.h</code></td><td>Sending and receiving packets without a router</td><td><a href="../../learn/r07-packets-espnow.html">Packets and ESP-NOW</a></td></tr>
+<tr><td><code>esp_wifi.h</code></td><td>Picking the radio channel</td><td><a href="../../learn/r05-channels.html">Channels</a></td></tr>
+<tr><td><code>driver/i2s.h</code></td><td>Talking to the microphone and amplifier chips</td><td><a href="../../learn/d05-clocks-i2s.html">Clocks, data and I²S</a></td></tr>
+</table></div>
+
+<pre><code>constexpr uint32_t GROUP = 0x524C9037;
+constexpr int RATE = 16000, N = 120, GAIN_MIC = 8, DIV_SPEAKER = 4;
+constexpr int BOOT_KEY = 0, EXTRA_KEY = 32;
+const uint8_t everyone[6]={255,255,255,255,255,255};</code></pre>
+<p>You met most of these constants in <a href="../../learn/c02-variables.html">lesson 2</a>. Here is the full set, with the lesson each one comes from.</p>
+<ul>
+<li><code>GROUP</code> is the 4-byte tag stamped on every packet (<a href="../../learn/r07-packets-espnow.html">packets</a>).</li>
+<li><code>RATE</code> is 16,000 samples per second (<a href="../../learn/d03-sampling.html">sampling</a>). <code>N</code> is 120 samples per packet (<a href="../../learn/d06-data-rate.html">data rate</a>).</li>
+<li><code>GAIN_MIC</code> and <code>DIV_SPEAKER</code> are the ×8 and ÷4 digital volume settings (<a href="../../learn/p05-amplifiers.html">amplifiers</a>).</li>
+<li><code>BOOT_KEY</code> and <code>EXTRA_KEY</code> are the two talk-button pins, GPIO0 and GPIO32.</li>
+<li><code>everyone</code> is an array of six bytes, all 255. It is the <b>broadcast address</b>: the special address that means “every radio that can hear me”.</li>
+</ul>
+
+<div class="q" data-text="FF|0xFF|ff ff">
+<p>Quick check. In <a href="../../learn/d02-bytes-numbers.html">Bytes and big numbers</a> you wrote bytes as two hex digits. What is 255 as two hex digits?</p>
+<p class="hint">255 is the biggest value one byte can hold. Both hex digits are the biggest hex digit.</p>
+<p class="why">255 = FF. So <code>everyone</code> is the address FF:FF:FF:FF:FF:FF, exactly the broadcast address from the radio unit.</p>
+</div>
+
+<p>Lines 12 to 17 are <code>struct Frame</code> and its <code>static_assert</code>. You took those apart in <a href="../../learn/c04-functions-arrays.html">lesson 4</a>: 4 + 4 + 240 = 248 bytes. Next come the <b>global variables</b>. A global variable is declared outside every function, so every function can use it and it keeps its value for as long as the board has power.</p>
+<pre><code>QueueHandle_t inbox;
+volatile bool speaking=false;
+volatile uint32_t dropped=0;
+uint32_t sent=0,received=0,errors=0,previous=0,lastReport=0;
+int peak=0;</code></pre>
+<div class="scroll"><table>
+<tr><th>Variable</th><th>What it remembers</th></tr>
+<tr><td><code>inbox</code></td><td>The waiting line for packets that have arrived. It is empty until <code>setup()</code> creates it.</td></tr>
+<tr><td><code>speaking</code></td><td><code>true</code> while this radio is in talk mode, <code>false</code> while it listens.</td></tr>
+<tr><td><code>dropped</code></td><td>Packets thrown away because the waiting line was full.</td></tr>
+<tr><td><code>sent</code>, <code>received</code>, <code>errors</code></td><td>Counters: packets sent, packets played, things that went wrong.</td></tr>
+<tr><td><code>previous</code></td><td>The sequence number of the last packet played.</td></tr>
+<tr><td><code>lastReport</code></td><td>The time the last status line was printed.</td></tr>
+<tr><td><code>peak</code></td><td>The loudest microphone sample seen in the last second.</td></tr>
+</table></div>
+<p><b>Boilerplate you can trust:</b> the word <code>volatile</code>. Packets can arrive at any moment, and the code that handles them runs “in between” the lines of <code>loop()</code>. <code>volatile</code> tells the compiler “this box can change when you are not looking, so check the real box every time”. The two variables shared with that packet code get the label. <code>QueueHandle_t</code> is boilerplate too. Think of it as a ticket that says where the queue lives.</p>
+
+<h2>3 · setup(), part 1: serial, buttons and the inbox</h2>
+<pre><code>void setup(){
+  Serial.begin(115200);
+  pinMode(BOOT_KEY,INPUT_PULLUP);
+  pinMode(EXTRA_KEY,INPUT_PULLUP);
+  pinMode(33,INPUT_PULLDOWN);
+  inbox=xQueueCreate(8,sizeof(Frame));
+  if(!inbox) abort();</code></pre>
+<ul>
+<li><code>Serial.begin(115200);</code> opens the USB line to the computer at 115,200 bits per second. The serial monitor must be set to the same speed, or you see garbage. Both ends have to agree on the timing, just like the clocks in <a href="../../learn/d05-clocks-i2s.html">Bits on a wire</a>.</li>
+<li>The two <code>INPUT_PULLUP</code> lines make GPIO0 and GPIO32 inputs and switch on the resistor inside the chip that holds each pin HIGH. Pressing a button pulls the pin LOW. This is the whole of <a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW</a> in two lines.</li>
+<li><code>pinMode(33,INPUT_PULLDOWN);</code> is the opposite. GPIO33 is the microphone’s data wire. A <b>pull-down</b> is a weak resistor to GND, so the wire rests at LOW (zero) at moments when the microphone is not driving it, instead of floating.</li>
+<li><code>inbox=xQueueCreate(8,sizeof(Frame));</code> builds the waiting line: room for 8 items, each the size of one <code>Frame</code>. You met this receive queue in <a href="../../learn/r08-taking-turns.html">Taking turns, delay and privacy</a>.</li>
+<li><code>if(!inbox) abort();</code> is a safety net. If the queue could not be made, <code>inbox</code> is empty, <code>!inbox</code> is true, and <code>abort()</code> stops the program and restarts the board. With no inbox, nothing else could work.</li>
+</ul>
+
+<div class="example">
+<p><b>How much memory does the inbox need for its packets?</b></p>
+<ol>
+<li>Each slot holds one Frame: 248 bytes.</li>
+<li>There are 8 slots.</li>
+<li>8 × 248 = 1,984 bytes. That is a little under 2 kilobytes, a tiny slice of the ESP32’s RAM.</li>
+</ol>
+</div>
+
+<div class="q">
+<p>Quick check. The BOOT button is not pressed. What does <code>digitalRead(BOOT_KEY)</code> give, and why?</p>
+<ul class="choices">
+<li data-say="LOW is what you get when the button connects the pin to GND.">LOW, because nothing is connected</li>
+<li data-ok>HIGH, because the pull-up resistor holds the pin at 3.3 V</li>
+<li data-say="That would be true without the pull-up. INPUT_PULLUP is there to stop the pin floating.">It is random, because the pin floats</li>
+</ul>
+<p class="why"><code>INPUT_PULLUP</code> switches on the internal resistor to 3.3 V. Not pressed reads HIGH. Pressed reads LOW.</p>
+</div>
+
+<h2>4 · audio(): one function, two jobs</h2>
+<p>The next two lines of <code>setup()</code> call the same function twice:</p>
+<pre><code>  audio(I2S_NUM_0,true);
+  audio(I2S_NUM_1,false);</code></pre>
+<p>The ESP32 has two separate sets of I²S hardware, called <b>ports</b>, numbered 0 and 1. Port 0 is set up as an input for the microphone. Port 1 is set up as an output for the amplifier. The second parameter, <code>input</code>, is a <code>bool</code> that says which job is wanted.</p>
+<p>Inside <code>audio()</code> you will see a new piece of C++ many times. It is a tiny <code>if/else</code> that fits inside one line:</p>
+<span class="math">condition ? value if true : value if false</span>
+<p>Read the <code>?</code> as “then” and the <code>:</code> as “otherwise”. So <code>input?26:14</code> means “if input is true then 26, otherwise 14”.</p>
+
+<pre><code>void audio(i2s_port_t port,bool input) {
+  i2s_config_t c={};
+  c.mode=(i2s_mode_t)(I2S_MODE_MASTER | (input?I2S_MODE_RX:I2S_MODE_TX));
+  c.sample_rate=RATE;
+  c.bits_per_sample=input?I2S_BITS_PER_SAMPLE_32BIT:I2S_BITS_PER_SAMPLE_16BIT;
+  c.channel_format=I2S_CHANNEL_FMT_RIGHT_LEFT;
+  c.communication_format=I2S_COMM_FORMAT_STAND_I2S;
+  c.dma_buf_count=4;
+  c.dma_buf_len=N;
+  c.tx_desc_auto_clear=!input;
+  i2s_pin_config_t p={};
+  p.mck_io_num=-1;
+  p.bck_io_num=input?26:14;
+  p.ws_io_num=input?25:27;
+  p.data_in_num=input?33:-1;
+  p.data_out_num=input?-1:22;
+  ESP_ERROR_CHECK(i2s_driver_install(port,&amp;c,0,nullptr));
+  ESP_ERROR_CHECK(i2s_set_pin(port,&amp;p));
+  if(!input) i2s_zero_dma_buffer(port);
+}</code></pre>
+<p>This looks scary, but it is just filling in two forms and handing them in. <code>c</code> is a struct (a labelled box, like <code>Frame</code>) holding the settings. <code>p</code> is a struct holding the pin numbers. <code>={}</code> means “start with every field at zero”.</p>
+<div class="scroll"><table>
+<tr><th>Line</th><th>In plain words</th></tr>
+<tr><td><code>c.mode=…</code></td><td>The ESP32 is the <b>master</b>: it makes the clock signals. RX means receive (microphone). TX means transmit (amplifier). The <code>|</code> glues the two choices together. The <code>(i2s_mode_t)</code> part is boilerplate.</td></tr>
+<tr><td><code>c.sample_rate=RATE;</code></td><td>16,000 samples per second, from <a href="../../learn/d03-sampling.html">Sampling</a>.</td></tr>
+<tr><td><code>c.bits_per_sample=…</code></td><td>The microphone sends 32-bit slots. The amplifier is sent 16-bit samples. See <a href="../../learn/d04-quantization.html">Quantization</a>.</td></tr>
+<tr><td><code>c.channel_format=…</code></td><td>Use both the left and the right slot of each I²S frame.</td></tr>
+<tr><td><code>c.communication_format=…</code></td><td>Standard I²S timing. Boilerplate.</td></tr>
+<tr><td><code>c.dma_buf_count=4;</code><br><code>c.dma_buf_len=N;</code></td><td>Give the I²S hardware 4 memory buffers of 120 frames each. The hardware fills or empties them by itself while your program is busy with other lines.</td></tr>
+<tr><td><code>c.tx_desc_auto_clear=!input;</code></td><td>For the speaker only (<code>!input</code> is true): if the program is late with new sound, play silence instead of repeating old sound.</td></tr>
+<tr><td><code>p.mck_io_num=-1;</code></td><td>No “master clock” wire is used. In these forms, −1 means “no pin”.</td></tr>
+<tr><td><code>p.bck_io_num</code>, <code>p.ws_io_num</code></td><td>Bit clock and word select pins: 26 and 25 for the microphone, 14 and 27 for the amplifier.</td></tr>
+<tr><td><code>p.data_in_num</code>, <code>p.data_out_num</code></td><td>Data comes in on 33 from the microphone, or goes out on 22 to the amplifier. The unused direction gets −1.</td></tr>
+<tr><td><code>i2s_driver_install</code>, <code>i2s_set_pin</code></td><td>Hand in the two forms. The <code>&amp;c</code>, <code>0</code> and <code>nullptr</code> are boilerplate.</td></tr>
+<tr><td><code>if(!input) i2s_zero_dma_buffer(port);</code></td><td>For the speaker only: fill the buffers with zeros so the first thing it plays is silence, not noise.</td></tr>
+</table></div>
+<p><code>ESP_ERROR_CHECK( … )</code> wraps a library call. If the call reports a failure, it prints an error on the serial monitor and restarts the board. It is used twice here, and you will see it four more times in the radio part of <code>setup()</code>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · flip the input switch</small>
+<p>Choose which call to run. Watch every <code>? :</code> in the function pick its answer.</p>
+<label><input type="radio" name="c5-in" id="c5-in1" checked> <code>audio(I2S_NUM_0,true)</code> microphone</label>
+<label><input type="radio" name="c5-in" id="c5-in0"> <code>audio(I2S_NUM_1,false)</code> amplifier</label>
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="The ESP32 joined to the microphone or amplifier by three I2S wires with pin numbers">
+<rect x="14" y="20" width="170" height="190" rx="10" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<rect x="416" y="20" width="170" height="190" rx="10" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<g font-size="18" font-weight="bold" fill="#173a43" text-anchor="middle"><text x="99" y="48">ESP32</text><text id="c5-part" x="501" y="48"></text></g>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M184 90H416M184 135H416M184 180H416"/></g>
+<g fill="#193649"><path d="M416 90l-16 -8v16zM416 135l-16 -8v16z"/><path id="c5-arrow" d=""/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="300" y="80">bit clock</text><text x="300" y="125">word select</text><text x="300" y="170">data</text></g>
+<g font-size="16" fill="#00564d" font-weight="bold"><text id="c5-p1" x="100" y="96"></text><text id="c5-p2" x="100" y="141"></text><text id="c5-p3" x="100" y="186"></text></g>
+<g font-size="16" fill="#8a4b06" font-weight="bold"><text id="c5-n1" x="430" y="96"></text><text id="c5-n2" x="430" y="141"></text><text id="c5-n3" x="430" y="186"></text></g>
+</svg>
+<div class="scroll"><table>
+<tr><th>Expression in the code</th><th>Value it picks</th></tr>
+<tr><td><code>input?I2S_MODE_RX:I2S_MODE_TX</code></td><td id="c5-t1"></td></tr>
+<tr><td><code>input?I2S_BITS_PER_SAMPLE_32BIT:I2S_BITS_PER_SAMPLE_16BIT</code></td><td id="c5-t2"></td></tr>
+<tr><td><code>!input</code> (play silence if late)</td><td id="c5-t3"></td></tr>
+<tr><td><code>input?26:14</code> (bit clock pin)</td><td id="c5-t4"></td></tr>
+<tr><td><code>input?25:27</code> (word select pin)</td><td id="c5-t5"></td></tr>
+<tr><td><code>input?33:-1</code> (data in pin)</td><td id="c5-t6"></td></tr>
+<tr><td><code>input?-1:22</code> (data out pin)</td><td id="c5-t7"></td></tr>
+</table></div>
+<p id="c5-clock" class="readout"></p>
+</section>
+
+<div class="example">
+<p><b>How fast does the bit clock tick on each port?</b></p>
+<ol>
+<li>From <a href="../../learn/d05-clocks-i2s.html">Bits on a wire</a>: ticks per second = sample rate × 2 slots × bits per slot.</li>
+<li>Microphone port: 16,000 × 2 × 32 = 1,024,000 ticks per second.</li>
+<li>Amplifier port: 16,000 × 2 × 16 = 512,000 ticks per second.</li>
+<li>Check: the amplifier slots are half as long, so its clock should be half as fast. It is.</li>
+</ol>
+</div>
+
+<h2>5 · setup(), part 2: switching on the radio</h2>
+<pre><code>  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  ESP_ERROR_CHECK(esp_wifi_set_channel(1,WIFI_SECOND_CHAN_NONE));
+  ESP_ERROR_CHECK(esp_now_init());
+  esp_now_peer_info_t peer={};
+  memcpy(peer.peer_addr,everyone,6);
+  peer.channel=1;
+  peer.ifidx=WIFI_IF_STA;
+  ESP_ERROR_CHECK(esp_now_add_peer(&amp;peer));
+  ESP_ERROR_CHECK(esp_now_register_recv_cb(onVoice));
+  Serial.println("READY - release BOOT to listen. Send b for a short speaker test.");
+}</code></pre>
+<ul>
+<li><code>WiFi.mode(WIFI_STA);</code> powers up the 2.4 GHz radio. “STA” is short for station, the mode a laptop uses to join a router. The sketch never joins anything. It only needs the radio hardware awake.</li>
+<li><code>WiFi.setSleep(false);</code> stops the radio taking short naps to save power. A napping radio would miss packets.</li>
+<li><code>esp_wifi_set_channel(1, …)</code> tunes to channel 1, which is 2.412 GHz (<a href="../../learn/r05-channels.html">Channels</a>). <code>WIFI_SECOND_CHAN_NONE</code> means “one normal-width channel only”. Boilerplate.</li>
+<li><code>esp_now_init()</code> starts ESP-NOW, the packet system from <a href="../../learn/r07-packets-espnow.html">Packets, addresses and ESP-NOW</a>.</li>
+<li>The next four lines fill in one more form, <code>peer</code>. A <b>peer</b> is an address ESP-NOW is allowed to send to. <code>memcpy</code> copies the 6 bytes of <code>everyone</code> into the form, the channel is set to 1 again, and <code>ifidx</code> says “use the station radio”. Then <code>esp_now_add_peer</code> hands the form in. From now on the sketch may broadcast.</li>
+<li><code>esp_now_register_recv_cb(onVoice)</code> says: “whenever a packet arrives, run my function <code>onVoice</code>.” A function that you hand over for someone else to call later is a <b>callback</b>. Notice there are no brackets after <code>onVoice</code>. The sketch is not calling it now. It is giving its name to the radio library.</li>
+<li>The last line prints READY. If you see it in the serial monitor, every line above it worked.</li>
+</ul>
+<p>Now <code>setup()</code> ends at its closing brace, and <code>loop()</code> takes over forever. That is the next lesson.</p>
+
+<h2>6 · Watch setup() run</h2>
+<section class="lab"><small class="tag">Virtual experiment · startup checklist</small>
+<p>Press <b>Run next line</b> to step through <code>setup()</code>, or click any line to jump there. Parts of the radio light up as they wake.</p>
+<svg viewBox="0 0 640 340" width="640" role="img" aria-label="Block diagram of one handset. Parts light up as each setup line runs.">
+<rect x="186" y="8" width="276" height="324" rx="12" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="324" y="32" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43">ESP32</text>
+<g stroke="#9caeb7" stroke-width="3" fill="none"><path d="M150 62H186M150 205H200M150 249H200M462 79H496M462 129H496M462 179H496M462 229H496"/><path d="M562 44V20M562 20l-14 -12M562 20l14 -12M562 20V4"/></g>
+<g font-size="15" fill="#173a43">
+<g class="c5-lamp" data-s="0"><rect x="8" y="40" width="142" height="44" rx="7"/><text x="79" y="67" text-anchor="middle">Serial monitor</text></g>
+<g class="c5-lamp" data-s="1"><rect x="200" y="44" width="248" height="34" rx="7"/><text x="324" y="66" text-anchor="middle">GPIO0, GPIO32: pull-ups on</text></g>
+<g class="c5-lamp" data-s="2"><rect x="200" y="86" width="248" height="34" rx="7"/><text x="324" y="108" text-anchor="middle">GPIO33: pull-down on</text></g>
+<g class="c5-lamp" data-s="3"><rect x="200" y="128" width="248" height="54" rx="7"/><text x="210" y="146">inbox</text>
+<g fill="#fff" stroke="#193649" stroke-width="1.5"><rect x="262" y="136" width="20" height="20"/><rect x="284" y="136" width="20" height="20"/><rect x="306" y="136" width="20" height="20"/><rect x="328" y="136" width="20" height="20"/><rect x="350" y="136" width="20" height="20"/><rect x="372" y="136" width="20" height="20"/><rect x="394" y="136" width="20" height="20"/><rect x="416" y="136" width="20" height="20"/></g>
+<text x="324" y="175" text-anchor="middle">8 empty slots</text></g>
+<g class="c5-lamp" data-s="4"><rect x="200" y="190" width="248" height="34" rx="7"/><text x="324" y="212" text-anchor="middle">I²S port 0: mic input</text></g>
+<g class="c5-lamp" data-s="4"><rect x="8" y="184" width="142" height="40" rx="7"/><text x="79" y="209" text-anchor="middle">Microphone</text></g>
+<g class="c5-lamp" data-s="5"><rect x="200" y="232" width="248" height="34" rx="7"/><text x="324" y="254" text-anchor="middle">I²S port 1: amp output</text></g>
+<g class="c5-lamp" data-s="5"><rect x="8" y="230" width="142" height="40" rx="7"/><text x="79" y="255" text-anchor="middle">Amp + speaker</text></g>
+<g class="c5-lamp" data-s="10"><rect x="200" y="280" width="248" height="38" rx="7"/><text x="324" y="304" text-anchor="middle">packet arrives → onVoice()</text></g>
+<g class="c5-lamp" data-s="6"><rect x="496" y="60" width="136" height="38" rx="7"/><text x="564" y="84" text-anchor="middle">Radio awake</text></g>
+<g class="c5-lamp" data-s="7"><rect x="496" y="110" width="136" height="38" rx="7"/><text x="564" y="134" text-anchor="middle">Channel 1</text></g>
+<g class="c5-lamp" data-s="8"><rect x="496" y="160" width="136" height="38" rx="7"/><text x="564" y="184" text-anchor="middle">ESP-NOW on</text></g>
+<g class="c5-lamp" data-s="9"><rect x="496" y="210" width="136" height="38" rx="7"/><text x="564" y="234" text-anchor="middle">Peer: everyone</text></g>
+</g>
+</svg>
+<button type="button" id="c5-next">Run next line</button><button type="button" id="c5-reset" class="ghost">Power off and start again</button>
+<p id="c5-say" class="readout" aria-live="polite"></p>
+<ol id="c5-steps"></ol>
+<p><small>Serial monitor:</small></p>
+<pre id="c5-serial" aria-live="polite"></pre>
+</section>
+
+<p>Does the order matter? Mostly, yes. Think about these two before opening the answer.</p>
+<ul>
+<li>Why is the inbox created before the radio is switched on?</li>
+<li>Why is the READY message last?</li>
+</ul>
+<details><summary>Show a good answer</summary>
+<p>The callback <code>onVoice</code> puts packets into the inbox. If packets could arrive before the inbox existed, <code>onVoice</code> would try to use a queue that is not there. So the queue comes first and the callback is registered last of all. READY is printed at the very end so that seeing it proves every earlier step finished without an error.</p></details>
+
+<div class="relay">
+<p>When you plug in the power bank, this is what happens inside each handset before you can say a word:</p>
+<ul>
+<li>GPIO0 and GPIO32 get their pull-ups, so the talk button reads HIGH until you press it.</li>
+<li>An 8-packet inbox is built in RAM.</li>
+<li>Port 0 starts clocking the INMP441 microphone on pins 26, 25 and 33. Port 1 starts clocking the MAX98357A amplifier on pins 14, 27 and 22, playing silence.</li>
+<li>The radio wakes on channel 1 and ESP-NOW is told two things: “I may broadcast to FF:FF:FF:FF:FF:FF” and “call <code>onVoice</code> when anything arrives”.</li>
+</ul>
+<p>If the serial monitor shows READY, all of that worked. If it shows an error and the board restarts again and again, one of the <code>ESP_ERROR_CHECK</code> lines caught a problem. You will use that clue in <a href="w09-test-troubleshoot.html">Test and troubleshoot</a>.</p>
+</div>
+
+<dl class="vocab">
+<dt>Library</dt><dd>Code written by someone else that your sketch borrows with <code>#include</code>.</dd>
+<dt>Boilerplate</dt><dd>Code that must be written in a fixed way because a library requires it. You trust it rather than invent it.</dd>
+<dt>Global variable</dt><dd>A variable declared outside every function. All functions can use it and it lasts as long as the power does.</dd>
+<dt>Broadcast address</dt><dd>The address FF:FF:FF:FF:FF:FF, meaning “every radio in range”.</dd>
+<dt>Pull-down</dt><dd>A resistor from a pin to GND that makes the pin rest at LOW. The opposite of a pull-up.</dd>
+<dt>Port (I²S port)</dt><dd>One complete set of I²S hardware inside the ESP32. There are two, numbered 0 and 1.</dd>
+<dt>Master</dt><dd>The device that makes the clock signals on an I²S link. Here it is the ESP32.</dd>
+<dt>The <code>? :</code> shortcut</dt><dd>A one-line if/else. <code>a ? b : c</code> gives b when a is true and c when a is false.</dd>
+<dt>Peer</dt><dd>An address that ESP-NOW has been told it may send to.</dd>
+<dt>Callback</dt><dd>A function you hand to a library so the library can run it later when something happens.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Keep the code blocks above in view. Most answers can be found by reading the real lines carefully.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which line lets the board print messages to the computer? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok><code>Serial.begin(115200);</code></li>
+<li data-say="That switches on the radio hardware. It has nothing to do with the USB cable."><code>WiFi.mode(WIFI_STA);</code></li>
+<li data-say="That sets up a button pin."><code>pinMode(BOOT_KEY,INPUT_PULLUP);</code></li>
+</ul>
+<p class="why"><code>Serial.begin</code> opens the serial link at 115,200 bits per second. Without it, <code>Serial.println</code> would print nothing.</p>
+</div>
+
+<div class="q" data-answer="8">
+<p>Look at <code>inbox=xQueueCreate(8,sizeof(Frame));</code>. How many packets can wait in the inbox at once? <span class="level">warm-up</span></p>
+<p class="hint">The first number in the brackets is the number of slots.</p>
+<p class="why">8 slots, each big enough for one 248-byte Frame.</p>
+</div>
+
+<div class="q">
+<p>What does a line starting with <code>#include</code> do? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Comments start with //. An #include line really changes what the program can do.">It is a comment for humans</li>
+<li data-ok>It borrows a library of ready-made code</li>
+<li data-say="Nothing runs yet. It only makes the library’s tools available.">It switches on a piece of hardware</li>
+</ul>
+<p class="why"><code>#include</code> makes a library’s functions available. The hardware is only switched on later, when <code>setup()</code> calls those functions.</p>
+</div>
+
+<div class="q">
+<p>The sketch runs <code>audio(I2S_NUM_0,true)</code>. Inside it, what value does <code>input?25:27</code> give?</p>
+<ul class="choices">
+<li data-ok>25</li>
+<li data-say="27 is the value after the colon. That one is chosen when input is false.">27</li>
+<li data-say="The shortcut always picks exactly one of the two values.">52</li>
+</ul>
+<p class="why"><code>input</code> is true, so the value before the colon is chosen: 25, the microphone’s WS pin.</p>
+</div>
+
+<div class="q" data-answer="30" data-unit="ms">
+<p>Each I²S port gets 4 buffers of N = 120 frames. At 16,000 frames per second, how many milliseconds of sound do the 4 buffers hold altogether?</p>
+<p class="hint">First find the total number of frames. Then divide by 16,000 to get seconds, and multiply by 1,000.</p>
+<p class="why">4 × 120 = 480 frames. 480 ÷ 16,000 = 0.03 s = 30 ms.</p>
+</div>
+
+<div class="q">
+<p>Suppose <code>esp_now_init()</code> reports a failure. What happens next?</p>
+<ul class="choices">
+<li data-say="That would hide the problem. ESP_ERROR_CHECK is there so problems cannot be missed.">The sketch carries on and prints READY</li>
+<li data-ok>An error is printed on the serial monitor and the board restarts</li>
+<li data-say="The sketch has no line that tries a different channel.">The radio tries channel 2 instead</li>
+</ul>
+<p class="why">The call is wrapped in <code>ESP_ERROR_CHECK</code>, which prints the error and restarts the board. READY is never reached, and that is the clue.</p>
+</div>
+
+<div class="q" data-answer="11520" data-unit="characters per second">
+<p>The serial link runs at 115,200 bits per second. Sending one character takes 10 bits (8 data bits plus a start bit and a stop bit). How many characters per second can it send?</p>
+<p class="hint">Divide the bits per second by the bits per character.</p>
+<p class="why">115,200 ÷ 10 = 11,520 characters per second. A status line of about 50 characters is no trouble at all.</p>
+</div>
+
+<div class="q" data-answer="2">
+<p>Compare the two bit clocks: 1,024,000 ticks per second for the microphone port and 512,000 for the amplifier port. How many times faster is the microphone’s clock?</p>
+<p class="hint">Divide the bigger number by the smaller one.</p>
+<p class="why">1,024,000 ÷ 512,000 = 2. The microphone’s slots are 32 bits long and the amplifier’s are 16, so twice as many ticks are needed.</p>
+</div>
+
+<div class="q">
+<p>You want both radios on channel 6 instead of channel 1. What would you have to change? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="There is no constant called CHANNEL in this sketch. Look at the radio lines again.">One constant at the top called CHANNEL</li>
+<li data-ok>The 1 in <code>esp_wifi_set_channel(1, …)</code> and the 1 in <code>peer.channel=1;</code></li>
+<li data-say="GROUP is a tag inside the packet. It does not change the radio frequency.">The value of <code>GROUP</code></li>
+</ul>
+<p class="why">The channel number is typed in two places, and both must match. A neater sketch would use one named constant. Spotting things like this is what reading code is for.</p>
+</div>
+
+<div class="q">
+<p>A friend moves the line <code>esp_now_register_recv_cb(onVoice)</code> to the very top of <code>setup()</code>. Ignore the fact that ESP-NOW is not started yet. What other problem does this create? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The READY line is still last, so it still prints last.">READY would print too early</li>
+<li data-ok>A packet could arrive and <code>onVoice</code> would try to use an inbox that does not exist yet</li>
+<li data-say="The buttons are set up by pinMode. The callback does not touch them.">The buttons would stop working</li>
+</ul>
+<p class="why"><code>onVoice</code> puts packets into <code>inbox</code>. The inbox must be created first. Order matters in <code>setup()</code>.</p>
+</div>
+
+<div class="q" data-answer="373" data-unit="days" data-tol="10">
+<p><code>sent</code> is a <code>uint32_t</code>, so it can count up to 4,294,967,295. A radio sends about 133 packets per second while talking. About how many days of non-stop talking would it take to reach the top? Use 86,400 seconds in a day. <span class="level stretch">stretch</span></p>
+<p class="hint">Divide the biggest count by 133 to get seconds. Then divide by 86,400 to get days.</p>
+<p class="why">4,294,967,295 ÷ 133 ≈ 32,293,000 seconds. 32,293,000 ÷ 86,400 ≈ 374 days. (Using the exact rate of 133.33 gives about 373.) Over a year of talking without a breath: 32 bits is plenty.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen where you can.</p>
+<ol>
+<li><b>Draw the sketch map.</b> Draw a tall rectangle for the file. Mark the six parts with their line numbers from memory: top matter, <code>onVoice()</code>, <code>audio()</code>, <code>play()</code>, <code>setup()</code>, <code>loop()</code>. Next to each write one sentence saying what it is for.</li>
+<li><b>Startup checklist card.</b> On a small card, write the steps of <code>setup()</code> as a numbered checklist in plain words, with no code. Aim for eight to ten steps. You will use this card when you test your real radios.</li>
+<li><b>Two columns.</b> Make a table with the columns “microphone port” and “amplifier port”. Fill in: port number, RX or TX, bits per slot, bit clock pin, word select pin, data pin, bit clock ticks per second.</li>
+<li><b>Order matters.</b> Write down a morning routine of yours with at least six steps. Mark two steps that could swap places without trouble and two that could not. Then name one pair of lines in <code>setup()</code> of each kind.</li>
+<li><b>Explain it.</b> Tell a family member what a callback is, using a doorbell as your example. Write down whether they understood the first time, and what you changed if they did not.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Lines 1–22 top matter (libraries, constants, Frame, counters). 23–28 <code>onVoice()</code> catches arriving packets. 29–48 <code>audio()</code> sets up one I²S port. 49–55 <code>play()</code> sends one packet of sound to the amplifier. 56–76 <code>setup()</code> wakes everything once. 77–116 <code>loop()</code> does the talking and listening forever.</p>
+<p><b>2.</b> A good card: open serial at 115200; button pins get pull-ups; mic data pin gets a pull-down; make the 8-slot inbox; start the mic port; start the amp port with silence; wake the radio and keep it awake; tune to channel 1; start ESP-NOW; add the broadcast peer; register <code>onVoice</code>; print READY.</p>
+<p><b>3.</b> Microphone: port 0, RX, 32 bits, pin 26, pin 25, data in on 33, 1,024,000 ticks/s. Amplifier: port 1, TX, 16 bits, pin 14, pin 27, data out on 22, 512,000 ticks/s.</p>
+<p><b>4.</b> In <code>setup()</code>, the two button <code>pinMode</code> lines could swap with no effect. The inbox must be created before the callback is registered, and ESP-NOW must be started before a peer is added.</p>
+<p><b>5.</b> A good explanation: you do not stand at the door all day checking for visitors. You fit a doorbell and tell it what to do when pressed. <code>onVoice</code> is the thing the “doorbell” runs when a packet arrives.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>The sketch has six parts: top matter, <code>onVoice()</code>, <code>audio()</code>, <code>play()</code>, <code>setup()</code> and <code>loop()</code>.</li>
+<li><code>#include</code> borrows libraries. Constants and global variables at the top are shared by every function.</li>
+<li><code>setup()</code> runs once: serial, button pull-ups, the 8-slot inbox, two I²S ports, then the radio on channel 1 with ESP-NOW.</li>
+<li><code>audio()</code> is called twice. The <code>? :</code> shortcut picks microphone settings when <code>input</code> is true and amplifier settings when it is false.</li>
+<li><code>ESP_ERROR_CHECK</code> stops and restarts the board if a library call fails, so seeing READY means every step worked.</li>
+<li>Some lines are boilerplate. Knowing what they are for is enough.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---------- lab: input switch ----------
+  function drawAudio() {
+    var input = $('c5-in1').checked;
+    $('c5-part').textContent = input ? 'Microphone' : 'Amplifier';
+    $('c5-p1').textContent = 'GPIO' + (input ? 26 : 14);
+    $('c5-p2').textContent = 'GPIO' + (input ? 25 : 27);
+    $('c5-p3').textContent = 'GPIO' + (input ? 33 : 22);
+    $('c5-n1').textContent = input ? 'SCK' : 'BCLK';
+    $('c5-n2').textContent = input ? 'WS' : 'LRC';
+    $('c5-n3').textContent = input ? 'SD' : 'DIN';
+    $('c5-arrow').setAttribute('d', input ? 'M184 180l16 -8v16z' : 'M416 180l-16 -8v16z');
+    $('c5-t1').textContent = input ? 'I2S_MODE_RX (receive)' : 'I2S_MODE_TX (transmit)';
+    $('c5-t2').textContent = input ? '32 bits per slot' : '16 bits per slot';
+    $('c5-t3').textContent = input ? 'false' : 'true';
+    $('c5-t4').textContent = input ? '26' : '14';
+    $('c5-t5').textContent = input ? '25' : '27';
+    $('c5-t6').textContent = input ? '33' : '-1 (no pin)';
+    $('c5-t7').textContent = input ? '-1 (no pin)' : '22';
+    var bits = input ? 32 : 16;
+    $('c5-clock').textContent = 'Bit clock = RATE × 2 slots × ' + bits + ' bits = 16,000 × 2 × ' + bits + ' = ' + Relay.fmt(16000 * 2 * bits, 0) + ' ticks per second. Data flows ' + (input ? 'from the microphone into the ESP32.' : 'from the ESP32 out to the amplifier.');
+  }
+  $('c5-in1').onchange = $('c5-in0').onchange = drawAudio;
+  drawAudio();
+
+  // ---------- lab: startup checklist ----------
+  var steps = [
+    ['Serial.begin(115200);', 'The USB serial link opens at 115,200 bits per second. The board can now print messages.'],
+    ['pinMode(BOOT_KEY,INPUT_PULLUP);  pinMode(EXTRA_KEY,INPUT_PULLUP);', 'GPIO0 and GPIO32 become inputs held HIGH by internal resistors. Pressed will read LOW.'],
+    ['pinMode(33,INPUT_PULLDOWN);', 'The microphone data pin gets a weak resistor to GND so it rests at zero instead of floating.'],
+    ['inbox=xQueueCreate(8,sizeof(Frame));  if(!inbox) abort();', 'An empty waiting line with 8 slots of 248 bytes is built. If that failed, the board would restart.'],
+    ['audio(I2S_NUM_0,true);', 'Port 0 starts making clocks on pins 26 and 25 and listening on pin 33. Samples from the microphone begin to pile up in its buffers.'],
+    ['audio(I2S_NUM_1,false);', 'Port 1 starts making clocks on pins 14 and 27 and sending data on pin 22. Its buffers are zeroed, so the speaker plays silence.'],
+    ['WiFi.mode(WIFI_STA);  WiFi.setSleep(false);', 'The 2.4 GHz radio powers up and is told never to nap.'],
+    ['ESP_ERROR_CHECK(esp_wifi_set_channel(1,WIFI_SECOND_CHAN_NONE));', 'The radio tunes to channel 1, which is 2.412 GHz.'],
+    ['ESP_ERROR_CHECK(esp_now_init());', 'ESP-NOW starts. The board can now handle packets without a router.'],
+    ['esp_now_peer_info_t peer={}; … ESP_ERROR_CHECK(esp_now_add_peer(&peer));', 'The broadcast address FF:FF:FF:FF:FF:FF is added to the list of places this radio may send to.'],
+    ['ESP_ERROR_CHECK(esp_now_register_recv_cb(onVoice));', 'The radio library is told to run onVoice() every time a packet arrives. The inbox already exists, so this is safe.'],
+    ['Serial.println("READY - release BOOT to listen. Send b for a short speaker test.");', 'Everything worked. setup() ends and loop() begins.']
+  ];
+  var done = 0, list = $('c5-steps'), btns = [];
+  steps.forEach(function (s, i) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = s[0];
+    b.onclick = function () { done = i + 1; draw(); };
+    li.appendChild(b); list.appendChild(li); btns.push(b);
+  });
+  var lamps = [].slice.call(document.querySelectorAll('.c5-lamp'));
+  function draw() {
+    lamps.forEach(function (g) {
+      var s = Number(g.getAttribute('data-s')), r = g.querySelector('rect');
+      var now = s === done - 1, on = s < done;
+      r.setAttribute('fill', now ? '#ffc36a' : on ? '#e7f5f1' : '#f1f4f3');
+      r.setAttribute('stroke', on ? '#00796b' : '#9caeb7');
+      r.setAttribute('stroke-width', on ? 3 : 2);
+      g.setAttribute('opacity', on ? 1 : 0.55);
+    });
+    btns.forEach(function (b, i) { b.className = i === done - 1 ? 'now' : i < done ? 'done' : ''; });
+    $('c5-say').textContent = done === 0
+      ? 'Power has just arrived. Nothing is set up yet.'
+      : 'Line ' + done + ' of ' + steps.length + ': ' + steps[done - 1][1];
+    $('c5-serial').textContent = done >= steps.length ? 'READY - release BOOT to listen. Send b for a short speaker test.' : (done >= 1 ? '(serial link open, nothing printed yet)' : '(serial link not open)');
+    $('c5-next').disabled = done >= steps.length;
+  }
+  $('c5-next').onclick = function () { if (done < steps.length) { done++; draw(); } };
+  $('c5-reset').onclick = function () { done = 0; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

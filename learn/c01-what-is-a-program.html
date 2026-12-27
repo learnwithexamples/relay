@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is a program? setup() and loop() • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.c1-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.c1-wrap>div{flex:1 1 280px;min-width:0}
+.c1-wrap pre{margin:0;height:100%;box-sizing:border-box}
+.c1-mon{background:#10181b;color:#9ff0c8;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:12px 14px;min-height:230px;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;height:100%}
+.c1-mon b{display:block;color:#8fb8ad;font-weight:400;border-bottom:1px solid #2c4a50;margin-bottom:6px;padding-bottom:4px}
+.c1-mon i{color:#ffc36a;font-style:normal}
+</style>
+</head>
+<body data-lesson="c1">
+<main>
+<h1>What is a program? setup() and loop()</h1>
+
+<p class="hook">The ESP32 chip can do millions of tiny jobs every second. But straight from the factory it does not know what a microphone is, what a button is, or what “talk” means. Somebody has to tell it everything. How do you tell a chip what to do?</p>
+
+<div class="goals"><ul>
+<li>explain what a program is, and why the order of its instructions matters</li>
+<li>describe what “compile” and “upload” do to your sketch</li>
+<li>predict what a sketch prints, using the rule “<code>setup()</code> once, then <code>loop()</code> forever”</li>
+<li>use <code>Serial.println</code> and read the serial monitor</li>
+<li>read comments, semicolons and curly braces without getting lost</li>
+</ul></div>
+
+<h2>1 · A program is a list of exact instructions</h2>
+<p>Imagine a robot that makes sandwiches. It is very fast and it never gets tired. But it has no common sense at all. If you say “put the cheese on the bread” before you say “open the bread bag”, it will put the cheese on the closed bag.</p>
+<p>A computer chip is that robot. A <b>program</b> is the list of instructions you give it. Each single instruction is called a <b>statement</b>. The chip does the statements one at a time, from the top down, exactly as written. It never guesses what you meant.</p>
+<p>In <a href="p04-chips-esp32.html">Unit 2</a> you met the ESP32, a microcontroller with a processor and memory on one chip. The processor is the part that follows the program. Without a program, your walkie-talkie is only a pile of parts with power on.</p>
+<p>Because the chip does exactly what the list says, two things matter a lot:</p>
+<ul>
+<li><b>Order.</b> The same statements in a different order can give a different result.</li>
+<li><b>Exactness.</b> A missing step is not filled in for you. A mistake in a program is called a <b>bug</b>.</li>
+</ul>
+
+<div class="q">
+<p>Quick check. A robot follows these steps in order: 1) pour the milk, 2) get a glass, 3) open the milk. What goes wrong?</p>
+<ul class="choices">
+<li data-say="The robot never refuses. It does every step, even when the step makes no sense yet.">Nothing. The robot will fix the order by itself.</li>
+<li data-ok>It tries to pour before the milk is open and before there is a glass</li>
+<li data-say="It does not stop to think. It simply does step 1, then step 2, then step 3.">It stops and asks you what you meant</li>
+</ul>
+<p class="why">A computer follows the list in the order written. Getting the order right is the programmer’s job, not the chip’s.</p>
+</div>
+
+<h2>2 · From your words to the chip</h2>
+<p>Deep down, the chip only understands numbers. In <a href="d02-bytes-numbers.html">Unit 4</a> you saw that everything in a computer is stored as bytes. The instructions are bytes too. This raw form is called <b>machine code</b>, and it is very hard for people to read.</p>
+<p>So we write programs in a <b>programming language</b>: a small, strict set of words and symbols that people can read and a computer can translate. Your walkie-talkie is written in a language called <b>C++</b> (say “see plus plus”), in the style used by a free tool called <b>Arduino</b>. Arduino calls a program a <b>sketch</b>. The walkie-talkie sketch is a text file named <code>Relay.ino</code>. The text you type is called <b>source code</b>.</p>
+<p>Two steps get the sketch into the chip:</p>
+<ol>
+<li><b>Compile.</b> A program on your computer called the <b>compiler</b> reads your whole sketch and translates it into machine code. If it finds something it cannot understand, it stops and shows an error message. Nothing is sent to the chip.</li>
+<li><b>Upload.</b> The machine code travels down the USB cable and is stored in the ESP32’s flash memory. Flash memory keeps its contents with the power off, so the program is still there tomorrow.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 660 190" width="660" role="img" aria-label="Four boxes joined by arrows: your sketch, the compiler, machine code, and the ESP32 flash memory">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="6" y="40" width="140" height="100" rx="10"/><rect x="346" y="40" width="140" height="100" rx="10"/></g>
+<rect x="176" y="40" width="140" height="100" rx="10" fill="#fff3e4" stroke="#df8537" stroke-width="3"/>
+<rect x="516" y="40" width="138" height="100" rx="10" fill="#103b42" stroke="#193649" stroke-width="3"/>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M148 90H170M163 82l9 8-9 8"/><path d="M318 90H340M333 82l9 8-9 8"/><path d="M488 90H510M503 82l9 8-9 8"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="76" y="68" font-weight="bold">Your sketch</text><text x="76" y="94" font-family="ui-monospace,Menlo,monospace" font-size="15">void loop(){</text><text x="76" y="116" font-family="ui-monospace,Menlo,monospace" font-size="15">...</text>
+<text x="246" y="76" font-weight="bold">Compiler</text><text x="246" y="100" font-size="15">translates and</text><text x="246" y="120" font-size="15">checks</text>
+<text x="416" y="68" font-weight="bold">Machine code</text><text x="416" y="94" font-family="ui-monospace,Menlo,monospace" font-size="15">10110001</text><text x="416" y="116" font-family="ui-monospace,Menlo,monospace" font-size="15">00101110</text>
+<text x="585" y="76" font-weight="bold" fill="#fff">ESP32</text><text x="585" y="100" font-size="15" fill="#e7f5f1">flash memory</text><text x="585" y="120" font-size="15" fill="#e7f5f1">runs it</text>
+<text x="246" y="170" font-size="15">step 1: compile</text><text x="500" y="170" font-size="15">step 2: upload by USB</text>
+<text x="76" y="24" font-size="15">people can read</text><text x="416" y="24" font-size="15">the chip can read</text>
+</g></svg>
+<figcaption>The compiler turns text you can read into numbers the chip can run. You will do this for real when you build a project.</figcaption>
+</figure>
+
+<p>The compiler is strict, and that is helpful. It catches spelling and punctuation mistakes before they ever reach your radio. A mistake that breaks the rules of the language is called a <b>syntax error</b>.</p>
+
+<h2>3 · setup() once, then loop() forever</h2>
+<p>Think about a lifeguard. In the morning she does some jobs <em>once</em>: unlock the gate, put out the flags. Then, for the rest of the day, she does the same thing <em>over and over</em>: look left, look right, look left, look right.</p>
+<p>Every Arduino sketch is built the same way. It has two named blocks of statements. A named block is called a <b>function</b>.</p>
+<ul>
+<li><b><code>setup()</code></b> runs <b>one time</b>, when the chip gets power or is reset. It gets everything ready.</li>
+<li><b><code>loop()</code></b> runs next. When it reaches its end, it starts again from its first line. It repeats until the power goes off.</li>
+</ul>
+<p>Here is a complete sketch. It is small, but it is real C++ and it would run on your ESP32.</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("READY");
+}
+
+void loop() {
+  Serial.println("listening");
+  delay(1000);
+}</code></pre>
+<p>Do not worry about every word yet. Run it first, one statement at a time.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · run a sketch one step at a time</small>
+<label>Sketch <select id="c1-pick"><option value="0">A · ready, then listening</option><option value="1">B · countdown</option><option value="2">C · print and println</option></select></label>
+<div class="c1-wrap">
+<div><pre><code id="c1-code"></code></pre></div>
+<div><div class="c1-mon" id="c1-mon" aria-live="polite" aria-label="Pretend serial monitor"></div></div>
+</div>
+<p>
+<button type="button" id="c1-step">Step: run one statement</button>
+<button type="button" id="c1-auto" class="ghost">Run by itself</button>
+<button type="button" id="c1-reset" class="ghost">Press EN (reset the chip)</button>
+<button type="button" id="c1-clear" class="ghost">Clear monitor</button>
+</p>
+<p class="readout" id="c1-state"></p>
+<p id="c1-note"></p>
+<p><small>The highlighted line is the statement that just ran. The dark box on the right is a pretend serial monitor. “Run by itself” stops after 24 steps so you can think.</small></p>
+</section>
+
+<p>Try these before reading on:</p>
+<ul>
+<li>Step through sketch A until <code>loop()</code> has run three times. How many times has READY appeared?</li>
+<li>Press EN. What happens to the counts, and what is printed next?</li>
+<li>Pick sketch B. Before you step, say out loud what the first five lines on the monitor will be. Then check.</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>READY appears once, no matter how long the sketch runs, because it is inside <code>setup()</code>. Pressing EN restarts the chip: the program is still in flash memory, so <code>setup()</code> runs again from its first line. Sketch B prints 3, 2, 1, then beep, beep, beep… forever.</p></details>
+
+<p>The real walkie-talkie has the same shape. Here is its skeleton, with most lines hidden for now.</p>
+<pre><code>void setup(){
+  Serial.begin(115200);
+  <span class="c">// 17 more lines wake up the button pins, the sound chips and the radio</span>
+  Serial.println("READY - release BOOT to listen. Send b for a short speaker test.");
+}
+void loop(){
+  <span class="c">// Drain the microphone continuously. Only send frames while the key is down.</span>
+  <span class="c">// about 35 more lines: read the microphone, check the button, send or play</span>
+}</code></pre>
+
+<div class="q" data-answer="1">
+<p>Quick check. A handset has been switched on for ten minutes and nobody has pressed EN. How many times has its <code>setup()</code> run?</p>
+<p class="hint">Which of the two functions is the “morning jobs”?</p>
+<p class="why">Once. <code>setup()</code> runs one time at power-on. Everything after that is <code>loop()</code>, repeating.</p>
+</div>
+
+<h2>4 · Serial.println and the serial monitor</h2>
+<p>Your finished radio has no screen. So how can the program tell you what it is doing? It sends text back up the USB cable to your computer. The window that shows this text is called the <b>serial monitor</b>.</p>
+<p>“Serial” means the bits travel one after another on a single wire, as you saw in <a href="d05-clocks-i2s.html">Unit 4</a>. Three statements do the work:</p>
+<div class="scroll"><table>
+<tr><th>Statement</th><th>What it does</th></tr>
+<tr><td><code>Serial.begin(115200);</code></td><td>Switches the serial link on and sets its speed to 115,200 bits per second. This speed is called the <b>baud</b> rate. The serial monitor must be set to the same number, or you see garbage characters.</td></tr>
+<tr><td><code>Serial.print("hi");</code></td><td>Sends the text <code>hi</code>. The next text will carry on along the same line.</td></tr>
+<tr><td><code>Serial.println("hi");</code></td><td>Sends <code>hi</code> and then moves to a new line. The “ln” stands for “line”.</td></tr>
+</table></div>
+<p>Text inside double quotes is called a <b>string</b>. The chip sends it exactly as written, letter by letter. The quotes themselves are not sent.</p>
+<p>One more statement appears in the small sketch: <code>delay(1000);</code> tells the chip to wait 1,000 milliseconds, which is one second, before going on.</p>
+
+<div class="example">
+<p><b>What does this sketch show on the serial monitor in its first three seconds?</b></p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.print("Radio ");
+  Serial.println("A");
+}
+
+void loop() {
+  Serial.println("tick");
+  delay(1000);
+}</code></pre>
+<ol>
+<li><code>setup()</code> runs once. <code>print</code> sends <code>Radio </code> and stays on the line. <code>println</code> adds <code>A</code> and ends the line. Line 1 is <code>Radio A</code>.</li>
+<li><code>loop()</code> starts at 0 seconds: it prints <code>tick</code>, then waits 1 second.</li>
+<li>It repeats at 1 second and at 2 seconds, and again right at 3 seconds.</li>
+<li>So you see <code>Radio A</code> once, followed by a new <code>tick</code> every second.</li>
+</ol>
+<p>Sketch C in the experiment above uses <code>print</code> and <code>println</code> together. Try it.</p>
+</div>
+
+<h2>5 · The punctuation: comments, semicolons, braces</h2>
+<p>C++ uses punctuation the way written English uses periods and paragraphs. Here is one function with every piece labeled.</p>
+<figure>
+<svg viewBox="0 0 640 250" width="640" role="img" aria-label="The loop function with labels pointing to its name, its parentheses, its braces, a comment and a semicolon">
+<rect x="150" y="50" width="340" height="150" rx="10" fill="#0f2b33"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="17" fill="#e6f3ef">
+<text x="166" y="82">void loop() {</text>
+<text x="166" y="110" fill="#8fb8ad">  // say hello</text>
+<text x="166" y="138">  Serial.println("hi");</text>
+<text x="166" y="166">  delay(1000);</text>
+<text x="166" y="190">}</text></g>
+<g stroke="#df8537" stroke-width="2.5" fill="none"><path d="M100 30L228 66"/><path d="M370 26L275 68"/><path d="M545 62L300 76"/><path d="M545 108L318 105"/><path d="M545 150L392 136"/><path d="M92 196L160 186"/></g>
+<g font-size="15" fill="#173a43">
+<text x="8" y="24">the function’s name</text>
+<text x="300" y="20">( ) nothing goes in</text>
+<text x="500" y="52">{ opens the</text><text x="500" y="70">block</text>
+<text x="500" y="104">comment: for</text><text x="500" y="122">people only</text>
+<text x="500" y="156">; ends each</text><text x="500" y="174">statement</text>
+<text x="8" y="202">} closes</text><text x="8" y="220">the block</text>
+</g></svg>
+<figcaption>The anatomy of a function. The word <code>void</code> means “this function gives nothing back”. You will see why that matters in <a href="c04-functions-arrays.html">lesson 4</a>.</figcaption>
+</figure>
+<ul>
+<li><b>Comments.</b> Everything after <code>//</code> on a line is a <b>comment</b>. The compiler skips it. Comments are notes for humans. The first two lines of <code>Relay.ino</code> are comments.</li>
+<li><b>Semicolons.</b> Each statement ends with a semicolon <code>;</code> the way a sentence ends with a period. Forgetting one is the most common syntax error of all.</li>
+<li><b>Curly braces.</b> <code>{</code> and <code>}</code> wrap a group of statements into one block. Every <code>{</code> needs a matching <code>}</code>.</li>
+<li><b>Parentheses.</b> Round brackets after a name mean “run this function”. Anything the function needs goes inside them, like the <code>1000</code> in <code>delay(1000)</code>.</li>
+<li><b>Capital letters matter.</b> <code>Serial</code> and <code>serial</code> are different names to the compiler. Only the first one exists.</li>
+<li><b>Spaces and new lines mostly do not matter.</b> The compiler ignores extra spaces. We indent the lines inside braces so people can see the blocks. The real sketch writes <code>void setup(){</code> with no spaces, and that is fine too.</li>
+</ul>
+
+<div class="q">
+<p>Quick check. Find the bug. The compiler refuses this sketch. Which line is wrong?</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("READY")
+}</code></pre>
+<ul class="choices">
+<li data-say="That line is fine: name, parentheses, opening brace.">Line 1</li>
+<li data-say="Look at how line 2 ends, then look at how line 3 ends.">Line 2</li>
+<li data-ok>Line 3</li>
+</ul>
+<p class="why">Line 3 has no semicolon at the end. The compiler will say something like “expected ';' before '}' token”. It often points at the line <em>after</em> the mistake, so always look one line up as well.</p>
+</div>
+
+<div class="relay">
+<p>The walkie-talkie sketch is about 115 lines long, and it has exactly this shape.</p>
+<ul>
+<li><b><code>setup()</code></b> runs once when you plug in the power bank. It switches on the serial link, prepares the two button pins, starts the microphone and the amplifier, and starts the radio on channel 1. Its last statement prints <code>READY - release BOOT to listen. Send b for a short speaker test.</code></li>
+<li><b><code>loop()</code></b> has no <code>delay(1000)</code>. Instead, its first job is to wait for 120 fresh samples from the microphone. At 16,000 samples per second that takes 7.5 milliseconds. So <code>loop()</code> runs about 133 times every second, which is about 8,000 times a minute.</li>
+<li><b>The serial monitor</b> is your window into the radio. Once a second the sketch prints a status line such as <code>peak=412 tx=0 rx=0 errors=0 queueDrops=0</code>. You will learn to read every number in it in the walkie-talkie project’s sketch tour.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Program</dt><dd>A list of exact instructions for a computer to follow in order.</dd>
+<dt>Statement</dt><dd>One instruction in a program. In C++ it ends with a semicolon.</dd>
+<dt>Bug</dt><dd>A mistake in a program.</dd>
+<dt>Programming language</dt><dd>A strict set of words and symbols for writing programs. Ours is C++.</dd>
+<dt>Sketch</dt><dd>Arduino’s name for a program. Ours is the file Relay.ino.</dd>
+<dt>Source code</dt><dd>The program as text that people write and read.</dd>
+<dt>Machine code</dt><dd>The program as numbers that the chip can run directly.</dd>
+<dt>Compile</dt><dd>To translate source code into machine code. The tool that does it is the compiler.</dd>
+<dt>Upload</dt><dd>To send the machine code over USB into the chip’s flash memory.</dd>
+<dt>Syntax error</dt><dd>A mistake that breaks the language’s rules, so the compiler refuses the sketch.</dd>
+<dt>Function</dt><dd>A named block of statements, such as setup() or loop().</dd>
+<dt>setup()</dt><dd>The function that runs once when the chip starts.</dd>
+<dt>loop()</dt><dd>The function that runs again and again after setup() has finished.</dd>
+<dt>Serial monitor</dt><dd>A window on your computer that shows text the chip sends up the USB cable.</dd>
+<dt>Baud</dt><dd>The speed of a serial link in bits per second. Ours is 115,200.</dd>
+<dt>String</dt><dd>A piece of text in a program, written inside double quotes.</dd>
+<dt>Comment</dt><dd>A note for people, starting with //. The compiler ignores it.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Read each sketch slowly, one statement at a time, like the chip does. Use a finger to keep your place. Paper helps.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which function runs only once after the chip is switched on? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok><code>setup()</code></li>
+<li data-say="loop() is the one that repeats until the power goes off."><code>loop()</code></li>
+<li data-say="That statement prints one line each time it runs. It is not one of the two main functions."><code>Serial.println()</code></li>
+</ul>
+<p class="why"><code>setup()</code> runs once. Then <code>loop()</code> repeats forever.</p>
+</div>
+
+<div class="q">
+<p>What does the compiler do with the text after <code>//</code> on a line? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Printing needs Serial.println. A comment never reaches the chip.">Prints it on the serial monitor</li>
+<li data-ok>Ignores it</li>
+<li data-say="A comment is never run, however many times loop() repeats.">Runs it twice</li>
+</ul>
+<p class="why">A comment is a note for people. The compiler skips it completely.</p>
+</div>
+
+<div class="q" data-answer="1">
+<p>Predict the output. How many times does the word <code>hello</code> appear on the monitor in the first 5 seconds? <span class="level">warm-up</span></p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("hello");
+}
+
+void loop() {
+  Serial.println("still here");
+  delay(1000);
+}</code></pre>
+<p class="hint">Which function is the <code>hello</code> statement inside?</p>
+<p class="why">Once. The <code>hello</code> statement is inside <code>setup()</code>, which runs one time.</p>
+</div>
+
+<div class="q">
+<p>Predict the output. What are the first four lines on the serial monitor?</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("A");
+  Serial.println("B");
+}
+
+void loop() {
+  Serial.println("C");
+  delay(500);
+}</code></pre>
+<ul class="choices">
+<li data-say="setup() does not repeat. After B, only loop() runs.">A B A B</li>
+<li data-ok>A B C C</li>
+<li data-say="Statements run from the top down, so A is printed before B, and setup() comes before loop().">C A B C</li>
+<li data-say="loop() does not stop after one pass. It prints C again and again.">A B C and then nothing</li>
+</ul>
+<p class="why"><code>setup()</code> prints A then B, once. After that <code>loop()</code> prints C every half second, forever.</p>
+</div>
+
+<div class="q" data-answer="2">
+<p>Predict the output. How many <em>lines</em> of text does this <code>setup()</code> put on the monitor?</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.print("peak");
+  Serial.print("=");
+  Serial.println("412");
+  Serial.println("done");
+}
+
+void loop() {
+}</code></pre>
+<p class="hint">Only <code>println</code> ends a line. Count how many times a line is ended.</p>
+<p class="why">Two lines. The first three pieces join up as <code>peak=412</code>, because <code>print</code> stays on the same line. Then <code>done</code> is on a line of its own. The empty <code>loop()</code> is allowed. It repeats, doing nothing.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. The compiler stops with the message “'serial' was not declared in this scope”. What is wrong?</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  serial.println("READY");
+}</code></pre>
+<ul class="choices">
+<li data-say="There is a semicolon on every statement here. Read the error message again: it names a word.">A semicolon is missing</li>
+<li data-ok><code>serial</code> needs a capital S</li>
+<li data-say="115200 is the speed the real sketch uses. It is fine.">115200 is too fast</li>
+</ul>
+<p class="why">Capital letters matter in C++. The compiler knows <code>Serial</code>. It has never heard of <code>serial</code>, so it says the name “was not declared”.</p>
+</div>
+
+<div class="q" data-answer="120">
+<p>A sketch’s <code>loop()</code> holds only these two statements: <code>Serial.println("tick");</code> and <code>delay(500);</code>. About how many times is <code>tick</code> printed in one minute?</p>
+<p class="hint">How many half-seconds are in one second? How many seconds are in a minute?</p>
+<p class="why">Each pass of <code>loop()</code> takes about 500 ms, so there are 2 passes each second. 2 × 60 = 120. (Printing takes a tiny bit of time too, so a real chip would be a hair slower.)</p>
+</div>
+
+<div class="q">
+<p>Predict the output. What appears on the monitor?</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  // Serial.println("A");
+  Serial.println("B");
+}
+
+void loop() {
+}</code></pre>
+<ul class="choices">
+<li data-say="Look at the two slashes at the start of the A line.">A then B</li>
+<li data-ok>Only B</li>
+<li data-say="The B line has no slashes in front of it, so it is a real statement.">Nothing at all</li>
+</ul>
+<p class="why">The A line starts with <code>//</code>, so the whole line is a comment and never runs. Programmers do this on purpose to switch a line off for a while. It is called “commenting out”.</p>
+</div>
+
+<div class="q" data-answer="133" data-tol="1">
+<p>In the walkie-talkie, each pass of <code>loop()</code> takes about 7.5 milliseconds, because it waits for 120 microphone samples. About how many passes fit in one second? Give a whole number.</p>
+<p class="hint">One second is 1,000 milliseconds. How many 7.5s fit in 1,000?</p>
+<p class="why">1,000 ÷ 7.5 = 133.3, so about 133 passes every second. That matches the “about 133 packets per second” you worked out in <a href="d06-data-rate.html">Unit 4</a>: one pass makes one packet.</p>
+</div>
+
+<div class="q">
+<p>A handset is running and its monitor shows status lines. You press the EN (reset) button on the board. What is the next thing the sketch prints? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Reset starts the program again from the beginning, so setup() comes first.">Another status line, as if nothing happened</li>
+<li data-ok>The READY message, because <code>setup()</code> runs again</li>
+<li data-say="The program is stored in flash memory, which is not erased by a reset.">Nothing, because reset erases the program</li>
+</ul>
+<p class="why">Reset restarts the chip. The program is still in flash memory, so it begins again at <code>setup()</code>, and the last line of <code>setup()</code> prints READY.</p>
+</div>
+
+<div class="q" data-answer="11520">
+<p>The serial link runs at 115,200 bits per second. Sending one letter uses 10 bits on the wire (8 for the letter, plus 1 start bit and 1 stop bit to mark its edges). How many letters can be sent each second? <span class="level stretch">stretch</span></p>
+<p class="hint">Bits per second ÷ bits per letter.</p>
+<p class="why">115,200 ÷ 10 = 11,520 letters per second. A status line of about 50 letters takes less than 5 milliseconds to send.</p>
+</div>
+
+<div class="q">
+<p>Find the bug. A kid wants the monitor to show <code>READY</code> once and then <code>tick</code> every second. Instead it shows READY, tick, READY, tick… What did they do? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="A missing semicolon stops the sketch from compiling at all. This one runs.">They forgot a semicolon</li>
+<li data-ok>They put the READY statement inside <code>loop()</code> instead of <code>setup()</code></li>
+<li data-say="A wrong baud rate gives garbage characters, not tidy repeated words.">They set the wrong baud rate</li>
+</ul>
+<p class="why">Anything inside <code>loop()</code> repeats. This sketch compiles perfectly, so the compiler cannot catch it. A bug where the program runs but does the wrong thing is called a logic bug.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. You do not need any hardware.</p>
+<ol>
+<li><b>Program a person.</b> Write exact, numbered instructions for making a piece of toast with butter, for a robot with no common sense. Then ask a family member to act as the robot and follow your list <em>exactly</em>, doing nothing you did not write. (An adult handles the toaster and the knife.) Write down every bug they find and fix your list.</li>
+<li><b>Trace on paper.</b> Copy this sketch. Then write the first eight lines the monitor would show, and next to each line the time in seconds when it appears.
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("on");
+  delay(2000);
+  Serial.println("go");
+}
+
+void loop() {
+  Serial.print("over ");
+  Serial.println("and out");
+  delay(3000);
+}</code></pre></li>
+<li><b>Write a sketch on paper.</b> Write a complete sketch that prints your name once, and then prints <code>over</code> every 2 seconds. Check every semicolon and brace with a colored pen.</li>
+<li><b>Bug hunt.</b> This sketch has four mistakes. Copy it, circle each one and write the fix.
+<pre><code>void setup() {
+  serial.begin(115200);
+  Serial.println("READY")
+}
+
+void loop() {
+  Serial.println(listening);
+  delay(1000);
+</code></pre></li>
+<li><b>Once, then forever.</b> Find two machines at home that do some “setup” jobs once and then repeat a “loop” (a washing machine? a traffic light? a microwave?). For each, list the setup steps and the loop steps.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good list has many small steps in a sensible order (for example “open the bread bag” before “take out one slice”) and says when to stop each action. Most first tries forget to plug in the toaster or to wait for the toast to pop up.</p>
+<p><b>2.</b> <code>on</code> at 0 s. <code>go</code> at 2 s. <code>over and out</code> at 2 s, 5 s, 8 s, 11 s, 14 s and 17 s. Each <code>over and out</code> is a single line, because <code>print</code> does not end the line.</p>
+<p><b>3.</b> One good answer:</p>
+<pre><code>void setup() {
+  Serial.begin(115200);
+  Serial.println("Sam");
+}
+
+void loop() {
+  Serial.println("over");
+  delay(2000);
+}</code></pre>
+<p><b>4.</b> (a) <code>serial</code> needs a capital S. (b) The READY line needs a semicolon. (c) <code>listening</code> needs double quotes to be a string. (d) <code>loop()</code> is missing its closing brace <code>}</code>.</p>
+<p><b>5.</b> Example: a washing machine. Setup: lock the door, fill with water. Loop: turn the drum one way, pause, turn the other way, pause. A real machine also decides when to stop looping. You will meet decisions in <a href="c03-decisions-loops.html">lesson 3</a>.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>program</b> is a list of exact statements. The chip runs them in order and never guesses.</li>
+<li>You write <b>source code</b>. The <b>compiler</b> turns it into machine code. <b>Uploading</b> stores it in the chip’s flash memory.</li>
+<li><b><code>setup()</code></b> runs once at power-on or reset. <b><code>loop()</code></b> then repeats forever.</li>
+<li><code>Serial.println("text");</code> sends a line of text to the <b>serial monitor</b> at 115,200 baud.</li>
+<li><code>//</code> starts a comment, <code>;</code> ends a statement, <code>{ }</code> wrap a block, and capital letters matter.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function P(text) { return { code: 'Serial.print("' + text + '");', out: text, nl: false, note: 'print sends the text “' + text + '” and stays on the same line.' }; }
+  function PL(text) { return { code: 'Serial.println("' + text + '");', out: text, nl: true, note: 'println sends “' + text + '” and then starts a new line.' }; }
+  function D(ms) { return { code: 'delay(' + ms + ');', wait: ms, note: 'delay(' + ms + ') makes the chip wait ' + ms + ' milliseconds (' + ms / 1000 + ' s). Nothing is printed.' }; }
+  var BEGIN = { code: 'Serial.begin(115200);', note: 'Serial.begin switches the serial link on at 115,200 bits per second. Now printing can work.' };
+  var sketches = [
+    { setup: [BEGIN, PL('READY')], loop: [PL('listening'), D(1000)] },
+    { setup: [BEGIN, PL('3'), PL('2'), PL('1')], loop: [PL('beep'), D(500)] },
+    { setup: [BEGIN, P('Relay '), PL('is on')], loop: [P('.'), D(250)] }
+  ];
+  var sk, lines, pc, setups, loops, clock, mon, autoTimer = null, autoLeft = 0;
+
+  function build() {
+    sk = sketches[Number($('c1-pick').value)];
+    lines = [];
+    var html = '<span>void setup() {</span>\n';
+    sk.setup.forEach(function (s, i) { html += '<span id="c1-s' + i + '">  ' + esc(s.code) + '</span>\n'; lines.push({ id: 'c1-s' + i, s: s, where: 'setup' }); });
+    html += '<span>}</span>\n\n<span>void loop() {</span>\n';
+    sk.loop.forEach(function (s, i) { html += '<span id="c1-l' + i + '">  ' + esc(s.code) + '</span>\n'; lines.push({ id: 'c1-l' + i, s: s, where: 'loop' }); });
+    html += '<span>}</span>';
+    $('c1-code').innerHTML = html;
+    mon = [];
+    power('Power on. Nothing has run yet. Press Step.');
+  }
+  function power(msg) {
+    pc = -1; setups = 0; loops = 0; clock = 0;
+    lines.forEach(function (l) { $(l.id).className = ''; });
+    $('c1-note').textContent = msg;
+    draw();
+  }
+  function draw() {
+    var text = mon.map(function (m) { return m.sys ? '<i>' + esc(m.t) + '</i>\n' : esc(m.t); });
+    // keep the monitor short: show the last 11 lines
+    var all = text.join('').split('\n');
+    if (all.length > 11) all = all.slice(all.length - 11);
+    $('c1-mon').innerHTML = '<b>Serial monitor · 115200 baud</b>' + all.join('\n');
+    $('c1-state').textContent = 'setup() has run ' + setups + (setups === 1 ? ' time' : ' times') + ' · loop() has started ' + loops + (loops === 1 ? ' time' : ' times') + ' · clock: ' + Relay.fmt(clock / 1000, 2) + ' s since power-on';
+  }
+  function step() {
+    if (pc >= 0) $(lines[pc].id).className = '';
+    var first = pc < 0;
+    pc++;
+    if (pc >= lines.length) pc = sk.setup.length;          // end of loop(): go back to its first line
+    var l = lines[pc], s = l.s, extra = '';
+    if (first) { setups++; extra = 'setup() begins. '; }
+    if (pc === sk.setup.length) { loops++; extra = loops === 1 ? 'setup() is finished, so loop() begins. ' : 'loop() reached its end, so it starts again from its first line. '; }
+    $(l.id).className = 'hl';
+    if (s.out != null) mon.push({ t: s.out + (s.nl ? '\n' : '') });
+    if (s.wait) clock += s.wait;
+    $('c1-note').textContent = extra + s.note;
+    draw();
+  }
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    $('c1-auto').textContent = 'Run by itself';
+  }
+  $('c1-step').onclick = function () { stopAuto(); step(); };
+  $('c1-auto').onclick = function () {
+    if (autoTimer) { stopAuto(); return; }
+    autoLeft = 24; $('c1-auto').textContent = 'Pause';
+    autoTimer = setInterval(function () { step(); if (--autoLeft <= 0) stopAuto(); }, 650);
+  };
+  $('c1-reset').onclick = function () {
+    stopAuto();
+    if (mon.length && !/\n$/.test(mon[mon.length - 1].t)) mon.push({ t: '\n' });
+    mon.push({ t: '[EN pressed: the chip restarts]', sys: true });
+    power('The chip restarted. The program is still in flash memory, so it will begin again at setup(). Press Step.');
+  };
+  $('c1-clear').onclick = function () { mon = []; draw(); };
+  $('c1-pick').onchange = function () { stopAuto(); build(); };
+  build();
+})();
+</script>
+</body>
+</html>

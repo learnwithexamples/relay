@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Range: distance, walls and reflections • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="r6">
+<main>
+<h1>Range: distance, walls and reflections</h1>
+
+<p class="hook">Walk away from a friend and their voice fades. A radio signal fades too. But here is the strange part: sometimes a radio link breaks, and moving the handset just the width of your hand brings it back. What is going on?</p>
+
+<div class="goals"><ul>
+<li>explain why a radio signal gets weaker as it spreads out</li>
+<li>use the inverse-square rule: twice as far means one quarter of the power</li>
+<li>count big changes in power with decibels (dB)</li>
+<li>add up a simple signal budget with distance and walls</li>
+<li>explain why reflections make strong spots and dead spots a few centimeters apart</li>
+</ul></div>
+
+<h2>1 · The signal spreads out</h2>
+<p><b>Range</b> is how far apart two radios can be and still work. To understand range, follow the power.</p>
+<p>Think of a balloon with a spoonful of paint spread evenly over its skin. Blow the balloon up. The amount of paint has not changed, but it now covers a bigger skin, so the layer is thinner everywhere.</p>
+<p>Radio power does the same. In <a href="r03-antennas.html">lesson 3</a> you saw the antenna launch a wave that travels outward in all directions. Picture the wave as the skin of a growing ball, a sphere, with the transmitter at the center. The power on the skin stays the same. The skin keeps growing. So each patch of skin holds less and less.</p>
+<p>How fast does the skin grow? The area of a sphere is about 12.57 × radius × radius. The important part is <b>radius × radius</b>. Make the radius 2 times bigger and the area becomes 2 × 2 = 4 times bigger. Make it 3 times bigger and the area becomes 3 × 3 = 9 times bigger.</p>
+
+<figure>
+<svg viewBox="0 0 560 260" width="560" role="img" aria-label="Power from a transmitter spreading over 1 square at 1 meter, 4 squares at 2 meters and 9 squares at 3 meters">
+<path d="M40 130L520 61M40 130L520 199" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<circle cx="40" cy="130" r="9" fill="#bb4c13"/>
+<g fill="#00a27e" stroke="#193649" stroke-width="2">
+<rect x="160" y="110" width="40" height="40"/>
+</g>
+<g fill="#7fd0bb" stroke="#193649" stroke-width="2">
+<rect x="280" y="90" width="40" height="40"/><rect x="320" y="90" width="40" height="40"/><rect x="280" y="130" width="40" height="40"/><rect x="320" y="130" width="40" height="40"/>
+</g>
+<g fill="#e7f5f1" stroke="#193649" stroke-width="2">
+<rect x="400" y="70" width="40" height="40"/><rect x="440" y="70" width="40" height="40"/><rect x="480" y="70" width="40" height="40"/>
+<rect x="400" y="110" width="40" height="40"/><rect x="440" y="110" width="40" height="40"/><rect x="480" y="110" width="40" height="40"/>
+<rect x="400" y="150" width="40" height="40"/><rect x="440" y="150" width="40" height="40"/><rect x="480" y="150" width="40" height="40"/>
+</g>
+<g font-size="16" fill="#173a43" text-anchor="middle">
+<text x="40" y="160">antenna</text>
+<text x="180" y="218" font-weight="bold">1 m</text><text x="180" y="238">1 square</text><text x="180" y="256">all of it</text>
+<text x="320" y="218" font-weight="bold">2 m</text><text x="320" y="238">4 squares</text><text x="320" y="256">1/4 each</text>
+<text x="460" y="218" font-weight="bold">3 m</text><text x="460" y="238">9 squares</text><text x="460" y="256">1/9 each</text>
+</g>
+</svg>
+<figcaption>The power that passes through one square at 1 m is spread over 4 squares at 2 m and 9 squares at 3 m. A receiving antenna is like one square. It does not grow, so it catches a smaller share.</figcaption>
+</figure>
+
+<h2>2 · The inverse-square rule</h2>
+<p>Put that pattern into one sentence:</p>
+<span class="math">share of power = 1 ÷ (distance × distance)</span>
+<p>This is called the <b>inverse-square rule</b>. “Square” means a number times itself. “Inverse” means one divided by it. The distance here is counted in “times farther than where you started”.</p>
+<div class="scroll"><table>
+<tr><th>Distance</th><th>distance × distance</th><th>Share of power caught</th></tr>
+<tr><td>1 m</td><td>1</td><td>all of the starting amount</td></tr>
+<tr><td>2 m</td><td>4</td><td>1/4</td></tr>
+<tr><td>3 m</td><td>9</td><td>1/9</td></tr>
+<tr><td>10 m</td><td>100</td><td>1/100</td></tr>
+<tr><td>100 m</td><td>10,000</td><td>1/10,000</td></tr>
+</table></div>
+
+<div class="example">
+<p><b>At 2 m from a transmitter, a receiver catches 36 units of power. How much does it catch at 6 m?</b></p>
+<ol>
+<li>How many times farther? 6 ÷ 2 = 3 times.</li>
+<li>Square it: 3 × 3 = 9.</li>
+<li>Divide the power by that: 36 ÷ 9 = 4 units.</li>
+</ol>
+</div>
+<p>Two honest notes. First, nothing is being used up here. Empty space does not eat radio power. The power is still all there, just spread thinner. Second, a real antenna does not send equally in every direction, so the “perfect sphere” is a simplification. The rule still works well in open space.</p>
+
+<div class="q" data-answer="1" data-unit="units">
+<p>Quick check. At 1 m a receiver catches 16 units of power. How many units does it catch at 4 m?</p>
+<p class="hint">4 times farther. What is 4 × 4? Divide by that.</p>
+<p class="why">4 × 4 = 16, and 16 ÷ 16 = 1 unit.</p>
+</div>
+
+<h2>3 · Decibels: counting in “times”</h2>
+<p>Radio powers cover a silly range of sizes. Your transmitter sends about 100 milliwatts. The receiver can still work with one billionth of one milliwatt. Writing all those zeros is a pain, so engineers count the <em>number of multiplications</em> instead. The unit for this is the <b>decibel</b>, written <b>dB</b>. You met decibels briefly for loudness in <a href="s02-pitch-loudness.html">the sound unit</a>. Here are the only two facts you need:</p>
+<span class="math">× 10 in power = + 10 dB &nbsp;&nbsp;&nbsp;&nbsp; × 2 in power ≈ + 3 dB</span>
+<p>Dividing works the same way with a minus sign: ÷ 10 is −10 dB and ÷ 2 is about −3 dB. The handy trick is that when powers <em>multiply</em>, decibels simply <em>add</em>.</p>
+<div class="scroll"><table>
+<tr><th>Change in power</th><th>How to think of it</th><th>In decibels</th></tr>
+<tr><td>× 4</td><td>× 2 × 2</td><td>3 + 3 = +6 dB</td></tr>
+<tr><td>× 100</td><td>× 10 × 10</td><td>10 + 10 = +20 dB</td></tr>
+<tr><td>× 20</td><td>× 10 × 2</td><td>10 + 3 = +13 dB</td></tr>
+<tr><td>÷ 4</td><td>÷ 2 ÷ 2</td><td>−3 − 3 = −6 dB</td></tr>
+<tr><td>÷ 1,000</td><td>÷ 10 ÷ 10 ÷ 10</td><td>−30 dB</td></tr>
+</table></div>
+<p>Now join this to the inverse-square rule. Double the distance and the power is divided by 4, which is <b>−6 dB</b>. Go 10 times farther and the power is divided by 100, which is <b>−20 dB</b>.</p>
+
+<h3>dBm: decibels with a starting line</h3>
+<p>A plain dB number only says “how many times bigger or smaller”. To name an actual power, engineers measure from a fixed starting line of 1 milliwatt. That is written <b>dBm</b>. So 0 dBm is 1 mW, 10 dBm is 10 mW, and 20 dBm is 100 mW. Negative numbers are powers smaller than 1 mW: −30 dBm is one thousandth of a milliwatt.</p>
+
+<div class="example">
+<p><b>The ESP32 can transmit about 100 mW. Write that in dBm.</b></p>
+<ol>
+<li>Start at 1 mW, which is 0 dBm.</li>
+<li>100 mW is 1 mW × 10 × 10.</li>
+<li>Two “times ten” steps are 10 + 10 = 20 dB. So 100 mW = 20 dBm.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="20" data-unit="dB">
+<p>Quick check. A signal drops from 100 mW to 1 mW. How many decibels did it lose? (Type the size of the loss, without a minus sign.)</p>
+<p class="hint">How many “divide by 10” steps get you from 100 to 1? Each one is 10 dB.</p>
+<p class="why">100 ÷ 10 ÷ 10 = 1. Two steps of 10 dB make a 20 dB loss.</p>
+</div>
+
+<h2>4 · A signal budget: distance plus walls</h2>
+<p>Engineers plan a radio link like a money budget. Start with what you have, then subtract every loss. In decibels it is just adding and subtracting.</p>
+<ul>
+<li><b>Start:</b> the transmitter sends about +20 dBm.</li>
+<li><b>The first meter: −40 dB.</b> At 1 m the sphere’s skin has an area of about 125,700 cm². A small antenna at this wavelength catches the power from a patch of only about 12 cm². That is roughly 1 part in 10,000, and ÷ 10,000 is −40 dB.</li>
+<li><b>More distance:</b> every doubling after that costs another 6 dB. Every “10 times farther” costs 20 dB. The loss from spreading out is called <b>path loss</b>.</li>
+<li><b>Things in the way:</b> walls, floors and people <b>absorb</b> part of the wave. Its energy turns into a tiny amount of heat inside the material. Each obstacle costs a few more dB. Water is good at absorbing 2.4 GHz waves, and people are mostly water.</li>
+<li><b>The finish line:</b> the ESP32’s receiver can decode signals down to roughly −90 dBm. The weakest signal a receiver can use is called its <b>sensitivity</b>. Below that, the signal is buried in noise.</li>
+</ul>
+<p>Whatever you have left above the finish line is your safety <b>margin</b>. Try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · signal budget</small>
+<svg viewBox="0 0 640 300" width="640" role="img" aria-label="Top view of transmitter A and receiver B with a growing wave circle and optional walls, above a meter showing the received signal in dBm">
+<defs><clipPath id="rng-clip"><rect x="0" y="0" width="640" height="190"/></clipPath></defs>
+<rect x="0" y="0" width="640" height="190" fill="#fbfaf5" stroke="#d5dfda"/>
+<g clip-path="url(#rng-clip)">
+<circle id="rng-c1" cx="60" cy="100" r="50" fill="#e7f5f1" stroke="#00a27e" stroke-width="4"/>
+<circle id="rng-c2" cx="60" cy="100" r="33" fill="none" stroke="#00a27e" stroke-width="2" opacity=".5"/>
+<circle id="rng-c3" cx="60" cy="100" r="17" fill="none" stroke="#00a27e" stroke-width="2" opacity=".5"/>
+<rect id="rng-w0" x="0" y="25" width="6" height="150" fill="#9caeb7"/>
+<rect id="rng-w1" x="0" y="25" width="10" height="150" fill="#bb4c13"/>
+<rect id="rng-w2" x="0" y="25" width="14" height="150" fill="#3d5a66"/>
+<circle id="rng-w3" cx="0" cy="100" r="11" fill="#ffc36a" stroke="#193649" stroke-width="2"/>
+</g>
+<rect x="49" y="86" width="22" height="28" rx="4" fill="#103b42"/>
+<text x="60" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43">A</text>
+<g id="rng-rx"><rect x="-11" y="86" width="22" height="28" rx="4" fill="#df8537"/><text x="0" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#173a43" stroke="#fbfaf5" stroke-width="5" paint-order="stroke">B</text></g>
+<text id="rng-dl" x="628" y="180" text-anchor="end" font-size="16" fill="#173a43" stroke="#fbfaf5" stroke-width="5" paint-order="stroke"></text>
+<rect x="40" y="225" width="440" height="24" fill="#e7f5f1" stroke="#9caeb7"/>
+<rect x="480" y="225" width="120" height="24" fill="#f6d5c6" stroke="#9caeb7"/>
+<rect id="rng-fill" x="40" y="225" width="0" height="24" fill="#9caeb7" opacity=".6"/>
+<path id="rng-mark" d="M0 216V258" stroke="#193649" stroke-width="5"/>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<text x="40" y="277">+20</text><text x="120" y="277">0</text><text x="200" y="277">−20</text><text x="280" y="277">−40</text><text x="360" y="277">−60</text><text x="440" y="277">−80</text><text x="520" y="277">−100</text><text x="600" y="277">−120</text>
+<text x="320" y="296">signal at the receiver, in dBm</text>
+</g>
+<text x="40" y="212" font-size="15" fill="#173a43">sent: +20 dBm</text>
+<text x="600" y="212" font-size="15" fill="#bb4c13" text-anchor="end">too weak to decode</text>
+</svg>
+<label>Distance from A to B <input id="rng-d" type="range" min="0" max="17" value="0"> <output id="rng-do"></output></label><br>
+<label><input type="checkbox" id="rng-k0"> Plasterboard wall (about −3 dB)</label>
+<label><input type="checkbox" id="rng-k1"> Brick wall (about −8 dB)</label>
+<label><input type="checkbox" id="rng-k2"> Concrete floor (about −15 dB)</label>
+<label><input type="checkbox" id="rng-k3"> A person in the way (about −4 dB)</label>
+<label><input type="checkbox" id="rng-k4"> Bad-luck allowance: hand over the antenna, a dead spot, a busy channel (−25 dB)</label>
+<p id="rng-r1" class="readout"></p>
+<p id="rng-r2" class="readout"></p>
+<p id="rng-r3" class="readout"></p>
+<p id="rng-r4" class="readout"></p>
+<p><small>This is a simple model, not a promise. The wall numbers are rough typical values. Real walls vary a lot, and indoors a signal often fades faster than the inverse-square rule says. Without the bad-luck allowance you are looking at the best possible case.</small></p>
+</section>
+
+<p>Things to try in the experiment:</p>
+<ul>
+<li>Start at 1 m with nothing ticked. Double the distance again and again. Does the signal drop 6 dB each time?</li>
+<li>Which costs more: going from 5 m to 10 m, or adding one brick wall?</li>
+<li>Tick everything. How far can you go before the marker enters the red zone?</li>
+</ul>
+
+<div class="example">
+<p><b>The handsets are 8 m apart with one brick wall between them. Estimate the signal at the receiver, and the margin.</b></p>
+<ol>
+<li>Start: +20 dBm.</li>
+<li>First meter: −40 dB. Now at −20 dBm.</li>
+<li>From 1 m to 8 m is three doublings (1 → 2 → 4 → 8). That is 3 × 6 = 18 dB. Now at −38 dBm.</li>
+<li>Brick wall: about −8 dB. Now at −46 dBm.</li>
+<li>Margin above the −90 dBm finish line: 90 − 46 = 44 dB.</li>
+</ol>
+<p>Set the experiment to 8 m with a brick wall and compare.</p>
+</div>
+
+<h2>5 · Reflections: strong spots and dead spots</h2>
+<p>If spreading and walls were the whole story, range would be easy to predict. They are not the whole story. Radio waves also bounce. A bounce off a surface is a <b>reflection</b>. Metal reflects radio waves very well: fridges, radiators, foil-backed insulation, metal doors. Walls and floors reflect some too.</p>
+<p>So the receiver often gets the same wave twice or more: once straight from the transmitter, and again a moment later after a bounce. Getting a signal by several routes at once is called <b>multipath</b>.</p>
+<p>The bounced wave has traveled farther, so it arrives a little late. What matters is <em>how</em> late, measured in wavelengths. From <a href="r02-frequency-wavelength.html">lesson 2</a>, the wavelength at 2.4 GHz is about 12.5 cm.</p>
+<ul>
+<li>If the extra distance is a <b>whole number</b> of wavelengths (12.5 cm, 25 cm, 37.5 cm …), the two waves arrive in step. Crest meets crest. They add up and the signal is <b>stronger</b>.</li>
+<li>If the extra distance is a whole number <b>plus a half</b> (6.25 cm, 18.75 cm, 31.25 cm …), crest meets trough. They cancel and the signal nearly vanishes. That place is a <b>dead spot</b>.</li>
+</ul>
+<p>You have seen this with water. Two sets of ripples crossing in a pond make patches of big waves and patches of calm.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · two paths</small>
+<svg viewBox="0 0 640 335" width="640" role="img" aria-label="A transmitter, a receiver and a reflecting metal door, with graphs of the direct wave, the reflected wave and their sum">
+<rect x="590" y="14" width="14" height="92" fill="#3d5a66"/>
+<text x="584" y="26" text-anchor="end" font-size="15" fill="#173a43">metal door</text>
+<rect x="24" y="46" width="22" height="28" rx="4" fill="#103b42"/>
+<text x="35" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#173a43">A</text>
+<path d="M92 50l10 20M100 50l10 20" stroke="#9caeb7" stroke-width="3"/>
+<text x="101" y="40" text-anchor="middle" font-size="15" fill="#173a43">far away</text>
+<path id="mp-dir" d="M46 56H300" stroke="#00796b" stroke-width="4" fill="none"/>
+<path id="mp-ref" d="M46 64L590 84L300 68" stroke="#df8537" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<g id="mp-rx"><rect x="-11" y="40" width="22" height="34" rx="4" fill="#00a27e" stroke="#193649" stroke-width="2"/><text x="0" y="32" text-anchor="middle" font-size="16" font-weight="bold" fill="#173a43">B</text></g>
+<path id="mp-gap" d="M300 100H590" stroke="#193649" stroke-width="2" stroke-dasharray="5 4"/>
+<text id="mp-gl" x="445" y="118" text-anchor="middle" font-size="15" fill="#173a43"></text>
+<g font-size="15" fill="#173a43"><text x="40" y="138">Direct wave</text><text x="40" y="200">Reflected wave (arrives late)</text><text x="40" y="254">What B’s antenna feels: both added together</text></g>
+<path d="M40 162H600M40 222H600M40 296H600" stroke="#d5dfda" stroke-width="2"/>
+<path id="mp-w1" fill="none" stroke="#00796b" stroke-width="3"/>
+<path id="mp-w2" fill="none" stroke="#df8537" stroke-width="3"/>
+<path id="mp-w3" fill="none" stroke="#193649" stroke-width="4"/>
+</svg>
+<label>Move B away from the door by <input id="mp-x" type="range" min="0" max="12.5" step="0.125" value="0"> <output id="mp-xo"></output></label>
+<p id="mp-r1" class="readout"></p>
+<p id="mp-r2" class="readout"></p>
+<p><small>The direct wave goes straight from A to B. The reflected wave passes B, hits the door and comes back, so its extra distance is 2 × the gap. In this model the reflected wave is 0.8 times as tall as the direct one. Power goes with height × height, so a wave 1.8 times as tall carries about 3.2 times the power. Simplification: a real reflection can also flip the wave upside down. That swaps the strong and dead spots but keeps the same spacing.</small></p>
+</section>
+
+<p>Slide slowly and count. The strong spots are about <b>6 cm</b> apart, which is half a wavelength. A dead spot sits between each pair, only about 3 cm from a strong spot. In a real room there are many reflections from many directions, so the pattern is messier. The lesson is the same: <b>when the link is bad, move the handset a hand’s width and try again.</b></p>
+
+<div class="q">
+<p>Quick check. A reflected wave travels 31.25 cm farther than the direct wave. The wavelength is 12.5 cm. What happens at the receiver?</p>
+<ul class="choices">
+<li data-say="Work out 31.25 ÷ 12.5. Is it a whole number?">The waves arrive in step and the signal is stronger</li>
+<li data-ok>The waves arrive out of step and mostly cancel</li>
+<li data-say="The extra distance changes the timing, and timing decides whether waves add or cancel.">Nothing changes, because both waves have the same frequency</li>
+</ul>
+<p class="why">31.25 ÷ 12.5 = 2.5 wavelengths. The half means crest meets trough, so the waves cancel.</p>
+</div>
+
+<h2>6 · Why nobody can promise you a range</h2>
+<p>You can now see why “How far will it reach?” has no single answer. The range depends on:</p>
+<ul>
+<li><b>distance</b>, through the inverse-square rule</li>
+<li><b>what is in the way</b>: which walls, how thick, how many people</li>
+<li><b>reflections</b>, which change every few centimeters and whenever someone moves a metal chair</li>
+<li><b>the antenna</b>: which way it points, and whether a hand, a battery or metal is next to it (<a href="r03-antennas.html">lesson 3</a>)</li>
+<li><b>other traffic</b> on the 2.4 GHz band (<a href="r05-channels.html">lesson 5</a>). A strong signal can still lose packets on a busy channel.</li>
+</ul>
+<p>Engineers handle this by keeping a big margin and then <em>measuring</em>. You will do exactly that with your finished radios in the <a href="../projects/walkie-talkie/w10-field-lab.html">range lab</a>. Until then, expect “same house, a few rooms” rather than “across the neighborhood”.</p>
+
+<div class="relay">
+<p>Each handset has an ESP32 that transmits at most about 100 mW (20 dBm) from a tiny antenna printed on the board. That is about what a home Wi-Fi router sends, and much less than a shop-bought handheld two-way radio, which may send 500 mW or more through a long antenna. The link is built for tens of meters, not kilometers.</p>
+<ul>
+<li>A lost signal means lost packets, and you hear that as gaps or clicks. You will see why in <a href="r07-packets-espnow.html">the next lesson</a>.</li>
+<li>If the sound breaks up, first move the handset about 6 cm (half a wavelength) in any direction. You may be standing in a dead spot.</li>
+<li>Keep your hand, the power bank and anything metal away from the antenna end of the board.</li>
+<li>These radios have not been range-tested yet, so this course never promises a distance. Your own measurements will be the real answer.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Range</dt><dd>How far apart two radios can be and still work.</dd>
+<dt>Inverse-square rule</dt><dd>The share of power you catch is 1 ÷ (distance × distance). Twice as far gives one quarter.</dd>
+<dt>Decibel (dB)</dt><dd>A way to count how many times bigger or smaller a power is. × 10 is +10 dB and × 2 is about +3 dB.</dd>
+<dt>dBm</dt><dd>A power measured in decibels from a starting line of 1 milliwatt. 0 dBm = 1 mW and 20 dBm = 100 mW.</dd>
+<dt>Path loss</dt><dd>The drop in signal caused by the wave spreading out over distance.</dd>
+<dt>Absorb</dt><dd>To soak up part of a wave’s energy, turning it into a tiny amount of heat.</dd>
+<dt>Sensitivity</dt><dd>The weakest signal a receiver can still decode. Roughly −90 dBm for the ESP32.</dd>
+<dt>Margin</dt><dd>How many decibels of signal you have to spare above the receiver’s sensitivity.</dd>
+<dt>Reflection</dt><dd>A wave bouncing off a surface.</dd>
+<dt>Multipath</dt><dd>The same signal reaching the receiver by more than one route.</dd>
+<dt>Dead spot</dt><dd>A place where reflected waves cancel the direct wave, so the signal is very weak.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. For decibel sums, write each loss on its own line and add them up. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>You walk from 5 m away from a transmitter to 10 m away, in open space. What happens to the power your antenna catches? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That would be true if power fell in step with distance. But the sphere’s area grows with distance × distance.">It halves</li>
+<li data-ok>It drops to one quarter</li>
+<li data-say="The transmitter sends the same power, but it is spread over a bigger sphere.">It stays the same</li>
+</ul>
+<p class="why">Twice as far means 2 × 2 = 4 times the area, so each patch gets 1/4.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="units">
+<p>At 1 m a receiver catches 100 units of power. How many units does it catch at 5 m? <span class="level">warm-up</span></p>
+<p class="hint">5 × 5 = ? Divide 100 by that.</p>
+<p class="why">5 × 5 = 25. Then 100 ÷ 25 = 4 units.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="dBm">
+<p>A transmitter sends 20 dBm. You turn its power down to one tenth. What is the new power in dBm? <span class="level">warm-up</span></p>
+<p class="hint">÷ 10 is −10 dB.</p>
+<p class="why">20 − 10 = 10 dBm. (That is 10 mW instead of 100 mW.)</p>
+</div>
+
+<div class="q" data-answer="14" data-unit="dBm">
+<p>100 mW is 20 dBm. What is 25 mW in dBm?</p>
+<p class="hint">How do you get from 100 to 25 using only “÷ 2” steps? Each one is −3 dB.</p>
+<p class="why">100 ÷ 2 ÷ 2 = 25. Two halvings are −3 − 3 = −6 dB. So 20 − 6 = 14 dBm.</p>
+</div>
+
+<div class="q" data-answer="18" data-unit="dB">
+<p>How many decibels of path loss are there between 1 m and 8 m in open space? (Type the size of the loss, without a minus sign.)</p>
+<p class="hint">Count the doublings: 1 → 2 → 4 → 8. Each doubling of distance costs 6 dB.</p>
+<p class="why">Three doublings, so 3 × 6 = 18 dB.</p>
+</div>
+
+<div class="q">
+<p>Why does going 10 times farther cost 20 dB, not 10 dB?</p>
+<ul class="choices">
+<li data-say="Air absorbs almost nothing at this frequency over these distances. The loss comes from spreading.">Because air absorbs twice as much over a long distance</li>
+<li data-ok>Because the power is divided by 10 × 10 = 100, and ÷ 100 is two steps of 10 dB</li>
+<li data-say="Decibels never get multiplied by the distance. Count the “divide by 10” steps in the power.">Because decibels are always double the distance</li>
+</ul>
+<p class="why">Inverse-square: 10 times the distance gives 1/100 of the power. ÷ 10 ÷ 10 is −10 − 10 = −20 dB.</p>
+</div>
+
+<div class="q" data-answer="-48" data-unit="dBm">
+<p>Your handsets are 10 m apart with one brick wall between them. Use this budget: start +20 dBm, first meter −40 dB, from 1 m to 10 m −20 dB, brick wall −8 dB. What signal reaches the receiver? (The answer is negative. Type the minus sign.)</p>
+<p class="hint">20 − 40 = −20. Keep subtracting, one loss per line.</p>
+<p class="why">20 − 40 = −20. Then −20 − 20 = −40. Then −40 − 8 = −48 dBm.</p>
+</div>
+
+<div class="q" data-answer="42" data-unit="dB">
+<p>The receiver in the last question can decode signals down to −90 dBm. How much margin does a −48 dBm signal have?</p>
+<p class="hint">How far is it from −90 up to −48 on a number line?</p>
+<p class="why">90 − 48 = 42 dB of margin. That sounds like a lot, but a dead spot, a hand over the antenna and a second wall can eat most of it.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="wavelengths">
+<p>A reflected wave travels 37.5 cm farther than the direct wave. The wavelength is 12.5 cm. How many wavelengths late is it?</p>
+<p class="hint">Extra distance ÷ wavelength.</p>
+<p class="why">37.5 ÷ 12.5 = 3 wavelengths. A whole number, so the waves arrive in step and add up.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="units">
+<p>At 2 m a receiver catches 80 units of power. How many units does it catch at 8 m? <span class="level stretch">stretch</span></p>
+<p class="hint">First find how many times farther 8 m is than 2 m. Then square that number.</p>
+<p class="why">8 ÷ 2 = 4 times farther. 4 × 4 = 16. Then 80 ÷ 16 = 5 units.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="times">
+<p>In open space a radio just reaches 50 m. You want it to just reach 100 m. How many times more transmit power do you need? <span class="level stretch">stretch</span></p>
+<p class="hint">At twice the distance, the receiver catches what fraction of the power? You must make up for that.</p>
+<p class="why">At twice the distance the receiver catches only 1/4 of the power. To get back to the same received power you need 4 times the transmit power. Doubling the range is expensive.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Mia writes: “One brick wall costs 8 dB. So two brick walls cost 8 × 8 = 64 dB.” <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Her wall value is the rough one from this lesson. The mistake is in how she combined two walls.">The mistake is the 8 dB. A brick wall costs nothing.</li>
+<li data-ok>Decibels add. Two walls cost 8 + 8 = 16 dB.</li>
+<li data-say="A second wall absorbs more of what is left, so the loss must go up.">Two walls cost the same as one: 8 dB.</li>
+</ul>
+<p class="why">Each wall divides the power by the same amount. Dividing twice means adding the decibels: 8 + 8 = 16 dB.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. Keep the house map from task 4. You will test it for real when you build the walkie-talkie.</p>
+<ol>
+<li><b>Flashlight spreading.</b> In a dim room, hold a flashlight 20 cm from a wall and measure the width of the bright spot with a ruler. Repeat at 40 cm and 60 cm. Make a table with columns: distance, spot width, width × width. How does “width × width” change when the distance doubles? When it triples? What happens to the brightness?</li>
+<li><b>Decibel table.</b> Copy and fill in the decibel value for each change in power: × 2, × 4, × 8, × 10, × 20, × 100, ÷ 1,000.</li>
+<li><b>Signal budget by hand.</b> The handsets are 16 m apart with one plasterboard wall (−3 dB) and one brick wall (−8 dB) between them. Start at +20 dBm and take −40 dB for the first meter. Work out the signal at the receiver and the margin above −90 dBm. Show every line.</li>
+<li><b>House map.</b> Sketch a simple floor plan of your home. Mark a spot for handset A. Then mark three spots for handset B: one you think will work well, one “maybe” and one “probably not”. For each, count the walls in the way and note any big metal things nearby.</li>
+<li><b>Explain it.</b> Tell a family member why moving a radio the width of your hand can fix a bad signal. Use the words reflection, wavelength and cancel. Write down the question they asked you.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> The spot should get about twice as wide at twice the distance, so “width × width” gets about 4 times bigger. At three times the distance it gets about 9 times bigger. The spot gets dimmer because the same light is spread over a bigger area. Your numbers will not be exact, because a flashlight’s beam does not start from a single point.</p>
+<p><b>2.</b> × 2 = +3 dB. × 4 = +6 dB. × 8 = +9 dB. × 10 = +10 dB. × 20 = +13 dB. × 100 = +20 dB. ÷ 1,000 = −30 dB.</p>
+<p><b>3.</b> From 1 m to 16 m is four doublings (1 → 2 → 4 → 8 → 16), so 4 × 6 = 24 dB. Budget: 20 − 40 = −20. Then −20 − 24 = −44. Then −44 − 3 = −47. Then −47 − 8 = −55 dBm. Margin: 90 − 55 = 35 dB.</p>
+<p><b>4.</b> A good map shows each wall crossed by a straight line from A to B, and notes things like fridges, radiators, mirrors and metal doors. There is no right answer yet. The radios will decide.</p>
+<p><b>5.</b> A good explanation: the signal arrives straight and also by reflection. If the reflected wave is half a wavelength late, the two cancel. Half a wavelength is only about 6 cm, so a small move changes cancel into add.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Radio power spreads over a growing sphere. <b>Inverse-square rule:</b> share = 1 ÷ (distance × distance).</li>
+<li>Twice the distance gives 1/4 of the power (−6 dB). Ten times the distance gives 1/100 (−20 dB).</li>
+<li><b>Decibels</b> count multiplications: × 10 = +10 dB, × 2 ≈ +3 dB. Multiplying powers means adding decibels.</li>
+<li>A signal budget starts at about +20 dBm (100 mW) and subtracts distance and walls. The receiver needs roughly −90 dBm.</li>
+<li>Reflections make strong spots and dead spots about half a wavelength (6 cm) apart. Move a little and try again.</li>
+<li>Range depends on so many things that it must be measured, not promised.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---- signal budget ----
+  var D = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 64, 80, 100];
+  var LOSS = [3, 8, 15, 4, 25];
+  function budget() {
+    var d = D[Number($('rng-d').value)], spread = 20 * Math.log(d) / Math.LN10, walls = 0, i, n = 0;
+    var r = 50 + 210 * Math.log(d) / Math.LN10, x = 60 + r;
+    for (i = 0; i < 5; i++) if ($('rng-k' + i).checked) walls += LOSS[i];
+    $('rng-do').textContent = d + ' m';
+    $('rng-dl').textContent = d + ' m from A to B (not drawn to scale)';
+    $('rng-c1').setAttribute('r', r); $('rng-c2').setAttribute('r', r * 0.66); $('rng-c3').setAttribute('r', r * 0.33);
+    $('rng-rx').setAttribute('transform', 'translate(' + x + ',0)');
+    for (i = 0; i < 4; i++) {
+      var w = $('rng-w' + i), on = $('rng-k' + i).checked;
+      w.style.display = on ? '' : 'none';
+      w.setAttribute(i === 3 ? 'cx' : 'x', 60 + r * (0.3 + 0.14 * i));
+    }
+    var rx = 20 - 40 - spread - walls, mx = 40 + (20 - rx) * 4;
+    $('rng-mark').setAttribute('transform', 'translate(' + mx + ',0)');
+    $('rng-fill').setAttribute('width', mx - 40);
+    var div = Number(Math.pow(10, (20 - rx) / 10).toPrecision(2)), margin = rx + 90;
+    $('rng-r1').textContent = 'Sphere area at ' + d + ' m = 12.57 × ' + d + ' × ' + d + ' = ' + fmt(12.57 * d * d, d < 4 ? 2 : 0) + ' m². The same 100 mW is spread over all of it.';
+    $('rng-r2').textContent = 'Compared with 1 m, each patch gets 1 ÷ (' + d + ' × ' + d + ') = 1/' + fmt(d * d, 0) + ' of the power. That is ' + (d === 1 ? '0' : '−' + fmt(spread, 1)) + ' dB.';
+    $('rng-r3').textContent = 'Signal at B = 20 − 40 (first meter) − ' + fmt(spread, 1) + ' (distance) − ' + walls + ' (in the way) = ' + (rx < 0 ? '−' : '') + fmt(Math.abs(rx), 1) + ' dBm. That is the 100 mW divided by about ' + div.toLocaleString('en-US') + '.';
+    $('rng-r4').textContent = margin >= 15 ? 'Margin: ' + fmt(margin, 1) + ' dB above the receiver’s limit of −90 dBm. In this model the packets get through.'
+      : margin >= 0 ? 'Margin: only ' + fmt(margin, 1) + ' dB above the limit. Expect lost packets and broken-up sound.'
+      : 'The signal is ' + fmt(-margin, 1) + ' dB below the receiver’s limit. B hears only noise.';
+    $('rng-r4').style.color = margin >= 15 ? '' : '#bb4c13';
+  }
+  $('rng-d').oninput = budget;
+  for (var k = 0; k < 5; k++) $('rng-k' + k).onchange = budget;
+  budget();
+
+  // ---- two paths ----
+  function wave(cy, f) {
+    var d = '', px, t;
+    for (px = 0; px <= 560; px += 4) { t = px / 560 * 2.5; d += (px ? 'L' : 'M') + (40 + px) + ' ' + (cy - 18 * f(t)).toFixed(1); }
+    return d;
+  }
+  function paths() {
+    var move = Number($('mp-x').value), gap = 12.5 + move, extra = 2 * gap, c = extra / 12.5, TAU = 2 * Math.PI;
+    var bx = 590 - gap * 14;
+    var h = Math.sqrt(1.64 + 1.6 * Math.cos(TAU * c));
+    $('mp-xo').textContent = fmt(move, 3) + ' cm';
+    $('mp-rx').setAttribute('transform', 'translate(' + bx + ',0)');
+    $('mp-dir').setAttribute('d', 'M46 56H' + (bx - 11));
+    $('mp-ref').setAttribute('d', 'M46 64L590 84L' + (bx + 11) + ' 68');
+    $('mp-gap').setAttribute('d', 'M' + bx + ' 100H590');
+    $('mp-gl').setAttribute('x', (bx + 590) / 2);
+    $('mp-gl').textContent = 'gap ' + fmt(gap, 3) + ' cm';
+    $('mp-w1').setAttribute('d', wave(162, function (t) { return Math.sin(TAU * t); }));
+    $('mp-w2').setAttribute('d', wave(222, function (t) { return 0.8 * Math.sin(TAU * (t - c)); }));
+    $('mp-w3').setAttribute('d', wave(296, function (t) { return Math.sin(TAU * t) + 0.8 * Math.sin(TAU * (t - c)); }));
+    $('mp-r1').textContent = 'Extra distance = 2 × ' + fmt(gap, 3) + ' = ' + fmt(extra, 2) + ' cm. In wavelengths: ' + fmt(extra, 2) + ' ÷ 12.5 = ' + fmt(c, 2) + '.';
+    var db = 20 * Math.log(h) / Math.LN10;
+    $('mp-r2').textContent = 'Combined wave is ' + fmt(h, 2) + ' × as tall as the direct wave alone (' + (db < 0 ? '−' : '+') + fmt(Math.abs(db), 1) + ' dB). ' +
+      (h > 1.6 ? 'Strong spot: the waves arrive in step and add.' : h < 0.45 ? 'Dead spot: crest meets trough and the waves nearly cancel.' : 'In between: the waves partly add or partly cancel.');
+    $('mp-r2').style.color = h < 0.45 ? '#bb4c13' : '';
+  }
+  $('mp-x').oninput = paths;
+  paths();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taking turns, delay and privacy • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+@keyframes pttrun{to{stroke-dashoffset:-28}}
+.ptt-run{stroke-dasharray:6 22;stroke-linecap:round;animation:pttrun .7s linear infinite}
+#ptt-as,#ptt-bs,#ptt-ah,#ptt-bh,#cz-air,#cz-out{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body data-lesson="r8">
+<main>
+<h1>Taking turns, delay and privacy</h1>
+
+<p class="hook">On a phone call you can both talk at once and interrupt each other. On a walkie-talkie, if you both press the button, both of you are talking to nobody. Why did the designers build it that way? And who else might be listening?</p>
+
+<div class="goals"><ul>
+<li>tell simplex, half-duplex and full-duplex links apart</li>
+<li>explain what happens when both people press talk, and how saying “over” fixes it</li>
+<li>work out where the delay in your radio comes from, and why the radio wave itself is not the slow part</li>
+<li>explain why a broadcast is not private, and what encryption would change</li>
+<li>follow good manners on the shared 2.4 GHz band</li>
+</ul></div>
+
+<h2>1 · Three ways to share a link</h2>
+<p>Think of three ways two people can pass things between two houses.</p>
+<ul>
+<li>A mail slot in one door. Things go in one direction only.</li>
+<li>A narrow bridge, one person wide. You can cross either way, but only one at a time.</li>
+<li>A two-lane road. Traffic flows both ways at once.</li>
+</ul>
+<p>Engineers have names for these.</p>
+<ul>
+<li><b>Simplex</b>: one direction only, always. A radio station sends, and your kitchen radio only listens.</li>
+<li><b>Half-duplex</b>: both directions, but only one at a time. This is a walkie-talkie.</li>
+<li><b>Full-duplex</b>: both directions at the same time. This is a phone call.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="Three rows. Simplex: one arrow from left to right. Half-duplex: an arrow each way, one of them waiting. Full-duplex: two arrows at the same time">
+<defs>
+<marker id="tt-a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00796b"/></marker>
+<marker id="tt-a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9caeb7"/></marker>
+</defs>
+<g fill="#103b42"><rect x="270" y="22" width="46" height="46" rx="6"/><rect x="536" y="22" width="46" height="46" rx="6"/><rect x="270" y="102" width="46" height="46" rx="6"/><rect x="536" y="102" width="46" height="46" rx="6"/><rect x="270" y="182" width="46" height="46" rx="6"/><rect x="536" y="182" width="46" height="46" rx="6"/></g>
+<g stroke="#00796b" stroke-width="5" fill="none">
+<path d="M326 45H524" marker-end="url(#tt-a1)"/>
+<path d="M326 115H524" marker-end="url(#tt-a1)"/>
+<path d="M326 195H524" marker-end="url(#tt-a1)"/><path d="M524 215H326" marker-end="url(#tt-a1)"/>
+</g>
+<path d="M524 135H326" stroke="#9caeb7" stroke-width="5" stroke-dasharray="9 7" fill="none" marker-end="url(#tt-a2)"/>
+<g font-size="18" font-weight="bold" fill="#173a43"><text x="10" y="40">Simplex</text><text x="10" y="120">Half-duplex</text><text x="10" y="200">Full-duplex</text></g>
+<g font-size="15" fill="#173a43"><text x="10" y="62">radio station to a radio</text><text x="10" y="142">walkie-talkie</text><text x="10" y="222">phone call</text><text x="425" y="160" text-anchor="middle">waits for its turn</text></g>
+</svg>
+<figcaption>Simplex is a one-way street. Half-duplex is a one-lane bridge. Full-duplex is a two-lane road.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. A doorbell button sends a signal to a chime inside the house. The chime never sends anything back. What kind of link is that?</p>
+<ul class="choices">
+<li data-ok>Simplex</li>
+<li data-say="Half-duplex means both ends can send, taking turns. The chime never sends.">Half-duplex</li>
+<li data-say="Full-duplex means both ends send at the same time.">Full-duplex</li>
+</ul>
+<p class="why">Information only ever goes one way, from the button to the chime. That is simplex.</p>
+</div>
+
+<h2>2 · Push to talk: why your radio takes turns</h2>
+<p>Your walkie-talkie is half-duplex. The talk button chooses the direction. This design is called <b>push-to-talk</b>.</p>
+<ul>
+<li>Button <b>held</b>: the handset sends your voice. It throws away every packet that arrives, and its speaker stays quiet.</li>
+<li>Button <b>released</b>: the handset listens. It plays the packets that arrive and sends nothing.</li>
+</ul>
+<p>Why not let both sides talk and listen at once, like a phone? There are three good reasons.</p>
+<ol>
+<li><b>No howling.</b> In <a href="s05-speakers.html">the speakers lesson</a> you saw that if a microphone can hear its own speaker, the sound goes round and round and builds into a screech. With push-to-talk, the microphone’s sound is only sent while the speaker is silent.</li>
+<li><b>One radio, one channel.</b> A radio cannot hear a faint, far-away signal at the same instant it is transmitting a strong one on the same channel. It would be like trying to hear a whisper while you shout. Phones get around this with extra tricks, such as using different frequencies for each direction.</li>
+<li><b>Simple is reliable.</b> One button, two modes. The program stays short enough for you to read every line of it in Unit 6.</li>
+</ol>
+
+<h3>What happens when both press?</h3>
+<p>Both handsets transmit. Both handsets ignore what arrives. Nobody hears anything, and the words are gone for good. Nothing is stored to play later. Try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · push to talk</small>
+<svg viewBox="0 0 640 200" width="640" role="img" aria-label="Two handsets, A and B, with streams of packets flying between them when a talk button is held">
+<rect x="30" y="26" width="104" height="140" rx="12" fill="#103b42"/><rect x="506" y="26" width="104" height="140" rx="12" fill="#103b42"/>
+<g font-size="26" font-weight="bold" fill="#fff" text-anchor="middle"><text x="82" y="70">A</text><text x="558" y="70">B</text></g>
+<rect id="ptt-la" x="46" y="92" width="72" height="34" rx="6" fill="#00a27e"/><rect id="ptt-lb" x="522" y="92" width="72" height="34" rx="6" fill="#00a27e"/>
+<g font-size="16" font-weight="bold" fill="#fff" text-anchor="middle"><text id="ptt-sa" x="82" y="115">LISTEN</text><text id="ptt-sb" x="558" y="115">LISTEN</text></g>
+<path id="ptt-ab" class="ptt-run" d="M146 76H494" stroke="#00a27e" stroke-width="7" fill="none"/>
+<path id="ptt-ba" class="ptt-run" d="M494 118H146" stroke="#df8537" stroke-width="7" fill="none"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text id="ptt-tab" x="320" y="60">A’s packets</text><text id="ptt-tba" x="320" y="146">B’s packets</text></g>
+<g font-size="24" font-weight="bold" fill="#bb4c13" text-anchor="middle"><text id="ptt-xb" x="486" y="62">✕</text><text id="ptt-xa" x="154" y="146">✕</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text id="ptt-ea" x="82" y="188"></text><text id="ptt-eb" x="558" y="188"></text></g>
+</svg>
+<button type="button" id="ptt-a" aria-pressed="false">A: hold talk</button> <button type="button" id="ptt-b" aria-pressed="false">B: hold talk</button> <button type="button" id="ptt-reset" class="ghost">Reset</button>
+<p><b>A says:</b> <span id="ptt-as"></span><br><b>B hears:</b> <span id="ptt-bh"></span></p>
+<p><b>B says:</b> <span id="ptt-bs"></span><br><b>A hears:</b> <span id="ptt-ah"></span></p>
+<p id="ptt-msg" class="readout" aria-live="polite"></p>
+<p id="ptt-cnt" class="readout"></p>
+<p><small>Click a button once to hold talk, and again to release it. A lost word shows as <b>···</b>. In the real radio each packet is 7.5 ms of sound, far shorter than a word. Whole words are used here so you can see what goes missing.</small></p>
+</section>
+
+<p>Things to try:</p>
+<ul>
+<li>Hold A’s button alone until A says “over”. Then release A and hold B. This is a proper conversation.</li>
+<li>While A is talking, press B as well for a moment. Which words does B miss? Does A notice?</li>
+<li>Hold both the whole time. How many words get through?</li>
+</ul>
+
+<h3>Radio manners: “over”</h3>
+<p>On a half-duplex link, the listener cannot interrupt, and cannot tell a pause from the end of a message. So radio users everywhere follow the same simple habits.</p>
+<ul>
+<li>Press the button, <em>then</em> start speaking. The sketch checks the button twice, about 15 ms, before it believes you. That guards against switch bounce (<a href="p01-buttons-pullups.html">Unit 2</a>).</li>
+<li>Keep each message short.</li>
+<li>Finish with <b>“over”</b>, which means “I have finished, your turn”. Then release the button.</li>
+<li>Wait until you hear “over” before you press.</li>
+<li>End the whole chat with “out”.</li>
+</ul>
+
+<h2>3 · Where does the delay come from?</h2>
+<p>Your friend hears each sound a short moment after you make it. That wait is called <b>delay</b> (engineers also say <b>latency</b>). You might guess the delay is the radio wave crossing the house. Check that guess with numbers.</p>
+
+<div class="example">
+<p><b>How long does the radio wave take to travel 30 m?</b></p>
+<ol>
+<li>From <a href="r02-frequency-wavelength.html">lesson 2</a>: time = distance ÷ speed. Radio waves travel at 300,000,000 m/s.</li>
+<li>Time = 30 ÷ 300,000,000 = 0.0000001 s.</li>
+<li>Multiply by 1,000,000 to get microseconds: 0.1 µs. That is one ten-millionth of a second.</li>
+</ol>
+</div>
+
+<p>Now compare that with what happens inside the handsets.</p>
+<ul>
+<li><b>Filling the packet: 7.5 ms.</b> The handset cannot send a packet until it has collected all 120 samples. The first sample has to wait for the other 119. At 16,000 samples a second, that takes 120 ÷ 16,000 = 0.0075 s.</li>
+<li><b>The waiting line.</b> At the receiver, arriving packets join a short line called a <b>queue</b>. It holds up to 8 packets, which is 8 × 7.5 = 60 ms of sound. Usually it is nearly empty. If packets arrive in a clump, they wait there for their turn. If the queue is full, a new packet is dropped, and the <code>queueDrops</code> counter on the serial monitor goes up.</li>
+<li><b>Other small waits.</b> The microphone side and the speaker side each keep a small store of samples so the sound never stutters, and the radio chip needs a moment to send each packet. These add a few milliseconds each.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · delay budget</small>
+<svg viewBox="0 0 640 140" width="640" role="img" aria-label="A time bar from 0 to 70 milliseconds showing packet filling time, queue waiting time and the invisibly thin radio flight time">
+<rect x="40" y="46" width="560" height="34" fill="#fbfaf5" stroke="#d5dfda"/>
+<rect id="dl-b1" x="40" y="46" width="60" height="34" fill="#00796b"/>
+<rect id="dl-b2" x="100" y="46" width="60" height="34" fill="#df8537"/>
+<rect id="dl-b3" x="160" y="46" width="0.01" height="34" fill="#bb4c13"/>
+<path id="dl-ar" d="M0 44l-6 -12h12z" fill="#bb4c13"/>
+<text id="dl-at" x="0" y="24" font-size="15" fill="#bb4c13">radio flight: too thin to draw</text>
+<g stroke="#9caeb7" stroke-width="2"><path d="M40 80v8M120 80v8M200 80v8M280 80v8M360 80v8M440 80v8M520 80v8M600 80v8"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="40" y="106">0</text><text x="120" y="106">10</text><text x="200" y="106">20</text><text x="280" y="106">30</text><text x="360" y="106">40</text><text x="440" y="106">50</text><text x="520" y="106">60</text><text x="600" y="106">70</text><text x="320" y="130">milliseconds after you made the sound</text></g>
+</svg>
+<label>Distance between handsets <input id="dl-d" type="range" min="1" max="100" value="30"> <output id="dl-do"></output></label>
+<label>Samples per packet <input id="dl-n" type="range" min="20" max="121" value="120"> <output id="dl-no"></output></label>
+<label>Packets already waiting in the queue <input id="dl-q" type="range" min="0" max="8" value="1"> <output id="dl-qo"></output></label>
+<p id="dl-r1" class="readout" style="color:#00564d"></p>
+<p id="dl-r2" class="readout" style="color:#9a4f10"></p>
+<p id="dl-r3" class="readout" style="color:#bb4c13"></p>
+<p id="dl-r4" class="readout"></p>
+<p><small>Teal is packet filling, orange is queue waiting. The model leaves out the smaller waits in the microphone, radio chip and speaker. The real total has not been measured on a finished radio yet.</small></p>
+</section>
+
+<p>Slide the distance from 1 m to 100 m. The bar does not move. The radio flight is tens of thousands of times shorter than the packet filling. <b>The delay in your walkie-talkie comes from collecting and queuing samples, not from the radio wave.</b></p>
+<p>Could we shrink the delay with smaller packets? Yes: fewer samples fill faster. But then there are more packets every second, each with its own header and its own chance to collide. Engineers call a choice like this a <b>trade-off</b>. For comparison, most people do not notice a delay in conversation until it reaches roughly 150 ms.</p>
+
+<div class="q" data-answer="1" data-unit="µs">
+<p>Quick check. How long does a radio wave take to travel 300 m? Answer in microseconds.</p>
+<p class="hint">300 ÷ 300,000,000 gives seconds. Multiply by 1,000,000 for microseconds.</p>
+<p class="why">300 ÷ 300,000,000 = 0.000001 s. Times 1,000,000 gives 1 µs.</p>
+</div>
+
+<h2>4 · Who else can hear you?</h2>
+<p>In <a href="r07-packets-espnow.html">lesson 7</a> you saw that your radio <em>broadcasts</em>: every packet goes to everyone in range on channel 1. The samples inside are plain numbers. The group tag is a filter, not a lock.</p>
+<p>So here is the honest truth: <b>your walkie-talkie is not private.</b> Anyone nearby with an ESP32 and the same sketch can hear every word. They could also press talk, and you would hear them.</p>
+<p>Making a message private takes <b>encryption</b>. To <b>encrypt</b> is to scramble data using a secret number called a <b>key</b>, so that only someone with the right key can unscramble it. Everyone else receives the packets but gets nonsense.</p>
+<p>Here is a toy version, more than 2,000 years old. It is called a Caesar cipher. The key is a number. To encrypt, shift every letter forward through the alphabet by that many places. To decrypt, shift back by the same number.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · toy scrambler</small>
+<label>Message <input type="text" id="cz-m" value="MEET AT NOON" maxlength="28" autocomplete="off"></label><br>
+<label>Sender’s secret key <input id="cz-k" type="range" min="1" max="25" value="3"> <output id="cz-ko"></output></label>
+<label>Listener’s guess at the key <input id="cz-l" type="range" min="0" max="25" value="0"> <output id="cz-lo"></output></label>
+<p>On the air: <span id="cz-air" class="readout"></span></p>
+<p>The listener decodes: <span id="cz-out" class="readout"></span></p>
+<p id="cz-v" class="readout" aria-live="polite"></p>
+<p><small>This is a toy. There are only 25 useful keys, so a snoop can try them all in a minute. Real encryption uses keys with billions of billions of billions of possibilities.</small></p>
+</section>
+
+<p>The Relay sketch has no encryption at all. That keeps it simple enough to understand fully, and it is why the privacy rule in the box below matters. (ESP-NOW can encrypt packets sent to one chosen address, but not broadcasts. Adding your own encryption is a possible project for later.)</p>
+
+<div class="q">
+<p>Quick check. You and a friend change the group tag in both of your handsets to a new number that only you two chose. Is your conversation private now?</p>
+<ul class="choices">
+<li data-say="The tag travels in every packet, unscrambled. Anyone can read it from the air and copy it.">Yes. Nobody else knows the tag.</li>
+<li data-ok>No. Unmodified handsets will ignore you, but the voice is still sent unscrambled for anyone to receive.</li>
+<li data-say="A matching tag is exactly what the receiver looks for. Changing both keeps them working together.">No, and the two handsets will stop working with each other.</li>
+</ul>
+<p class="why">A private tag stops other Relay handsets from playing your packets by accident. It hides nothing. Only encryption scrambles the sound itself.</p>
+</div>
+
+<h2>5 · Sharing the 2.4 GHz band politely</h2>
+<p>The 2.4 GHz band is a shared space, like a public park. Nobody needs a license to use approved low-power gadgets there. That is why Wi-Fi, Bluetooth, baby monitors and your walkie-talkie can all use it. (The exact rules differ a little from country to country.) Sharing only works if everyone behaves.</p>
+<ul>
+<li><b>Keep it short.</b> While you hold talk, your handset sends about 133 packets every second on channel 1. Each one takes a little airtime that a neighbor’s Wi-Fi on that channel has to wait for.</li>
+<li><b>Never hold the button down just to block someone.</b> Jamming other people’s radio on purpose is rude, and in most countries it is against the law.</li>
+<li><b>Leave the radio as it was approved.</b> The ESP32 module was tested with its own antenna and power limit (about 100 mW). Do not add power boosters or a different antenna.</li>
+<li><b>Be kind on the air.</b> Other people may be listening, including your neighbors.</li>
+</ul>
+
+<div class="relay">
+<p>Everything in this lesson comes from a few lines of the sketch.</p>
+<ul>
+<li><b>Half-duplex.</b> The sketch keeps one true-or-false note called <code>speaking</code>. While it is true, arriving packets are thrown away and your own are sent. Each time you press or release, the receive queue is emptied, so you never hear stale sound.</li>
+<li><b>Delay.</b> 120 samples must be collected before a packet can go: 7.5 ms. The receive queue holds up to 8 packets (60 ms) and the handset plays up to two per pass to catch up. The radio flight across your home is about 0.1 µs, which is nothing by comparison.</li>
+<li><b>Privacy rule.</b> There is no encryption. Use made-up names and messages. Never say real names, addresses, phone numbers, passwords, or when your home will be empty.</li>
+<li><b>Manners.</b> Say “over”, release the button, and wait for the reply.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Simplex</dt><dd>A link that only ever carries information in one direction.</dd>
+<dt>Half-duplex</dt><dd>A link that works in both directions, but only one at a time.</dd>
+<dt>Full-duplex</dt><dd>A link that works in both directions at the same time.</dd>
+<dt>Push-to-talk</dt><dd>A design where you hold a button to send and release it to listen.</dd>
+<dt>Over</dt><dd>The word that means “I have finished speaking, your turn”.</dd>
+<dt>Delay (latency)</dt><dd>The time between a sound being made and being heard at the other end.</dd>
+<dt>Queue</dt><dd>A waiting line. Packets go in at the back and come out at the front, in order.</dd>
+<dt>Trade-off</dt><dd>A choice where making one thing better makes another thing worse.</dd>
+<dt>Encryption</dt><dd>Scrambling data with a secret key so that only someone with the key can read it.</dd>
+<dt>Key</dt><dd>The secret number used to encrypt and decrypt.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. Remember: 1 s = 1,000 ms = 1,000,000 µs. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>A video call lets you and your grandmother talk and hear each other at the same moment. What kind of link is it? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Simplex is one-way only. Both of you can send.">Simplex</li>
+<li data-say="Half-duplex would force you to take turns.">Half-duplex</li>
+<li data-ok>Full-duplex</li>
+</ul>
+<p class="why">Both directions work at the same time, so it is full-duplex.</p>
+</div>
+
+<div class="q">
+<p>A radio station broadcasts music to thousands of car radios. The cars cannot answer. What kind of link is it? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>Simplex</li>
+<li data-say="In half-duplex, both ends can send, one at a time. A car radio never sends.">Half-duplex</li>
+<li data-say="In full-duplex, both ends send at once.">Full-duplex</li>
+</ul>
+<p class="why">Information only flows from the station to the listeners. That is simplex.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="ms">
+<p>Suppose packets held 80 samples instead of 120. The sample rate is 16,000 samples per second. How long would it take to fill one packet, in milliseconds? <span class="level">warm-up</span></p>
+<p class="hint">Samples ÷ samples per second gives seconds. Then multiply by 1,000.</p>
+<p class="why">80 ÷ 16,000 = 0.005 s. Then 0.005 × 1,000 = 5 ms.</p>
+</div>
+
+<div class="q" data-answer="8" data-unit="s">
+<p>A talks for 10 seconds without stopping. In the middle, B gets impatient and holds B’s talk button for 2 seconds. How many seconds of A’s message does B hear?</p>
+<p class="hint">While B’s button is held, B’s handset throws away everything that arrives.</p>
+<p class="why">B misses the 2 seconds when B’s own button was held. 10 − 2 = 8 s. Those 2 seconds are never played later.</p>
+</div>
+
+<div class="q" data-answer="60" data-unit="ms">
+<p>The receive queue is completely full with 8 packets. Each packet holds 7.5 ms of sound. How many milliseconds of sound are waiting?</p>
+<p class="hint">Multiply.</p>
+<p class="why">8 × 7.5 = 60 ms.</p>
+</div>
+
+<div class="q" data-answer="0.2" data-unit="µs">
+<p>Your handsets are 60 m apart. How long does the radio wave take to cross, in microseconds?</p>
+<p class="hint">60 ÷ 300,000,000 gives seconds. Multiply by 1,000,000 for microseconds.</p>
+<p class="why">60 ÷ 300,000,000 = 0.0000002 s. Times 1,000,000 gives 0.2 µs.</p>
+</div>
+
+<div class="q" data-answer="87.5" data-tol="1" data-unit="ms">
+<p>Instead of using the radio, you shout to a friend 30 m away. Sound travels at 343 m/s. How long does your shout take to arrive, in milliseconds? Round to the nearest whole number.</p>
+<p class="hint">30 ÷ 343 gives seconds. Multiply by 1,000.</p>
+<p class="why">30 ÷ 343 ≈ 0.0875 s ≈ 87 ms. The shout’s travel time alone is longer than the radio’s packet filling and a full queue put together (7.5 + 60 = 67.5 ms).</p>
+</div>
+
+<div class="q" data-answer="75000" data-unit="times">
+<p>Filling a packet takes 7.5 ms, which is 7,500 µs. The radio flight over 30 m takes 0.1 µs. How many times longer is the packet filling?</p>
+<p class="hint">Divide the big time by the small time. Both must be in the same unit.</p>
+<p class="why">7,500 ÷ 0.1 = 75,000 times longer.</p>
+</div>
+
+<div class="q">
+<p>Two friends keep losing the start of each other’s messages. Which habit would help most?</p>
+<ul class="choices">
+<li data-say="Loudness is not the problem. The handset ignores packets while its own button is held.">Speaking louder</li>
+<li data-ok>Saying “over”, releasing the button, and waiting for “over” before pressing</li>
+<li data-say="Then neither handset would ever listen.">Both holding the talk button all the time</li>
+</ul>
+<p class="why">Words are lost when the listener’s button is still down. “Over” tells the listener exactly when it is safe to press.</p>
+</div>
+
+<div class="q" data-text="hello">
+<p>A message was encrypted with the Caesar cipher using key 3 (every letter moved 3 places forward). On the air it reads KHOOR. What was the original word?</p>
+<p class="hint">Move each letter 3 places <em>back</em> in the alphabet. K goes back to J, I, then H.</p>
+<p class="why">K → H, H → E, O → L, O → L, R → O. The word is HELLO.</p>
+</div>
+
+<div class="q" data-answer="30" data-unit="ms">
+<p>Estimate a delay. A sample waits 7.5 ms for its packet to fill. At the receiver, 3 packets are already in the queue ahead of it, 7.5 ms each. The radio flight is 0.0001 ms. What is the total, to the nearest millisecond? <span class="level stretch">stretch</span></p>
+<p class="hint">Queue wait = 3 × 7.5. Add the packet filling time. Does the radio flight change the answer?</p>
+<p class="why">Queue: 3 × 7.5 = 22.5 ms. Total: 7.5 + 22.5 + 0.0001 = 30.0001 ms, which is 30 ms. The radio flight makes no visible difference.</p>
+</div>
+
+<div class="q">
+<p>Which change would actually stop a stranger with an ESP32 from understanding your conversation? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="They can switch channel too. Nothing is scrambled.">Moving both handsets to a different Wi-Fi channel</li>
+<li data-say="The tag is sent unscrambled in every packet, so it can be copied.">Choosing a new group tag</li>
+<li data-ok>Encrypting the samples with a key only you and your friend know</li>
+<li data-say="Then the link would not reach your friend either, and nearby listeners would still hear.">Standing closer together</li>
+</ul>
+<p class="why">Channels and tags only decide which packets a handset bothers to play. Encryption is the only one that makes the received numbers meaningless without the key.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. Tasks 1 and 3 need a helper.</p>
+<ol>
+<li><b>The “over” game.</b> Sit back to back with a family member so you cannot see each other. Plan an imaginary picnic for two minutes using the walkie-talkie rule: you may only speak after the other person says “over”. Then try one minute with a different rule: both of you must talk whenever you like, without stopping to listen. Write down what went wrong the second time, and which habits from this lesson fix it.</li>
+<li><b>Delay table.</b> Copy and complete. Radio waves travel at 300,000,000 m/s and sound at 343 m/s.
+<div class="scroll"><table>
+<tr><th>Distance</th><th>Radio flight (µs)</th><th>Sound through air (ms)</th></tr>
+<tr><td>3 m</td><td>?</td><td>?</td></tr>
+<tr><td>30 m</td><td>?</td><td>?</td></tr>
+<tr><td>300 m</td><td>?</td><td>?</td></tr>
+</table></div>
+Underneath, write the packet filling time for packets of 40 samples and of 120 samples.</li>
+<li><b>Secret message.</b> Choose a key from 1 to 25. Encrypt a message of at least five words with the Caesar cipher. Give the scrambled message and the key to a family member to decode. Then give a new scrambled message to someone <em>without</em> the key. How long do they take to crack it? What is the largest number of keys they could need to try?</li>
+<li><b>Duplex hunt.</b> Find six things at home that send information, such as a TV remote, a doorbell, a video call, a baby monitor, a door intercom with a talk button, and a game controller. Sort each one into simplex, half-duplex or full-duplex, and give your reason.</li>
+<li><b>Radio rules card.</b> Write five short rules for using your walkie-talkies, covering privacy and manners. Keep the card. It will go in the box with your finished radios.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> In the second round you probably both missed things and had to repeat yourselves. On a real walkie-talkie it is worse: while your button is down you hear nothing at all. The fixes are short messages, “over”, and waiting.</p>
+<p><b>2.</b> Radio: 3 m → 0.01 µs, 30 m → 0.1 µs, 300 m → 1 µs. Sound: 3 ÷ 343 ≈ 0.0087 s ≈ 8.7 ms, 30 m → about 87 ms, 300 m → about 875 ms. Packet filling: 40 ÷ 16,000 = 0.0025 s = 2.5 ms, and 120 ÷ 16,000 = 7.5 ms.</p>
+<p><b>3.</b> With the key, decoding is quick. Without it, at most 25 keys need trying, which is why this cipher is only a toy.</p>
+<p><b>4.</b> TV remote: usually simplex (remote to TV). Doorbell: simplex. Video call: full-duplex. Simple baby monitor: simplex. Intercom with a talk button: half-duplex. Game controller: it sends button presses and often receives rumble or light commands, so both directions. A good answer gives a reason for each.</p>
+<p><b>5.</b> Good rules include: say “over” and release the button; keep messages short; never say real names, addresses or passwords; do not hold the button to block others; be polite because others may hear.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Simplex</b> is one-way. <b>Half-duplex</b> is both ways, one at a time. <b>Full-duplex</b> is both ways at once. Your walkie-talkie is half-duplex.</li>
+<li>While your talk button is held, your handset ignores everything that arrives. If both press, nobody hears anything.</li>
+<li>Say <b>“over”</b>, release, and wait for the reply.</li>
+<li>Delay comes from filling packets (7.5 ms) and waiting in queues. The radio flight (about 0.1 µs over 30 m) is tens of thousands of times shorter.</li>
+<li>The broadcast is not encrypted. Anyone nearby with the right equipment can listen, so never say anything private.</li>
+<li>The 2.4 GHz band is shared. Keep transmissions short and leave the radio hardware as approved.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---- push to talk ----
+  var SA = 'Meet me by the old oak tree at noon and bring the map. Over.'.split(' ');
+  var SB = 'Okay I will bring the map and some snacks too. Over.'.split(' ');
+  var T = { a: false, b: false }, said, timer = null;
+  function clear() { said = { as: [], bs: [], ah: [], bh: [], ia: 0, ib: 0, na: 0, nb: 0, ha: 0, hb: 0 }; }
+  function tail(a) { return a.slice(-11).join(' '); }
+  function show() {
+    var a = T.a, b = T.b;
+    $('ptt-sa').textContent = a ? 'TALK' : 'LISTEN'; $('ptt-sb').textContent = b ? 'TALK' : 'LISTEN';
+    $('ptt-la').setAttribute('fill', a ? '#df8537' : '#00a27e'); $('ptt-lb').setAttribute('fill', b ? '#df8537' : '#00a27e');
+    $('ptt-ab').style.display = $('ptt-tab').style.display = a ? '' : 'none';
+    $('ptt-ba').style.display = $('ptt-tba').style.display = b ? '' : 'none';
+    $('ptt-xb').style.display = a && b ? '' : 'none'; $('ptt-xa').style.display = a && b ? '' : 'none';
+    $('ptt-ea').textContent = !a && b ? 'speaker: playing B' : 'speaker: silent';
+    $('ptt-eb').textContent = !b && a ? 'speaker: playing A' : 'speaker: silent';
+    $('ptt-a').textContent = a ? 'A: release talk' : 'A: hold talk'; $('ptt-a').setAttribute('aria-pressed', a);
+    $('ptt-b').textContent = b ? 'B: release talk' : 'B: hold talk'; $('ptt-b').setAttribute('aria-pressed', b);
+    $('ptt-as').textContent = tail(said.as); $('ptt-bs').textContent = tail(said.bs);
+    $('ptt-ah').textContent = tail(said.ah); $('ptt-bh').textContent = tail(said.bh);
+    $('ptt-msg').textContent = a && b ? 'Both are talking. Each handset ignores what arrives, so both messages are lost. Nothing is saved for later.'
+      : a ? 'A talks and B listens. Every word arrives.' : b ? 'B talks and A listens. Every word arrives.'
+      : 'Both are listening. The air is quiet.';
+    $('ptt-msg').style.color = a && b ? '#bb4c13' : '';
+    $('ptt-cnt').textContent = 'A said ' + said.na + ' words, B heard ' + said.ha + ', lost ' + (said.na - said.ha) + '.  B said ' + said.nb + ' words, A heard ' + said.hb + ', lost ' + (said.nb - said.hb) + '.';
+  }
+  function tick() {
+    var w;
+    if (T.a) { w = SA[said.ia++ % SA.length]; said.as.push(w); said.na++; if (T.b) said.bh.push('···'); else { said.bh.push(w); said.ha++; } }
+    if (T.b) { w = SB[said.ib++ % SB.length]; said.bs.push(w); said.nb++; if (T.a) said.ah.push('···'); else { said.ah.push(w); said.hb++; } }
+    show();
+  }
+  function run() {
+    if ((T.a || T.b) && !timer) timer = setInterval(tick, 550);
+    if (!T.a && !T.b && timer) { clearInterval(timer); timer = null; }
+    show();
+  }
+  $('ptt-a').onclick = function () { T.a = !T.a; run(); };
+  $('ptt-b').onclick = function () { T.b = !T.b; run(); };
+  $('ptt-reset').onclick = function () { T.a = T.b = false; clear(); run(); };
+  clear(); run();
+
+  // ---- delay budget ----
+  function sec(x) { return x.toFixed(10).replace(/0+$/, ''); }
+  function delay() {
+    var d = Number($('dl-d').value), n = Number($('dl-n').value), q = Number($('dl-q').value);
+    var fill = n / 16, wait = q * fill, us = d / 300, end = 40 + (fill + wait) * 8;
+    $('dl-do').textContent = d + ' m'; $('dl-no').textContent = n; $('dl-qo').textContent = q;
+    $('dl-b1').setAttribute('width', fill * 8);
+    $('dl-b2').setAttribute('x', 40 + fill * 8); $('dl-b2').setAttribute('width', wait * 8);
+    $('dl-b3').setAttribute('x', end); $('dl-b3').setAttribute('width', Math.max(0.001, us / 1000 * 8));
+    $('dl-ar').setAttribute('transform', 'translate(' + end + ',0)');
+    var t = $('dl-at'), right = end > 360;
+    t.setAttribute('x', right ? end - 10 : end + 10); t.setAttribute('text-anchor', right ? 'end' : 'start');
+    $('dl-r1').textContent = 'Filling the packet: ' + n + ' ÷ 16,000 = ' + sec(n / 16000) + ' s = ' + fmt(fill, 3) + ' ms';
+    $('dl-r2').textContent = 'Waiting in the queue: ' + q + ' × ' + fmt(fill, 3) + ' = ' + fmt(wait, 2) + ' ms';
+    $('dl-r3').textContent = 'Radio flight: ' + d + ' ÷ 300,000,000 = ' + sec(d / 3e8) + ' s = ' + fmt(us, 3) + ' µs (' + fmt(us / 1000, 6) + ' ms)';
+    $('dl-r4').textContent = 'Total: about ' + fmt(fill + wait, 1) + ' ms. Packet filling alone is ' + fmt(fill * 1000 / us, 0) + ' times longer than the radio flight. A shout would need ' + d + ' ÷ 343 = ' + fmt(1000 * d / 343, 0) + ' ms to cross the same distance.';
+  }
+  $('dl-d').oninput = $('dl-n').oninput = $('dl-q').oninput = delay;
+  delay();
+
+  // ---- toy scrambler ----
+  function shift(s, k) {
+    return s.toUpperCase().replace(/[A-Z]/g, function (c) { return String.fromCharCode(65 + (c.charCodeAt(0) - 65 + k + 26) % 26); });
+  }
+  function cipher() {
+    var k = Number($('cz-k').value), l = Number($('cz-l').value), air = shift($('cz-m').value, k);
+    $('cz-ko').textContent = k; $('cz-lo').textContent = l;
+    $('cz-air').textContent = air;
+    $('cz-out').textContent = shift(air, -l);
+    $('cz-v').textContent = l === k ? 'The keys match. The listener can read the message.'
+      : l === 0 ? 'With no key, the listener sees only the scrambled letters.' : 'Wrong key. Still nonsense.';
+    $('cz-v').style.color = l === k ? '' : '#bb4c13';
+  }
+  $('cz-m').oninput = $('cz-k').oninput = $('cz-l').oninput = cipher;
+  cipher();
+})();
+</script>
+</body>
+</html>

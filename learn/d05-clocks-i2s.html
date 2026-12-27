@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bits on a wire: clocks, data and I²S • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="d5">
+<main>
+<h1>Bits on a wire: clocks, data and I²S</h1>
+
+<p class="hook">Your microphone hands the ESP32 hundreds of thousands of bits every second, down one thin wire. A wire can only be HIGH or LOW. If the microphone sends 0, 0, 0, 0 the wire just sits LOW the whole time. So how does the ESP32 know that was four zeros and not three, or forty?</p>
+
+<div class="goals"><ul>
+<li>explain the difference between sending bits in parallel and in serial</li>
+<li>say why a clock wire is needed, and read a timing diagram</li>
+<li>rebuild a number from bits that arrive biggest place first</li>
+<li>name the three I²S wires and say what each one does</li>
+<li>calculate how many clock ticks per second your microphone needs</li>
+</ul></div>
+
+<h2>1 · One wire or many?</h2>
+<p>In <a href="d04-quantization.html">the last lesson</a> every sample of sound became a number, and in <a href="d01-bits-binary.html">lesson 1</a> you saw that a number is stored as a row of bits. Now those bits have to travel from one chip to another. The microphone and the ESP32 are separate parts, joined only by jumper wires.</p>
+<p>Think about eight children leaving a classroom. They could walk out through eight doors side by side, all at the same moment. Or they could walk out of one door in single file, one after another.</p>
+<ul>
+<li>Sending all the bits at the same moment, each on its own wire, is called <b>parallel</b>. Eight bits need eight wires.</li>
+<li>Sending the bits one after another down a single wire is called <b>serial</b>. Eight bits need eight turns.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 680 250" width="680" role="img" aria-label="Left: a parallel link with eight wires each carrying one bit. Right: a serial link with one data wire carrying eight bits in a row, plus a clock wire.">
+<g font-size="17" font-weight="bold" fill="#193649" text-anchor="middle"><text x="170" y="24">Parallel: 8 data wires</text><text x="520" y="24">Serial: 1 data wire</text></g>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="20" y="40" width="70" height="180" rx="8"/><rect x="250" y="40" width="70" height="180" rx="8"/><rect x="370" y="40" width="70" height="180" rx="8"/><rect x="600" y="40" width="70" height="180" rx="8"/></g>
+<g stroke="#193649" stroke-width="3"><path d="M90 55H250M90 76H250M90 97H250M90 118H250M90 139H250M90 160H250M90 181H250M90 202H250"/><path d="M440 115H600"/></g>
+<path d="M440 170H600" stroke="#df8537" stroke-width="3"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="170" y="51">1</text><text x="170" y="72">0</text><text x="170" y="93">1</text><text x="170" y="114">1</text><text x="170" y="135">0</text><text x="170" y="156">0</text><text x="170" y="177">1</text><text x="170" y="198">0</text>
+<text x="520" y="105" font-size="17" font-weight="bold">1 0 1 1 0 0 1 0</text><text x="520" y="135">data, one bit per tick</text><text x="520" y="190" fill="#bb4c13">clock</text>
+<text x="55" y="135">Send</text><text x="285" y="135">Get</text><text x="405" y="135">Send</text><text x="635" y="135">Get</text>
+<text x="170" y="240">all 8 bits in 1 tick</text><text x="520" y="240">8 bits take 8 ticks</text></g>
+</svg>
+<figcaption>The same byte, 10110010, sent two ways. Parallel is quick but uses a lot of wires and pins. Serial uses very few wires but has to take turns.</figcaption>
+</figure>
+
+<p>Parallel sounds better, but count the wires. A 16-bit sample would need 16 wires and 16 pins on each chip. Your tiny microphone has only six pads in total. Serial wins because it needs very few wires, and because modern chips can take their turns extremely fast.</p>
+
+<div class="q" data-answer="16" data-unit="wires">
+<p>Quick check. How many data wires would a parallel link need to send one 16-bit sample all at the same moment?</p>
+<p class="hint">Parallel means one wire for every bit.</p>
+<p class="why">One wire per bit, so 16 bits need 16 data wires. A serial link sends the same 16 bits down 1 data wire in 16 turns.</p>
+</div>
+
+<h2>2 · The clock wire: who says “now”?</h2>
+<p>Serial has a problem, and it is the puzzle from the top of the page. Suppose the data wire stays HIGH for a while. Was that one 1? Three 1s? Ten? The wire alone cannot tell you. The receiver needs to know <em>when</em> to look.</p>
+<p>Picture two friends sending a message across a playground. One holds a card up (1) or down (0). A third friend bangs a drum at a steady beat. The rule is simple: <b>on every drum beat, look at the card and write down what you see</b>. Now a card held up for three beats clearly means 1, 1, 1.</p>
+<p>The drum is the <b>clock</b>. In electronics a clock is a second wire that flips LOW, HIGH, LOW, HIGH at a steady pace. It has nothing to do with the time of day. One full LOW-then-HIGH is one <b>tick</b>, and each tick carries exactly one bit.</p>
+<p>The exact moment the clock jumps from LOW up to HIGH is called a <b>rising edge</b>. That is the drum beat. The rule for the links in your walkie-talkie is:</p>
+<ul>
+<li>the sender changes the data wire while the clock goes <b>down</b>, so the data has time to settle</li>
+<li>the receiver reads the data wire at the moment the clock goes <b>up</b></li>
+</ul>
+
+<p>Engineers draw this as a <b>timing diagram</b>. It is a graph with time running left to right, and one line for each wire. Each line is either up (HIGH) or down (LOW).</p>
+
+<figure>
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="A timing diagram with a clock line and a data line. Dashed lines at the four rising edges of the clock show the data being read as 1, 1, 0, 1.">
+<g stroke="#bb4c13" stroke-width="2" stroke-dasharray="5 5"><path d="M150 28V168M250 28V168M350 28V168M450 28V168"/></g>
+<path d="M70 70H150V40H200V70H250V40H300V70H350V40H400V70H450V40H500V70H540" fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round"/>
+<path d="M70 150H100V120H300V150H400V120H500V150H540" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#df8537"><circle cx="150" cy="120" r="7"/><circle cx="250" cy="120" r="7"/><circle cx="350" cy="150" r="7"/><circle cx="450" cy="120" r="7"/></g>
+<g font-size="17" font-weight="bold" fill="#173a43"><text x="4" y="62">Clock</text><text x="4" y="142">Data</text></g>
+<g font-size="20" font-weight="bold" fill="#bb4c13" text-anchor="middle"><text x="150" y="192">1</text><text x="250" y="192">1</text><text x="350" y="192">0</text><text x="450" y="192">1</text></g>
+<g font-size="15" fill="#173a43"><text x="4" y="192">Read:</text><text x="300" y="220" text-anchor="middle">time →</text></g>
+</svg>
+<figcaption>How to read a timing diagram. Find each rising edge of the clock (dashed lines). Look straight down to the data line at that moment (orange dots). HIGH is a 1, LOW is a 0. This diagram sends 1, 1, 0, 1.</figcaption>
+</figure>
+
+<p>Notice the first two bits. The data line stays HIGH and does not move, yet we know it means two 1s because the clock rose twice. The clock solved the puzzle.</p>
+
+<div class="q">
+<p>Quick check. A data wire has <em>no</em> clock wire beside it, and nobody agreed a speed. It goes HIGH for a moment, then LOW again. How many 1s were sent?</p>
+<ul class="choices">
+<li data-say="It could be one, but a long HIGH and a short HIGH look the same kind of shape. What tells you how many?">Exactly one</li>
+<li data-say="There is nothing on the wire that counts for you.">Exactly three</li>
+<li data-ok>You cannot tell</li>
+</ul>
+<p class="why">Without a clock (or an agreed speed) a HIGH could be one bit or a hundred bits. The receiver has to be told when each bit begins.</p>
+</div>
+
+<p><small>To be fair: some links do work without a clock wire. Both ends agree a speed in advance and time the bits themselves. The USB serial monitor you will use in Unit 6 works like that, at 115,200 bits per second. A clock wire is the simpler and surer way, and it is what your audio parts use.</small></p>
+
+<h2>3 · Send a byte yourself</h2>
+<p>One more rule is needed. Which bit goes first? The audio links in your walkie-talkie send the bit with the biggest place value first. For a byte that is the 128s place. Engineers call it the <b>most significant bit</b>, or <b>MSB</b>, so the rule is called <b>MSB first</b>. The 1s place goes last. It is called the <b>least significant bit</b>, or LSB.</p>
+<p>Now be the clock. Pick a number, then press <b>Half tick</b> again and again. Watch what the sender does when the clock goes down and what the receiver does when it goes up.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · clock out one byte</small>
+<svg id="ser-svg" viewBox="0 0 640 335" width="640" role="img" aria-label="A timing diagram that grows as you step the clock, with the sender's eight bits above and the receiver's eight boxes filling in below"></svg>
+<button type="button" id="ser-step">Half tick</button>
+<button type="button" id="ser-run" class="ghost">Send the whole byte</button>
+<button type="button" id="ser-reset" class="ghost">Start again</button><br>
+<label>Number to send <input id="ser-n" type="range" min="0" max="255" value="178"> <output id="ser-no"></output></label>
+<p id="ser-say" class="readout" aria-live="polite"></p>
+<p><small>Each tick is drawn as a LOW half and then a HIGH half. Orange dots mark the rising edges, where the receiver reads.</small></p>
+</section>
+
+<p>Try these and write down what you see:</p>
+<ul>
+<li>Send 255 and then 0. What does the data line look like? Could you count the bits without the clock line?</li>
+<li>Send 170. Why is this the busiest the data line can be?</li>
+<li>Send 1. On which tick does the data line finally go HIGH?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>255 is 11111111, so the data line goes HIGH and stays there. 0 is a flat LOW line. Only the clock tells you there were 8 bits. 170 is 10101010, so the data flips on every tick. 1 is 00000001, so the line stays LOW until tick 8, because the 1s place is sent last.</p></details>
+
+<div class="example">
+<p><b>Bits arrive on a wire in this order: 0, 1, 0, 0, 1, 1, 0, 1. They were sent MSB first. What number is it?</b></p>
+<ol>
+<li>Write the place values in order, biggest first: 128, 64, 32, 16, 8, 4, 2, 1.</li>
+<li>Put the bits under them in the order they arrived: 0, 1, 0, 0, 1, 1, 0, 1.</li>
+<li>Add the place values that have a 1: 64 + 8 + 4 + 1.</li>
+<li>64 + 8 = 72. 72 + 4 = 76. 76 + 1 = 77. The number is 77.</li>
+</ol>
+<p>Set the experiment to 77 and check that the receiver sees the same bits.</p>
+</div>
+
+<h2>4 · I²S: three wires made for sound</h2>
+<p>Your microphone and your amplifier both use a serial link designed for digital sound. It is called <b>I²S</b>, said “eye squared ess” or “eye two ess”. It uses the clock and data idea you just tried, and adds one more wire.</p>
+<p>Why a third wire? Sound is often stereo, with a left ear number and a right ear number for every sample. The bits come in one long stream, so the receiver needs to know where each number starts and which ear it belongs to. The third wire says so.</p>
+
+<div class="scroll"><table>
+<tr><th>Job</th><th>What it does</th><th>Name on the microphone</th><th>Name on the amplifier</th></tr>
+<tr><td><b>Bit clock</b></td><td>Ticks once for every bit. This is the drum.</td><td>SCK</td><td>BCLK</td></tr>
+<tr><td><b>Word select</b></td><td>LOW means “these bits are the left number”. HIGH means “these are the right number”.</td><td>WS</td><td>LRC</td></tr>
+<tr><td><b>Serial data</b></td><td>The bits themselves, MSB first.</td><td>SD</td><td>DIN</td></tr>
+</table></div>
+
+<p>The two parts print different names for the same three jobs. That is annoying, but normal. Different makers pick different labels. A “word” here just means the group of bits that makes one number.</p>
+<p>The time when word select is LOW is called the <b>left slot</b>. The time when it is HIGH is the <b>right slot</b>. One left slot plus one right slot is one <b>frame</b>, and there is exactly one frame for every sample.</p>
+
+<figure>
+<svg viewBox="0 0 700 240" width="700" role="img" aria-label="The ESP32 in the middle. Three wires go to the microphone: SCK from GPIO 26, WS from GPIO 25 and SD into GPIO 33. Three wires go to the amplifier: BCLK from GPIO 14, LRC from GPIO 27 and DIN from GPIO 22.">
+<defs><marker id="ck-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193649"/></marker></defs>
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="20" y="20" width="150" height="200" rx="10"/><rect x="530" y="20" width="150" height="200" rx="10"/></g>
+<rect x="270" y="20" width="160" height="200" rx="10" fill="#fff3e4" stroke="#df8537" stroke-width="3"/>
+<g stroke="#193649" stroke-width="4" fill="none"><path d="M270 90H178" marker-end="url(#ck-arr)"/><path d="M270 135H178" marker-end="url(#ck-arr)"/><path d="M170 180H262" marker-end="url(#ck-arr)"/><path d="M430 90H522" marker-end="url(#ck-arr)"/><path d="M430 135H522" marker-end="url(#ck-arr)"/><path d="M430 180H522" marker-end="url(#ck-arr)"/></g>
+<g font-size="17" font-weight="bold" fill="#193649" text-anchor="middle"><text x="95" y="48">Microphone</text><text x="350" y="48">ESP32</text><text x="605" y="48">Amplifier</text></g>
+<g font-size="16" fill="#173a43"><text x="160" y="95" text-anchor="end">SCK</text><text x="160" y="140" text-anchor="end">WS</text><text x="160" y="185" text-anchor="end">SD</text>
+<text x="278" y="95">GPIO26</text><text x="278" y="140">GPIO25</text><text x="278" y="185">GPIO33</text>
+<text x="422" y="95" text-anchor="end">GPIO14</text><text x="422" y="140" text-anchor="end">GPIO27</text><text x="422" y="185" text-anchor="end">GPIO22</text>
+<text x="540" y="95">BCLK</text><text x="540" y="140">LRC</text><text x="540" y="185">DIN</text></g>
+</svg>
+<figcaption>Two separate I²S links. The arrows show which way each signal travels. The ESP32 makes both clocks and both word selects. Only the data goes a different way: in from the microphone, out to the amplifier.</figcaption>
+</figure>
+
+<p>Look at the arrows. The ESP32 makes the bit clock and the word select for both links. The part that makes the clock is called the <b>controller</b> (older documents, and the firmware, say “master”). The microphone never decides when to speak. It waits for clock ticks from the ESP32 and puts out one bit on each tick.</p>
+
+<h2>5 · Counting the ticks</h2>
+<p>How fast must the bit clock run? Build it up from what you know.</p>
+<div class="example">
+<p><b>How many bit-clock ticks per second does the microphone link need?</b></p>
+<ol>
+<li>From <a href="d03-sampling.html">lesson 3</a>: the walkie-talkie takes 16,000 samples every second. So there are 16,000 frames every second.</li>
+<li>Each frame has 2 slots, left and right.</li>
+<li>On the microphone link, each slot is 32 ticks long.</li>
+<li>Ticks in one frame: 2 × 32 = 64.</li>
+<li>Ticks per second: 16,000 × 64 = 1,024,000.</li>
+</ol>
+<p>That is over a million ticks every second. One whole frame of 64 ticks lasts 62.5 millionths of a second, which is the gap between samples you worked out in lesson 3.</p>
+</div>
+<span class="math">ticks per second = samples per second × 2 slots × ticks per slot</span>
+
+<p>Your microphone is a mono part. It only has one number to send per sample, and it measures it with 24 bits. So it fills the first 24 ticks of the <em>left</em> slot, then leaves the last 8 ticks empty. During the whole right slot it lets go of the data wire and says nothing. The firmware keeps only the first 16 of those 24 bits, as you saw in <a href="d04-quantization.html">lesson 4</a>.</p>
+<p>The amplifier link is set up differently. Its slots are only 16 ticks long, and the firmware sends the same 16-bit sample in both the left and the right slot. Explore both below.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · one I²S frame</small>
+<label>Link <select id="i2s-mode"><option value="mic">Microphone to ESP32 (32-tick slots)</option><option value="amp">ESP32 to amplifier (16-tick slots)</option></select></label>
+<svg id="i2s-svg" viewBox="0 0 720 222" width="720" role="img" aria-label="One I²S frame drawn as three lines: the bit clock SCK, the word select WS, and the serial data SD, with the left slot and right slot shaded"></svg>
+<label>Sample value <input id="i2s-v" type="range" min="-32768" max="32767" value="8000"> <output id="i2s-vo"></output></label><br>
+<button type="button" class="ghost" data-i2s="0">0</button>
+<button type="button" class="ghost" data-i2s="1">1</button>
+<button type="button" class="ghost" data-i2s="-1">−1</button>
+<button type="button" class="ghost" data-i2s="32767">32,767</button>
+<button type="button" class="ghost" data-i2s="-32768">−32,768</button><br>
+<label>Point at tick <input id="i2s-c" type="range" min="1" max="64" value="1"> <output id="i2s-co"></output></label>
+<label><input id="i2s-d" type="checkbox"> Show the real one-tick delay</label>
+<p id="i2s-say" class="readout" aria-live="polite"></p>
+<p id="i2s-calc" class="readout"></p>
+<p><small>The grey dashed parts of SD are ticks where nothing is being sent. In the real microphone the 8 “fine” bits carry extra detail. We draw them as zeros because the firmware throws them away.</small></p>
+</section>
+
+<p>Things to try. Press <b>−1</b> and look at the bits. In <a href="d02-bytes-numbers.html">lesson 2</a> you learned that negative numbers use the patterns that start with 1. Then switch the link to the amplifier and count how the frame shrinks from 64 ticks to 32.</p>
+<p>One honest detail. In real I²S, every bit arrives one tick later than the tidy picture shows, so the first bit of a slot comes one tick after word select changes. Tick the box in the experiment to see it. Both chips know this rule, so it causes no trouble.</p>
+
+<div class="q" data-answer="26" data-tol="0">
+<p>Quick check. Which ESP32 GPIO number carries the bit clock to the microphone’s SCK pad?</p>
+<p class="hint">Find SCK in the wiring figure in section 4 and follow its wire.</p>
+<p class="why">SCK connects to GPIO26. The ESP32 makes the clock there and the microphone listens to it.</p>
+</div>
+
+<div class="relay">
+<p>Six of your jumper wires carry I²S, three for each link.</p>
+<ul>
+<li><b>Microphone link.</b> SCK to GPIO26, WS to GPIO25, SD to GPIO33. The clock runs at 16,000 × 2 × 32 = 1,024,000 ticks per second.</li>
+<li><b>The L/R pad.</b> The microphone has a pad marked L/R. You wire it to GND, which tells the microphone to speak in the left slot. Wire it to 3V3 by mistake and it speaks in the right slot instead, where the firmware is not listening.</li>
+<li><b>The silent slot.</b> While the microphone lets go of the data wire, the firmware switches on a pull-down resistor inside the ESP32 to hold GPIO33 LOW. It works like the pull-ups from <a href="p01-buttons-pullups.html">Unit 2</a>, but pulls toward GND. That way the empty slot should read as zeros instead of random bits.</li>
+<li><b>Amplifier link.</b> BCLK to GPIO14, LRC to GPIO27, DIN to GPIO22. Slots are 16 ticks, so this clock runs at 16,000 × 2 × 16 = 512,000 ticks per second.</li>
+</ul>
+<p>If any one of these wires is loose or swapped, bits are read at the wrong moment or not at all, and you get silence or noise. That is why each project’s wiring steps have you check them one by one.</p>
+</div>
+
+<div class="try"><p><b>The drum-beat link.</b> You need two people, a pencil and paper. Secretly write down a byte, such as 01101001. Tap the table slowly and steadily with one hand. That is the clock. With the other hand show thumb up for 1 or thumb down for 0, changing it <em>between</em> taps. Your partner writes one bit at every tap. Then they add up the place values. Did the number arrive? Now try again with no tapping at all, and send 11100011. Can your partner tell how many 1s there were?</p></div>
+
+<dl class="vocab">
+<dt>Parallel</dt><dd>Sending many bits at the same moment, each on its own wire.</dd>
+<dt>Serial</dt><dd>Sending bits one after another down a single wire.</dd>
+<dt>Clock</dt><dd>A wire that flips LOW and HIGH at a steady pace to tell everyone when each bit happens.</dd>
+<dt>Tick</dt><dd>One full LOW-then-HIGH of the clock. One tick carries one bit.</dd>
+<dt>Rising edge</dt><dd>The moment a wire jumps from LOW to HIGH. The receiver reads the data on the clock’s rising edge.</dd>
+<dt>Timing diagram</dt><dd>A graph of wires against time, showing when each is HIGH or LOW.</dd>
+<dt>Most significant bit (MSB)</dt><dd>The bit with the biggest place value. “MSB first” means it is sent first.</dd>
+<dt>Least significant bit (LSB)</dt><dd>The bit with the smallest place value, the 1s place.</dd>
+<dt>I²S</dt><dd>A three-wire serial link made for digital sound.</dd>
+<dt>Bit clock (SCK or BCLK)</dt><dd>The I²S clock wire. It ticks once per bit.</dd>
+<dt>Word select (WS or LRC)</dt><dd>The I²S wire that says whether the bits belong to the left number (LOW) or the right number (HIGH).</dd>
+<dt>Serial data (SD or DIN)</dt><dd>The I²S wire that carries the bits.</dd>
+<dt>Slot</dt><dd>The run of ticks that belongs to one number, left or right.</dd>
+<dt>Frame</dt><dd>One left slot plus one right slot. There is one frame per sample.</dd>
+<dt>Controller</dt><dd>The part that makes the clock. In your radio it is the ESP32.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for the place values. A calculator is fine for the big multiplications. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="24" data-unit="ticks">
+<p>A serial link sends one bit per clock tick. How many ticks does it take to send 3 bytes? <span class="level">warm-up</span></p>
+<p class="hint">How many bits are in one byte?</p>
+<p class="why">One byte is 8 bits. 3 × 8 = 24 bits, so 24 ticks.</p>
+</div>
+
+<div class="q">
+<p>On the links in your walkie-talkie, when does the receiver read the data wire? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is when the sender changes the data. The receiver waits for it to settle.">When the clock goes from HIGH down to LOW</li>
+<li data-ok>When the clock goes from LOW up to HIGH</li>
+<li data-say="The data wire often does not change at all between bits, for example in 1, 1, 1.">Whenever the data wire changes</li>
+</ul>
+<p class="why">The receiver reads on the rising edge of the clock. The sender changed the data half a tick earlier, so it is steady by then.</p>
+</div>
+
+<div class="q" data-answer="10">
+<p>Eight bits arrive MSB first: 0, 0, 0, 0, 1, 0, 1, 0. What number is it? <span class="level">warm-up</span></p>
+<p class="hint">Place values in order: 128, 64, 32, 16, 8, 4, 2, 1. Add the ones with a 1 under them.</p>
+<p class="why">The 1s sit under 8 and 2. 8 + 2 = 10.</p>
+</div>
+
+<div class="q" data-answer="193">
+<p>Eight bits arrive MSB first: 1, 1, 0, 0, 0, 0, 0, 1. What number is it?</p>
+<p class="hint">The first bit to arrive is worth 128. The last is worth 1.</p>
+<p class="why">128 + 64 + 1 = 193.</p>
+</div>
+
+<div class="q">
+<p>You send the number 1 as a byte, MSB first. On which tick does the data wire go HIGH?</p>
+<ul class="choices">
+<li data-say="The first tick carries the 128s place. Is there a 128 in the number 1?">Tick 1</li>
+<li data-say="1 is 00000001. Count along to the 1.">Tick 4</li>
+<li data-ok>Tick 8</li>
+</ul>
+<p class="why">1 is 00000001. MSB first means the 1s place goes last, on tick 8.</p>
+</div>
+
+<div class="q">
+<p>Which I²S wire tells the receiver whether the bits belong to the left number or the right number?</p>
+<ul class="choices">
+<li data-say="SCK is the bit clock. It ticks for every single bit and cannot tell left from right.">SCK (called BCLK on the amplifier)</li>
+<li data-ok>WS (called LRC on the amplifier)</li>
+<li data-say="SD carries the bits themselves.">SD (called DIN on the amplifier)</li>
+</ul>
+<p class="why">Word select is LOW for the left slot and HIGH for the right slot. The amplifier’s label LRC stands for left-right clock.</p>
+</div>
+
+<div class="q" data-answer="512000" data-unit="ticks per second">
+<p>A friend changes a microphone link to take 8,000 samples per second, still with 2 slots of 32 ticks. How many bit-clock ticks per second does it need?</p>
+<p class="hint">Ticks per frame first: 2 × 32. Then multiply by the frames per second.</p>
+<p class="why">2 × 32 = 64 ticks per frame. 8,000 × 64 = 512,000 ticks per second. Half the sample rate needs half the clock speed.</p>
+</div>
+
+<div class="q" data-answer="16000" data-unit="times per second">
+<p>In your walkie-talkie, word select goes LOW once for every frame. How many times per second does it go LOW?</p>
+<p class="hint">There is one frame for every sample.</p>
+<p class="why">One frame per sample and 16,000 samples per second, so word select goes LOW 16,000 times per second. It is a 16,000 Hz square wave.</p>
+</div>
+
+<div class="q">
+<p>You wire the microphone’s L/R pad to 3V3 instead of GND. Everything else is right. What do you expect?</p>
+<ul class="choices">
+<li data-say="The L/R pad does not change loudness. It chooses a slot.">The sound is twice as loud</li>
+<li data-ok>The radio sends silence, because the microphone now speaks in the slot the firmware ignores</li>
+<li data-say="The clock comes from the ESP32 and does not depend on the L/R pad.">The bit clock stops</li>
+</ul>
+<p class="why">L/R to GND selects the left slot. L/R to 3V3 moves the microphone’s bits to the right slot. The firmware only reads the left one, so it sees zeros.</p>
+</div>
+
+<div class="q" data-answer="384000" data-unit="bits per second">
+<p>In each frame the microphone puts real data on only 24 of the 64 ticks. How many data bits does it actually send per second? <span class="level stretch">stretch</span></p>
+<p class="hint">24 bits per frame, and 16,000 frames per second.</p>
+<p class="why">16,000 × 24 = 384,000 bits per second. The other 640,000 ticks each second carry nothing.</p>
+</div>
+
+<div class="q" data-answer="31.25" data-unit="µs" data-tol="0.3">
+<p>The microphone’s bit clock ticks 1,024,000 times per second. How long does one 32-tick slot last, in microseconds (millionths of a second)? <span class="level stretch">stretch</span></p>
+<p class="hint">Seconds = ticks ÷ ticks per second. Then multiply by 1,000,000 to get microseconds.</p>
+<p class="why">32 ÷ 1,024,000 = 0.00003125 s. Times 1,000,000 gives 31.25 µs. Two slots make 62.5 µs, the time between samples.</p>
+</div>
+
+<div class="q">
+<p>The SCK jumper falls off the microphone while the radio is running. What happens? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The microphone has no clock of its own. It only sends a bit when a tick arrives.">The microphone keeps sending at its own pace and the sound is fine</li>
+<li data-ok>The microphone gets no ticks, so it sends no bits, and the ESP32 reads nothing useful</li>
+<li data-say="The amplifier has its own separate bit clock on GPIO14.">The amplifier stops too, because it shares the same clock wire</li>
+</ul>
+<p class="why">The ESP32 is the controller. Without its clock the microphone has no idea when to put out a bit. The amplifier link uses different pins, so it is not affected.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen. Squared paper makes timing diagrams much easier.</p>
+<ol>
+<li><b>Draw a timing diagram.</b> Draw a clock line with 8 ticks (LOW half, then HIGH half, eight times). Under it draw the data line for the byte 01001101, sent MSB first. Mark the 8 rising edges with dotted lines and write the bit under each one.</li>
+<li><b>Decode a diagram.</b> At the 8 rising edges of a clock, a data line was: HIGH, LOW, LOW, HIGH, HIGH, LOW, LOW, LOW. The byte was sent MSB first. What number is it? Show the place values.</li>
+<li><b>Clock speeds.</b> Copy the table and fill in the last column using ticks per second = samples per second × 2 × ticks per slot.
+<div class="scroll"><table>
+<tr><th>Samples per second</th><th>Ticks per slot</th><th>Ticks per second</th></tr>
+<tr><td>16,000</td><td>32</td><td>?</td></tr>
+<tr><td>16,000</td><td>16</td><td>?</td></tr>
+<tr><td>44,100 (a music CD)</td><td>16</td><td>?</td></tr>
+<tr><td>48,000</td><td>32</td><td>?</td></tr>
+</table></div></li>
+<li><b>Draw the wires.</b> From memory, draw the ESP32 and the microphone as two boxes. Draw the three I²S wires between them. Label each with its job, the name on the microphone, the GPIO number and an arrow for the direction. Then check against the figure in section 4.</li>
+<li><b>Play the drum-beat link</b> from the “Try it for real” box with someone at home. Send three bytes with the tapping clock and one without. Record what was sent, what was received and what went wrong.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Your data line should be LOW for tick 1, HIGH for tick 2, LOW for ticks 3 and 4, HIGH for ticks 5 and 6, LOW for tick 7 and HIGH for tick 8. It should change at the start of a tick (where the clock falls), not in the middle. 01001101 is 64 + 8 + 4 + 1 = 77.</p>
+<p><b>2.</b> The bits are 1, 0, 0, 1, 1, 0, 0, 0. That is 128 + 16 + 8 = 152.</p>
+<p><b>3.</b> Row 1: 16,000 × 2 × 32 = 1,024,000. Row 2: 16,000 × 2 × 16 = 512,000. Row 3: 44,100 × 2 × 16 = 1,411,200. Row 4: 48,000 × 2 × 32 = 3,072,000.</p>
+<p><b>4.</b> Bit clock: SCK, GPIO26, arrow from ESP32 to microphone. Word select: WS, GPIO25, arrow from ESP32 to microphone. Serial data: SD, GPIO33, arrow from microphone to ESP32.</p>
+<p><b>5.</b> With the tapping clock, all three bytes should arrive. Without it, your partner usually cannot tell how many bits were in a long run of the same value. That is exactly why the clock wire exists.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Serial</b> links send bits one after another on one data wire. They need far fewer wires than <b>parallel</b> links.</li>
+<li>A <b>clock</b> wire tells the receiver when to look. The sender changes the data as the clock falls. The receiver reads as it rises.</li>
+<li>Bits are sent <b>MSB first</b>: biggest place value first.</li>
+<li><b>I²S</b> uses three wires: bit clock (SCK/BCLK), word select (WS/LRC) and serial data (SD/DIN).</li>
+<li>Word select LOW is the left slot and HIGH is the right slot. Your microphone speaks only in the left slot.</li>
+<li>Microphone bit clock: 16,000 × 2 × 32 = 1,024,000 ticks per second.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- experiment 1: clock out one byte ----------
+  var step = 0, timer = null;
+  var PLACE = [128, 64, 32, 16, 8, 4, 2, 1];
+  function bits8(n) { return (n + 256).toString(2).slice(1); }
+  function stopRun() { if (timer) { clearInterval(timer); timer = null; } }
+  function drawSer() {
+    var n = Number($('ser-n').value), b = bits8(n), X0 = 96, W = 64;
+    var cl = 78, ch = 48, dl = 158, dh = 128, s = '', i, k, x;
+    for (i = 0; i <= 8; i++) s += '<path d="M' + (X0 + i * W) + ' 36V172" stroke="#9caeb7" stroke-width="1" stroke-dasharray="3 5"/>';
+    for (i = 0; i < 8; i++) s += '<text x="' + (X0 + i * W + W / 2) + '" y="26" font-size="15" fill="#173a43" text-anchor="middle">tick ' + (i + 1) + '</text>';
+    var c = 'M70 ' + cl + 'H' + X0, d = 'M70 ' + dl + 'H' + X0, lev = 0, marks = '';
+    for (k = 1; k <= step; k++) {
+      i = (k - 1) >> 1; x = X0 + i * W;
+      if (k % 2) {
+        if (i > 0) c += 'V' + cl;
+        c += 'H' + (x + W / 2);
+        var nb = Number(b.charAt(i));
+        if (nb !== lev) { d += 'V' + (nb ? dh : dl); lev = nb; }
+        d += 'H' + (x + W / 2);
+      } else {
+        c += 'V' + ch + 'H' + (x + W);
+        d += 'H' + (x + W);
+        marks += '<path d="M' + (x + W / 2) + ' 40V172" stroke="#bb4c13" stroke-width="2" stroke-dasharray="5 5"/>' +
+          '<circle cx="' + (x + W / 2) + '" cy="' + (lev ? dh : dl) + '" r="7" fill="#df8537"/>' +
+          '<text x="' + (x + W / 2) + '" y="194" font-size="18" font-weight="bold" fill="#bb4c13" text-anchor="middle">' + b.charAt(i) + '</text>';
+      }
+    }
+    if (step === 16) { c += 'V' + cl + 'H634'; if (lev) d += 'V' + dl; d += 'H634'; }
+    s += marks;
+    s += '<path d="' + c + '" fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<path d="' + d + '" fill="none" stroke="#00a27e" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<g font-size="16" font-weight="bold" fill="#173a43"><text x="4" y="70">Clock</text><text x="4" y="150">Data</text><text x="4" y="240">Sender</text><text x="4" y="302">Receiver</text></g>';
+    var cur = step > 0 ? (step - 1) >> 1 : -1, got = step >> 1;
+    for (i = 0; i < 8; i++) {
+      x = X0 + i * W + 8;
+      var sent = i < got, now = i === cur && !sent;
+      s += '<rect x="' + x + '" y="216" width="48" height="36" rx="6" fill="' + (now ? '#ffc36a' : sent ? '#eef2f4' : '#e7f5f1') + '" stroke="#00796b" stroke-width="2"/>' +
+        '<text x="' + (x + 24) + '" y="241" font-size="20" font-weight="bold" fill="' + (sent ? '#9caeb7' : '#193649') + '" text-anchor="middle">' + b.charAt(i) + '</text>' +
+        '<rect x="' + x + '" y="278" width="48" height="36" rx="6" fill="' + (sent ? '#fff3e4' : '#fff') + '" stroke="#df8537" stroke-width="2"/>' +
+        '<text x="' + (x + 24) + '" y="303" font-size="20" font-weight="bold" fill="#193649" text-anchor="middle">' + (sent ? b.charAt(i) : '') + '</text>' +
+        '<text x="' + (x + 24) + '" y="330" font-size="15" fill="#173a43" text-anchor="middle">' + PLACE[i] + '</text>';
+    }
+    $('ser-svg').innerHTML = s;
+    $('ser-no').textContent = n + ' = ' + b.slice(0, 4) + ' ' + b.slice(4);
+    var so = b.slice(0, got) + '________'.slice(got), msg;
+    if (step === 0) msg = 'Ready. The sender holds ' + b + ' (that is ' + n + '). Both wires are LOW. Press Half tick.';
+    else if (step % 2) msg = 'Tick ' + (cur + 1) + ', first half. The clock is LOW. The sender puts bit ' + (cur + 1) + ' on the data wire: a ' + b.charAt(cur) + ', so the wire is ' + (b.charAt(cur) === '1' ? 'HIGH' : 'LOW') + '. The receiver waits.';
+    else {
+      msg = 'Tick ' + got + ', second half. Rising edge! The receiver reads the data wire and writes down ' + b.charAt(got - 1) + '. Received so far: ' + so + '.';
+      if (step === 16) {
+        var parts = [];
+        for (i = 0; i < 8; i++) if (b.charAt(i) === '1') parts.push(PLACE[i]);
+        msg += ' All 8 bits are in. ' + (parts.length > 1 ? parts.join(' + ') + ' = ' + n : parts.length ? 'Only the ' + parts[0] + 's place has a 1, so the number is ' + n : 'No place has a 1, so the number is 0') + '. It matches what was sent.';
+      }
+    }
+    $('ser-say').textContent = msg;
+    $('ser-step').disabled = step >= 16;
+    $('ser-run').disabled = step >= 16;
+  }
+  $('ser-step').onclick = function () { stopRun(); if (step < 16) step++; drawSer(); };
+  $('ser-run').onclick = function () {
+    stopRun();
+    timer = setInterval(function () { if (step < 16) step++; if (step >= 16) stopRun(); drawSer(); }, 350);
+  };
+  $('ser-reset').onclick = function () { stopRun(); step = 0; drawSer(); };
+  $('ser-n').oninput = function () { stopRun(); step = 0; drawSer(); };
+  drawSer();
+
+  // ---------- experiment 2: one I2S frame ----------
+  function pat16(v) { return ((v & 0xFFFF) | 0x10000).toString(2).slice(1); }
+  var KIND = {
+    keep: { col: '#00796b', label: '16 bits kept', say: 'the firmware keeps this bit' },
+    fine: { col: '#df8537', label: '8 fine', say: 'a fine-detail bit that the firmware throws away' },
+    pad: { col: '#9caeb7', label: '8 empty', say: 'an empty tick at the end of the slot' },
+    quiet: { col: '#9caeb7', label: 'microphone says nothing', say: 'the microphone has let go of the wire' },
+    L: { col: '#00796b', label: 'the sample', say: 'left copy of the sample' },
+    R: { col: '#bb4c13', label: 'the same sample again', say: 'right copy of the sample' }
+  };
+  function drawI2S() {
+    var mic = $('i2s-mode').value === 'mic', slot = mic ? 32 : 16, T = 2 * slot;
+    var v = Number($('i2s-v').value), p = pat16(v), delay = $('i2s-d').checked;
+    var cs = $('i2s-c'); cs.max = T; if (Number(cs.value) > T) cs.value = T;
+    var cur = Number(cs.value) - 1, X0 = 64, W = 640 / T, st = [], t, k, s = '';
+    for (t = 0; t < T; t++) {
+      k = t % slot;
+      if (mic) {
+        if (t >= slot) st.push({ b: 0, kind: 'quiet' });
+        else if (k < 16) st.push({ b: Number(p.charAt(k)), kind: 'keep', n: k + 1 });
+        else if (k < 24) st.push({ b: 0, kind: 'fine', n: k + 1 });
+        else st.push({ b: 0, kind: 'pad' });
+      } else st.push({ b: Number(p.charAt(k)), kind: t < slot ? 'L' : 'R', n: k + 1 });
+    }
+    function at(i) { return st[delay ? (i - 1 + T) % T : i]; }
+    var xm = X0 + slot * W, xe = X0 + T * W;
+    s += '<rect x="' + X0 + '" y="28" width="' + (slot * W) + '" height="150" fill="#e7f5f1"/><rect x="' + xm + '" y="28" width="' + (slot * W) + '" height="150" fill="#fff3e4"/>';
+    s += '<rect x="' + (X0 + cur * W) + '" y="28" width="' + W + '" height="150" fill="#ffc36a" opacity="0.75"/>';
+    s += '<g font-size="15" font-weight="bold" text-anchor="middle"><text x="' + (X0 + slot * W / 2) + '" y="20" fill="#00564d">Left slot: WS is LOW</text><text x="' + (xm + slot * W / 2) + '" y="20" fill="#bb4c13">Right slot: WS is HIGH</text></g>';
+    s += '<g font-size="16" font-weight="bold" fill="#173a43"><text x="6" y="60">SCK</text><text x="6" y="110">WS</text><text x="6" y="160">SD</text></g>';
+    var ck = 'M' + X0 + ' 64';
+    for (t = 0; t < T; t++) ck += 'H' + (X0 + t * W + W / 2) + 'V42H' + (X0 + (t + 1) * W) + 'V64';
+    s += '<path d="' + ck + '" fill="none" stroke="#193649" stroke-width="2" stroke-linejoin="round"/>';
+    s += '<path d="M' + X0 + ' 114H' + xm + 'V92H' + xe + 'V114" fill="none" stroke="#193649" stroke-width="3" stroke-linejoin="round"/>';
+    var lo = 164, hi = 142, solid = '', dash = '', prev = 0, bars = '', digits = '', runStart = 0;
+    for (t = 0; t < T; t++) {
+      var e = at(t), x = X0 + t * W, y = e.b ? hi : lo, live = e.kind !== 'pad' && e.kind !== 'quiet';
+      if (e.b !== prev) solid += 'M' + x + ' ' + (prev ? hi : lo) + 'V' + y;
+      prev = e.b;
+      if (live) solid += 'M' + x + ' ' + y + 'H' + (x + W); else dash += 'M' + x + ' ' + y + 'H' + (x + W);
+      if (live && W >= 18) digits += '<text x="' + (x + W / 2) + '" y="136" font-size="15" fill="#173a43" text-anchor="middle">' + e.b + '</text>';
+      if (t === T - 1 || at(t + 1).kind !== e.kind) {
+        var x1 = X0 + runStart * W + 2, x2 = x + W - 2, K = KIND[e.kind];
+        bars += '<path d="M' + x1 + ' 186H' + x2 + '" stroke="' + K.col + '" stroke-width="5" stroke-linecap="round"/>';
+        if (x2 - x1 >= 70) bars += '<text x="' + ((x1 + x2) / 2) + '" y="208" font-size="15" fill="#173a43" text-anchor="middle">' + K.label + '</text>';
+        runStart = t + 1;
+      }
+    }
+    if (prev) solid += 'M' + xe + ' ' + hi + 'V' + lo;
+    s += '<path d="' + dash + '" fill="none" stroke="#9caeb7" stroke-width="3" stroke-dasharray="4 4"/>';
+    s += '<path d="' + solid + '" fill="none" stroke="#00a27e" stroke-width="3" stroke-linecap="square"/>' + digits + bars;
+    $('i2s-svg').innerHTML = s;
+    $('i2s-vo').textContent = fmt(v, 0).replace('-', '−') + ' = ' + p.replace(/(....)(?=.)/g, '$1 ');
+    $('i2s-co').textContent = (cur + 1) + ' of ' + T;
+    var c = at(cur), K2 = KIND[c.kind];
+    var msg = 'Tick ' + (cur + 1) + ' of ' + T + '. WS is ' + (cur < slot ? 'LOW, so this is the left slot' : 'HIGH, so this is the right slot') + '. ';
+    if (c.kind === 'pad' || c.kind === 'quiet') msg += 'Nothing is sent on SD here: ' + K2.say + '.';
+    else msg += 'SD is ' + (c.b ? 'HIGH: a 1' : 'LOW: a 0') + '. It is bit ' + c.n + ' of ' + (mic ? 24 : 16) + (c.n === 1 ? ' (the MSB)' : '') + ': ' + K2.say + '.';
+    if (delay) msg += ' With the real delay, this bit arrives one tick later than in the tidy picture.';
+    $('i2s-say').textContent = msg;
+    $('i2s-calc').textContent = 'Bit clock for this link: 16,000 samples per second × 2 slots × ' + slot + ' ticks = ' + fmt(16000 * 2 * slot, 0) + ' ticks per second.';
+  }
+  $('i2s-mode').onchange = $('i2s-v').oninput = $('i2s-c').oninput = $('i2s-d').onchange = drawI2S;
+  [].slice.call(document.querySelectorAll('[data-i2s]')).forEach(function (b) {
+    b.onclick = function () { $('i2s-v').value = b.getAttribute('data-i2s'); drawI2S(); };
+  });
+  drawI2S();
+})();
+</script>
+</body>
+</html>

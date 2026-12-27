@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Current: the flow • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="e4">
+<main>
+<h1>Current: the flow</h1>
+
+<p class="hook">Flip a light switch and the lamp across the room lights at once. Yet the electrons in the wire creep along more slowly than a snail. How can both of those be true?</p>
+
+<div class="goals"><ul>
+<li>explain current as the amount of charge passing a point each second</li>
+<li>work out a current from a charge and a time</li>
+<li>convert between amps, milliamps and microamps</li>
+<li>explain why the current is the same all the way around a single loop</li>
+<li>compare the currents used by the parts of your walkie-talkie</li>
+</ul></div>
+
+<h2>1 · Current is how much flows each second</h2>
+<p>Stand on a bridge over a river. How would you measure the flow? Not by how deep the river is, and not by how fast one leaf drifts past. You would ask: how much water passes under the bridge each second?</p>
+<p>We measure the flow of charge the same way. Pick one point in a wire. Count how much charge passes that point each second. That number is the <b>current</b>.</p>
+<p>In <a href="e03-voltage.html">lesson 3</a> voltage was the push. Current is what the push causes: the flow itself. Remember the closed tap. A push can exist with no flow. Current only exists when charge is actually moving around a complete loop.</p>
+<p>Current is measured in <b>amperes</b>, called <b>amps</b> for short and written <b>A</b>. The unit is named after André-Marie Ampère, a French scientist who studied electric currents in the 1820s. In formulas, current gets the letter <b>I</b>.</p>
+
+<h2>2 · Counting charge: the coulomb</h2>
+<p>To say “how much charge”, we need a unit for charge. Counting single electrons would be like measuring a river in single drops. The numbers would be silly. So we count charge in big bundles.</p>
+<p>One bundle is called a <b>coulomb</b>, written <b>C</b>. One coulomb is the charge of about 6,240,000,000,000,000,000 electrons. That is 6.24 billion billion. You do not need to remember the number. Just remember that a coulomb is a very large crowd of electrons.</p>
+<p>Now the amp has an exact meaning:</p>
+<span class="math">1 amp = 1 coulomb of charge passing each second</span>
+<p>In words: <b>current equals charge divided by time</b>. With letters, using Q for the amount of charge and t for the time in seconds:</p>
+<span class="math">I = Q ÷ t</span>
+
+<div class="example">
+<p><b>12 coulombs of charge pass through a bulb in 4 seconds. What is the current?</b></p>
+<ol>
+<li>Write what you know: charge Q = 12 C, time t = 4 s.</li>
+<li>Write the formula: I = Q ÷ t.</li>
+<li>Put the numbers in: I = 12 ÷ 4 = 3 A.</li>
+<li>Check it makes sense: 3 coulombs each second, for 4 seconds, is 12 coulombs. Yes.</li>
+</ol>
+</div>
+
+<p>Measure a current yourself. In this picture each green dot stands for one whole coulomb. Set a current, start the 10-second count, and watch the gate count the dots that pass.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · count the charge</small>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="A wire with dots of charge moving through a counting gate">
+<rect x="-5" y="70" width="610" height="44" fill="#e7f5f1" stroke="#193649" stroke-width="4"/>
+<g id="flo-dots" fill="#00a27e" stroke="#193649" stroke-width="2"></g>
+<line x1="300" y1="46" x2="300" y2="138" stroke="#bb4c13" stroke-width="5" stroke-dasharray="7 5"/>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text x="300" y="34" font-weight="bold" fill="#bb4c13">Counting gate</text><text id="flo-count" x="300" y="174" font-size="24" font-weight="bold"></text></g>
+</svg>
+<label>Current <input id="flo-i" type="range" min="1" max="8" step="1" value="2"> <output id="flo-io"></output></label>
+<button type="button" id="flo-go">Start 10-second count</button>
+<p id="flo-say" class="readout" aria-live="polite"></p>
+<p><small>A simplification: a real wire holds far more charge than this, moving far more slowly. The count per second is what matters.</small></p>
+</section>
+
+<p>If you know the current and the time, you can turn the formula around to find how much charge has passed. In words: <b>charge equals current multiplied by time</b>.</p>
+<span class="math">Q = I × t</span>
+<div class="example">
+<p><b>A current of 2 A flows for 30 seconds. How much charge passes?</b></p>
+<ol><li>Q = I × t.</li><li>Q = 2 × 30 = 60 C.</li></ol>
+</div>
+
+<div class="q" data-answer="4" data-unit="A">
+<p>Quick check. 20 coulombs pass a point in a wire in 5 seconds. What is the current?</p>
+<p class="hint">Current is charge divided by time.</p>
+<p class="why">I = Q ÷ t = 20 ÷ 5 = 4 A.</p>
+</div>
+
+<h2>3 · Small currents: milliamps and microamps</h2>
+<p>One amp is a large current for electronics. Most of the currents inside your walkie-talkie are much smaller. Writing them all as 0.0014 A or 0.00007 A would be slow and easy to get wrong. So we use smaller units, just as we use millimeters for small lengths.</p>
+<ul>
+<li>A <b>milliamp</b> (mA) is one thousandth of an amp. “Milli” means a thousandth. 1,000 mA = 1 A.</li>
+<li>A <b>microamp</b> (µA) is one millionth of an amp. “Micro” means a millionth. 1,000 µA = 1 mA. The symbol µ is the Greek letter mu, said “mew”.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="Conversion ladder: amps to milliamps to microamps, multiply by 1,000 at each step to the right and divide by 1,000 at each step to the left">
+<defs>
+<marker id="cur-ht" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00796b"/></marker>
+<marker id="cur-ho" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#bb4c13"/></marker>
+</defs>
+<g fill="#e7f5f1" stroke="#193649" stroke-width="4"><rect x="30" y="65" width="120" height="60" rx="10"/><rect x="240" y="65" width="120" height="60" rx="10"/><rect x="450" y="65" width="120" height="60" rx="10"/></g>
+<g font-size="26" font-weight="bold" fill="#193649" text-anchor="middle"><text x="90" y="104">A</text><text x="300" y="104">mA</text><text x="510" y="104">µA</text></g>
+<g stroke="#00796b" stroke-width="4" fill="none"><path d="M110 55Q195 20 280 55" marker-end="url(#cur-ht)"/><path d="M320 55Q405 20 490 55" marker-end="url(#cur-ht)"/></g>
+<g stroke="#bb4c13" stroke-width="4" fill="none"><path d="M280 135Q195 170 110 135" marker-end="url(#cur-ho)"/><path d="M490 135Q405 170 320 135" marker-end="url(#cur-ho)"/></g>
+<g font-size="18" font-weight="bold" text-anchor="middle"><text x="195" y="24" fill="#00564d">× 1,000</text><text x="405" y="24" fill="#00564d">× 1,000</text><text x="195" y="182" fill="#bb4c13">÷ 1,000</text><text x="405" y="182" fill="#bb4c13">÷ 1,000</text></g>
+</svg>
+<figcaption>The conversion ladder. Each step to the right is a smaller unit, so you need more of them: multiply by 1,000. Each step to the left is a bigger unit, so you need fewer: divide by 1,000.</figcaption>
+</figure>
+
+<p>Multiplying by 1,000 slides the decimal point three places to the right. Dividing by 1,000 slides it three places to the left.</p>
+
+<div class="example">
+<p><b>Change 0.25 A into milliamps.</b></p>
+<ol><li>A to mA is one step right on the ladder: multiply by 1,000.</li><li>0.25 × 1,000 = 250 mA.</li></ol>
+</div>
+<div class="example">
+<p><b>Change 70 µA into milliamps.</b></p>
+<ol><li>µA to mA is one step left on the ladder: divide by 1,000.</li><li>70 ÷ 1,000 = 0.07 mA.</li><li>Check: a bigger unit should give a smaller number. 0.07 is smaller than 70. Good.</li></ol>
+</div>
+
+<section class="lab"><small class="tag">Tool · current converter</small>
+<label>Current <input id="cur-val" type="number" value="20" min="0" step="any" style="width:8em"></label>
+<label>Unit <select id="cur-unit"><option value="1">A</option><option value="0.001" selected>mA</option><option value="0.000001">µA</option></select></label>
+<p id="cur-out" class="readout" style="font-size:1.2em"></p>
+<p id="cur-steps"></p>
+<p id="cur-like"></p>
+</section>
+
+<p>Here are some currents to compare. Try typing a few into the converter.</p>
+<div class="scroll"><table>
+<tr><th>Thing</th><th>Typical current</th><th>In amps</th></tr>
+<tr><td>Your talk button circuit</td><td>70 µA</td><td>0.00007 A</td></tr>
+<tr><td>Your microphone</td><td>about 1.4 mA</td><td>0.0014 A</td></tr>
+<tr><td>A small LED, lit</td><td>about 20 mA</td><td>0.02 A</td></tr>
+<tr><td>The ESP32 while listening</td><td>about 100 mA</td><td>0.1 A</td></tr>
+<tr><td>The ESP32 during a burst of transmitting</td><td>about 250 mA</td><td>0.25 A</td></tr>
+<tr><td>A phone charging</td><td>1 to 2 A</td><td>1 to 2 A</td></tr>
+<tr><td>A toaster</td><td>about 10 A</td><td>10 A</td></tr>
+<tr><td>A lightning bolt</td><td>about 30,000 A</td><td>30,000 A</td></tr>
+</table></div>
+
+<div class="q" data-answer="20" data-unit="mA">
+<p>Quick check. An LED carries 0.02 A. What is that in milliamps?</p>
+<p class="hint">One step right on the ladder. Multiply by 1,000.</p>
+<p class="why">0.02 × 1,000 = 20 mA.</p>
+</div>
+
+<h2>4 · The same all the way around</h2>
+<p>Here is a question that fools many adults. A battery drives current through a bulb. Is the current in the wire <em>after</em> the bulb smaller than the current in the wire <em>before</em> it?</p>
+<p>No. In a single loop, the current is exactly the same at every point.</p>
+
+<figure>
+<svg viewBox="0 0 560 262" width="560" role="img" aria-label="A battery and bulb loop with three current meters at different places. All three read 0.2 amps">
+<g stroke="#193649" fill="none" stroke-width="5"><path d="M85 119V56H475V104M475 156V202H85V143M55 119H115M70 143H100"/><circle cx="475" cy="130" r="26" fill="#ffc36a"/></g>
+<path d="M462 143L470 120L480 140L488 117" fill="none" stroke="#193649" stroke-width="3"/>
+<g fill="#fff" stroke="#00796b" stroke-width="4"><rect x="225" y="36" width="100" height="40" rx="8"/><rect x="325" y="182" width="100" height="40" rx="8"/><rect x="135" y="182" width="100" height="40" rx="8"/></g>
+<g font-size="20" font-weight="bold" fill="#00564d" text-anchor="middle"><text x="275" y="63">0.2 A</text><text x="375" y="209">0.2 A</text><text x="185" y="209">0.2 A</text></g>
+<g font-size="17" fill="#173a43" text-anchor="middle"><text x="275" y="100">before the bulb</text><text x="375" y="170">after the bulb</text><text x="185" y="170">back at the battery</text><text x="400" y="136">Bulb</text></g>
+<g font-size="19" fill="#173a43"><text x="125" y="120">+</text><text x="125" y="149">−</text></g>
+</svg>
+<figcaption>Three current meters in one loop. They all show the same reading. Every coulomb that goes into the bulb comes out of it.</figcaption>
+</figure>
+
+<p>Why must this be true? Think of the bicycle chain from <a href="e02-circuits.html">lesson 2</a>. The same number of links pass every point each second. Links cannot pile up at the back wheel, and they cannot vanish. Charge is the same. You learned in <a href="e01-charge.html">lesson 1</a> that charge is never created or destroyed, and that crowded electrons push each other apart. So charge cannot pile up anywhere in the loop, and none goes missing.</p>
+<p>Then what does the bulb “use”? It uses <b>energy</b>. Each coulomb arrives carrying the energy the battery gave it, hands that energy to the bulb, and carries on. The charge comes out with less energy, but there is just as much charge. This is the energy hill from lesson 3: the charge rolls down, but no charge falls off the hill.</p>
+<p>So do not say “the bulb uses up current”. Say “the bulb uses energy, and the current carries it there”.</p>
+
+<div class="q">
+<p>Quick check. The current going into a small motor is 0.5 A. What is the current coming out of the motor, in the wire back to the battery?</p>
+<ul class="choices">
+<li data-say="The motor takes energy from the charge, not the charge itself.">Less than 0.5 A, because the motor used some</li>
+<li data-ok>0.5 A</li>
+<li data-say="If no charge came out there would be no loop, and nothing would flow at all.">0 A</li>
+</ul>
+<p class="why">Charge is not used up. In a single loop the current is the same everywhere: 0.5 A in, 0.5 A out. What the motor takes is energy.</p>
+</div>
+
+<h2>5 · Slow electrons, instant lamp</h2>
+<p>Now for the puzzle at the top of the page. In an ordinary wire carrying an ordinary current, the free electrons drift along at well under one millimeter each second. A snail is faster. At that speed, an electron would need hours to get from the switch to the lamp.</p>
+<p>But the lamp does not wait for that electron. The wire is already packed full of free electrons, all the way from the switch to the lamp. When the switch closes, the push travels along the wire at close to the speed of light, and all the electrons in the whole loop start drifting at almost the same moment. The ones already inside the lamp start moving at once, and it lights.</p>
+<p>Picture a garden hose that is already full of water. Turn on the tap and water comes out of the far end right away. It is not the water that just left the tap. It is the water that was already at the far end, pushed by everything behind it.</p>
+<p>Keep two speeds separate in your head:</p>
+<ul>
+<li>How fast the <em>push</em> spreads: extremely fast.</li>
+<li>How fast each <em>electron</em> drifts: extremely slow.</li>
+</ul>
+<p>And the size of the current is neither of those. It is how much charge passes each second. A slow drift can still be a big current, because the number of electrons moving is so enormous.</p>
+
+<h3>The load decides how much current flows</h3>
+<p>A power bank might say “5 V, 2 A” on its label. The 5 V is the push it gives. The 2 A is the <em>most</em> current it can supply, not the amount it forces out. A part connected to it takes only the current it needs. The same power bank can run a tiny LED at 20 mA or charge a phone at 1.5 A.</p>
+<p>So what decides how much current a part takes? Two things: how hard the source pushes, and how hard the part makes it for charge to get through. That second thing is the subject of the <a href="e05-ohms-law.html">next lesson</a>.</p>
+
+<div class="try">
+<p>Measure a flow in your kitchen. You need a measuring jug and a timer.</p>
+<ol>
+<li>Turn the cold tap on to a gentle, steady stream. Do not change it.</li>
+<li>Time how many seconds it takes to fill the jug to the 1 liter mark.</li>
+<li>Work out the flow: liters ÷ seconds. For example, 1 liter in 20 seconds is 1 ÷ 20 = 0.05 liters each second.</li>
+<li>Open the tap wider and do it again.</li>
+</ol>
+<p>You have just used the current formula with water: amount ÷ time. Liters stand for coulombs, and liters each second stand for amps.</p>
+</div>
+
+<div class="relay">
+<p>Follow the current through one handset. All of it comes in along one wire of the USB cable, and exactly the same amount goes back along the other.</p>
+<ul>
+<li><b>The talk button: about 70 µA.</b> When you press it, a tiny current flows from an ESP32 pin to GND. It only carries a message, “the button is down”, so it can be tiny.</li>
+<li><b>The microphone: about 1.4 mA.</b> A very small sensor with a very small chip inside.</li>
+<li><b>The ESP32: about 100 mA while listening,</b> with short bursts of around 250 mA each time it transmits a radio packet. Making radio waves takes real current.</li>
+<li><b>The amplifier and speaker: the biggest of all.</b> Quiet sounds need a few milliamps. The loudest peaks can briefly need hundreds of milliamps or more.</li>
+</ul>
+<p>Those sudden bursts are why the build uses a short, good USB cable and why a part called a capacitor sits next to the amplifier. You will see what it does in <a href="e08-capacitors.html">lesson 8</a>. These current figures are typical values for these parts, not measurements of your own radio.</p>
+</div>
+
+<dl class="vocab">
+<dt>Current (I)</dt><dd>How much charge passes a point each second.</dd>
+<dt>Ampere, or amp (A)</dt><dd>The unit of current. One amp is one coulomb passing each second.</dd>
+<dt>Coulomb (C)</dt><dd>The unit of charge. One coulomb is the charge of about 6.24 billion billion electrons.</dd>
+<dt>Milliamp (mA)</dt><dd>One thousandth of an amp. 1,000 mA = 1 A.</dd>
+<dt>Microamp (µA)</dt><dd>One millionth of an amp. 1,000 µA = 1 mA.</dd>
+<dt>Energy</dt><dd>What the load takes from the moving charge and turns into light, sound, heat or movement. More in lesson 7.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. Write the formula first, then put in the numbers. A calculator is fine. If you get stuck, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q" data-answer="3" data-unit="A">
+<p>15 coulombs of charge pass through a wire in 5 seconds. What is the current? <span class="level">warm-up</span></p>
+<p class="hint">I = Q ÷ t.</p>
+<p class="why">I = 15 ÷ 5 = 3 A.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="mA">
+<p>Change 0.5 A into milliamps. <span class="level">warm-up</span></p>
+<p class="hint">One step right on the ladder: multiply by 1,000.</p>
+<p class="why">0.5 × 1,000 = 500 mA.</p>
+</div>
+
+<div class="q">
+<p>A current meter placed before a bulb reads 0.3 A. The meter is moved to the wire after the bulb, in the same single loop. What does it read now? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The bulb takes energy, not charge. All the charge that goes in comes out.">Less than 0.3 A</li>
+<li data-ok>0.3 A</li>
+<li data-say="The bulb cannot add charge to the loop.">More than 0.3 A</li>
+</ul>
+<p class="why">In a single loop the current is the same at every point.</p>
+</div>
+
+<div class="q" data-answer="0.1" data-unit="A">
+<p>The ESP32 takes about 100 mA while listening. What is that in amps?</p>
+<p class="hint">mA to A is one step left: divide by 1,000.</p>
+<p class="why">100 ÷ 1,000 = 0.1 A.</p>
+</div>
+
+<div class="q" data-answer="1400" data-unit="µA">
+<p>The microphone takes about 1.4 mA. What is that in microamps?</p>
+<p class="hint">mA to µA is one step right: multiply by 1,000.</p>
+<p class="why">1.4 × 1,000 = 1,400 µA.</p>
+</div>
+
+<div class="q" data-answer="90" data-unit="C">
+<p>A current of 3 A flows for 30 seconds. How many coulombs of charge pass?</p>
+<p class="hint">Charge = current × time.</p>
+<p class="why">Q = I × t = 3 × 30 = 90 C.</p>
+</div>
+
+<div class="q">
+<p>Which of these is the largest current?</p>
+<ul class="choices">
+<li data-say="Convert it: 250 mA = 0.25 A. Is anything bigger?">250 mA</li>
+<li data-ok>0.3 A</li>
+<li data-say="The number is big, but the unit is tiny. 9,000 µA = 9 mA = 0.009 A.">9,000 µA</li>
+</ul>
+<p class="why">Put them all in amps: 250 mA = 0.25 A, 0.3 A = 0.3 A, 9,000 µA = 0.009 A. The largest is 0.3 A. Always convert to the same unit before comparing.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Leo says: “The speaker uses up most of the current, so only a little current flows back to the power bank.”</p>
+<ul class="choices">
+<li data-say="Speakers do take a lot of current compared with the other parts. The mistake is about what happens to it.">Speakers take almost no current</li>
+<li data-ok>Current is not used up. The same current flows back. The speaker takes energy</li>
+<li data-say="Leo’s sentence does contain a mistake. Think about whether charge can vanish.">There is no mistake</li>
+</ul>
+<p class="why">Charge cannot vanish. Whatever current flows into the speaker flows out again and returns to the power bank. The speaker turns the charge’s energy into sound.</p>
+</div>
+
+<div class="q" data-answer="2.5" data-unit="times">
+<p>The ESP32 takes about 100 mA while listening and about 250 mA during a transmit burst. How many times bigger is the transmit current?</p>
+<p class="hint">Divide the bigger current by the smaller one.</p>
+<p class="why">250 ÷ 100 = 2.5 times bigger.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="C">
+<p>During a long transmit burst, 250 mA flows for 4 seconds. How many coulombs of charge pass? <span class="level stretch">stretch</span></p>
+<p class="hint">The formula needs amps. Change 250 mA into amps first, then use charge = current × time.</p>
+<p class="why">250 mA = 0.25 A. Q = I × t = 0.25 × 4 = 1 C.</p>
+</div>
+
+<div class="q" data-answer="0.07" data-unit="mA" data-tol="0.0005">
+<p>The talk button circuit carries 0.00007 A. What is that in milliamps? <span class="level stretch">stretch</span></p>
+<p class="hint">Multiply by 1,000. Slide the decimal point three places to the right and count carefully.</p>
+<p class="why">0.00007 × 1,000 = 0.07 mA. One more step right gives 70 µA, which is the neatest way to write it.</p>
+</div>
+
+<div class="q">
+<p>A power bank is labeled “5 V, 2 A”. You plug in a handset that needs 0.2 A. How much current flows? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="2 A is the most the power bank can give, not what it forces out.">2 A, because that is what the label says</li>
+<li data-ok>About 0.2 A, because the handset takes only what it needs</li>
+<li data-say="The power bank can supply up to 2 A, and 0.2 A is well within that.">None, because 0.2 A is too small for a 2 A power bank</li>
+</ul>
+<p class="why">The current rating on a supply is a maximum. The load decides how much actually flows, as long as it is not more than the supply can give.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Conversion table.</b> Copy and complete. Show whether you multiplied or divided on each line.
+<div class="scroll"><table>
+<tr><th>Amps</th><th>Milliamps</th><th>Microamps</th></tr>
+<tr><td>2 A</td><td>?</td><td>?</td></tr>
+<tr><td>?</td><td>350 mA</td><td>?</td></tr>
+<tr><td>?</td><td>?</td><td>500 µA</td></tr>
+<tr><td>0.045 A</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>Charge and time.</b> Work out each answer with the formula written first.
+(a) 30 C pass in 6 s. What is the current?
+(b) 0.5 A flows for 60 s. How much charge passes?
+(c) 20 mA flows for 100 s. How much charge passes?</li>
+<li><b>Label hunt.</b> Find five chargers or power supplies at home and read the small print beside “Output”. Do not unplug or open anything. Write down each voltage and current. Which can supply the most current? Change every current you find into milliamps.</li>
+<li><b>Kitchen flow.</b> Do the tap and jug activity from this lesson for a slow stream and a fast stream. Record the times and work out both flows in liters each second. Then write which part of the activity stands for charge, which for time and which for current.</li>
+<li><b>Explain it.</b> Tell a family member how a lamp can light at once when electrons move more slowly than a snail. Use a full garden hose, or a row of touching coins, as your example. Write down what they asked.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Row 1: 2 A = 2,000 mA = 2,000,000 µA. Row 2: 0.35 A = 350 mA = 350,000 µA. Row 3: 0.0005 A = 0.5 mA = 500 µA. Row 4: 0.045 A = 45 mA = 45,000 µA.</p>
+<p><b>2.</b> (a) I = 30 ÷ 6 = 5 A. (b) Q = 0.5 × 60 = 30 C. (c) 20 mA = 0.02 A, so Q = 0.02 × 100 = 2 C.</p>
+<p><b>3.</b> Most phone chargers say 5 V and between 1 A and 3 A. Remember this is the most each one can supply. For example, 2.4 A = 2,400 mA.</p>
+<p><b>4.</b> A typical slow stream might fill 1 liter in 20 s (0.05 liters each second) and a fast one in 5 s (0.2 liters each second). Liters stand for charge, seconds for time, and liters each second for current.</p>
+<p><b>5.</b> A good explanation: the wire is already full of electrons, like a hose full of water. When the switch closes, they all start moving almost together, so the ones already in the lamp light it at once. No electron has to travel the whole way.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Current</b> is the amount of charge passing a point each second. Its unit is the amp, A.</li>
+<li><b>I = Q ÷ t.</b> One amp is one coulomb each second. Turned around: Q = I × t.</li>
+<li>1 A = 1,000 mA. 1 mA = 1,000 µA. Convert to the same unit before comparing or calculating.</li>
+<li>In a single loop the current is the same everywhere. Current is not used up. Energy is.</li>
+<li>Electrons drift slowly, but the push spreads almost instantly because the wire is already full.</li>
+<li>A supply’s current rating is a maximum. The load decides how much flows.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---- count the charge ----
+  var SP = 40, NDOT = 17, RUN = 10, raf = 0, t0 = 0, running = false, dots = [];
+  (function () {
+    var h = '';
+    for (var i = 0; i < NDOT; i++) h += '<circle cy="92" r="10"/>';
+    $('flo-dots').innerHTML = h;
+    dots = [].slice.call($('flo-dots').children);
+  })();
+  function place(offset) {
+    var span = SP * NDOT;
+    for (var i = 0; i < NDOT; i++) dots[i].setAttribute('cx', ((i * SP + offset) % span) - SP);
+  }
+  function show(t) {
+    var I = Number($('flo-i').value), offset = I * SP * t;
+    place(offset);
+    return Math.floor((offset + SP / 2) / SP);
+  }
+  function idle() {
+    var I = Number($('flo-i').value);
+    $('flo-io').textContent = I + ' A';
+    if (running) return;
+    place(0);
+    $('flo-count').textContent = 'Charge counted: 0 C';
+    $('flo-say').textContent = 'Each green dot is 1 coulomb. At ' + I + ' A, ' + I + ' coulomb' + (I === 1 ? '' : 's') + ' should pass the gate each second. Start the count to check.';
+  }
+  function frame(ts) {
+    if (!t0) t0 = ts;
+    var t = Math.min(RUN, (ts - t0) / 1000), n = show(t), I = Number($('flo-i').value);
+    $('flo-count').textContent = 'Time: ' + t.toFixed(1) + ' s · Charge counted: ' + n + ' C';
+    if (t < RUN) { raf = requestAnimationFrame(frame); return; }
+    running = false; raf = 0;
+    $('flo-i').disabled = false;
+    $('flo-go').textContent = 'Start 10-second count';
+    $('flo-say').textContent = n + ' C passed the gate in ' + RUN + ' s. Current = charge ÷ time = ' + n + ' ÷ ' + RUN + ' = ' + Relay.fmt(n / RUN, 1) + ' A. That matches the ' + I + ' A you set.';
+  }
+  $('flo-go').onclick = function () {
+    if (running) {                       // stop early
+      cancelAnimationFrame(raf); running = false; raf = 0;
+      $('flo-i').disabled = false;
+      $('flo-go').textContent = 'Start 10-second count';
+      idle();
+      return;
+    }
+    running = true; t0 = 0;
+    $('flo-i').disabled = true;
+    $('flo-go').textContent = 'Stop';
+    $('flo-say').textContent = 'Counting…';
+    raf = requestAnimationFrame(frame);
+  };
+  $('flo-i').oninput = idle;
+  idle();
+
+  // ---- converter ----
+  var LIKE = [[0.00007, 'your talk button circuit'], [0.0014, 'your microphone'], [0.02, 'a lit LED'],
+    [0.1, 'the ESP32 while listening'], [0.25, 'the ESP32 during a transmit burst'], [1.5, 'a phone charging'],
+    [10, 'a toaster'], [30000, 'a lightning bolt']];
+  function nice(x) { return Number(x.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 9 }); }
+  function convert() {
+    var raw = $('cur-val').value, v = Number(raw), k = Number($('cur-unit').value);
+    var unit = $('cur-unit').options[$('cur-unit').selectedIndex].text;
+    if (raw === '' || !isFinite(v) || v < 0) {
+      $('cur-out').textContent = 'Type a current of zero or more.';
+      $('cur-steps').textContent = ''; $('cur-like').textContent = '';
+      return;
+    }
+    var a = v * k, ma = a * 1000, ua = a * 1000000, n = nice(v);
+    $('cur-out').textContent = nice(a) + ' A  =  ' + nice(ma) + ' mA  =  ' + nice(ua) + ' µA';
+    var s;
+    if (unit === 'A') s = n + ' A × 1,000 = ' + nice(ma) + ' mA. Then ' + nice(ma) + ' mA × 1,000 = ' + nice(ua) + ' µA.';
+    else if (unit === 'mA') s = n + ' mA ÷ 1,000 = ' + nice(a) + ' A. And ' + n + ' mA × 1,000 = ' + nice(ua) + ' µA.';
+    else s = n + ' µA ÷ 1,000 = ' + nice(ma) + ' mA. Then ' + nice(ma) + ' mA ÷ 1,000 = ' + nice(a) + ' A.';
+    $('cur-steps').textContent = 'Steps: ' + s;
+    var best = null, score = Infinity;
+    if (a > 0) LIKE.forEach(function (p) { var d = Math.abs(Math.log(a / p[0])); if (d < score) { score = d; best = p; } });
+    $('cur-like').textContent = best && score < Math.log(3) ? 'That is close to the current of ' + best[1] + '.' : '';
+  }
+  $('cur-val').oninput = $('cur-unit').onchange = convert;
+  convert();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analog audio: DACs, line level and volume • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="t6">
+<main>
+<h1>Analog audio: DACs, line level and volume</h1>
+
+<p class="hook">A radio chip has a pin with a real sound signal on it. Connect a speaker straight to that pin and you hear almost nothing. Add one small capacitor and one small amplifier board and the same signal fills the room. What was missing?</p>
+
+<div class="goals"><ul>
+<li>tell an analog signal from a digital one, and say what a DAC does</li>
+<li>explain why audio rides on a steady DC level, and how a coupling capacitor removes it</li>
+<li>calculate the current and power a signal must deliver to headphones and to a speaker</li>
+<li>explain why an amplifier is needed between a line output and a speaker</li>
+<li>compare a volume knob (a voltage divider) with digital volume steps</li>
+</ul></div>
+
+<h2>1 · Smooth or stepped: analog and digital</h2>
+<p>There are two ways to carry a sound along a wire.</p>
+<p>An <b>analog signal</b> is a voltage that copies the shape of the sound wave. When the air pressure rises, the voltage rises. It changes smoothly and can have any value in between. The word comes from “analogy”: the voltage is an analogy of the sound.</p>
+<p>A <b>digital signal</b> is a list of numbers, sent as bits. Each number says how big the wave was at one instant. Between those instants the list says nothing.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Analog</th><th>Digital</th></tr>
+<tr><td>What is on the wire</td><td>a smoothly changing voltage</td><td>HIGHs and LOWs that spell out numbers</td></tr>
+<tr><td>Wires needed</td><td>one signal wire and GND</td><td>data plus a clock (<a href="d05-clocks-i2s.html">I²S</a> uses three)</td></tr>
+<tr><td>If a little noise gets in</td><td>you hear it. It becomes part of the signal.</td><td>nothing happens. A slightly wobbly HIGH is still a HIGH.</td></tr>
+<tr><td>What a speaker needs</td><td>this</td><td>cannot use it directly</td></tr>
+</table></div>
+<p>That last row matters. A speaker cone moves smoothly, so in the end every sound system has to make an analog signal. The only question is where.</p>
+
+<div class="q">
+<p>Quick check. A wire carries a voltage that glides up and down between 1.2 V and 1.8 V in the shape of a voice. Which kind of signal is it?</p>
+<ul class="choices">
+<li data-ok>Analog</li>
+<li data-say="A digital wire jumps between just two levels, LOW and HIGH. It does not glide.">Digital</li>
+</ul>
+<p class="why">It changes smoothly and its shape copies the sound. That is an analog signal.</p>
+</div>
+
+<h2>2 · The DAC: from numbers back to a voltage</h2>
+<p>Turning sound into numbers takes two steps. <b>Sampling</b> means measuring the wave at regular moments (<a href="d03-sampling.html">sampling lesson</a>). <b>Quantizing</b> means rounding each measurement to the nearest of a fixed set of levels, so that it fits in a few bits (<a href="d04-quantization.html">quantization lesson</a>). A circuit called an ADC does both.</p>
+<p>A <b>digital-to-analog converter</b>, or <b>DAC</b>, runs the film backward. A number goes in and a voltage comes out. The rule is simple:</p>
+<span class="math">output voltage = number × step size</span>
+<p>With n bits there are 2ⁿ possible numbers, so the DAC can make 2ⁿ different voltages. More bits means more, finer steps.</p>
+
+<div class="example">
+<p><b>A DAC has 8 bits and a step size of 0.01 V. What comes out for the number 150? What is the biggest voltage it can make?</b></p>
+<ol>
+<li>Output = number × step = 150 × 0.01 = 1.5 V.</li>
+<li>8 bits give 2⁸ = 256 numbers, from 0 to 255.</li>
+<li>Biggest output = 255 × 0.01 = 2.55 V.</li>
+</ol>
+</div>
+
+<p>The DAC holds each voltage until the next number arrives. So what comes out is not a smooth wave. It is a <b>staircase</b>. The corners of the stairs are sudden jumps, and sudden jumps are very high frequencies that were never in the sound. A <b>smoothing filter</b> after the DAC lets the slow shape through and rounds off the fast corners. In its simplest form it is a resistor and a capacitor: the capacitor cannot change its voltage instantly (<a href="e08-capacitors.html">capacitor lesson</a>), so the steps blur into slopes.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · DAC staircase</small>
+<svg viewBox="0 0 680 250" width="680" role="img" aria-label="A graph of a DAC output: the original wave, the staircase the DAC makes from numbers, and the smoothed result">
+<path d="M40 16V226H664" stroke="#193649" stroke-width="2" fill="none"/>
+<path id="aa-orig" d="" fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 5"/>
+<path id="aa-stair" d="" fill="none" stroke="#df8537" stroke-width="3" stroke-linejoin="round"/>
+<path id="aa-smooth" d="" fill="none" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<g font-size="15" fill="#173a43"><text x="4" y="30">2.56</text><text x="18" y="230">0</text><text x="350" y="246" text-anchor="middle">time →</text><text x="4" y="130">volts</text></g>
+</svg>
+<label>Bits <input id="aa-bits" type="range" min="2" max="8" value="3"> <output id="aa-bitso"></output></label>
+<label><input id="aa-filt" type="checkbox"> add the smoothing filter</label>
+<p id="aa-dacsay" class="readout"></p>
+<p id="aa-nums"></p>
+<p><small>Dashed grey: the sound the numbers were measured from. Orange: the staircase straight out of the DAC. Teal: after the smoothing filter. This DAC’s full range is 2.56 V, so the step sizes come out as tidy numbers.</small></p>
+</section>
+
+<p>Start at 2 bits with the filter off. The staircase is a rough cartoon of the wave. Now tick the filter. Smoother, but still the wrong shape, because rounding to only 4 levels threw information away. Raise the bits. By 8 bits the smoothed line sits on top of the grey one. Real audio DACs use 16 bits or more, which is 65,536 levels.</p>
+
+<h2>3 · Audio rides on a steady level</h2>
+<p>A sound wave swings above and below normal air pressure. So an audio voltage should swing above and below zero: positive, then negative. But a chip powered from 0 V and 3.3 V cannot make a negative voltage. It has nothing below 0 V to reach for.</p>
+<p>The fix is to rest the output at a steady voltage partway up, and let the audio wobble around that. The steady part is called the <b>DC level</b> (or DC offset), because it is like the steady direct current you met in <a href="s05-speakers.html">the speaker lesson</a>. The wobbling part is the audio. It is an alternating signal: <b>AC</b>.</p>
+<span class="math">signal on the pin = steady DC level + small AC audio</span>
+<p>The DC level carries no sound at all. It is also a nuisance. The next stage may want to rest at a different level of its own. And an amplifier that multiplied a 1.5 V resting level by 20 would be asking for 30 V, and would simply jam against its supply.</p>
+<p>The cure is one capacitor in series with the signal wire, called a <b>coupling capacitor</b>. Remember what a capacitor is: two plates with a gap. No charge ever crosses the gap.</p>
+<ul>
+<li><b>Steady voltage:</b> the capacitor charges up once to match it. After that nothing moves. DC is blocked.</li>
+<li><b>Wobbling voltage:</b> every wobble pushes a little charge onto one plate and pulls it back, and the same amount of charge moves on the other plate. The wobble appears on the far side. AC passes.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · coupling capacitor</small>
+<svg viewBox="0 0 680 250" width="680" role="img" aria-label="Two graphs of the same audio signal, before and after a coupling capacitor">
+<g fill="#f4f7f6" stroke="#9caeb7" stroke-width="1"><rect x="50" y="26" width="250" height="186"/><rect x="420" y="26" width="250" height="186"/></g>
+<g stroke="#193649" stroke-width="2"><path d="M50 170H300M420 170H670"/><path d="M300 110h46M374 110h46" stroke-width="3"/><path id="aa-capsym" d="M346 90v40M374 90v40" stroke-width="4"/><path id="aa-wiresym" d="M346 110h28" stroke-width="3"/></g>
+<path id="aa-dcl" d="" stroke="#bb4c13" stroke-width="2" stroke-dasharray="6 5"/>
+<path id="aa-dcr" d="" stroke="#bb4c13" stroke-width="2" stroke-dasharray="6 5"/>
+<path id="aa-wl" d="" fill="none" stroke="#00796b" stroke-width="3"/>
+<path id="aa-wr" d="" fill="none" stroke="#00796b" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="50" y="18">Before: at the chip’s output pin</text><text x="420" y="18">After: at the amplifier’s input</text><text x="14" y="175">0 V</text><text x="384" y="175">0 V</text><text x="14" y="55">3 V</text><text x="384" y="55">3 V</text><text id="aa-caplab" x="360" y="150" text-anchor="middle">capacitor</text><text x="175" y="234" text-anchor="middle">time →</text><text x="545" y="234" text-anchor="middle">time →</text></g>
+</svg>
+<label>DC level <input id="aa-dc" type="range" min="0.8" max="2.6" step="0.1" value="1.5"> <output id="aa-dco"></output></label>
+<label>Audio size <input id="aa-ac" type="range" min="0.1" max="0.6" step="0.1" value="0.3"> <output id="aa-aco"></output></label>
+<label><input id="aa-cap" type="checkbox" checked> coupling capacitor in the wire</label>
+<p id="aa-capsay" class="readout"></p>
+</section>
+
+<p>Move the DC slider with the capacitor in place. The left picture rides up and down. The right one does not move at all. Now take the capacitor out and see the DC level pass straight through.</p>
+<p>Two practical points. First, a coupling capacitor passes low notes less easily than high ones. If it is too small, the bass fades. A few microfarads is plenty for an amplifier input, which draws almost no current. Second, if the coupling capacitor is an electrolytic one, it has a + and a − leg (<a href="e08-capacitors.html">polarity</a>), and the + leg must point toward the side with the higher steady voltage. A <b>ceramic capacitor</b> is a different kind with no polarity. It works either way round, so using one avoids the question.</p>
+
+<div class="q">
+<p>Quick check. A signal with a 1.5 V DC level and a 0.2 V audio wobble goes through a coupling capacitor. What comes out the other side?</p>
+<ul class="choices">
+<li data-say="The capacitor blocks the steady part, not the changing part.">A steady 1.5 V with no wobble</li>
+<li data-ok>The 0.2 V wobble, now centered on 0 V</li>
+<li data-say="A capacitor does not block everything. Changes get through.">Nothing at all</li>
+</ul>
+<p class="why">DC is blocked and AC passes. The audio is all still there. Only the useless steady level has gone.</p>
+</div>
+
+<h2>4 · Line level and speaker level</h2>
+<p>The signal that travels between audio chips and boxes is called <b>line level</b>. It is small: usually somewhere between a tenth of a volt and one volt. And it comes with almost no current behind it. A line output is built to feed an amplifier’s input, which has a resistance of around 10 kΩ or more.</p>
+<p>The thing a signal has to drive is called its <b>load</b>. Use Ohm’s law and the power rule, P = V × I, to see what different loads demand.</p>
+
+<div class="example">
+<p><b>A line output gives 0.1 V. How much current and power does a 10 kΩ amplifier input take? What would a 4 Ω speaker need to play at 1 W?</b></p>
+<ol>
+<li>Amplifier input: I = V ÷ R = 0.1 ÷ 10,000 = 0.00001 A. That is 0.01 mA.</li>
+<li>Power: P = V × I = 0.1 × 0.00001 = 0.000001 W. One millionth of a watt.</li>
+<li>Speaker at 1 W: it turns out to need 2 V. Check: I = 2 ÷ 4 = 0.5 A, and P = 2 × 0.5 = 1 W.</li>
+<li>Compare. The speaker needs 20 times the voltage and 50,000 times the current. That is a million times the power.</li>
+</ol>
+</div>
+
+<p>So what happens if you connect the speaker straight to the line output? At 0.1 V, a 4 Ω speaker would draw 0.1 ÷ 4 = 0.025 A, or 25 mA. The output cannot supply anything like that. Its voltage collapses and you hear a faint whisper, or nothing. The signal has the right <em>shape</em> but no <em>muscle</em>.</p>
+<p>That is the job of the power amplifier, from <a href="p05-amplifiers.html">the amplifier lesson</a>. It copies the shape of the small signal onto a large current drawn from the power supply. The output of a power amplifier is called <b>speaker level</b>.</p>
+
+<figure>
+<svg viewBox="0 0 680 200" width="680" role="img" aria-label="Signal path from a chip's DAC through a coupling capacitor and a power amplifier to a speaker, with the voltage and current at each point">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="14" y="52" width="130" height="64" rx="8"/><rect x="370" y="52" width="130" height="64" rx="8"/></g>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M144 84h76M240 84h130M500 84h80"/><path d="M220 62v44M240 62v44" stroke-width="5"/><path d="M582 68v32l22 18V50z" fill="#193649"/><path d="M435 52V26"/></g>
+<g font-size="16" font-weight="bold" fill="#193649" text-anchor="middle"><text x="79" y="80">Chip with</text><text x="79" y="100">a DAC</text><text x="435" y="80">Power</text><text x="435" y="100">amplifier</text><text x="435" y="20" fill="#bb4c13">5 V supply</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="182" y="44">line level</text><text x="182" y="140">about 0.1 V</text><text x="182" y="158">riding on DC</text><text x="230" y="184">coupling capacitor</text><text x="305" y="44">line level</text><text x="305" y="140">about 0.1 V</text><text x="305" y="158">around 0 V</text><text x="545" y="44">speaker level</text><text x="545" y="140">volts, and up to</text><text x="545" y="158">an amp or so</text><text x="625" y="140">4 Ω</text></g>
+</svg>
+<figcaption>The path of an analog audio signal. The voltages are examples. The big current for the speaker comes from the power supply, not from the chip.</figcaption>
+</figure>
+
+<h3>Headphones and speakers</h3>
+<p>Headphones are tiny speakers that sit right at your ears, so they need very little power. They also have a higher <b>impedance</b> (the resistance-like number for a speaker, from <a href="s05-speakers.html">the speaker lesson</a>): often 32 Ω against a small speaker’s 4 Ω or 8 Ω. Try different loads here.</p>
+
+<section class="lab"><small class="tag">Calculator · what does the load demand?</small>
+<label>Load <select id="aa-load"><option value="4">4 Ω speaker</option><option value="8">8 Ω speaker</option><option value="32">32 Ω headphones</option><option value="10000">10 kΩ amplifier input</option></select></label>
+<label>Signal voltage <input id="aa-lv" type="range" min="0.1" max="3" step="0.1" value="0.5"> <output id="aa-lvo"></output></label>
+<p id="aa-loadsay" class="readout"></p>
+<div class="bar"><i id="aa-loadbar"></i></div>
+<p id="aa-loadnote"></p>
+<p><small>The bar shows the current compared with 1 A. A line output is built to give only a small fraction of a milliamp.</small></p>
+</section>
+
+<h3>Mono and stereo</h3>
+<p><b>Mono</b> means one audio signal. <b>Stereo</b> means two separate signals, <b>left</b> and <b>right</b>, played through two speakers so that sounds seem to come from different places. Each signal is called a <b>channel</b>. Stereo needs two of everything: two DAC outputs, two coupling capacitors, two amplifier channels, two speakers. FM stations usually broadcast in stereo. AM broadcast radio is almost always mono.</p>
+
+<h2>5 · Volume: a knob or a number</h2>
+<p>There are two common ways to turn the sound down.</p>
+<h3>The knob: a potentiometer</h3>
+<p>A <b>potentiometer</b>, or “pot”, is a resistor in the shape of a track, with a sliding contact called the <b>wiper</b>. It has three legs: the two ends of the track and the wiper. Put the audio across the whole track and take the output from the wiper. Now you have the <a href="e06-series-parallel.html">voltage divider</a> from Unit 1, with a ratio you can change by turning the knob.</p>
+<span class="math">output = input × (resistance below the wiper ÷ whole track)</span>
+
+<section class="lab"><small class="tag">Virtual experiment · volume knob</small>
+<svg viewBox="0 0 680 220" width="680" role="img" aria-label="A potentiometer drawn as a resistor track with a moving wiper, with the input wave on the left and the smaller output wave on the right">
+<path id="aa-pin" d="" fill="none" stroke="#9caeb7" stroke-width="3"/>
+<path d="M20 110H200M480 110H660" stroke="#9caeb7" stroke-width="1"/>
+<path d="M200 110V60H320V40M320 180v16M304 196h32M311 203h18" stroke="#193649" stroke-width="3" fill="none"/>
+<rect x="308" y="40" width="24" height="140" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<rect id="aa-pfill" x="310" y="110" width="20" height="68" fill="#df8537"/>
+<path id="aa-wiper" d="" stroke="#00796b" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path id="aa-pout" d="" fill="none" stroke="#00796b" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="110" y="20" text-anchor="middle">input, 0.5 V</text><text x="570" y="20" text-anchor="middle">output</text><text x="250" y="52" text-anchor="middle">top of track</text><text x="270" y="200" text-anchor="middle">GND</text><text id="aa-rt" x="300" y="80" text-anchor="end"></text><text id="aa-rb" x="300" y="165" text-anchor="end"></text></g>
+</svg>
+<label>Knob position <input id="aa-pot" type="range" min="0" max="100" step="5" value="50"> <output id="aa-poto"></output></label>
+<p id="aa-potsay" class="readout"></p>
+<p><small>A 10 kΩ pot. The orange part of the track is the resistance below the wiper.</small></p>
+</section>
+
+<h3>The number: digital volume</h3>
+<p>If the sound is numbers inside a chip, the chip can turn it down with arithmetic before the DAC ever sees it: multiply every sample by a fraction. There is no knob and no moving part. A program sends a volume number, and the chip does the rest. The Si4732 radio chip takes a volume from <b>0 to 63</b>, which is 64 settings and fits exactly in 6 bits (2⁶ = 64).</p>
+
+<h3>Why equal steps do not sound equal</h3>
+<p>Your ears judge loudness by <em>ratios</em>, not by amounts. Doubling a small signal sounds like a big jump. Adding the same amount to an already loud signal is barely noticed. As a rule of thumb, a sound needs about <b>ten times the power</b> to seem twice as loud. That is the reason decibels exist (<a href="r06-range.html">range lesson</a>).</p>
+<p>So there are two ways to space out volume steps, and they feel very different.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · digital volume stepper</small>
+<label>Volume number <input id="aa-vol" type="range" min="0" max="63" value="35"> <output id="aa-volo"></output></label>
+<button type="button" id="aa-volbtn">Press VOL (+7)</button>
+<p><b>Equal amounts:</b> each step adds the same slice of voltage. <span id="aa-linv" class="readout"></span></p>
+<div class="bar"><i id="aa-linbar"></i></div>
+<p><b>Equal ratios:</b> each step multiplies the voltage by the same number (here about 1.12, which is 1 dB). <span id="aa-logv" class="readout"></span></p>
+<div class="bar"><i id="aa-logbar"></i></div>
+<p id="aa-volsay"></p>
+<p><small>The button copies the VOL button of the FM/AM radio sketch: add 7, and after 63 wrap around to 7. Bars show output voltage as a share of full volume. Chip designers usually pick something close to equal ratios, because that is how ears work. We have not measured exactly how the Si4732 spaces its steps.</small></p>
+</section>
+
+<p>Look at the “equal amounts” bar from 1 to 2. The voltage doubles: a big jump. From 62 to 63 it grows by less than 2 percent, which nobody could hear. The “equal ratios” bar makes every step the same <em>size to your ear</em>, but most of the bar’s length is packed into the top few steps.</p>
+
+<h2>6 · Noise and hum: the price of analog</h2>
+<p>A digital wire forgives small errors. An analog wire forgives nothing. Any stray voltage that gets added to the signal is amplified along with it and comes out of the speaker. Two kinds are common.</p>
+<ul>
+<li><b>Hum</b> is a low, steady drone at 50 or 60 Hz. It comes from the mains wiring in the walls, which fills a house with a weak changing field. A long, unprotected signal wire picks it up like an antenna (<a href="r03-antennas.html">antenna lesson</a>). So does your body: touch the input of an amplifier and it buzzes.</li>
+<li><b>Buzz, whine and hiss</b> come from the circuit itself. Chips that switch quickly, such as a microcontroller or a class-D amplifier, tug at the power supply thousands or millions of times a second.</li>
+</ul>
+<p>Much of that noise sneaks in through the ground wire. A voltage is always measured between two points, and both chips measure the signal against <b>GND</b>. If the two chips’ grounds are not at exactly the same voltage, the difference is added to the audio.</p>
+
+<div class="example">
+<p><b>An amplifier pulls bursts of 0.5 A through a thin ground jumper with a resistance of 0.1 Ω. How big is the voltage along that wire?</b></p>
+<ol>
+<li>Ohm’s law: V = I × R = 0.5 × 0.1 = 0.05 V.</li>
+<li>The audio signal is only about 0.1 V. So the “ground” at one end of the wire jumps by half the size of the signal.</li>
+<li>If the audio is measured against that jumping ground, the jumps are heard.</li>
+</ol>
+</div>
+
+<p>Four habits keep analog audio clean:</p>
+<ul>
+<li>Keep the signal wire <b>short</b>.</li>
+<li>Give every part a solid connection to <b>one shared ground</b>.</li>
+<li>Keep the signal wire <b>away</b> from speaker wires, power wires and antennas.</li>
+<li>Put a big capacitor across the amplifier’s power pins, so that its gulps of current come from the capacitor and not down the long supply wires.</li>
+</ul>
+
+<div class="q" data-answer="0.02" data-unit="V" data-tol="0.001">
+<p>Quick check. A speaker current of 0.4 A flows through a ground wire of 0.05 Ω. What voltage appears along the wire?</p>
+<p class="hint">V = I × R.</p>
+<p class="why">0.4 × 0.05 = 0.02 V. Small, but not small compared with a 0.1 V audio signal.</p>
+</div>
+
+<div class="relay" data-project="fm-radio">
+<p>The radio has exactly one analog audio wire, and everything in this lesson happens along it.</p>
+<ul>
+<li><b>DAC.</b> Inside the Si4732, the DSP produces the sound as numbers. Two built-in DACs turn them into voltages on the pins <b>LOUT</b> and <b>ROUT</b> (your module may label them L and R). According to the chip’s data sheet the audio there is under a tenth of a volt, riding on a DC level.</li>
+<li><b>Coupling capacitor.</b> A <b>4.7 µF ceramic</b> capacitor (often marked “475”) sits in series between LOUT and the amplifier’s L input. It blocks the DC level and passes the audio. Ceramic capacitors have no polarity, so it can go in either way round. That is why the project uses one here: nobody has to work out which side has the higher DC level.</li>
+<li><b>Amplifier.</b> The PAM8403 module takes that line-level signal and drives the 4 Ω speaker from the 5 V supply. Only its left channel is used, so the radio is mono. On a strong stereo FM station you are hearing the left channel. The 470 µF capacitor across its power pins is there for the gulps of current.</li>
+<li><b>Volume.</b> There is no knob. The VOL button makes the sketch send a new volume number, 0 to 63, to the radio chip over I²C. It starts at 35 and each press adds 7. After 63 it wraps around to 7.</li>
+<li><b>Noise.</b> Keep the wire from LOUT to the capacitor to the amplifier short, and keep it away from the speaker wires and the antenna. The amplifier and the ESP32 both make electrical noise that can spoil reception, especially on AM.</li>
+</ul>
+<p>The radio has not been bench-tested yet, so how loud and how clean it sounds is something you will find out.</p>
+</div>
+
+<div class="relay">
+<p>The walkie-talkie has no line-level wire at all. Its MAX98357A takes the sound as <em>numbers</em>, over I²S, and contains both the DAC and the power amplifier in one chip. The only analog audio outside a chip is on the two speaker wires. That is one reason the walkie-talkie needs no coupling capacitor and is less fussy about hum. Its volume is digital as well: the firmware divides every sample by 4 before sending it.</p>
+</div>
+
+<dl class="vocab">
+<dt>Analog signal</dt><dd>A smoothly changing voltage whose shape copies the sound.</dd>
+<dt>Digital signal</dt><dd>A signal made of numbers, sent as bits.</dd>
+<dt>Digital-to-analog converter (DAC)</dt><dd>A circuit that turns each number into a voltage: number × step size.</dd>
+<dt>Staircase</dt><dd>The stepped output of a DAC before it is smoothed.</dd>
+<dt>Smoothing filter</dt><dd>A filter after a DAC that rounds off the steps and leaves the slow shape of the sound.</dd>
+<dt>DC level (DC offset)</dt><dd>The steady voltage that an audio signal rides on. It carries no sound.</dd>
+<dt>AC</dt><dd>The changing part of a signal. In audio, the sound itself.</dd>
+<dt>Coupling capacitor</dt><dd>A capacitor in series with a signal wire. It blocks DC and passes AC.</dd>
+<dt>Ceramic capacitor</dt><dd>A small capacitor with no polarity. It can be connected either way round.</dd>
+<dt>Line level</dt><dd>The small audio signal passed between chips and boxes: a volt or less, with almost no current.</dd>
+<dt>Speaker level</dt><dd>The output of a power amplifier: enough voltage and current to move a speaker.</dd>
+<dt>Load</dt><dd>Whatever a signal has to drive, such as an amplifier input, headphones or a speaker.</dd>
+<dt>Mono</dt><dd>One audio signal.</dd>
+<dt>Stereo</dt><dd>Two audio signals, left and right.</dd>
+<dt>Channel (audio)</dt><dd>One of the separate signals in a sound system.</dd>
+<dt>Potentiometer (pot)</dt><dd>A resistor track with a sliding contact. A voltage divider you can adjust.</dd>
+<dt>Wiper</dt><dd>The sliding contact of a potentiometer.</dd>
+<dt>Digital volume</dt><dd>Changing loudness by multiplying the sound numbers inside a chip.</dd>
+<dt>Hum</dt><dd>A low drone at 50 or 60 Hz picked up from mains wiring.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the formula before the numbers. Change milliamps to amps and kilohms to ohms before you use Ohm’s law.</p>
+<section class="practice">
+
+<div class="q" data-answer="16" data-unit="levels">
+<p>How many different output voltages can a 4-bit DAC make? <span class="level">warm-up</span></p>
+<p class="hint">2⁴ = 2 × 2 × 2 × 2.</p>
+<p class="why">2⁴ = 16 levels, for the numbers 0 to 15.</p>
+</div>
+
+<div class="q">
+<p>What does a coupling capacitor block? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>The steady DC level</li>
+<li data-say="The audio is the changing part, and changes pass through.">The audio</li>
+<li data-say="It passes the wobble, so it does not block everything.">Everything</li>
+</ul>
+<p class="why">A capacitor charges up to a steady voltage once and then passes nothing more. Only changes get across.</p>
+</div>
+
+<div class="q" data-answer="2" data-unit="speakers">
+<p>How many speakers does a stereo system need at the very least? <span class="level">warm-up</span></p>
+<p class="hint">Stereo has a left signal and a right signal.</p>
+<p class="why">Two: one for the left channel and one for the right.</p>
+</div>
+
+<div class="q" data-answer="2" data-unit="V">
+<p>An 8-bit DAC has a step size of 0.01 V. What voltage comes out for the number 200?</p>
+<p class="hint">Output = number × step size.</p>
+<p class="why">200 × 0.01 = 2 V.</p>
+</div>
+
+<div class="q" data-answer="1.5" data-unit="V">
+<p>On an output pin, an audio signal swings between a lowest value of 1.2 V and a highest value of 1.8 V. What is its DC level?</p>
+<p class="hint">The DC level is the middle. Add the two and halve.</p>
+<p class="why">(1.2 + 1.8) ÷ 2 = 3.0 ÷ 2 = 1.5 V.</p>
+</div>
+
+<div class="q" data-answer="0.3" data-unit="V">
+<p>That same signal (1.2 V to 1.8 V) passes through a coupling capacitor. What is the highest voltage on the other side?</p>
+<p class="hint">The capacitor removes the DC level. How far above the middle did the signal go?</p>
+<p class="why">1.8 − 1.5 = 0.3 V. After the capacitor the signal swings between −0.3 V and +0.3 V.</p>
+</div>
+
+<div class="q" data-answer="25" data-unit="mA">
+<p>A signal of 0.8 V is put across 32 Ω headphones. What current flows, in milliamps?</p>
+<p class="hint">I = V ÷ R gives amps. Multiply by 1,000.</p>
+<p class="why">0.8 ÷ 32 = 0.025 A = 25 mA.</p>
+</div>
+
+<div class="q" data-answer="0.2" data-unit="V">
+<p>A 10 kΩ volume pot has 0.8 V of audio across its whole track. The wiper is set so that 2.5 kΩ is below it and 7.5 kΩ is above. What is the output?</p>
+<p class="hint">Output = input × (resistance below ÷ whole track).</p>
+<p class="why">2.5 ÷ 10 = 0.25. Then 0.8 × 0.25 = 0.2 V.</p>
+</div>
+
+<div class="q" data-answer="56">
+<p>The radio’s volume starts at 35. Each press of VOL adds 7. What is the volume after three presses?</p>
+<p class="hint">Add 7 three times.</p>
+<p class="why">35 + 7 + 7 + 7 = 56.</p>
+</div>
+
+<div class="q" data-answer="7">
+<p>From 35, VOL is pressed five times. The rule is: add 7, but if that would go past 63, jump to 7. What is the volume now? <span class="level stretch">stretch</span></p>
+<p class="hint">Write out each press. The fifth one would go past 63.</p>
+<p class="why">42, 49, 56, 63, and then 63 + 7 = 70 is past 63, so it wraps to 7.</p>
+</div>
+
+<div class="q" data-answer="1" data-unit="W">
+<p>A power amplifier has a gain of 20. Its input is 0.1 V. Its output goes to a 4 Ω speaker. How much power goes to the speaker? <span class="level stretch">stretch</span></p>
+<p class="hint">Three steps: output voltage, then current with Ohm’s law, then P = V × I.</p>
+<p class="why">Output = 0.1 × 20 = 2 V. I = 2 ÷ 4 = 0.5 A. P = 2 × 0.5 = 1 W.</p>
+</div>
+
+<div class="q">
+<p>Your radio works, but there is a buzz that gets louder when you move the wire between the capacitor and the amplifier closer to the speaker wires. What is the best first fix? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The volume number changes the signal inside the chip. The buzz is being added afterward, in the wire.">Turn the volume number down</li>
+<li data-ok>Make that signal wire shorter and move it away from the speaker wires</li>
+<li data-say="The capacitor blocks DC. A buzz is a changing signal, so it would pass a bigger capacitor just as well.">Use a bigger coupling capacitor</li>
+</ul>
+<p class="why">The line-level wire is picking up noise from the speaker wires, and the amplifier then makes it louder. Short wires, kept apart, are the cure. A clue: the buzz changed when the wire moved.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Load table.</b> A signal of 1 V is connected to each load. Work out the current and the power.
+<div class="scroll"><table>
+<tr><th>Load</th><th>Current</th><th>Power</th></tr>
+<tr><td>4 Ω speaker</td><td>? A</td><td>? W</td></tr>
+<tr><td>8 Ω speaker</td><td>? A</td><td>? W</td></tr>
+<tr><td>32 Ω headphones</td><td>? mA</td><td>? mW</td></tr>
+<tr><td>10 kΩ amplifier input</td><td>? mA</td><td>? mW</td></tr>
+</table></div>
+Which load is the only one a line output could drive?</li>
+<li><b>Be a DAC.</b> A 3-bit DAC has a step size of 0.4 V. It is sent these numbers, one after another: 3, 5, 7, 6, 4, 1, 0, 2. On squared paper draw the staircase that comes out, with volts up the side. Then, in another color, draw by hand the smooth curve a filter would leave.</li>
+<li><b>Volume loop.</b> Starting at 35, write the radio’s volume after every press of VOL until it comes back to 35. How many presses is that? Which volume numbers can this radio never reach?</li>
+<li><b>Count the steps.</b> Find something at home with a digital volume control, such as a TV or a phone. Count how many steps it has from silent to full. Listen at a safe, low volume: does one step at the quiet end sound like a bigger change than one step at the loud end? Write what you heard.</li>
+<li><b>Explain it.</b> Tell a family member why you cannot connect a speaker straight to a chip’s audio output pin. Use the words voltage, current and amplifier.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 4 Ω: 1 ÷ 4 = 0.25 A, and 1 × 0.25 = 0.25 W. 8 Ω: 0.125 A and 0.125 W. 32 Ω: 1 ÷ 32 = 0.03125 A, about 31 mA, and about 31 mW. 10 kΩ: 1 ÷ 10,000 = 0.0001 A = 0.1 mA, and 0.0001 W = 0.1 mW. Only the 10 kΩ amplifier input is a load that a line output can drive.</p>
+<p><b>2.</b> The stairs are at 1.2 V, 2.0 V, 2.8 V, 2.4 V, 1.6 V, 0.4 V, 0 V and 0.8 V, each one held flat until the next. The smooth curve rises to a peak near the third step, falls to a dip near the seventh and starts to rise again.</p>
+<p><b>3.</b> 42, 49, 56, 63, 7, 14, 21, 28, 35. That is 9 presses. The radio only ever uses the nine volumes 7, 14, 21, 28, 35, 42, 49, 56 and 63. It can never reach 0 (silent) or any number that is not a multiple of 7.</p>
+<p><b>4.</b> Many devices have between 15 and 100 steps. On a well-designed one, each step sounds like about the same change, which means the maker spaced the steps by ratios. If the bottom few steps jump from silent to quite loud, the steps are closer to equal amounts.</p>
+<p><b>5.</b> A good answer: the pin gives the right shape of voltage but hardly any current. A speaker has a very low resistance, so it needs a large current to move its cone. An amplifier copies the small signal using power from the supply.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>An <b>analog</b> signal is a smooth voltage shaped like the sound. A <b>DAC</b> makes one from numbers: a staircase, then a smoothing filter.</li>
+<li>Audio from a chip rides on a <b>DC level</b>. A <b>coupling capacitor</b> blocks the DC and passes the audio.</li>
+<li><b>Line level</b> is small and has almost no current behind it. A speaker needs volts <em>and</em> amps, so a <b>power amplifier</b> must sit in between.</li>
+<li>Use I = V ÷ R and P = V × I to find what any load demands.</li>
+<li>A <b>potentiometer</b> is an adjustable voltage divider. <b>Digital volume</b> multiplies the numbers inside the chip.</li>
+<li>Analog wires pick up <b>noise and hum</b>. Keep them short, away from power and speaker wires, with one solid shared ground.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- DAC staircase ----------
+  var NS = 24, FULL = 2.56;
+  function wave(t) { return 0.5 + 0.36 * Math.sin(2 * Math.PI * 1.5 * t) + 0.11 * Math.sin(2 * Math.PI * 4 * t + 1); }
+  function drawDac() {
+    var bits = Number($('aa-bits').value), levels = Math.pow(2, bits), step = FULL / levels, nums = [], pts = 624, v = [], i;
+    for (i = 0; i < NS; i++) nums.push(Math.min(levels - 1, Math.max(0, Math.round(wave((i + 0.5) / NS) * (levels - 1)))));
+    function X(i) { return 40 + i; }
+    function Y(volts) { return 226 - volts / FULL * 204; }
+    var orig = '', stair = '';
+    for (i = 0; i <= pts; i++) {
+      var t = i / pts, s = nums[Math.min(NS - 1, Math.floor(t * NS))] * step;
+      v.push(s);
+      orig += (i ? 'L' : 'M') + X(i) + ' ' + Y(wave(t) * (levels - 1) * step).toFixed(1);
+      stair += (i ? 'L' : 'M') + X(i) + ' ' + Y(s).toFixed(1);
+    }
+    var sm = '';
+    if ($('aa-filt').checked) {
+      var half = Math.round(pts / NS / 2), a = v;
+      for (var pass = 0; pass < 2; pass++) {
+        var b = [];
+        for (i = 0; i <= pts; i++) {
+          var sum = 0, n = 0;
+          for (var j = i - half; j <= i + half; j++) { sum += a[Math.max(0, Math.min(pts, j))]; n++; }
+          b.push(sum / n);
+        }
+        a = b;
+      }
+      for (i = 0; i <= pts; i++) sm += (i ? 'L' : 'M') + X(i) + ' ' + Y(a[i]).toFixed(1);
+    }
+    $('aa-orig').setAttribute('d', orig); $('aa-stair').setAttribute('d', stair); $('aa-smooth').setAttribute('d', sm);
+    $('aa-bitso').textContent = bits + ' bits';
+    $('aa-dacsay').textContent = bits + ' bits → 2' + '⁰¹²³⁴⁵⁶⁷⁸'[bits] + ' = ' + levels + ' levels. Step size = 2.56 V ÷ ' + levels + ' = ' + fmt(step, 2) + ' V.';
+    $('aa-nums').textContent = 'First eight numbers into the DAC: ' + nums.slice(0, 8).join(', ') + ' …  The first becomes ' + nums[0] + ' × ' + fmt(step, 2) + ' = ' + fmt(nums[0] * step, 2) + ' V.';
+  }
+  $('aa-bits').oninput = $('aa-filt').onchange = drawDac;
+  drawDac();
+
+  // ---------- coupling capacitor ----------
+  function Yv(volts) { return 170 - volts * 38.5; }
+  function sine(x0, mid, amp) {
+    var d = '';
+    for (var i = 0; i <= 250; i += 2) d += (i ? 'L' : 'M') + (x0 + i) + ' ' + Yv(mid + amp * Math.sin(2 * Math.PI * 2.5 * i / 250)).toFixed(1);
+    return d;
+  }
+  function drawCap() {
+    var dc = Number($('aa-dc').value), ac = Number($('aa-ac').value), cap = $('aa-cap').checked, out = cap ? 0 : dc;
+    $('aa-wl').setAttribute('d', sine(50, dc, ac)); $('aa-wr').setAttribute('d', sine(420, out, ac));
+    $('aa-dcl').setAttribute('d', 'M50 ' + Yv(dc) + 'H300'); $('aa-dcr').setAttribute('d', 'M420 ' + Yv(out) + 'H670');
+    $('aa-capsym').style.display = cap ? '' : 'none'; $('aa-wiresym').style.display = cap ? 'none' : '';
+    $('aa-caplab').textContent = cap ? 'capacitor' : 'plain wire';
+    $('aa-dco').textContent = fmt(dc, 1) + ' V'; $('aa-aco').textContent = '± ' + fmt(ac, 1) + ' V';
+    $('aa-capsay').textContent = 'Before: ' + fmt(dc - ac, 1) + ' V to ' + fmt(dc + ac, 1) + ' V, resting at ' + fmt(dc, 1) + ' V.  After: ' +
+      (cap ? '−' + fmt(ac, 1) + ' V to +' + fmt(ac, 1) + ' V, resting at 0 V. The DC level is gone and the audio is untouched.'
+           : 'exactly the same. A plain wire passes the DC level too.');
+  }
+  $('aa-dc').oninput = $('aa-ac').oninput = $('aa-cap').onchange = drawCap;
+  drawCap();
+
+  // ---------- load calculator ----------
+  function drawLoad() {
+    var r = Number($('aa-load').value), v = Number($('aa-lv').value), i = v / r, p = v * i;
+    $('aa-lvo').textContent = fmt(v, 1) + ' V';
+    $('aa-loadsay').textContent = 'I = ' + fmt(v, 1) + ' V ÷ ' + fmt(r, 0) + ' Ω = ' + (i >= 0.1 ? fmt(i, 3) + ' A' : fmt(i * 1000, 2) + ' mA') +
+      '.   P = V × I = ' + (p >= 0.1 ? fmt(p, 2) + ' W' : fmt(p * 1000, 3) + ' mW') + '.';
+    $('aa-loadbar').style.width = Math.min(100, i * 100) + '%';
+    $('aa-loadnote').textContent = i < 0.001 ? 'A line output can supply this easily. This is the load it was made for.'
+      : r === 32 ? 'Too much for a line output, but only milliwatts. A small headphone amplifier is enough, because headphones sit right at your ears.'
+      : 'Far more current than a line output can give. This load needs a power amplifier.';
+  }
+  $('aa-load').onchange = $('aa-lv').oninput = drawLoad;
+  drawLoad();
+
+  // ---------- potentiometer ----------
+  function drawPot() {
+    var pct = Number($('aa-pot').value), below = pct / 10, above = 10 - below, out = 0.5 * pct / 100, y = 180 - 1.4 * pct;
+    function w(x0, amp) {
+      var d = '';
+      for (var i = 0; i <= 180; i += 2) d += (i ? 'L' : 'M') + (x0 + i) + ' ' + (110 - amp * 150 * Math.sin(2 * Math.PI * 3 * i / 180)).toFixed(1);
+      return d;
+    }
+    $('aa-pin').setAttribute('d', w(20, 0.5)); $('aa-pout').setAttribute('d', w(480, out));
+    $('aa-pfill').setAttribute('y', y); $('aa-pfill').setAttribute('height', Math.max(0, 178 - y));
+    $('aa-wiper').setAttribute('d', 'M480 110H420V' + y + 'H334m10 -6l-10 6 10 6');
+    $('aa-rt').textContent = fmt(above, 1) + ' kΩ above'; $('aa-rb').textContent = fmt(below, 1) + ' kΩ below';
+    $('aa-poto').textContent = pct + '%';
+    $('aa-potsay').textContent = 'Output = 0.5 V × (' + fmt(below, 1) + ' kΩ ÷ 10 kΩ) = 0.5 × ' + fmt(pct / 100, 2) + ' = ' + fmt(out, 3) + ' V';
+  }
+  $('aa-pot').oninput = drawPot;
+  drawPot();
+
+  // ---------- digital volume ----------
+  function drawVol() {
+    var n = Number($('aa-vol').value), lin = n / 63, log = n === 0 ? 0 : Math.pow(10, (n - 63) / 20);
+    $('aa-volo').textContent = n + ' of 63';
+    $('aa-linv').textContent = n + ' ÷ 63 = ' + fmt(lin * 100, 1) + '% of full voltage';
+    $('aa-logv').textContent = n === 0 ? 'muted' : (63 - n) + ' steps below full = ' + fmt(log * 100, 1) + '% of full voltage';
+    $('aa-linbar').style.width = lin * 100 + '%'; $('aa-logbar').style.width = log * 100 + '%';
+    $('aa-volsay').textContent = n === 0 ? 'Volume 0 is silence in both designs.'
+      : n === 63 ? 'Full volume: both designs give 100%.'
+      : 'One step up from here, “equal amounts” multiplies the voltage by ' + fmt((n + 1) / n, 2) + '. “Equal ratios” multiplies it by 1.12, the same as every other step.';
+  }
+  $('aa-vol').oninput = drawVol;
+  $('aa-volbtn').onclick = function () {
+    var n = Number($('aa-vol').value);
+    $('aa-vol').value = n + 7 > 63 ? 7 : n + 7;
+    drawVol();
+  };
+  drawVol();
+})();
+</script>
+</body>
+</html>

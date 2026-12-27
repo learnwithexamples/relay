@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data rate: how many bits per second? • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="d6">
+<main>
+<h1>Data rate: how many bits per second?</h1>
+
+<p class="hook">Your voice is now a stream of 16,000 numbers every second, and it never pauses while you talk. But the radio will only carry small bundles of at most 250 bytes. How many numbers fit in one bundle? How many bundles must fly every second? And why can a bundle never hold 122 of them?</p>
+
+<div class="goals"><ul>
+<li>calculate a data rate in bits per second and in bytes per second</li>
+<li>work out how many bytes a packet needs, and check it against the 250-byte limit</li>
+<li>find how much time one packet holds and how many packets are sent each second</li>
+<li>explain what overhead is, and why packet size is a trade-off</li>
+<li>say where delay comes from and what compression would change</li>
+</ul></div>
+
+<h2>1 · Bits per second</h2>
+<p>If you fill a bath, what matters is how much water comes out of the tap each minute. A trickle and a gush are both water, but they are very different flows.</p>
+<p>Data flows too. The <b>data rate</b> is how many bits pass by each second. Its unit is the <b>bit per second</b>, written <b>bit/s</b>. To find it, you multiply two numbers you already know:</p>
+<span class="math">data rate = samples per second × bits per sample</span>
+<p>From <a href="d03-sampling.html">lesson 3</a>, your walkie-talkie takes 16,000 samples per second. From <a href="d04-quantization.html">lesson 4</a>, each sample is a 16-bit number.</p>
+
+<div class="example">
+<p><b>What is the data rate of the walkie-talkie’s sound?</b></p>
+<ol>
+<li>Samples per second: 16,000.</li>
+<li>Bits per sample: 16.</li>
+<li>Data rate = 16,000 × 16 = 256,000 bit/s.</li>
+<li>Thousands of bits get a short name, just like kilometers. 1,000 bit/s is 1 <b>kilobit per second</b> (kbit/s). So 256,000 bit/s = 256 kbit/s.</li>
+</ol>
+</div>
+
+<p>A <a href="d02-bytes-numbers.html">byte</a> is 8 bits, so you can also count the flow in bytes. Divide by 8:</p>
+<span class="math">256,000 bit/s ÷ 8 = 32,000 bytes per second</span>
+<p>You can reach the same answer another way. Each 16-bit sample is 2 bytes, and 16,000 × 2 = 32,000. Two routes, one answer. That is a good way to check your work.</p>
+<p>Talk for one minute and the microphone has produced 32,000 × 60 = 1,920,000 bytes. Nearly two million bytes for one minute of chat.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · data-rate calculator</small>
+<label>Samples per second <select id="dr-rate"><option value="8000">8,000 (old telephone)</option><option value="16000" selected>16,000 (your walkie-talkie)</option><option value="44100">44,100 (music CD)</option><option value="48000">48,000 (video sound)</option></select></label>
+<label>Bits per sample <select id="dr-bits"><option>8</option><option selected>16</option><option>24</option></select></label>
+<label>Channels <select id="dr-ch"><option value="1" selected>1 (mono)</option><option value="2">2 (stereo)</option></select></label>
+<svg viewBox="0 0 660 112" width="660" role="img" aria-label="A bar showing the chosen data rate on a scale from zero to 2,304,000 bits per second, with markers for the walkie-talkie and a music CD">
+<rect x="30" y="34" width="600" height="30" rx="6" fill="#e7f5f1" stroke="#9caeb7"/>
+<rect id="dr-bar" x="30" y="34" width="0" height="30" rx="6" fill="#00a27e"/>
+<g stroke="#bb4c13" stroke-width="3"><path d="M96.7 26V72M397.5 26V72"/></g>
+<g font-size="15" fill="#173a43"><text x="30" y="20">0</text><text x="100" y="20" fill="#bb4c13">your walkie-talkie</text><text x="397" y="20" fill="#bb4c13" text-anchor="middle">stereo music CD</text><text x="630" y="20" text-anchor="end">2,304,000</text><text x="330" y="100" text-anchor="middle">bits per second</text></g>
+</svg>
+<p id="dr-out" class="readout" aria-live="polite"></p>
+<p id="dr-out2" class="readout"></p>
+<p><small>A stereo sound has two channels, so it has two numbers for every sample moment. That doubles the rate.</small></p>
+</section>
+
+<p>Set the calculator to a music CD in stereo. It needs more than five times the data of your walkie-talkie. A walkie-talkie only has to carry speech, so 16,000 samples per second on one channel is a sensible saving.</p>
+
+<div class="q" data-answer="705600" data-unit="bit/s">
+<p>Quick check. A recorder takes 44,100 samples per second with 16 bits each, on one channel. What is its data rate?</p>
+<p class="hint">Samples per second × bits per sample. Use a calculator.</p>
+<p class="why">44,100 × 16 = 705,600 bit/s.</p>
+</div>
+
+<h2>2 · Chopping the stream into packets</h2>
+<p>A radio like the one in the ESP32 does not send an endless stream. It sends short bursts. Each burst carries a bundle of bytes called a <b>packet</b>. You will meet packets properly in <a href="r07-packets-espnow.html">Unit 5</a>. For now, think of mailing a long comic one page at a time, each page in its own envelope.</p>
+<p>The radio system your walkie-talkie uses is called ESP-NOW. In the version used here, one packet may hold <b>at most 250 bytes</b>. That is a hard limit.</p>
+<p>The audio cannot have all 250 bytes. Every packet also carries two labels, like the address and page number on an envelope:</p>
+<ul>
+<li>a <b>group tag</b> of 4 bytes, so a radio can tell the packet belongs to your pair</li>
+<li>a <b>sequence number</b> of 4 bytes. It counts the packets: 1, 2, 3 and so on. If number 7 is followed by number 9, the receiver knows one went missing.</li>
+</ul>
+<p>So the size of a packet is:</p>
+<span class="math">packet bytes = samples × 2 + 4 + 4</span>
+
+<figure>
+<svg viewBox="0 0 680 150" width="680" role="img" aria-label="One packet drawn as a row of boxes: a 4-byte group tag, a 4-byte sequence number, 240 bytes holding 120 samples, and 2 spare bytes before the 250-byte limit">
+<rect x="20" y="30" width="100" height="62" fill="#103b42"/><rect x="120" y="30" width="110" height="62" fill="#df8537"/><rect x="230" y="30" width="370" height="62" fill="#00796b"/>
+<rect x="600" y="30" width="60" height="62" fill="#fff" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="20" y="30" width="640" height="62" fill="none" stroke="#193649" stroke-width="3"/>
+<g font-size="16" font-weight="bold" fill="#fff" text-anchor="middle"><text x="70" y="56">Group tag</text><text x="175" y="56">Sequence</text><text x="415" y="56">120 samples, 2 bytes each</text></g>
+<g font-size="15" fill="#fff" text-anchor="middle"><text x="70" y="80">4 bytes</text><text x="175" y="80">4 bytes</text><text x="415" y="80">240 bytes</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="630" y="56">spare</text><text x="630" y="80">2</text></g>
+<path d="M20 106V116H600V106" fill="none" stroke="#193649" stroke-width="2"/><path d="M660 96V136" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="16" fill="#173a43"><text x="310" y="138" text-anchor="middle">248 bytes used</text><text x="652" y="138" text-anchor="end" fill="#bb4c13">250-byte limit</text></g>
+</svg>
+<figcaption>One packet from your walkie-talkie. The boxes are not drawn to scale: the two labels are really much thinner than this.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>The sketch puts 120 samples in each packet. Does that fit?</b></p>
+<ol>
+<li>Audio bytes: 120 samples × 2 bytes = 240 bytes.</li>
+<li>Add the labels: 240 + 4 + 4 = 248 bytes.</li>
+<li>Compare with the limit: 248 is less than 250. It fits, with 2 bytes to spare.</li>
+</ol>
+</div>
+
+<p>Now test the edge yourself. Slide to 121, then to 122.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · packet-size lab</small>
+<label>Samples per packet <input id="pk-n" type="range" min="10" max="160" value="120"> <output id="pk-no"></output></label>
+<svg viewBox="0 0 660 118" width="660" role="img" aria-label="A bar showing the packet size in bytes against the 250-byte limit">
+<rect x="20" y="40" width="469.7" height="40" fill="#e7f5f1" stroke="#9caeb7" stroke-dasharray="5 4"/>
+<rect x="20" y="40" width="7.5" height="40" fill="#103b42"/><rect x="27.5" y="40" width="7.5" height="40" fill="#df8537"/>
+<rect id="pk-ok" x="35" y="40" width="0" height="40" fill="#00796b"/><rect id="pk-over" x="489.7" y="40" width="0" height="40" fill="#bb4c13"/>
+<path d="M489.7 28V92" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="489" y="20" fill="#bb4c13">250-byte limit</text><text x="20" y="110">0</text><text x="208" y="110">100</text><text x="396" y="110">200</text><text x="584" y="110">300 bytes</text></g>
+</svg>
+<p><small>Dark blue: group tag (4 bytes). Orange: sequence number (4 bytes). Teal: audio. Rust: bytes over the limit.</small></p>
+<p id="pk-size" class="readout" aria-live="polite"></p>
+<p id="pk-time" class="readout"></p>
+<p id="pk-over2" class="readout"></p>
+<p><small>The slider changes this calculation only. It does not change your radio.</small></p>
+</section>
+
+<p>At 121 samples the packet is exactly 250 bytes. At 122 it is 252, which is 2 bytes too many. The sketch protects you from this mistake. It contains a line that checks the packet is exactly 248 bytes. If you change the number of samples, the program will not even build until you have redone this sum and updated the check. You will read that line in <a href="c04-functions-arrays.html">Unit 6</a>.</p>
+
+<div class="q">
+<p>Quick check. Someone suggests 125 samples per packet “to be tidy”. Will it work?</p>
+<ul class="choices">
+<li data-say="Work it out: 125 × 2, then add the 8 bytes of labels.">Yes, 125 × 2 = 250 fits exactly</li>
+<li data-ok>No, the packet would be 258 bytes</li>
+<li data-say="The limit counts bytes in the packet. It is 250 for any number of samples.">Yes, because the limit only applies above 160 samples</li>
+</ul>
+<p class="why">125 × 2 = 250 bytes of audio, plus 4 + 4 for the labels, makes 258. The labels need room too.</p>
+</div>
+
+<h2>3 · How much time is in a packet?</h2>
+<p>A packet holds 120 samples. Samples are taken 16,000 times per second. So one packet holds this much sound:</p>
+<span class="math">120 ÷ 16,000 = 0.0075 seconds</span>
+<p>A thousandth of a second is a <b>millisecond</b> (ms). Multiply seconds by 1,000 to get milliseconds: 0.0075 × 1,000 = <b>7.5 ms</b>. Each packet is a tiny sliver of your voice, far shorter than a single spoken sound.</p>
+<p>How many packets must be sent each second to keep up?</p>
+<span class="math">16,000 samples per second ÷ 120 samples per packet ≈ 133 packets per second</span>
+<p>The exact answer is 133.33…, so we say “about 133”.</p>
+
+<div class="q" data-answer="3.75" data-unit="ms" data-tol="0.02">
+<p>Quick check. If a packet held only 60 samples, how many milliseconds of sound would it carry?</p>
+<p class="hint">60 ÷ 16,000 gives seconds. Then multiply by 1,000.</p>
+<p class="why">60 ÷ 16,000 = 0.00375 s = 3.75 ms. Half the samples, half the time.</p>
+</div>
+
+<h3>Overhead: the cost of the labels</h3>
+<p>The 8 label bytes carry no sound. Bytes that are needed to run the system but are not the message itself are called <b>overhead</b>. In your packet, 8 of the 248 bytes are overhead. That is 8 ÷ 248 ≈ 0.032, or about 3%.</p>
+<p>Go back to the packet lab and slide down to 10 samples. Now the 8 label bytes sit next to only 20 bytes of audio, and the overhead jumps to almost 29%. Small packets waste a lot of their space on labels, and the radio has to send far more of them. Big packets are efficient, but they cannot go past 250 bytes, and they take longer to fill. Choosing a packet size is a <b>trade-off</b>: you give up a bit of one good thing to get more of another.</p>
+<p><small>The radio adds some labels of its own around every packet, such as addresses. That is extra overhead on top of our 8 bytes. Unit 5 covers it.</small></p>
+
+<h2>4 · Delay: where does the time go?</h2>
+<p>When you speak into a walkie-talkie, your friend hears you slightly late. That lateness is called <b>delay</b> (engineers also say <b>latency</b>). Packets are one cause, and you can now calculate it.</p>
+<p>The radio cannot send a packet until it is full. The first sample in a packet has to wait while the other 119 arrive. That takes 7.5 ms. It is like a bus that will not leave until every seat is taken.</p>
+<p>At the other end, packets wait in a short line called the receive queue. It holds up to 8 packets. If your packet arrives while others are still waiting to be played, it waits for each of them, and each one is 7.5 ms of sound.</p>
+<p>What about the trip through the air? Radio waves travel at about 300,000,000 meters per second, as you will see in <a href="r02-frequency-wavelength.html">Unit 5</a>. Try the sliders and see whether the trip matters.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · delay budget</small>
+<label>Samples per packet <input id="dl-n" type="range" min="20" max="121" value="120"> <output id="dl-no"></output></label>
+<label>Packets ahead in the queue <input id="dl-q" type="range" min="0" max="8" value="1"> <output id="dl-qo"></output></label>
+<label>Distance <input id="dl-d" type="range" min="1" max="30" value="20"> <output id="dl-do"></output></label>
+<svg viewBox="0 0 660 180" width="660" role="img" aria-label="Two bars on a scale of 0 to 100 milliseconds. The top bar adds packet filling time, queue waiting time and radio flight time. The bottom bar shows how long sound would take to cross the same distance through air.">
+<g stroke="#9caeb7" stroke-width="1"><path d="M30 28V64M150 28V64M270 28V64M390 28V64M510 28V64M630 28V64M30 100V150M150 100V150M270 100V150M390 100V150M510 100V150M630 100V150"/></g>
+<g font-size="15" fill="#173a43"><text x="30" y="20">Walkie-talkie: the waits we can calculate</text><text x="30" y="92">Your voice going straight through the air</text></g>
+<rect id="dl-fill" x="30" y="30" width="0" height="30" fill="#00796b"/><rect id="dl-queue" x="30" y="30" width="0" height="30" fill="#df8537"/><rect id="dl-fly" x="30" y="26" width="2" height="38" fill="#bb4c13"/>
+<rect id="dl-air" x="30" y="102" width="0" height="30" fill="#103b42"/>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="30" y="170">0</text><text x="150" y="170">20</text><text x="270" y="170">40</text><text x="390" y="170">60</text><text x="510" y="170">80</text><text x="622" y="170">100 ms</text></g>
+</svg>
+<p><small>Teal: filling the packet. Orange: waiting in the queue. Thin rust line: the radio’s flight through the air, far too short to draw as a bar.</small></p>
+<p id="dl-a" class="readout" aria-live="polite"></p>
+<p id="dl-b" class="readout"></p>
+<p id="dl-c" class="readout"></p>
+</section>
+
+<p>The radio’s flight time is a tiny fraction of a millionth of a second. Compared with filling a packet, it is nothing. Almost all the delay comes from collecting samples and waiting in lines, not from the distance.</p>
+<p>Be careful with the total in the lab. It adds up only the waits we can calculate from the design. The microphone, the radio chip and the speaker each hold a little sound too, and nobody has measured the real total on this build yet. Unit 5 comes back to delay in <a href="r08-taking-turns.html">its last lesson</a>.</p>
+
+<h2>5 · What compression would buy</h2>
+<p>Your walkie-talkie sends every sample exactly as it is. That is the simplest thing to do, and it costs 256,000 bit/s.</p>
+<p><b>Compression</b> means describing the same data with fewer bits. Here is the idea. Say you are sending a text that reads “ha ha ha ha ha ha ha ha”. You could send “ha × 8” instead. The reader gets the same message from far fewer letters. Sound has patterns too, because a voice repeats nearly the same wave shape many times in a row, as you saw in <a href="s03-voice-shape.html">Unit 3</a>.</p>
+<p>Phones and video calls use speech compressors that shrink a voice to roughly a tenth of its raw size or less, by keeping only what the ear needs. What would that buy? Smaller packets, fewer bits in the air, and more room to spare. What would it cost? A much more complicated program, more work for the chip, and a little extra delay while the compressor thinks.</p>
+<p>The Relay sketch uses <b>no compression</b>. Raw samples are easy to understand and they fit, so the simple way wins.</p>
+
+<div class="relay">
+<p>These numbers are fixed in the sketch you will upload:</p>
+<ul>
+<li><b>16,000</b> samples per second and <b>16</b> bits per sample give 256,000 bit/s of raw audio, which is 32,000 bytes per second.</li>
+<li>Each packet holds <b>120 samples</b>: 240 bytes of audio + 4-byte group tag + 4-byte sequence number = <b>248 bytes</b>, just under the 250-byte limit.</li>
+<li>Each packet is <b>7.5 ms</b> of sound, so a talking radio sends about <b>133 packets per second</b>.</li>
+<li>When you test your build, the serial monitor prints a counter called <code>tx</code>, the number of packets sent. Hold the talk button for 3 seconds and it should go up by about 3 × 133 ≈ 400. If it does, your data rate is right.</li>
+</ul>
+</div>
+
+<div class="try"><p><b>Paper packets.</b> Write the message MEET ME AT THE OAK TREE AT NOON on a strip of paper with no spaces. It has 24 letters. Cut it into slips of 6 letters and number each slip in the corner. Shuffle them and hand them to someone. Can they rebuild the message? Now secretly remove one slip. Can they tell which one is missing, and how? The numbers are your overhead: they are not part of the message, but the system does not work without them.</p></div>
+
+<dl class="vocab">
+<dt>Data rate</dt><dd>How many bits (or bytes) flow past each second.</dd>
+<dt>Bit per second (bit/s)</dt><dd>The unit of data rate. 1,000 bit/s is 1 kilobit per second (kbit/s).</dd>
+<dt>Packet</dt><dd>A small bundle of bytes that the radio sends in one burst.</dd>
+<dt>Group tag</dt><dd>A 4-byte label that marks a packet as belonging to your radios.</dd>
+<dt>Sequence number</dt><dd>A counter in each packet, so the receiver can spot a missing one.</dd>
+<dt>Millisecond (ms)</dt><dd>One thousandth of a second.</dd>
+<dt>Overhead</dt><dd>Bytes that the system needs but that are not the message itself, such as labels.</dd>
+<dt>Trade-off</dt><dd>A choice where getting more of one good thing means giving up some of another.</dd>
+<dt>Delay (latency)</dt><dd>The time between a sound going into the microphone and coming out of the far speaker.</dd>
+<dt>Compression</dt><dd>Describing the same data with fewer bits. Relay does not use it.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the formula first each time. A calculator is fine. For every question, the sample rate is 16,000 samples per second and each sample is 2 bytes unless it says otherwise.</p>
+<section class="practice">
+
+<div class="q" data-answer="64000" data-unit="bit/s">
+<p>An old telephone line takes 8,000 samples per second with 8 bits each. What is its data rate? <span class="level">warm-up</span></p>
+<p class="hint">Data rate = samples per second × bits per sample.</p>
+<p class="why">8,000 × 8 = 64,000 bit/s. That is a quarter of your walkie-talkie’s rate.</p>
+</div>
+
+<div class="q" data-answer="32000" data-unit="bytes per second">
+<p>Change 256,000 bit/s into bytes per second. <span class="level">warm-up</span></p>
+<p class="hint">How many bits make one byte? Divide by that.</p>
+<p class="why">256,000 ÷ 8 = 32,000 bytes per second.</p>
+</div>
+
+<div class="q">
+<p>Which of these is the largest number of samples that fits in one 250-byte packet with the 8 bytes of labels? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="120 fits, but there are 2 spare bytes. Is that enough for one more sample?">120</li>
+<li data-ok>121</li>
+<li data-say="122 × 2 + 8 = 252. That is over the limit.">122</li>
+<li data-say="125 × 2 is already 250, with no room for the labels.">125</li>
+</ul>
+<p class="why">121 × 2 + 8 = 250, exactly on the limit. One more sample would need 252.</p>
+</div>
+
+<div class="q" data-answer="208" data-unit="bytes">
+<p>A packet carries 100 samples plus the two 4-byte labels. How many bytes is the whole packet?</p>
+<p class="hint">Packet bytes = samples × 2 + 4 + 4.</p>
+<p class="why">100 × 2 = 200. 200 + 4 + 4 = 208 bytes.</p>
+</div>
+
+<div class="q" data-answer="6.25" data-unit="ms" data-tol="0.03">
+<p>How many milliseconds of sound do 100 samples hold?</p>
+<p class="hint">100 ÷ 16,000 gives seconds. Multiply by 1,000 for milliseconds.</p>
+<p class="why">100 ÷ 16,000 = 0.00625 s. 0.00625 × 1,000 = 6.25 ms.</p>
+</div>
+
+<div class="q" data-answer="200" data-unit="packets per second">
+<p>With 80 samples per packet, how many packets must be sent each second?</p>
+<p class="hint">Samples per second ÷ samples per packet.</p>
+<p class="why">16,000 ÷ 80 = 200 packets per second. Smaller packets mean more of them.</p>
+</div>
+
+<div class="q" data-answer="320000" data-unit="bytes">
+<p>You hold the talk button for 10 seconds. How many bytes of raw audio does the microphone side produce in that time?</p>
+<p class="hint">You already know the bytes for one second.</p>
+<p class="why">32,000 bytes per second × 10 s = 320,000 bytes.</p>
+</div>
+
+<div class="q" data-answer="400" data-unit="packets">
+<p>Your radio uses 120 samples per packet. You hold talk for exactly 3 seconds. About how many packets should the <code>tx</code> counter go up by?</p>
+<p class="hint">Find the samples in 3 seconds first. Then divide by 120.</p>
+<p class="why">16,000 × 3 = 48,000 samples. 48,000 ÷ 120 = 400 packets.</p>
+</div>
+
+<div class="q" data-answer="30" data-unit="ms">
+<p>A sample is the first one in its 120-sample packet. At the receiver, 3 packets are already waiting ahead of it in the queue. Counting only the packet filling and the queue, how long does it wait?</p>
+<p class="hint">Filling takes one packet’s worth of time. Each packet ahead adds one more.</p>
+<p class="why">Each packet is 7.5 ms. Filling: 7.5 ms. Queue: 3 × 7.5 = 22.5 ms. Total: 7.5 + 22.5 = 30 ms.</p>
+</div>
+
+<div class="q" data-answer="119" data-unit="samples">
+<p>Imagine a new design needs 12 bytes of labels instead of 8. What is the largest whole number of samples that fits in 250 bytes? <span class="level stretch">stretch</span></p>
+<p class="hint">Take the labels away from 250 first. Then see how many 2-byte samples fit in what is left.</p>
+<p class="why">250 − 12 = 238 bytes for audio. 238 ÷ 2 = 119 samples.</p>
+</div>
+
+<div class="q" data-answer="16.7" data-unit="%" data-tol="0.4">
+<p>A packet holds only 20 samples plus the 8 bytes of labels. What percentage of the packet is overhead? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the whole packet size first. Then overhead ÷ whole packet × 100.</p>
+<p class="why">20 × 2 + 8 = 48 bytes. 8 ÷ 48 = 0.1667. Times 100 gives about 16.7%. Compare that with about 3% for the real 120-sample packet.</p>
+</div>
+
+<div class="q" data-answer="24" data-unit="bytes">
+<p>Suppose a speech compressor shrank the audio to one tenth of 256,000 bit/s. How many bytes of compressed audio would one 7.5 ms packet need? <span class="level stretch">stretch</span></p>
+<p class="hint">Three steps: the new bit/s, then bytes per second, then multiply by 0.0075 seconds.</p>
+<p class="why">256,000 ÷ 10 = 25,600 bit/s. 25,600 ÷ 8 = 3,200 bytes per second. 3,200 × 0.0075 = 24 bytes, instead of 240.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook. Show the formula on every line of a table, not just the answer.</p>
+<ol>
+<li><b>Packet table.</b> Copy and complete. Round packets per second to one decimal place.
+<div class="scroll"><table>
+<tr><th>Samples per packet</th><th>Packet bytes</th><th>Sound in packet (ms)</th><th>Packets per second</th></tr>
+<tr><td>40</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>80</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>120</td><td>?</td><td>?</td><td>?</td></tr>
+<tr><td>121</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div></li>
+<li><b>A 30-second message.</b> You talk for 30 seconds without stopping. How many bytes of raw audio is that? How many 120-sample packets?</li>
+<li><b>Paper packets.</b> Do the “Try it for real” activity. Then repeat it with slips of only 2 letters. Count the slips. Each needs a two-digit number such as 07. What fraction of what you wrote is now overhead? Which slip size was quicker to send and rebuild?</li>
+<li><b>Explain the limit.</b> Draw one packet as a row of boxes with the sizes written in. Use your drawing to explain to a family member why 121 samples fit and 122 do not. Write down the question they asked.</li>
+<li><b>Delay hunt.</b> With an adult, find one delay in everyday life that you can notice. Ideas: a video call with someone in the next room, a live TV show playing on two different devices, or an echo from a far wall. Describe what you saw or heard and guess where the time went.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 40 samples: 40 × 2 + 8 = 88 bytes, 40 ÷ 16,000 = 2.5 ms, 16,000 ÷ 40 = 400 per second. 80 samples: 168 bytes, 5 ms, 200 per second. 120 samples: 248 bytes, 7.5 ms, 133.3 per second. 121 samples: 250 bytes, about 7.56 ms, 132.2 per second.</p>
+<p><b>2.</b> 32,000 bytes per second × 30 = 960,000 bytes. 16,000 × 30 = 480,000 samples, and 480,000 ÷ 120 = 4,000 packets.</p>
+<p><b>3.</b> With 6-letter slips there are 4 slips. With 2-letter slips there are 12 slips, each with 2 letters and 2 digits, so half of everything you wrote (2 out of 4 characters) is overhead. Small slips are slower and more wasteful.</p>
+<p><b>4.</b> A good drawing shows 4 + 4 + 242 = 250 for 121 samples and 4 + 4 + 244 = 252 for 122 samples, with the limit line at 250.</p>
+<p><b>5.</b> Any real observation is fine. Video calls and streamed TV are delayed mostly by collecting, compressing and queuing data, just like packet filling and queues here. An echo is delayed by sound’s slow trip through air, about 343 meters per second.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Data rate</b> = samples per second × bits per sample. For Relay: 16,000 × 16 = 256,000 bit/s = 32,000 bytes per second.</li>
+<li><b>Packet bytes</b> = samples × 2 + 8. With 120 samples that is 248, under the 250-byte limit. 121 just fits. 122 does not.</li>
+<li>One packet holds 120 ÷ 16,000 = <b>7.5 ms</b> of sound, so about <b>133 packets</b> are sent each second.</li>
+<li><b>Overhead</b> is the part of a packet that is labels, not sound. Small packets have a lot of it.</li>
+<li>Most <b>delay</b> comes from filling packets and waiting in queues, not from the radio wave’s trip.</li>
+<li>Relay sends raw samples with no <b>compression</b>. Compression would cut the bits but add complexity.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt;
+
+  // ---------- data-rate calculator ----------
+  function drawRate() {
+    var r = Number($('dr-rate').value), b = Number($('dr-bits').value), c = Number($('dr-ch').value);
+    var bps = r * b * c, by = bps / 8;
+    $('dr-bar').setAttribute('width', 600 * bps / 2304000);
+    $('dr-out').textContent = fmt(r, 0) + ' samples per second × ' + b + ' bits' + (c > 1 ? ' × ' + c + ' channels' : '') + ' = ' + fmt(bps, 0) + ' bit/s (' + fmt(bps / 1000, 1) + ' kbit/s)';
+    $('dr-out2').textContent = fmt(bps, 0) + ' ÷ 8 = ' + fmt(by, 0) + ' bytes per second. One minute: ' + fmt(by, 0) + ' × 60 = ' + fmt(by * 60, 0) + ' bytes. ' + (bps === 256000 ? 'That is exactly the walkie-talkie’s rate.' : 'That is ' + fmt(bps / 256000, 2) + ' times the walkie-talkie’s rate.');
+  }
+  $('dr-rate').onchange = $('dr-bits').onchange = $('dr-ch').onchange = drawRate;
+  drawRate();
+
+  // ---------- packet-size lab ----------
+  function drawPacket() {
+    var n = Number($('pk-n').value), audio = n * 2, p = audio + 8, S = 469.7 / 250;
+    var inside = Math.min(p, 250) - 8, over = Math.max(0, p - 250);
+    $('pk-no').textContent = n;
+    $('pk-ok').setAttribute('width', inside * S);
+    $('pk-over').setAttribute('width', over * S);
+    $('pk-size').textContent = n + ' samples × 2 = ' + audio + ' bytes of audio. ' + audio + ' + 4 + 4 = ' + p + ' bytes. ' +
+      (over ? 'TOO LARGE by ' + over + ' bytes. The radio would refuse this packet.' : p === 250 ? 'Fits exactly, with nothing to spare.' : 'Fits, with ' + (250 - p) + ' bytes to spare.');
+    $('pk-time').textContent = 'Sound in one packet: ' + n + ' ÷ 16,000 = ' + fmt(n / 16, 3) + ' ms. Packets per second: 16,000 ÷ ' + n + ' = ' + fmt(16000 / n, 1) + '.';
+    $('pk-over2').textContent = 'Overhead: 8 label bytes ÷ ' + p + ' = ' + fmt(800 / p, 1) + '% of the packet.';
+    $('pk-size').style.color = over ? '#bb4c13' : '';
+  }
+  $('pk-n').oninput = drawPacket;
+  drawPacket();
+
+  // ---------- delay budget ----------
+  function drawDelay() {
+    var n = Number($('dl-n').value), q = Number($('dl-q').value), d = Number($('dl-d').value);
+    var fill = n / 16, wait = q * fill, fly = d / 300, air = 1000 * d / 343, PX = 6;
+    $('dl-no').textContent = n;
+    $('dl-qo').textContent = q;
+    $('dl-do').textContent = d + ' m';
+    $('dl-fill').setAttribute('width', fill * PX);
+    $('dl-queue').setAttribute('x', 30 + fill * PX);
+    $('dl-queue').setAttribute('width', wait * PX);
+    $('dl-fly').setAttribute('x', 30 + (fill + wait) * PX);
+    $('dl-air').setAttribute('width', air * PX);
+    $('dl-a').textContent = 'Filling the packet: ' + n + ' ÷ 16,000 = ' + fmt(fill, 2) + ' ms. Waiting behind ' + q + (q === 1 ? ' packet: ' : ' packets: ') + q + ' × ' + fmt(fill, 2) + ' = ' + fmt(wait, 2) + ' ms.';
+    $('dl-b').textContent = 'Radio flight over ' + d + ' m: ' + d + ' ÷ 300,000,000 s = ' + fmt(fly, 3) + ' millionths of a second (' + fmt(fly / 1000, 6) + ' ms). Sum of these three waits: about ' + fmt(fill + wait + fly / 1000, 2) + ' ms.';
+    $('dl-c').textContent = 'Sound through the air over ' + d + ' m: ' + d + ' ÷ 343 = ' + fmt(air, 1) + ' ms.';
+  }
+  $('dl-n').oninput = $('dl-q').oninput = $('dl-d').oninput = drawDelay;
+  drawDelay();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: sound • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s6">
+<main>
+<h1>Checkpoint: sound</h1>
+
+<p class="hook">You say “hello” into one handset and a paper cone across the house says “hello” back in your voice. You now know enough to explain both ends of that trick. Can you prove it?</p>
+
+<h2>What you now know</h2>
+<p>There is no new teaching on this page. It checks that the five lessons of this unit have stuck. Read the recap, then try all 22 questions.</p>
+<ul>
+<li><a href="s01-what-is-sound.html"><b>What is sound?</b></a> Sound is a vibration that travels as squeezed and stretched air. It needs something to travel through. The air only wobbles back and forth while the wave moves on, at about 343 meters every second.</li>
+<li><a href="s02-pitch-loudness.html"><b>Pitch and loudness.</b></a> Frequency (in hertz) sets the pitch. Amplitude sets the loudness. Period = 1 ÷ frequency. Wavelength = speed ÷ frequency. People hear from about 20 Hz to 20,000 Hz.</li>
+<li><a href="s03-voice-shape.html"><b>The shape of a voice.</b></a> Real sounds are mixtures of simple waves: a fundamental plus harmonics. The mix gives each voice its own character. Speech can be understood with roughly 300 Hz to 3,400 Hz, and your walkie-talkie carries frequencies up to 8,000 Hz.</li>
+<li><a href="s04-microphones.html"><b>Microphones.</b></a> A diaphragm copies the wave as movement. In a MEMS microphone that movement changes a capacitor’s gap, so its voltage wobbles. The INMP441 amplifies and measures that voltage and sends out numbers. Too loud means clipping.</li>
+<li><a href="s05-speakers.html"><b>Speakers.</b></a> Alternating current in a coil near a magnet pushes and pulls a cone. Power = V² ÷ R. A box stops the back wave cancelling the front. A microphone that hears its own speaker can howl, and half-duplex prevents it.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 600 150" width="600" role="img" aria-label="The sound part of the journey: voice makes air vibrate, the microphone turns it into numbers, the radio link carries them, the amplifier and speaker turn them back into vibrating air, which reaches an ear.">
+<g fill="#e7f5f1" stroke="#00796b" stroke-width="3"><rect x="10" y="40" width="100" height="56" rx="8"/><rect x="130" y="40" width="100" height="56" rx="8"/><rect x="370" y="40" width="100" height="56" rx="8"/><rect x="490" y="40" width="100" height="56" rx="8"/></g>
+<rect x="250" y="40" width="100" height="56" rx="8" fill="#fff3e4" stroke="#df8537" stroke-width="3" stroke-dasharray="7 5"/>
+<g stroke="#193649" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M110 68h17m-8-7l8 7-8 7M230 68h17m-8-7l8 7-8 7M350 68h17m-8-7l8 7-8 7M470 68h17m-8-7l8 7-8 7"/></g>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="60" y="64">Voice</text><text x="60" y="84">and air</text><text x="180" y="74">Microphone</text><text x="300" y="64">Numbers</text><text x="300" y="84">by radio</text><text x="420" y="74">Speaker</text><text x="540" y="64">Air</text><text x="540" y="84">and ear</text>
+<text x="120" y="125">Unit 3</text><text x="300" y="125">Units 4 and 5</text><text x="480" y="125">Unit 3</text></g>
+</svg>
+<figcaption>This unit covered both ends of the journey. The dashed box in the middle is what the next two units are about.</figcaption>
+</figure>
+
+<p><b>How to use this checkpoint.</b> Work on paper with a calculator. Count how many you get right on your <em>first</em> try. If you score under about 80% (fewer than 18 of 22), look at which group your misses were in, go back and redo that lesson, then come back. That is not failing. It is how engineers learn.</p>
+
+<h2>Practice</h2>
+<p>Use 343 m/s for the speed of sound in air.</p>
+<section class="practice">
+
+<h3>What sound is</h3>
+
+<div class="q">
+<p>An astronaut on a spacewalk bangs two wrenches together. Another astronaut floating nearby hears nothing. Why? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Metal rings well. The wrenches do vibrate.">The wrenches do not vibrate in space</li>
+<li data-ok>There is no air or other material between them to carry the vibration</li>
+<li data-say="Cold does not stop sound. Sound travels fine through cold air on Earth.">Space is too cold for sound</li>
+</ul>
+<p class="why">Sound needs a medium: something made of particles that can pass the wobble along. Space is almost empty, so the vibration has nowhere to go.</p>
+</div>
+
+<div class="q">
+<p>A sound wave travels from a speaker across the room to you. What do the air particles near the speaker do? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="If that were true, every sound would be a wind blowing at 343 m/s. The wave travels. The air does not.">They fly across the room into your ear</li>
+<li data-ok>They wobble back and forth around the same spot, passing the push along</li>
+<li data-say="They must move a little, or there would be no squeezing and stretching to pass on.">They stay perfectly still</li>
+</ul>
+<p class="why">Each bit of air only shuffles forward and back. It bumps the next bit, which bumps the next. The pattern travels. The air stays where it was.</p>
+</div>
+
+<div class="q" data-answer="1029" data-unit="m">
+<p>You see lightning and count 3 seconds before you hear the thunder. How far away was the lightning? (The light arrives almost instantly.)</p>
+<p class="hint">Distance = speed × time.</p>
+<p class="why">343 × 3 = 1,029 m. Just over a kilometer.</p>
+</div>
+
+<div class="q" data-answer="343" data-unit="m">
+<p>You shout toward a cliff and hear the echo 2 seconds later. How far away is the cliff?</p>
+<p class="hint">In 2 seconds the sound went to the cliff AND back. Find the total distance first.</p>
+<p class="why">Total distance = 343 × 2 = 686 m. That is there and back, so the cliff is 686 ÷ 2 = 343 m away.</p>
+</div>
+
+<h3>Pitch and loudness</h3>
+
+<div class="q">
+<p>You pluck a guitar string gently, then pluck the same string hard. What changes? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>The amplitude gets bigger, so it is louder. The pitch stays the same.</li>
+<li data-say="The string still vibrates at the same rate. Pitch follows frequency, and that has not changed.">The frequency gets higher, so the pitch rises.</li>
+<li data-say="The speed of sound in air does not depend on how loud the sound is.">The sound travels faster.</li>
+</ul>
+<p class="why">A harder pluck makes the string swing further: more amplitude, more loudness. It still swings the same number of times per second, so the pitch is unchanged.</p>
+</div>
+
+<div class="q" data-answer="0.002" data-unit="s">
+<p>A note has a frequency of 500 Hz. What is its period, in seconds?</p>
+<p class="hint">Period = 1 ÷ frequency.</p>
+<p class="why">1 ÷ 500 = 0.002 s. Each cycle takes two thousandths of a second.</p>
+</div>
+
+<div class="q" data-answer="250" data-unit="Hz">
+<p>On a waveform graph, one full cycle of a wave takes 0.004 s. What is its frequency?</p>
+<p class="hint">Frequency = 1 ÷ period.</p>
+<p class="why">1 ÷ 0.004 = 250 Hz.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="m">
+<p>What is the wavelength in air of a 686 Hz sound?</p>
+<p class="hint">Wavelength = speed ÷ frequency.</p>
+<p class="why">343 ÷ 686 = 0.5 m. Each compression is half a meter behind the one in front.</p>
+</div>
+
+<h3>The shape of a voice</h3>
+
+<div class="q" data-answer="450" data-unit="Hz">
+<p>A voice has a fundamental of 150 Hz. One of its harmonics vibrates exactly 3 times as fast. What is that harmonic’s frequency? <span class="level">warm-up</span></p>
+<p class="hint">Harmonics are whole-number multiples of the fundamental.</p>
+<p class="why">150 × 3 = 450 Hz.</p>
+</div>
+
+<div class="q">
+<p>A flute and a violin play the same note at the same loudness. You can still tell them apart. Why?</p>
+<ul class="choices">
+<li data-say="Same note means same fundamental frequency.">Their fundamentals have different frequencies</li>
+<li data-ok>They have different mixtures of harmonics, so the wave shapes differ</li>
+<li data-say="Sound from every instrument travels at the same speed in the same air.">The violin’s sound travels faster</li>
+</ul>
+<p class="why">Each instrument adds its own recipe of harmonics on top of the fundamental. A different recipe gives a different wave shape, and your ear hears that as a different character.</p>
+</div>
+
+<div class="q" data-answer="40" data-unit="">
+<p>Your walkie-talkie carries frequencies up to 8,000 Hz. A voice has a fundamental of 200 Hz and harmonics at 400 Hz, 600 Hz and so on. Which multiple of 200 Hz is the highest one that still fits (200 × ? = 8,000)?</p>
+<p class="hint">How many 200s make 8,000? Divide.</p>
+<p class="why">8,000 ÷ 200 = 40. Harmonics up to 40 times the fundamental fit. That is plenty for clear speech.</p>
+</div>
+
+<div class="q" data-answer="375" data-unit="Hz">
+<p>An old telephone line only carries 300 Hz to 3,400 Hz. A man’s voice has a fundamental of 125 Hz, with harmonics at 250 Hz, 375 Hz, 500 Hz and so on. What is the lowest frequency of his voice that gets through? <span class="level stretch">stretch</span></p>
+<p class="hint">Go up the list: 125, 250, 375… Which is the first one that is at least 300?</p>
+<p class="why">125 Hz and 250 Hz are below 300 Hz, so they are cut. 375 Hz is the first that gets through. The voice is still easy to understand, because most of what makes speech clear sits in the harmonics.</p>
+</div>
+
+<h3>Microphones</h3>
+
+<div class="q">
+<p>In a MEMS microphone, a sound pushes the diaphragm so the gap to the backplate gets <em>wider</em>. What happens to the capacitance? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="It is the other way round. Plates further apart hold less charge per volt.">It gets bigger</li>
+<li data-ok>It gets smaller</li>
+<li data-say="The gap sets the capacitance. If the gap changes, so does the capacitance.">It stays the same</li>
+</ul>
+<p class="why">Wider gap, smaller capacitance. Narrower gap, bigger capacitance.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="V">
+<p>A microphone capacitor holds a fixed charge of 10 units. Its capacitance drops to 0.5 pF. Using voltage = charge ÷ capacitance, what is the plate voltage?</p>
+<p class="hint">10 ÷ 0.5. Dividing by a half is the same as doubling.</p>
+<p class="why">10 ÷ 0.5 = 20 V. Smaller capacitance with the same charge means a higher voltage.</p>
+</div>
+
+<div class="q">
+<p>What comes out of the INMP441’s SD pin?</p>
+<ul class="choices">
+<li data-say="The tiny wobbling voltage never leaves the can. It is amplified and measured inside.">A tiny wobbling voltage, a copy of the sound wave</li>
+<li data-ok>A stream of numbers, each one a measurement of the sound at one instant</li>
+<li data-say="The microphone has no radio. The ESP32 does that job.">Radio waves</li>
+</ul>
+<p class="why">It is a digital microphone. The capacitor, an amplifier and an analog-to-digital converter are all inside the can, so only numbers come out.</p>
+</div>
+
+<div class="q" data-answer="32767" data-unit="">
+<p>The microphone gives the number 4,200. The sketch multiplies by 8, then limits the result to ±32,767. What number is sent?</p>
+<p class="hint">Work out 4,200 × 8. Is it inside the limit?</p>
+<p class="why">4,200 × 8 = 33,600. That is above 32,767, so 32,767 is sent. The peak is clipped.</p>
+</div>
+
+<h3>Speakers</h3>
+
+<div class="q">
+<p>A steady current that never changes flows through a speaker’s voice coil. After the first instant, what do you hear? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A note needs the cone to keep moving out and in. A steady current just holds it in one place.">A steady note</li>
+<li data-ok>Nothing. The cone is held in one place and does not vibrate.</li>
+<li data-say="Loudness needs movement. A cone that is not moving makes no sound, however big the current.">A very loud sound</li>
+</ul>
+<p class="why">Sound needs vibration, so the current must keep changing direction (alternating current). Steady current gives one click as the cone jumps, then silence.</p>
+</div>
+
+<div class="q" data-answer="0.36" data-unit="W" data-tol="0.01">
+<p>The amplifier puts 1.2 V (RMS) across the 4 Ω speaker. What power goes into the speaker?</p>
+<p class="hint">P = V² ÷ R. First work out 1.2 × 1.2.</p>
+<p class="why">1.2 × 1.2 = 1.44. Then 1.44 ÷ 4 = 0.36 W. Well under the 3 W rating.</p>
+</div>
+
+<div class="q">
+<p>At a school concert the microphone starts to squeal. Which of these will <em>not</em> help?</p>
+<ul class="choices">
+<li data-say="This lowers the loop gain, so it does help.">Turning the volume down</li>
+<li data-say="Less speaker sound reaches the microphone, so the loop gain drops. This does help.">Moving the microphone further from the speaker</li>
+<li data-ok>Pointing the microphone straight at the speaker</li>
+</ul>
+<p class="why">The squeal is feedback: the loop gain is above 1. Pointing the microphone at the speaker feeds it even more of its own sound and makes the loop gain bigger.</p>
+</div>
+
+<h3>Putting it all together</h3>
+
+<div class="q">
+<p>Which list puts the first half of your voice’s journey in the right order?</p>
+<ul class="choices">
+<li data-say="The diaphragm has to move before the capacitance can change.">Capacitance changes → diaphragm moves → air vibrates → numbers</li>
+<li data-ok>Air vibrates → diaphragm moves → capacitance changes → voltage wobbles → numbers</li>
+<li data-say="The numbers are made last, from the wobbling voltage.">Air vibrates → numbers → voltage wobbles → diaphragm moves</li>
+</ul>
+<p class="why">Your voice shakes the air. The air moves the diaphragm. That changes the gap and the capacitance, which makes the voltage wobble. The chip measures the voltage and sends numbers.</p>
+</div>
+
+<div class="q" data-answer="120" data-unit="cycles">
+<p>The sketch’s test beep has a frequency of 800 Hz and lasts 0.15 s. How many times does the speaker cone go out and in during one beep?</p>
+<p class="hint">800 Hz means 800 cycles in one second. How many in 0.15 of a second?</p>
+<p class="why">800 × 0.15 = 120 cycles.</p>
+</div>
+
+<div class="q" data-answer="2000" data-unit="">
+<p>Follow one sample through both radios. The microphone gives 1,000. The sending sketch multiplies by 8. The receiving sketch divides by 4 before the speaker. What number reaches the amplifier? <span class="level stretch">stretch</span></p>
+<p class="hint">Two steps: × 8, then ÷ 4. Check after the first step that it has not passed 32,767.</p>
+<p class="why">1,000 × 8 = 8,000 (inside the limit, so no clipping). Then 8,000 ÷ 4 = 2,000.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework: mini project</h2>
+<p>This one is bigger than usual. Spread it over two or three days. You need two paper or plastic cups, about 10 meters of thin string or thread, a pin or sharp pencil (ask an adult to make the holes), a ruler and your notebook.</p>
+<ol>
+<li><b>Build a string telephone.</b> Make a small hole in the bottom of each cup. Thread the string through and tie a knot (or a paperclip) inside each cup so it cannot pull out. With a partner, pull the string tight. One person talks into a cup, the other listens with a cup over one ear. This is a walkie-talkie with no electricity at all.</li>
+<li><b>Run a fair test.</b> Change one thing at a time and score how clearly a whispered sentence comes through, from 0 (nothing) to 5 (perfect). Copy and fill in this table.
+<div class="scroll"><table>
+<tr><th>Test</th><th>What you changed</th><th>Score 0 to 5</th><th>What you noticed</th></tr>
+<tr><td>1</td><td>String tight, 3 m long</td><td></td><td></td></tr>
+<tr><td>2</td><td>String slack, 3 m long</td><td></td><td></td></tr>
+<tr><td>3</td><td>String tight, 10 m long</td><td></td><td></td></tr>
+<tr><td>4</td><td>String tight, someone pinches it in the middle</td><td></td><td></td></tr>
+<tr><td>5</td><td>String tight, going around a corner and touching the wall</td><td></td><td></td></tr>
+</table></div></li>
+<li><b>Make a poster: “Two telephones”.</b> On one big sheet, draw the string telephone on the top half and one end-to-end pair of your radio’s sound parts (voice → microphone … speaker → ear) on the bottom half. Label these on <em>both</em> drawings where they exist: the diaphragm, the transducer at each end, and what carries the signal in between. Then write three sentences on what the electronic one can do that the string one cannot.</li>
+<li><b>Three sums for the poster’s corner.</b> Show your working. (a) How long does sound take to cross a 10 m room in air? (b) What is the wavelength in air of a 343 Hz hum? (c) How much power goes into a 4 Ω speaker with 1 V across it?</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1 and 2.</b> A tight string works well. A slack string hardly works at all, because a floppy string cannot pass a quick push-and-pull along. A longer string is usually a little quieter. Pinching the string, or letting it touch a wall, soaks up the vibration and the sound nearly vanishes. Your scores may differ a bit, but the pattern should match.</p>
+<p><b>3.</b> In the string telephone the cup bottom is the diaphragm at both ends. The talking cup is a transducer from sound in air to vibration in the string, and the listening cup is the reverse. The string carries the signal. In the radio, the microphone’s diaphragm and the speaker’s cone are the diaphragms, the microphone and speaker are the transducers, and numbers sent by radio carry the signal. Good “can do” sentences: it works with no string between the two ends, it works around corners and through walls, and an amplifier can make the sound louder than it started.</p>
+<p><b>4.</b> (a) Time = distance ÷ speed = 10 ÷ 343 ≈ 0.029 s. (b) Wavelength = 343 ÷ 343 = 1 m. (c) P = V² ÷ R = 1 × 1 ÷ 4 = 0.25 W.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Sound is a travelling vibration. It needs a medium and moves at about <b>343 m/s</b> in air.</li>
+<li><b>Frequency</b> is pitch, <b>amplitude</b> is loudness. Period = 1 ÷ f. Wavelength = speed ÷ f.</li>
+<li>A voice is a <b>mixture</b> of a fundamental and its harmonics.</li>
+<li>A <b>microphone</b> turns the vibration into a wobbling voltage, and yours turns that into numbers. Past the limit, it clips.</li>
+<li>A <b>speaker</b> turns alternating current back into vibration. P = V² ÷ R.</li>
+<li>Next, Unit 4 shows how those numbers are made, stored and sent down a wire.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

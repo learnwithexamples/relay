@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The shape of a voice: mixing waves • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="s3">
+<main>
+<h1>The shape of a voice: mixing waves</h1>
+
+<p class="hook">Your mom and your best friend both say “hello” at the same pitch and the same loudness. Same frequency. Same amplitude. You still know in an instant who is who, even with your eyes shut. So what is the third thing your ears are picking up?</p>
+
+<div class="goals"><ul>
+<li>add two waves together, moment by moment</li>
+<li>work out the harmonics of a note from its fundamental frequency</li>
+<li>explain why two voices at the same pitch sound different (timbre)</li>
+<li>tell a buzzing vowel sound from a hissing “s” sound, and say where each sits in frequency</li>
+<li>explain why 300 to 3,400 Hz is enough for speech, and why your walkie-talkie carries up to 8,000 Hz</li>
+</ul></div>
+
+<h2>1 · Pure tones are rare</h2>
+<p>In <a href="s02-pitch-loudness.html">the last lesson</a> every sound was a sine wave: one smooth swing, repeated. A sound made of a single sine wave is called a <b>pure tone</b>. It has one frequency and nothing else.</p>
+<p>Pure tones are surprisingly hard to find. A tuning fork is close. So is a gentle whistle. The tone you played in the wave lab was one. Most people find a pure tone thin and a bit boring.</p>
+<p>Almost every real sound is a <em>mixture</em> of many frequencies at once. Think of a smoothie. You taste one drink, but it was made from banana, strawberry and yogurt. Change the amounts and the taste changes. A voice is one sound made from many sine waves, and the amounts of each one give it its character.</p>
+<p>To understand a mixture, you first need to know how waves mix.</p>
+
+<h2>2 · Waves add up</h2>
+<p>Two people talk at once in the same room. Their sound waves cross the same air at the same time. What does one air particle do when two waves both want to move it?</p>
+<p>It does both. The pushes simply add. At every moment, the pressure change from wave A and the pressure change from wave B are added together to give the total. Remember that pressure can be <em>above</em> normal (a plus number) or <em>below</em> normal (a minus number).</p>
+
+<figure>
+<svg viewBox="0 0 700 340" width="700" role="img" aria-label="Three graphs stacked. Wave A is a slow, tall wave. Wave B is a faster, smaller wave. The bottom graph is A plus B: the slow wave with ripples on it. Two dashed lines mark moments where the values are added.">
+<g stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 6"><path d="M60 60H660M60 152H660M60 262H660"/></g>
+<path id="vs-a" fill="none" stroke="#00796b" stroke-width="3.5"/>
+<path id="vs-b" fill="none" stroke="#df8537" stroke-width="3.5"/>
+<path id="vs-s" fill="none" stroke="#193649" stroke-width="4"/>
+<g stroke="#bb4c13" stroke-width="2" stroke-dasharray="4 5"><path d="M210 12V326M510 12V326"/></g>
+<g fill="#bb4c13"><circle cx="210" cy="24" r="5"/><circle cx="210" cy="170" r="5"/><circle cx="210" cy="244" r="5"/><circle cx="510" cy="96" r="5"/><circle cx="510" cy="134" r="5"/><circle cx="510" cy="280" r="5"/></g>
+<g font-size="17" font-weight="bold" fill="#173a43"><text x="8" y="66">A</text><text x="8" y="158">B</text><text x="4" y="268">A + B</text></g>
+<g font-size="16" font-weight="bold" fill="#bb4c13"><text x="218" y="17">+3</text><text x="218" y="188">−1.5</text><text x="202" y="258" text-anchor="end">+1.5</text><text x="518" y="112">−3</text><text x="518" y="130">+1.5</text><text x="518" y="298">?</text></g>
+</svg>
+<figcaption>Adding two waves. At the first dashed line, A is +3 and B is −1.5, so the total is +1.5. The answer at the second line is your quick check below.</figcaption>
+</figure>
+
+<div class="example">
+<p><b>At one moment wave A is at +3 and wave B is at −1.5. What is the total?</b></p>
+<ol>
+<li>Add the two values: +3 + (−1.5).</li>
+<li>Adding a minus number is the same as taking away: 3 − 1.5 = 1.5.</li>
+<li>The total pressure change is +1.5. Wave B pulled the total down a little, but A won.</li>
+</ol>
+</div>
+
+<p>Do that sum for every moment along the graph and you get the bottom curve: the slow wave A with the fast wave B riding on it as ripples. Your eardrum and a microphone never see A and B separately. They only ever feel the total.</p>
+<p>Sometimes waves help each other (two pluses make a bigger plus). Sometimes they fight (a plus and a minus partly cancel). Two equal waves that are exactly opposite cancel completely. Noise-cancelling headphones use this trick. They play an upside-down copy of the outside noise so that the two add up to nearly nothing.</p>
+
+<div class="q" data-answer="-1.5" data-tol="0.01">
+<p>Quick check. At the second dashed line in the picture, wave A is at −3 and wave B is at +1.5. What is A + B there?</p>
+<p class="hint">Start at −3 on a number line and move up by 1.5. You can type a minus sign with the hyphen key.</p>
+<p class="why">−3 + 1.5 = −1.5. The total is still below normal pressure, but not as far below as A alone.</p>
+</div>
+
+<h2>3 · The fundamental and its harmonics</h2>
+<p>Pluck a guitar string. It does not make one frequency. It vibrates as a whole, and at the same time in halves, in thirds, in quarters and so on. Each of these makes its own sine wave, and they all add up in the air.</p>
+<p>The lowest frequency in the mixture is called the <b>fundamental</b>. It is usually the strongest, and it sets the pitch you hear. The other frequencies are called <b>harmonics</b>. For voices and most musical instruments they follow a very simple pattern: each harmonic is a whole number times the fundamental.</p>
+<span class="math">harmonic frequency = harmonic number × fundamental</span>
+<p>The fundamental itself counts as the 1st harmonic. The 2nd harmonic is 2 × the fundamental, the 3rd is 3 × the fundamental, and so on.</p>
+
+<div class="example">
+<p><b>A man hums with a fundamental of 120 Hz. What are his first five harmonics?</b></p>
+<ol>
+<li>1st: 1 × 120 = 120 Hz (the fundamental).</li>
+<li>2nd: 2 × 120 = 240 Hz.</li>
+<li>3rd: 3 × 120 = 360 Hz.</li>
+<li>4th: 4 × 120 = 480 Hz.</li>
+<li>5th: 5 × 120 = 600 Hz. A quick check: the harmonics should go up in equal steps of 120 Hz. They do.</li>
+</ol>
+</div>
+
+<p>A picture that shows how strong each frequency in a sound is, has a name: a <b>spectrum</b>. Each frequency gets a bar. A taller bar means more of that frequency. A waveform shows a sound across time. A spectrum shows the same sound as a list of ingredients.</p>
+<p>In the mixer below you are the instrument maker. The top graph is the waveform. The bottom graph is the spectrum.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · harmonic mixer</small>
+<svg viewBox="0 0 700 380" width="700" role="img" aria-label="Top: the waveform made by adding up to five harmonics, with each harmonic drawn faintly. Bottom: a spectrum with one bar for each harmonic.">
+<path d="M50 120H680" stroke="#9caeb7" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M50 14V226" stroke="#193649" stroke-width="2"/>
+<g id="vs-parts" fill="none" stroke-width="2" opacity="0.75"></g>
+<path id="vs-sum" fill="none" stroke="#00a27e" stroke-width="4.5" stroke-linejoin="round"/>
+<g id="vs-tt" font-size="15" fill="#173a43" text-anchor="middle"></g>
+<path d="M365 226V234M680 226V234" stroke="#193649" stroke-width="2"/>
+<text x="60" y="26" font-size="15" fill="#173a43">Waveform (thick green = the total)</text>
+<path d="M50 346H680" stroke="#193649" stroke-width="2"/>
+<g stroke="#193649" stroke-width="2"><path d="M50 346V352M207.5 346V352M365 346V352M522.5 346V352M680 346V352"/></g>
+<g id="vs-bars"></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="50" y="368">0</text><text x="207.5" y="368">500</text><text x="365" y="368">1,000</text><text x="522.5" y="368">1,500</text><text x="660" y="368">2,000 Hz</text></g>
+<text x="60" y="276" font-size="15" fill="#173a43">Spectrum (one bar per harmonic)</text>
+</svg>
+<label>Fundamental <input id="vs-f" type="range" min="100" max="400" step="10" value="200"> <output id="vs-fo"></output></label><br>
+<label><b style="color:#00796b">■</b> 1× <input id="vs-h1" type="range" min="0" max="100" step="5" value="100"> <output id="vs-o1"></output></label>
+<label><b style="color:#df8537">■</b> 2× <input id="vs-h2" type="range" min="0" max="100" step="5" value="0"> <output id="vs-o2"></output></label>
+<label><b style="color:#bb4c13">■</b> 3× <input id="vs-h3" type="range" min="0" max="100" step="5" value="0"> <output id="vs-o3"></output></label>
+<label><b style="color:#103b42">■</b> 4× <input id="vs-h4" type="range" min="0" max="100" step="5" value="0"> <output id="vs-o4"></output></label>
+<label><b style="color:#7a8f99">■</b> 5× <input id="vs-h5" type="range" min="0" max="100" step="5" value="0"> <output id="vs-o5"></output></label><br>
+<button type="button" class="ghost" data-mix="100,0,0,0,0">Pure tone</button>
+<button type="button" class="ghost" data-mix="100,30,10,0,0">Mellow</button>
+<button type="button" class="ghost" data-mix="100,50,35,25,20">Bright and buzzy</button>
+<button type="button" class="ghost" data-mix="100,0,35,0,20">Odd ones only</button><br>
+<button type="button" id="vs-play">Play this mix quietly</button> <button type="button" id="vs-stop" disabled>Stop</button>
+<p id="vs-read" class="readout"></p>
+<p><small>Turn your device volume down before you press Play. The sound stops by itself after 20 seconds. Real instruments have many more than five harmonics. This mixer is a simplified model.</small></p>
+</section>
+
+<p>Experiments to try:</p>
+<ul>
+<li>Press <b>Pure tone</b>, then Play. Now press <b>Bright and buzzy</b>. Did the note get higher, or did something else change?</li>
+<li>Look at the waveform as you add harmonics. Does the pattern still repeat the same number of times across the graph?</li>
+<li>Slide the 1× slider to zero but leave 2×, 3× and 4× up. Read the line under the buttons.</li>
+<li>Now turn everything off except 2× and 4×. What happened to the pitch, and why?</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>Adding harmonics does not change the pitch. The waveform changes <em>shape</em>, but it still repeats at the rate of the fundamental, because every harmonic fits a whole number of cycles into one cycle of the fundamental. They all line up again at the same moment. What changes is the character of the sound, from thin to rich or buzzy.</p>
+<p>With the 1× slider at zero the pattern still repeats at the same rate, and most people still hear the same pitch. Your brain works it out from the spacing of the harmonics. With only 2× and 4× left, both are multiples of the 2× frequency, so that becomes the new fundamental and the note jumps up.</p></details>
+
+<div class="q" data-answer="440" data-unit="Hz">
+<p>Quick check. A note has a fundamental of 110 Hz. What is the frequency of its 4th harmonic?</p>
+<p class="hint">harmonic frequency = harmonic number × fundamental.</p>
+<p class="why">4 × 110 = 440 Hz.</p>
+</div>
+
+<h2>4 · Timbre: why your voice is yours</h2>
+<p>Now you can answer the puzzle from the top of the page. Two sounds can have the same fundamental (same pitch) and the same loudness, but a different mix of harmonics. That mix gives each sound its own character, called its <b>timbre</b> (say “TAM-ber”). Timbre is why a flute and a violin playing the same note do not sound alike. On a graph, a different timbre shows up as a different wave shape.</p>
+<p>Your voice gets its timbre in two stages.</p>
+<ol>
+<li><b>The buzz.</b> Your vocal folds open and snap shut again and again. That does not make a smooth sine wave. It makes a rough buzz, which is a fundamental with dozens of harmonics.</li>
+<li><b>The shaping.</b> The buzz then passes through your throat, mouth and nose. These spaces make some harmonics stronger and others weaker. Move your tongue and lips and you change which harmonics are boosted.</li>
+</ol>
+<p>Everyone’s throat, mouth and nose are a slightly different size and shape. So everyone boosts a slightly different set of harmonics. That is the third thing your ears pick up. It is how you know your mom’s “hello” from your friend’s.</p>
+
+<div class="try">
+<p><b>One note, three shapes.</b> Sing one steady note, and without changing the pitch, slowly change the sound from “eeee” to “aaah” to “oooo”. Your vocal folds are doing the same thing the whole time. Only your mouth shape changes. You are moving the sliders of your own harmonic mixer.</p>
+</div>
+
+<p><b>Where the smoothie breaks down.</b> You cannot un-mix a smoothie. A sound <em>can</em> be un-mixed. Your cochlea does it all day long: different places along its coiled tube respond to different frequencies. So your brain receives something very like a spectrum.</p>
+
+<h2>5 · Buzzes and hisses</h2>
+<p>Speech uses two very different kinds of sound.</p>
+<p><b>Voiced sounds</b> use the vocal folds. All the vowels (a, e, i, o, u) are voiced, and so are sounds like “mmm” and “zzz”. A voiced sound has a fundamental and neat, evenly spaced harmonics. Most of its strength is below about 3,000 Hz.</p>
+<p><b>Hissing sounds</b> such as “sss”, “fff” and “shh” do not use the vocal folds at all. You make them by forcing air through a narrow gap between your tongue, teeth or lips. The air tumbles about randomly. The result has no repeating pattern, no fundamental and no pitch. It is a jumble of a huge number of frequencies all at once. A sound like that is called <b>noise</b>. The hiss of “sss” is strongest high up, from around 4,000 Hz to 8,000 Hz and beyond.</p>
+
+<div class="try">
+<p><b>Buzz or hiss?</b> Put two fingers on your throat again. Say “zzzzzz”, then “ssssss”, and switch back and forth. Your mouth stays in exactly the same shape. The only difference is whether your vocal folds are buzzing. Try the same with “vvvv” and “ffff”.</p>
+</div>
+
+<div class="q">
+<p>Quick check. Which of these sounds has <em>no</em> fundamental and no harmonics?</p>
+<ul class="choices">
+<li data-say="A vowel is voiced. Your vocal folds buzz at a fundamental, with harmonics above it.">“aaah”</li>
+<li data-say="Humming uses your vocal folds. You can feel the buzz in your throat.">“mmmm”</li>
+<li data-ok>“shhhh”</li>
+</ul>
+<p class="why">“Shhh” is made by rushing air, not by the vocal folds. It is noise: a random jumble of many frequencies with no repeating pattern.</p>
+</div>
+
+<h2>6 · How much of a voice do you need?</h2>
+<p>Human hearing reaches 20,000 Hz. Does a walkie-talkie need to carry all of that? Carrying more frequencies costs more: more measurements each second, and more data to send by radio. Engineers have asked “how little can we get away with?” for over a hundred years.</p>
+<p>A range of frequencies, from a lowest to a highest, is called a <b>band</b>. Something that lets one band through and blocks the rest is called a <b>filter</b>. Classic telephones were built with a filter that passes only about <b>300 Hz to 3,400 Hz</b>. Everything lower or higher is thrown away. Speech through that narrow band sounds a little thin and boxy, but you can understand almost every word.</p>
+<p>Use the picture below to see what the telephone keeps and what it loses.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · the telephone filter</small>
+<svg viewBox="0 0 700 270" width="700" role="img" aria-label="A spectrum from 0 to 10,000 hertz. Teal bars on the left show the harmonics of a vowel. Rust bars on the right show the hiss of an s sound. A shaded band shows which frequencies get through the chosen filter.">
+<rect id="vs-band" x="50" y="34" width="620" height="176" fill="#e7f5f1"/>
+<g id="vs-spec"></g>
+<path d="M50 210H670" stroke="#193649" stroke-width="2"/>
+<g stroke="#193649" stroke-width="2"><path d="M50 210V217M174 210V217M298 210V217M422 210V217M546 210V217M670 210V217"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="50" y="236">0</text><text x="174" y="236">2,000</text><text x="298" y="236">4,000</text><text x="422" y="236">6,000</text><text x="546" y="236">8,000</text><text x="650" y="236">10,000</text><text x="360" y="262">frequency in hertz</text></g>
+<text id="vs-bl" x="50" y="24" font-size="16" font-weight="bold" fill="#00564d"></text>
+</svg>
+<p><b style="color:#00796b">■</b> harmonics of a vowel, “aah”, sung at 200 Hz &nbsp; <b style="color:#bb4c13">■</b> the hiss of “sss” &nbsp; <b style="color:#9caeb7">■</b> blocked by the filter</p>
+<label>Filter <select id="vs-sel"><option value="0,20000">No filter: everything you can hear</option><option value="300,3400" selected>Classic telephone: 300 to 3,400 Hz</option><option value="0,8000">Your walkie-talkie: up to 8,000 Hz</option></select></label>
+<p id="vs-r1" class="readout"></p>
+<p id="vs-r2"></p>
+<p><small>The bar heights are a simplified sketch of a typical voice, not a measurement. “Kept” is worked out by adding up the heights of the bars inside the band.</small></p>
+</section>
+
+<p>Two things stand out with the telephone filter.</p>
+<ul>
+<li><b>The hiss is almost gone.</b> Most of “sss” lives above 3,400 Hz. On an old phone line “s” and “f” sound nearly the same. That is why people spell names out loud with “S for sugar, F for Freddie”.</li>
+<li><b>The fundamental is gone too.</b> The 200 Hz bar is below the 300 Hz edge. Yet the voice does not sound higher. As you found in the mixer, your brain rebuilds the pitch from the even spacing of the harmonics that are left.</li>
+</ul>
+
+<h3>Why 8,000 Hz for your walkie-talkie?</h3>
+<p>Your radio measures the sound 16,000 times every second. A rule you will learn in <a href="d03-sampling.html">Unit 4</a> says that a system like this can carry frequencies up to <em>half</em> that number.</p>
+<span class="math">16,000 ÷ 2 = 8,000 Hz</span>
+<p>That is more than twice as high as a classic telephone. It covers every vowel harmonic that matters and most of the “sss” hiss, so “s” and “f” are easier to tell apart. It is not enough for music, which needs the full range up to 20,000 Hz. But this is a walkie-talkie, and speech is its job.</p>
+
+<div class="relay">
+<ul>
+<li><b>One wave, not many.</b> Your voice may contain dozens of harmonics plus hiss, but the INMP441 microphone does not sort them out. Its thin skin simply follows the total pressure, the single added-up wave. The numbers it sends describe that one shape. Send the shape correctly and every ingredient inside it arrives too.</li>
+<li><b>The band.</b> At 16,000 measurements a second, the radio can carry voice frequencies up to 8,000 Hz. Anything in your voice above that is lost.</li>
+<li><b>The low end.</b> A small 4 Ω speaker without a box is weak at low frequencies, so do not expect deep, boomy bass. The build has not been bench-tested yet, so we cannot promise exactly how it will sound.</li>
+<li><b>The test beep is not a pure tone.</b> Type <b>b</b> in the serial monitor and the speaker plays an 800 Hz beep. The program makes it by flipping between one high number and one low number, which draws a boxy shape called a <b>square wave</b>. A square wave is an 800 Hz fundamental plus only the odd harmonics: 2,400 Hz, 4,000 Hz, 5,600 Hz and so on. That is why the beep sounds buzzy and not like a smooth whistle. Press “Odd ones only” in the mixer to see a wave heading toward that shape.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Pure tone</dt><dd>A sound made of one sine wave, with a single frequency.</dd>
+<dt>Fundamental</dt><dd>The lowest frequency in a sound. It sets the pitch.</dd>
+<dt>Harmonic</dt><dd>A frequency that is a whole number times the fundamental. The fundamental is the 1st harmonic.</dd>
+<dt>Spectrum</dt><dd>A picture showing how strong each frequency in a sound is.</dd>
+<dt>Timbre</dt><dd>The character of a sound, set by its mix of harmonics. It is why two voices at the same pitch sound different.</dd>
+<dt>Voiced sound</dt><dd>A speech sound made with the vocal folds buzzing, such as a vowel.</dd>
+<dt>Noise</dt><dd>A sound with no repeating pattern, made of a random jumble of many frequencies, such as a hiss.</dd>
+<dt>Band</dt><dd>A range of frequencies from a lowest to a highest.</dd>
+<dt>Filter</dt><dd>Something that lets some frequencies through and blocks others.</dd>
+<dt>Square wave</dt><dd>A boxy wave that jumps between a high value and a low value. It contains only odd harmonics.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Write the formula or the list of harmonics on paper before you answer. A calculator is fine.</p>
+<section class="practice">
+
+<div class="q" data-answer="450" data-unit="Hz">
+<p>A voice has a fundamental of 150 Hz. What is the frequency of its 3rd harmonic? <span class="level">warm-up</span></p>
+<p class="hint">harmonic frequency = harmonic number × fundamental.</p>
+<p class="why">3 × 150 = 450 Hz.</p>
+</div>
+
+<div class="q" data-answer="3" data-tol="0.01">
+<p>At one moment, wave A is at +5 and wave B is at −2. What is the total, A + B? <span class="level">warm-up</span></p>
+<p class="hint">Adding a minus number is the same as taking away.</p>
+<p class="why">+5 + (−2) = 5 − 2 = +3.</p>
+</div>
+
+<div class="q">
+<p>A note has a fundamental of 200 Hz. Which of these frequencies is <em>not</em> one of its harmonics? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="400 = 2 × 200. That is the 2nd harmonic.">400 Hz</li>
+<li data-ok>500 Hz</li>
+<li data-say="600 = 3 × 200. That is the 3rd harmonic.">600 Hz</li>
+<li data-say="1,000 = 5 × 200. That is the 5th harmonic.">1,000 Hz</li>
+</ul>
+<p class="why">Harmonics are whole-number multiples: 200, 400, 600, 800, 1,000… To get 500 you would need 2.5 × 200, and 2.5 is not a whole number.</p>
+</div>
+
+<div class="q">
+<p>A flute and a violin play the same note at the same loudness. What is different about their sound waves?</p>
+<ul class="choices">
+<li data-say="Same note means the same fundamental frequency.">The fundamental frequency</li>
+<li data-say="All sound travels through the same air at the same speed, about 343 m/s.">The speed of the sound</li>
+<li data-ok>The mix of harmonics</li>
+</ul>
+<p class="why">Same note means same fundamental. Each instrument makes its harmonics in different strengths. That gives a different wave shape and a different timbre.</p>
+</div>
+
+<div class="q" data-answer="10" data-unit="ms">
+<p>A sound is a mixture of three sine waves: 100 Hz, 200 Hz and 300 Hz. How long does the mixed wave take to repeat? Answer in milliseconds.</p>
+<p class="hint">A mixture of harmonics repeats at the rate of its fundamental. Which of the three is the fundamental? Then use T = 1 ÷ f from last lesson.</p>
+<p class="why">The fundamental is 100 Hz. T = 1 ÷ 100 = 0.01 s = 10 ms. In that time the 200 Hz wave fits exactly 2 cycles and the 300 Hz wave exactly 3, so everything lines up again.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="Hz">
+<p>A child speaks with a fundamental of 250 Hz into a classic telephone, which passes only 300 Hz to 3,400 Hz. What is the lowest harmonic of the voice that gets through?</p>
+<p class="hint">List the harmonics from the bottom: 250, 500, 750… Which is the first one inside the band?</p>
+<p class="why">250 Hz is below 300 Hz, so the fundamental is blocked. The 2nd harmonic, 2 × 250 = 500 Hz, is the first one inside the band.</p>
+</div>
+
+<div class="q" data-answer="3250" data-unit="Hz">
+<p>For the same 250 Hz voice and the same telephone, what is the <em>highest</em> harmonic that gets through?</p>
+<p class="hint">Find how many times 250 fits into 3,400. The harmonic number must be a whole number.</p>
+<p class="why">3,400 ÷ 250 = 13.6, so the 13th harmonic is the last one inside: 13 × 250 = 3,250 Hz. The 14th would be 3,500 Hz, which is above 3,400 Hz.</p>
+</div>
+
+<div class="q">
+<p>On an old telephone line, Grandpa cannot tell whether you said “sat” or “fat”. Why?</p>
+<ul class="choices">
+<li data-say="The vowel “a” is the same in both words, and it gets through the telephone band well.">The telephone removes the vowel sound</li>
+<li data-ok>The hisses of “s” and “f” are mostly above 3,400 Hz, so the filter removes most of what makes them different</li>
+<li data-say="Being quiet is not the main problem. Even turned up loud, the missing high frequencies are still missing.">“s” and “f” are too quiet for any telephone</li>
+</ul>
+<p class="why">“s” and “f” are both noise, and they differ mainly in their high frequencies. The telephone band stops at 3,400 Hz, so what is left of the two hisses sounds much the same.</p>
+</div>
+
+<div class="q" data-answer="5" data-unit="waves">
+<p>The walkie-talkie’s test beep is a square wave: an 800 Hz fundamental plus only the odd harmonics (3rd, 5th, 7th…). The radio carries nothing above 8,000 Hz. Counting the fundamental, how many sine waves of the beep fit below 8,000 Hz?</p>
+<p class="hint">Write out the odd multiples: 1 × 800, 3 × 800, 5 × 800… Stop when you pass 8,000.</p>
+<p class="why">800, 2,400, 4,000, 5,600 and 7,200 Hz are below 8,000 Hz. The next one, 11 × 800 = 8,800 Hz, is too high. That makes 5.</p>
+</div>
+
+<div class="q">
+<p>Two speakers play the same pure tone. At your ear, the two waves have equal amplitude but are exactly opposite: whenever one is at +4, the other is at −4. What do you hear? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="That would happen if the peaks lined up with each other, +4 with +4.">A tone twice as loud</li>
+<li data-ok>Almost nothing</li>
+<li data-say="Adding waves of the same frequency never makes a new frequency.">A tone twice as high</li>
+</ul>
+<p class="why">At every moment the total is +4 + (−4) = 0. The waves cancel. Noise-cancelling headphones work this way.</p>
+</div>
+
+<div class="q" data-answer="120" data-unit="Hz">
+<p>A telephone has removed everything below 300 Hz from a man’s voice. A spectrum of what is left shows bars at 360 Hz, 480 Hz, 600 Hz and 720 Hz. What is the fundamental of his voice, the pitch your brain will still hear? <span class="level stretch">stretch</span></p>
+<p class="hint">Harmonics go up in equal steps, and the size of the step is the fundamental. What is the gap between neighboring bars?</p>
+<p class="why">480 − 360 = 120, and the other gaps are 120 too. So the fundamental is 120 Hz. Check: 3 × 120 = 360, 4 × 120 = 480, 5 × 120 = 600, 6 × 120 = 720.</p>
+</div>
+
+<div class="q" data-answer="64" data-unit="harmonics">
+<p>A man’s voice has a fundamental of 125 Hz. Your walkie-talkie carries frequencies up to 8,000 Hz. Counting the fundamental as number 1, how many harmonics of his voice fit at or below 8,000 Hz? <span class="level stretch">stretch</span></p>
+<p class="hint">Which harmonic number lands exactly on 8,000 Hz? Divide.</p>
+<p class="why">8,000 ÷ 125 = 64. The 64th harmonic is exactly 8,000 Hz, so harmonics 1 to 64 fit. The high ones are very faint in a real voice, but there is room for them.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook.</p>
+<ol>
+<li><b>Harmonic ladder.</b> A voice has a fundamental of 110 Hz. Write down its first eight harmonics. Circle the ones that would pass through a classic telephone (300 Hz to 3,400 Hz). Then work out the number of the highest harmonic that would still pass.</li>
+<li><b>Add two waves by hand.</b> Copy this table. Fill in the bottom row by adding each pair. Then draw all three waves on squared paper, one under the other, with time going across.
+<div class="scroll"><table>
+<tr><th>Moment</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><th>Wave A</th><td>0</td><td>2</td><td>3</td><td>2</td><td>0</td><td>−2</td><td>−3</td><td>−2</td><td>0</td></tr>
+<tr><th>Wave B</th><td>0</td><td>1</td><td>0</td><td>−1</td><td>0</td><td>1</td><td>0</td><td>−1</td><td>0</td></tr>
+<tr><th>A + B</th><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+</table></div>
+Which wave has the higher frequency, A or B? How many times higher?</li>
+<li><b>Voice detective.</b> With fingers on your throat, say each of these sounds for two seconds and sort them into “buzz” (voiced) or “hiss” (noise): aaa, sss, mmm, fff, zzz, shh, ooo, vvv. Which pairs use the same mouth shape?</li>
+<li><b>The pillow filter.</b> Ask a family member to read these word pairs in a random order while you write down what you hear: sat / fat, sin / fin, sigh / thigh, seal / feel. Do it once normally, then again with a thick pillow or folded blanket held in front of their mouth (not pressed on their face). Count your mistakes each time. What does the pillow do to high frequencies?</li>
+<li><b>Explain it.</b> Tell a family member why they can recognize your voice on the phone even though the phone throws away part of the sound. Use the words “fundamental”, “harmonics” and “timbre”.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 110, 220, 330, 440, 550, 660, 770, 880 Hz. The first two are below 300 Hz and are blocked. The other six pass. Highest: 3,400 ÷ 110 ≈ 30.9, so the 30th harmonic (30 × 110 = 3,300 Hz) is the last to pass.</p>
+<p><b>2.</b> A + B: 0, 3, 3, 1, 0, −1, −3, −3, 0. Wave B has the higher frequency. It completes two cycles in the time A completes one, so its frequency is twice as high. Your A + B drawing should look like wave A with a lopsided top and bottom.</p>
+<p><b>3.</b> Buzz: aaa, mmm, zzz, ooo, vvv. Hiss: sss, fff, shh. Same mouth shape: zzz with sss, and vvv with fff. Notice that zzz and vvv are a buzz and a hiss at the same time.</p>
+<p><b>4.</b> Most people make more mistakes with the pillow. Soft, thick materials soak up high frequencies much more than low ones, so the pillow works like a filter that removes the top of the spectrum. The vowels still get through, but the hisses that separate “s”, “f” and “th” are weakened.</p>
+<p><b>5.</b> A good explanation: a voice is a fundamental plus many harmonics. The strengths of the harmonics give the voice its timbre. A phone removes the lowest and highest frequencies, but most of the harmonics in the middle survive, and that is enough for the brain to recognize both the pitch and the person.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>When waves meet, their pressures <b>add</b>, moment by moment. A microphone only ever feels the total.</li>
+<li>A voice is a <b>fundamental</b> (which sets the pitch) plus <b>harmonics</b> at 2×, 3×, 4×… the fundamental.</li>
+<li>The mix of harmonics is the <b>timbre</b>. It changes the wave’s shape, not its pitch.</li>
+<li>Vowels are buzzes with neat harmonics, mostly below 3,000 Hz. Hisses like “s” are noise, mostly above 4,000 Hz.</li>
+<li>Speech can be understood with only 300 to 3,400 Hz, the classic telephone band.</li>
+<li>Your walkie-talkie measures 16,000 times a second, so it can carry up to 8,000 Hz.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, TAU = 2 * Math.PI;
+
+  // ---------- figure: A, B and A + B ----------
+  (function () {
+    var a = '', b = '', s = '';
+    for (var i = 0; i <= 300; i++) {
+      var u = i / 300, x = (60 + 600 * u).toFixed(1), va = 3 * Math.sin(TAU * u), vb = 1.5 * Math.sin(TAU * 3 * u), c = i ? 'L' : 'M';
+      a += c + x + ' ' + (60 - 12 * va).toFixed(1);
+      b += c + x + ' ' + (152 - 12 * vb).toFixed(1);
+      s += c + x + ' ' + (262 - 12 * (va + vb)).toFixed(1);
+    }
+    $('vs-a').setAttribute('d', a); $('vs-b').setAttribute('d', b); $('vs-s').setAttribute('d', s);
+  })();
+
+  // ---------- harmonic mixer ----------
+  var COL = ['#00796b', '#df8537', '#bb4c13', '#103b42', '#7a8f99'], X0 = 50, W = 630, YC = 120;
+  var ac = null, oscs = [], gains = [], master = null, timer = 0;
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function amps() { var r = []; for (var k = 1; k <= 5; k++) r.push(Number($('vs-h' + k).value) / 100); return r; }
+  function drawMix() {
+    var f0 = Number($('vs-f').value), am = amps(), parts = '', bars = '', sum = '', g = 0, any = false, k, i;
+    $('vs-fo').textContent = f0 + ' Hz';
+    for (k = 0; k < 5; k++) {
+      $('vs-o' + (k + 1)).textContent = fmt(f0 * (k + 1), 0) + ' Hz at ' + Math.round(am[k] * 100) + '%';
+      if (am[k] > 0) {
+        any = true; g = gcd(g, k + 1);
+        var bx = X0 + f0 * (k + 1) / 2000 * W, bh = 56 * am[k];
+        bars += '<rect x="' + (bx - 7).toFixed(1) + '" y="' + (346 - bh).toFixed(1) + '" width="14" height="' + bh.toFixed(1) + '" fill="' + COL[k] + '"/>';
+      }
+    }
+    var vals = [], peak = 0;
+    for (i = 0; i <= 630; i++) {
+      var v = 0, ph = TAU * 2 * i / 630;
+      for (k = 0; k < 5; k++) v += am[k] * Math.sin((k + 1) * ph);
+      vals.push(v); peak = Math.max(peak, Math.abs(v));
+    }
+    var SC = peak * 40 > 100 ? 100 / peak : 40;          // zoom out only if the total would leave the graph
+    for (i = 0; i <= 630; i++) sum += (i ? 'L' : 'M') + (X0 + i) + ' ' + (YC - SC * vals[i]).toFixed(1);
+    for (k = 0; k < 5; k++) if (am[k] > 0) {
+      var d = '';
+      for (i = 0; i <= 315; i++) d += (i ? 'L' : 'M') + (X0 + 2 * i) + ' ' + (YC - SC * am[k] * Math.sin(TAU * (k + 1) * 2 * i / 315)).toFixed(1);
+      parts += '<path stroke="' + COL[k] + '" d="' + d + '"/>';
+    }
+    $('vs-parts').innerHTML = parts; $('vs-bars').innerHTML = bars; $('vs-sum').setAttribute('d', sum);
+    var T = 1000 / f0;
+    $('vs-tt').innerHTML = '<text x="50" y="250">0</text><text x="365" y="250">' + fmt(T, 2) + ' ms</text><text x="650" y="250">' + fmt(2 * T, 2) + ' ms</text>';
+    var rep = g * f0, msg;
+    if (!any) msg = 'Every slider is at zero. That is silence.';
+    else {
+      msg = 'The mixed wave repeats ' + fmt(rep, 0) + ' times a second, every 1 ÷ ' + fmt(rep, 0) + ' = ' + fmt(1000 / rep, 2) + ' ms. Pitch: ' + fmt(rep, 0) + ' Hz. ';
+      if (g > 1) msg += 'Everything left is a multiple of ' + fmt(rep, 0) + ' Hz, so that is the fundamental now.';
+      else if (am[0] === 0) msg += 'The 1× slider is at zero, but the pattern still repeats at ' + f0 + ' Hz, and most listeners still hear that pitch.';
+      else msg += 'The harmonics change the shape of the wave, not its pitch.';
+    }
+    $('vs-read').textContent = msg;
+    if (oscs.length) for (k = 0; k < 5; k++) {
+      oscs[k].frequency.setTargetAtTime(f0 * (k + 1), ac.currentTime, 0.02);
+      gains[k].gain.setTargetAtTime(am[k], ac.currentTime, 0.02);
+    }
+  }
+  function stop() {
+    clearTimeout(timer);
+    oscs.forEach(function (o) { try { o.stop(); } catch (e) {} o.disconnect(); });
+    oscs = []; gains = [];
+    if (master) { master.disconnect(); master = null; }
+    $('vs-stop').disabled = true; $('vs-play').disabled = false;
+  }
+  $('vs-play').onclick = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { $('vs-play').textContent = 'Sound is not available in this browser'; return; }
+    stop(); ac = ac || new AC(); if (ac.resume) ac.resume();
+    var f0 = Number($('vs-f').value), am = amps();
+    master = ac.createGain(); master.gain.value = 0.03;          // five full sliders add up to 0.15 at most
+    master.connect(ac.destination);
+    for (var k = 0; k < 5; k++) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f0 * (k + 1); g.gain.value = am[k];
+      o.connect(g); g.connect(master); o.start(); oscs.push(o); gains.push(g);
+    }
+    $('vs-stop').disabled = false; $('vs-play').disabled = true;
+    timer = setTimeout(stop, 20000);
+  };
+  $('vs-stop').onclick = stop;
+  window.addEventListener('pagehide', stop);
+  $('vs-f').oninput = drawMix;
+  for (var n = 1; n <= 5; n++) $('vs-h' + n).oninput = drawMix;
+  [].forEach.call(document.querySelectorAll('[data-mix]'), function (b) {
+    b.onclick = function () {
+      b.dataset.mix.split(',').forEach(function (v, i) { $('vs-h' + (i + 1)).value = v; });
+      drawMix();
+    };
+  });
+  drawMix();
+
+  // ---------- telephone filter ----------
+  var seed = 11, vow = [], his = [];
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function bump(f, c, w) { var u = (f - c) / w; return Math.exp(-u * u); }
+  for (var f = 200; f <= 5000; f += 200) vow.push({ f: f, h: Math.max(2, 62 * bump(f, 600, 380) + 40 * bump(f, 1400, 420) + 24 * bump(f, 2600, 480) + 10 * Math.exp(-f / 2500)) });
+  for (f = 2500; f <= 9950; f += 62) his.push({ f: f, h: 58 * bump(f, 6000, 1900) * (0.55 + 0.45 * rnd()) });
+  function fx(f) { return 50 + f * 0.062; }
+  function drawBand() {
+    var p = $('vs-sel').value.split(','), lo = Number(p[0]), hi = Number(p[1]), s = '', vk = 0, vt = 0, hk = 0, ht = 0;
+    var x1 = fx(lo), x2 = fx(Math.min(hi, 10000));
+    $('vs-band').setAttribute('x', x1); $('vs-band').setAttribute('width', x2 - x1);
+    his.forEach(function (b) {
+      var ok = b.f >= lo && b.f <= hi; ht += b.h; if (ok) hk += b.h;
+      s += '<rect x="' + (fx(b.f) - 1.4).toFixed(1) + '" y="' + (210 - b.h).toFixed(1) + '" width="2.8" height="' + b.h.toFixed(1) + '" fill="' + (ok ? '#bb4c13' : '#9caeb7') + '"/>';
+    });
+    vow.forEach(function (b) {
+      var ok = b.f >= lo && b.f <= hi; vt += b.h; if (ok) vk += b.h;
+      s += '<rect x="' + (fx(b.f) - 3).toFixed(1) + '" y="' + (210 - b.h).toFixed(1) + '" width="6" height="' + b.h.toFixed(1) + '" fill="' + (ok ? '#00796b' : '#9caeb7') + '"/>';
+    });
+    $('vs-spec').innerHTML = s;
+    $('vs-bl').setAttribute('x', Math.min(x1, 430));
+    $('vs-bl').textContent = hi > 10000 ? 'Everything gets through' : 'Gets through: ' + fmt(lo, 0) + ' to ' + fmt(hi, 0) + ' Hz';
+    $('vs-r1').textContent = 'Vowel kept: about ' + Math.round(100 * vk / vt) + '%.   Hiss kept: about ' + Math.round(100 * hk / ht) + '%.';
+    $('vs-r2').textContent = hi > 10000
+      ? 'Nothing is removed. This is what reaches your ear when someone talks to you in the same room.'
+      : lo > 0
+        ? 'The vowel is nearly complete, so words can be understood. The 200 Hz fundamental is cut off, and almost all of the hiss is gone.'
+        : 'The whole vowel gets through and so does most of the hiss. Only the very top of the “sss” is lost.';
+  }
+  $('vs-sel').onchange = drawBand;
+  drawBand();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inductors and resonance: how a radio picks one station • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="t2">
+<main>
+<h1>Inductors and resonance: how a radio picks one station</h1>
+
+<p class="hook">Right now the waves of every radio station in range are passing through your room, all at once, all mixed together. An antenna catches every one of them. So how does a radio play just one station and stay silent about the other hundred?</p>
+
+<div class="goals"><ul>
+<li>explain what an inductor is and name its unit, the henry</li>
+<li>compare how capacitors and inductors treat slow and fast signals</li>
+<li>describe how energy swings back and forth between a capacitor and a coil</li>
+<li>explain resonance, and how a tuned circuit uses it to pick one station</li>
+<li>predict how the tuned frequency changes when the coil or the capacitor changes</li>
+</ul></div>
+
+<h2>1 · A coil that fights change</h2>
+<p>Push a heavy shopping cart. It is hard to get moving. Once it is rolling, it is hard to stop. The cart does not mind moving or standing still. What it resists is <em>change</em>.</p>
+<p>There is an electrical part that treats current the same way. It is just a coil of wire, and it is called an <b>inductor</b>.</p>
+<p>You already know why it works. In <a href="p02-electromagnets.html">the lesson on electromagnets</a> you learned two things:</p>
+<ul>
+<li>A current in a coil makes a magnetic field.</li>
+<li>A <em>changing</em> magnetic field makes a voltage in a coil. This is induction.</li>
+</ul>
+<p>Put those together. When the current in a coil starts to rise, its magnetic field grows. That growing field makes a voltage in the very same coil, and this voltage pushes <em>against</em> the rise. When the current starts to fall, the field shrinks, and now the voltage pushes to keep the current going. Either way, the coil fights the change.</p>
+<p>Building the magnetic field takes energy, and the field gives that energy back when it shrinks. So an inductor <b>stores energy in its magnetic field</b>, just as a <a href="e08-capacitors.html">capacitor</a> stores energy between its plates.</p>
+<p>Where the cart picture breaks down: nothing heavy is moving in a coil. The “weight” is the magnetic field itself.</p>
+
+<figure>
+<svg viewBox="0 0 600 200" width="600" role="img" aria-label="A coil of wire with its magnetic field drawn around it, next to the schematic symbols for an inductor and a capacitor">
+<g fill="none" stroke="#df8537" stroke-width="2.5" stroke-dasharray="7 6"><ellipse cx="150" cy="100" rx="95" ry="52"/><ellipse cx="150" cy="100" rx="120" ry="74"/></g>
+<g fill="none" stroke="#193649" stroke-width="4"><ellipse cx="100" cy="100" rx="11" ry="32"/><ellipse cx="120" cy="100" rx="11" ry="32"/><ellipse cx="140" cy="100" rx="11" ry="32"/><ellipse cx="160" cy="100" rx="11" ry="32"/><ellipse cx="180" cy="100" rx="11" ry="32"/><ellipse cx="200" cy="100" rx="11" ry="32"/><path d="M40 132H98M202 132H260"/></g>
+<text x="150" y="196" font-size="15" fill="#bb4c13" text-anchor="middle">magnetic field (dashed)</text>
+<g fill="none" stroke="#193649" stroke-width="4"><path d="M330 70h22a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0h22"/><path d="M330 140h62M392 118v44M408 118v44M408 140h62"/></g>
+<g font-size="17" fill="#173a43"><text x="484" y="76">Inductor (L)</text><text x="484" y="146">Capacitor (C)</text></g>
+</svg>
+<figcaption>Left: a coil and the magnetic field its current makes. Right: the schematic symbols. An inductor is drawn as a row of bumps, like a coil seen from the side.</figcaption>
+</figure>
+
+<p>How strongly a coil fights change is its <b>inductance</b>. The letter for it is <b>L</b>. It is measured in <b>henries</b> (H), named after the American scientist Joseph Henry. One henry is large, so radio parts use smaller units:</p>
+<span class="math">1 mH (millihenry) = 0.001 H &nbsp;&nbsp;&nbsp; 1 µH (microhenry) = 0.000001 H &nbsp;&nbsp;&nbsp; 1 mH = 1,000 µH</span>
+<p>More turns of wire give more inductance. So does a <b>core</b> inside the coil that magnetic fields pass through easily. Radio coils often use a core of <b>ferrite</b>, a dark gray ceramic made with iron oxide. Unlike a lump of iron, ferrite still works at radio frequencies.</p>
+
+<div class="q">
+<p>Quick check. Which coil has the most inductance?</p>
+<ul class="choices">
+<li data-say="Few turns and nothing inside. This one has the least.">5 turns of wire with air inside</li>
+<li data-say="More turns help. But one more change would help again.">50 turns of wire with air inside</li>
+<li data-ok>50 turns of wire around a ferrite rod</li>
+</ul>
+<p class="why">More turns and a ferrite core both make a stronger magnetic field for the same current, so both raise the inductance.</p>
+</div>
+
+<h2>2 · Capacitors and inductors are opposites</h2>
+<p>A capacitor has a gap between its plates, so a steady current cannot pass through it. But a voltage that wiggles back and forth fills and empties the plates again and again, and that makes current wiggle in the wires on both sides. The faster the wiggle, the more easily it gets “through”.</p>
+<p>An inductor is the other way around. To a steady current it is just a piece of wire. But it fights change, and a fast wiggle is nothing but change. The faster the wiggle, the harder the inductor pushes back.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Capacitor</th><th>Inductor</th></tr>
+<tr><td>Stores energy in</td><td>the electric field between its plates</td><td>the magnetic field around its coil</td></tr>
+<tr><td>Does not like sudden changes of</td><td>voltage</td><td>current</td></tr>
+<tr><td>Steady current (0 Hz)</td><td>blocked</td><td>passes easily</td></tr>
+<tr><td>Low frequency</td><td>passes poorly</td><td>passes well</td></tr>
+<tr><td>High frequency</td><td>passes well</td><td>passes poorly</td></tr>
+</table></div>
+<p>Two parts with exactly opposite habits. The interesting thing is what happens when you connect them to each other.</p>
+
+<div class="q">
+<p>Quick check. A steady 3.3 V supply and a 1 MHz radio signal both arrive at a part. The steady current gets through easily but the radio signal is held back. What is the part?</p>
+<ul class="choices">
+<li data-say="A capacitor does the opposite. It blocks steady current and lets fast wiggles through.">A capacitor</li>
+<li data-ok>An inductor</li>
+<li data-say="A resistor treats slow and fast signals the same.">A resistor</li>
+</ul>
+<p class="why">An inductor passes steady current like a wire and resists fast changes.</p>
+</div>
+
+<h2>3 · Put them together: energy that swings</h2>
+<p>Charge a capacitor, then connect a coil across it. Now step through what happens.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · capacitor and coil</small>
+<svg viewBox="0 0 600 300" width="600" role="img" aria-label="A capacitor and a coil joined in a loop, beside a playground swing. Bars show where the energy is.">
+<g id="lc-field" fill="none" stroke="#df8537" stroke-width="3"><ellipse cx="238" cy="120" rx="30" ry="58"/><ellipse cx="238" cy="120" rx="50" ry="78"/></g>
+<g fill="none" stroke="#193649" stroke-width="4"><path d="M95 110V60H230V80a10 10 0 0 1 0 20a10 10 0 0 1 0 20a10 10 0 0 1 0 20a10 10 0 0 1 0 20V190H95V140"/><path d="M60 110H130M60 140H130" stroke-width="7"/></g>
+<path id="lc-arrow" d="M-13 -10L13 0L-13 10Z" fill="#00a27e" transform="translate(162 60)"/>
+<g font-size="20" font-weight="bold" text-anchor="middle"><text id="lc-top" x="95" y="100" fill="#bb4c13"></text><text id="lc-bot" x="95" y="166" fill="#bb4c13"></text></g>
+<g font-size="16" fill="#173a43"><text x="20" y="218">Capacitor</text><text x="212" y="218">Coil</text><text x="418" y="218">A swing</text></g>
+<path d="M390 34H510" stroke="#193649" stroke-width="6" stroke-linecap="round"/>
+<path d="M378 170A130 130 0 0 0 522 170" fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 6"/>
+<path id="lc-rope" d="M450 34V150" stroke="#193649" stroke-width="3"/>
+<circle id="lc-seat" cx="450" cy="150" r="13" fill="#00796b"/>
+<g font-size="15" fill="#173a43"><text x="20" y="252">Energy in the capacitor (like the swing’s height)</text><text x="20" y="282">Energy in the coil (like the swing’s speed)</text></g>
+<rect x="370" y="238" width="210" height="18" fill="#e7f5f1" stroke="#9caeb7"/><rect id="lc-ecap" x="370" y="238" width="210" height="18" fill="#00796b"/>
+<rect x="370" y="268" width="210" height="18" fill="#fff3e4" stroke="#9caeb7"/><rect id="lc-ecoil" x="370" y="268" width="0" height="18" fill="#df8537"/>
+</svg>
+<label>Time <input id="lc-ph" type="range" min="0" max="100" step="1" value="0" style="width:min(100%,300px)"> <output id="lc-pho"></output></label>
+<button type="button" id="lc-play">Play</button>
+<p id="lc-stage" class="readout"></p>
+<p><small>The green arrow shows the current. The orange rings are the coil’s magnetic field. Everything is slowed down enormously. In a radio this swing happens about a million times a second.</small></p>
+</section>
+
+<p>The energy sloshes from the capacitor to the coil and back, over and over. A current or voltage that keeps swinging back and forth like this is said to <b>oscillate</b>, a word you met with <a href="r03-antennas.html">antennas</a>.</p>
+<p>It is the same story as a playground swing. At the top of its arc the swing has height but no speed. At the bottom it has speed but no height. The energy keeps trading places. The capacitor’s voltage plays the part of the height. The coil’s current plays the part of the speed.</p>
+<p>And just like a swing, this circuit swings at <em>one particular rate</em>. A swing’s rate is set by the length of its ropes. The circuit’s rate is set by the sizes of the coil and the capacitor. That rate is called its <b>natural frequency</b>.</p>
+<p>A simplification: a real swing slows down because of air and friction. A real circuit has a little resistance in its wire, which turns some energy into heat on every swing. Left alone, the swings die away. To keep them going, something must keep giving little pushes.</p>
+
+<h2>4 · Resonance: pushing at the right moment</h2>
+<p>You know how to push a friend on a swing. You push once per swing, just as they start to move away from you. Small pushes, well timed, build up a big swing. Push at any other rate and some pushes arrive at the wrong moment and slow the swing down again.</p>
+<p>In <a href="r03-antennas.html">the antenna lesson</a> this build-up had a name: <b>resonance</b>. Try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · pushing a swing</small>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="A swing showing how high it gets, and a graph of swing height against push rate with a sharp peak">
+<path d="M70 26H190" stroke="#193649" stroke-width="6" stroke-linecap="round"/>
+<path id="lc-sarc" fill="none" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 6" d=""/>
+<path id="lc-sr1" stroke="#9caeb7" stroke-width="3" d=""/><path id="lc-sr2" stroke="#193649" stroke-width="3" d=""/>
+<circle id="lc-ss1" r="12" fill="#9caeb7"/><circle id="lc-ss2" r="12" fill="#00796b"/>
+<path d="M300 40V210H575" fill="none" stroke="#193649" stroke-width="3"/>
+<g id="lc-sticks"></g>
+<path id="lc-snat" stroke="#00796b" stroke-width="2" stroke-dasharray="5 5" d=""/>
+<path id="lc-scurve" fill="none" stroke="#df8537" stroke-width="4" d=""/>
+<circle id="lc-sdot" r="8" fill="#bb4c13"/>
+<g font-size="15" fill="#173a43"><text x="306" y="30">How high the swing gets</text><text x="437" y="246" text-anchor="middle">Pushes per minute</text><text id="lc-snatt" x="0" y="72" fill="#00564d">swing’s own rate</text></g>
+</svg>
+<label>Ropes <select id="lc-nat"><option value="40">Short (swings 40 times a minute)</option><option value="30" selected>Medium (30 times a minute)</option><option value="20">Long (20 times a minute)</option></select></label><br>
+<label>Your pushes <input id="lc-push" type="range" min="10" max="60" step="1" value="14"> <output id="lc-pusho"></output></label>
+<p id="lc-sw" class="readout"></p>
+<p><small>A simplification: this model pushes smoothly back and forth, the way a radio wave pushes on a circuit. On a real swing, one push every second or third swing also works.</small></p>
+</section>
+
+<p>Two things to notice. The swing responds strongly only when the push rate is close to its own rate. And when you change the ropes, the peak moves. A swing with long ropes ignores fast pushes and answers slow ones.</p>
+
+<div class="q" data-answer="20" data-unit="pushes per minute">
+<p>Quick check. A swing with long ropes swings 20 times a minute on its own. How many times a minute should you push to make it go highest?</p>
+<p class="hint">When do pushes build up best?</p>
+<p class="why">20 pushes per minute. Resonance happens when the push rate matches the swing’s own rate.</p>
+</div>
+
+<h2>5 · A tuned circuit picks one station</h2>
+<p>Now the answer to the puzzle at the top of the page. An antenna catches every station at once. Each station’s wave pushes current back and forth in the antenna at that station’s own frequency. Connect the antenna to a coil and a capacitor, and all those stations are “pushing the swing” at the same time, each at a different rate.</p>
+<p>Only the station whose frequency matches the circuit’s natural frequency builds up a big swing. The others arrive at the wrong rhythm and barely move it. A coil and capacitor used this way are called a <b>tuned circuit</b>, or an <b>LC circuit</b> (L for the inductor, C for the capacitor). The frequency it answers to is its <b>resonant frequency</b>.</p>
+<p>To choose a different station, you change the natural frequency. You “change the ropes”:</p>
+<ul>
+<li>A bigger capacitor takes longer to fill and empty, so the swing is slower. <b>Bigger C, lower frequency.</b></li>
+<li>A bigger inductor fights each change of current harder, so the swing is slower. <b>Bigger L, lower frequency.</b></li>
+</ul>
+<p>The capacitors in tuned circuits are tiny. They are measured in <b>picofarads</b> (pF). One picofarad is a millionth of a microfarad, so the 470 µF capacitor on an amplifier board is millions of times bigger than these.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · LC tuning lab</small>
+<svg viewBox="0 0 600 262" width="600" role="img" aria-label="An AM dial with six stations and a resonance curve that slides along the dial as the coil and capacitor change">
+<text id="lc-f" x="300" y="28" font-size="22" font-weight="bold" fill="#00564d" text-anchor="middle"></text>
+<path d="M40 210H560" stroke="#193649" stroke-width="4"/>
+<g id="lc-dticks"></g>
+<g id="lc-dst"></g>
+<path id="lc-curve" fill="none" stroke="#df8537" stroke-width="4" stroke-linejoin="round" d=""/>
+<text x="300" y="258" font-size="15" fill="#173a43" text-anchor="middle">AM dial, in kHz</text>
+</svg>
+<label>Coil, L <input id="lc-l" type="range" min="100" max="500" step="10" value="250"> <output id="lc-lo"></output></label>
+<label>Capacitor, C <input id="lc-c" type="range" min="30" max="400" step="1" value="100"> <output id="lc-co"></output></label><br>
+<label>Tuning <select id="lc-q"><option value="40">Sharp</option><option value="6">Broad</option></select></label>
+<p id="lc-calc" class="readout"></p>
+<p id="lc-heard" class="readout"></p>
+<p><small>The orange curve shows how strongly the circuit answers at each frequency. Each station is a gray post. The green part of a post is how much of that station gets through. The six made-up stations are at 620, 810, 1,070, 1,130, 1,340 and 1,590 kHz.</small></p>
+</section>
+
+<p>Slide C slowly and watch the curve travel along the dial, lighting up one station after another. That is exactly what turning the tuning knob of an old radio does.</p>
+
+<h3>The grown-up formula</h3>
+<p>Engineers work out the resonant frequency with this formula:</p>
+<span class="math">f = 1 ÷ (2 × π × √(L × C))</span>
+<p>Here f is in hertz, L in henries and C in farads. The sign √ means <b>square root</b>: the number that, multiplied by itself, gives the number under the sign. So √16 = 4, because 4 × 4 = 16. And π (pi) is about 3.14.</p>
+<p>You do not have to do this sum by hand. The lab does it for you, and it uses a friendlier version of the same formula for radio-sized parts:</p>
+<span class="math">f in kHz = 159,155 ÷ √(L in µH × C in pF)</span>
+<div class="example">
+<p><b>A 250 µH coil is joined to a 100 pF capacitor. What frequency do they tune?</b></p>
+<ol>
+<li>Multiply: 250 × 100 = 25,000.</li>
+<li>Square root (use the √ key on a calculator): √25,000 = 158.1.</li>
+<li>Divide: 159,155 ÷ 158.1 = 1,007 kHz.</li>
+<li>Check it is sensible: about 1,000 kHz is in the middle of the AM band. Set the lab to these values and compare.</li>
+</ol>
+</div>
+<p>What you <em>should</em> be able to do in your head is predict which way the frequency moves, and by how much. The square root gives a simple pattern:</p>
+<div class="scroll"><table>
+<tr><th>Change to L or to C</th><th>What the frequency does</th><th>Why</th></tr>
+<tr><td>4 times bigger</td><td>halves (÷ 2)</td><td>√4 = 2</td></tr>
+<tr><td>9 times bigger</td><td>drops to a third (÷ 3)</td><td>√9 = 3</td></tr>
+<tr><td>4 times smaller</td><td>doubles (× 2)</td><td>√4 = 2</td></tr>
+<tr><td>9 times smaller</td><td>triples (× 3)</td><td>√9 = 3</td></tr>
+</table></div>
+<div class="example">
+<p><b>A circuit tunes 1,000 kHz with a 100 pF capacitor. What capacitor would tune 500 kHz with the same coil?</b></p>
+<ol>
+<li>Compare the frequencies: 500 is half of 1,000.</li>
+<li>To halve the frequency, the capacitor must be 4 times bigger.</li>
+<li>4 × 100 pF = 400 pF.</li>
+</ol>
+</div>
+
+<h2>6 · Tuning in real radios</h2>
+<figure>
+<svg viewBox="0 0 600 210" width="600" role="img" aria-label="A variable capacitor with fixed and moving plates that overlap, and a ferrite loopstick antenna: a coil of wire wound on a ferrite rod">
+<g fill="#193649"><rect x="40" y="52" width="112" height="6"/><rect x="40" y="78" width="112" height="6"/><rect x="40" y="104" width="112" height="6"/><rect x="40" y="130" width="112" height="6"/><rect x="34" y="46" width="8" height="96"/></g>
+<g fill="#00796b"><rect x="112" y="65" width="112" height="6"/><rect x="112" y="91" width="112" height="6"/><rect x="112" y="117" width="112" height="6"/><rect x="222" y="58" width="8" height="72"/></g>
+<path d="M112 150V162H152V150" fill="none" stroke="#bb4c13" stroke-width="2.5"/>
+<g font-size="15" fill="#173a43"><text x="104" y="180" fill="#bb4c13">overlap</text><text x="40" y="36">fixed plates</text><text x="172" y="50" fill="#00564d">moving plates</text><text x="40" y="204" font-weight="bold">Variable capacitor</text></g>
+<rect x="320" y="80" width="250" height="28" rx="8" fill="#5d6b73"/>
+<path d="M384 74V114M392 74V114M400 74V114M408 74V114M416 74V114M424 74V114M432 74V114M440 74V114M448 74V114M456 74V114M464 74V114M472 74V114M480 74V114M488 74V114M496 74V114M504 74V114" stroke="#bb4c13" stroke-width="4"/>
+<path d="M384 114V152M504 114V152" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="15" fill="#173a43"><text x="322" y="66">ferrite rod</text><text x="430" y="136" fill="#bb4c13">coil</text><text x="364" y="172">two leads</text><text x="320" y="204" font-weight="bold">Ferrite loopstick antenna</text></g>
+</svg>
+<figcaption>Left: turning the knob slides the moving plates in or out between the fixed ones. More overlap means more capacitance and a lower frequency. Right: a loopstick is a coil of fine wire on a ferrite rod.</figcaption>
+</figure>
+<p><b>The variable capacitor.</b> In <a href="e08-capacitors.html">the capacitor lesson</a> you learned that bigger plates hold more charge. The tuning knob of an old radio turns a <b>variable capacitor</b>: one set of metal plates swings in and out between another set, without touching. The more the plates overlap, the bigger the capacitance and the lower the frequency. A common one goes from about 30 pF to 365 pF, which is enough to sweep a coil across the whole AM band.</p>
+<p><b>The ferrite loopstick.</b> You saw in <a href="t01-broadcast-bands.html">the last lesson</a> that an AM wave is about 300 m long, so a quarter-wave wire is out of the question. AM radios use a <b>loopstick</b> instead: a coil of fine wire wound on a ferrite rod. A radio wave is partly a magnetic field (<a href="r01-invisible-waves.html">Unit 5</a>). The ferrite gathers that field through the coil, and the changing field induces a small voltage. So the loopstick is the antenna. It is <em>also</em> the L of the tuned circuit. One part does two jobs. A loopstick hears best when the rod lies broadside to the station, and worst when it points straight at it.</p>
+<p><b>Sharp or broad?</b> How narrow the peak is decides how well a radio separates neighbors. This is called <b>selectivity</b>. Switch the lab to “Broad” and tune to 1,070 kHz: the station at 1,130 leaks in. But sharper is not always better. In the last lesson you saw that a station is not a single frequency. It takes up a little room on each side of its carrier. A peak that is too sharp shaves off the edges of the station you <em>want</em>, and the sound turns muffled.</p>
+<p><b>No knob at all.</b> A modern radio chip has no variable capacitor to turn. It has a bank of tiny capacitors built in, and it switches them in and out electronically. One honest note: in a chip receiver, the tuned circuit at the antenna is only the first rough filter. The fine job of separating one station from its neighbors is done later, in ways you will meet in <a href="t04-receiver-chips.html">the lesson on receiver chips</a>.</p>
+
+<div class="try"><p><b>Feel resonance.</b> Tie a weight (a few metal washers or a key) to about 50 cm of string and hold the top of the string. Move your hand a centimeter side to side, very slowly, then very fast, then somewhere in between. At one rhythm only, tiny hand movements make the weight swing wide. Now shorten the string to about 12 cm and find the rhythm again. Which way did it change?</p></div>
+
+<div class="relay" data-project="fm-radio">
+<p>The radio project has a tuned circuit that you can hold in your hand.</p>
+<ul>
+<li><b>The AM antenna is a loopstick.</b> A ferrite rod coil of roughly 180 to 500 µH connects between the radio chip’s AM antenna pin and GND. It is the antenna and the L of the tuned circuit at once.</li>
+<li><b>The chip is the tuning knob.</b> The Si4732 radio chip adjusts a tuning capacitor inside itself to bring the loopstick to resonance at whatever frequency you choose. With a 250 µH coil, tuning 1,010 kHz takes about 100 pF, just like the worked example. When you tap TUNE UP, the chip picks a new capacitor value on its own.</li>
+<li><b>Why that range of coils?</b> The chip’s built-in capacitor can only go so high and so low. A coil that is far too big or too small could not be brought to resonance across the whole band.</li>
+<li><b>Keep the loopstick away from trouble.</b> A coil picks up any changing magnetic field, not only radio stations. The amplifier, the speaker wires, the screen and the USB cable all make some. Keep the loopstick well away from them, and try turning the rod to find the strongest signal.</li>
+<li><b>FM is different.</b> The FM antenna is a plain wire about 75 cm long. No loopstick is needed, because a quarter of a 3 m wave is a handy length.</li>
+</ul>
+<p>The radio has not been bench-tested yet, so treat these as things to watch for, not measured results.</p>
+</div>
+
+<dl class="vocab">
+<dt>Inductor</dt><dd>A coil of wire that stores energy in its magnetic field and resists changes in current.</dd>
+<dt>Inductance (L)</dt><dd>How strongly an inductor resists changes in current. Measured in henries.</dd>
+<dt>Henry (H)</dt><dd>The unit of inductance. Radio coils are measured in millihenries (mH) and microhenries (µH).</dd>
+<dt>Ferrite</dt><dd>A dark ceramic containing iron oxide, used as a core for coils at radio frequencies.</dd>
+<dt>Natural frequency</dt><dd>The rate at which something swings when left alone.</dd>
+<dt>Resonance</dt><dd>A big build-up that happens when pushes match something’s natural frequency.</dd>
+<dt>Tuned circuit (LC circuit)</dt><dd>An inductor and a capacitor joined together so that they respond strongly at one frequency.</dd>
+<dt>Resonant frequency</dt><dd>The frequency a tuned circuit responds to most strongly.</dd>
+<dt>Picofarad (pF)</dt><dd>A millionth of a microfarad. The size of capacitor used in tuned circuits.</dd>
+<dt>Square root (√)</dt><dd>The number that, multiplied by itself, gives the number you started with. √9 = 3.</dd>
+<dt>Variable capacitor</dt><dd>A capacitor whose capacitance changes when you turn a knob.</dd>
+<dt>Loopstick</dt><dd>A coil on a ferrite rod, used as the antenna and tuning coil of an AM radio.</dd>
+<dt>Selectivity</dt><dd>How well a receiver separates one station from its neighbors on the dial.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Most of these need no calculator, only the “4 times → half, 9 times → a third” pattern. Two of them ask you to use the LC tuning lab above.</p>
+<section class="practice">
+
+<div class="q">
+<p>Where does an inductor store its energy? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is where a capacitor stores energy.">In the electric field between two plates</li>
+<li data-ok>In the magnetic field around its coil</li>
+<li data-say="Chemical energy is how a battery stores energy.">In chemicals, like a battery</li>
+</ul>
+<p class="why">Current in the coil builds a magnetic field. The energy is in that field, and comes back out when the field shrinks.</p>
+</div>
+
+<div class="q" data-answer="0.25" data-unit="mH" data-tol="0.001">
+<p>A loopstick coil is marked 250 µH. What is that in millihenries? <span class="level">warm-up</span></p>
+<p class="hint">1 mH = 1,000 µH, so divide by 1,000.</p>
+<p class="why">250 ÷ 1,000 = 0.25 mH.</p>
+</div>
+
+<div class="q">
+<p>You swap the capacitor in a tuned circuit for a bigger one and keep the same coil. What happens to the resonant frequency? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A bigger capacitor takes longer to fill and empty. Is that a faster or a slower swing?">It goes up</li>
+<li data-ok>It goes down</li>
+<li data-say="The frequency depends on both L and C. Changing either one moves it.">It stays the same</li>
+</ul>
+<p class="why">Bigger C means a slower swing, so a lower frequency. The same is true for bigger L.</p>
+</div>
+
+<div class="q" data-answer="600" data-unit="kHz">
+<p>A tuned circuit resonates at 1,200 kHz. The capacitor is replaced by one 4 times bigger. What is the new resonant frequency?</p>
+<p class="hint">4 times bigger C does not give a quarter of the frequency. Think of √4.</p>
+<p class="why">4 times the capacitance halves the frequency: 1,200 ÷ 2 = 600 kHz.</p>
+</div>
+
+<div class="q" data-answer="300" data-unit="kHz">
+<p>A tuned circuit resonates at 900 kHz. The coil is replaced by one with 9 times the inductance. What is the new resonant frequency?</p>
+<p class="hint">√9 = 3. Does the frequency go up or down?</p>
+<p class="why">9 times the inductance divides the frequency by 3: 900 ÷ 3 = 300 kHz.</p>
+</div>
+
+<div class="q" data-answer="160" data-unit="pF">
+<p>With a 40 pF capacitor, a radio’s tuned circuit picks up a station at 1,600 kHz. With the same coil, what capacitance would tune a station at 800 kHz?</p>
+<p class="hint">800 is half of 1,600. What must happen to C to halve the frequency?</p>
+<p class="why">Half the frequency needs 4 times the capacitance: 4 × 40 = 160 pF.</p>
+</div>
+
+<div class="q">
+<p>You push a swing whose own rate is 30 swings a minute. Which push rate makes it go highest?</p>
+<ul class="choices">
+<li data-say="Too slow. Many of these pushes arrive when the swing is coming toward you.">15 pushes a minute</li>
+<li data-ok>30 pushes a minute</li>
+<li data-say="Faster is not better. Half of these pushes arrive at the wrong moment.">60 pushes a minute</li>
+</ul>
+<p class="why">Resonance happens when the push rate matches the natural rate. Try it in the swing experiment.</p>
+</div>
+
+<div class="q" data-answer="1007" data-unit="kHz" data-tol="8">
+<p>Use the LC tuning lab. Set the coil to 250 µH and the capacitor to 100 pF. What resonant frequency does the lab show, in kHz?</p>
+<p class="hint">Read the number at the top of the lab picture, or the end of the calculation line.</p>
+<p class="why">250 × 100 = 25,000. √25,000 = 158.1. 159,155 ÷ 158.1 = 1,007 kHz.</p>
+</div>
+
+<div class="q" data-answer="154" data-unit="pF" data-tol="4">
+<p>Use the LC tuning lab with sharp tuning and the coil at 250 µH. Slide the capacitor until the station at 810 kHz comes in at full strength. What capacitance did you need?</p>
+<p class="hint">Start from 100 pF. To go lower in frequency, should C get bigger or smaller?</p>
+<p class="why">About 154 pF. Check: 250 × 154 = 38,500. √38,500 = 196.2. 159,155 ÷ 196.2 = 811 kHz.</p>
+</div>
+
+<div class="q">
+<p>A simple radio plays two stations at once: the one you want and its neighbor on the dial. What is wrong?</p>
+<ul class="choices">
+<li data-ok>The tuning is too broad. The radio needs better selectivity</li>
+<li data-say="Too sharp would cut off part of the wanted station. It would not let a second one in.">The tuning is too sharp</li>
+<li data-say="A weak battery makes the sound quiet. It does not add a second station.">The battery is weak</li>
+</ul>
+<p class="why">A broad peak lets through a neighbor as well. A sharper tuned circuit, or more filtering, separates them.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="kHz">
+<p>A circuit resonates at 1,000 kHz. Then <em>both</em> the coil and the capacitor are swapped for parts twice as big. What is the new frequency? <span class="level stretch">stretch</span></p>
+<p class="hint">The formula uses L × C. What happens to L × C when both double?</p>
+<p class="why">2 × 2 = 4, so L × C is 4 times bigger. That halves the frequency: 1,000 ÷ 2 = 500 kHz.</p>
+</div>
+
+<div class="q" data-answer="9">
+<p>An AM radio must tune from 530 kHz up to 1,590 kHz with one coil. How many times bigger must its variable capacitor be at the bottom of the band than at the top? <span class="level stretch">stretch</span></p>
+<p class="hint">How many times bigger is 1,590 than 530? Then use the pattern from the table.</p>
+<p class="why">1,590 ÷ 530 = 3, so the frequency changes 3 times. That needs the capacitance to change 3 × 3 = 9 times. For example 40 pF at the top and 360 pF at the bottom.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Pendulum experiment.</b> Make a pendulum from string and a small weight. Hold the string so that 25 cm hangs free. Let it swing gently and count the full swings (there and back) in 30 seconds. Repeat with 100 cm of string. Record both counts. The string got 4 times longer. What happened to the swing rate? Which rule in this lesson does that remind you of?</li>
+<li><b>Ratio table.</b> A tuned circuit resonates at 1,000 kHz. Copy the table and fill in the new frequency for each change.
+<div class="scroll"><table>
+<tr><th>Change</th><th>New frequency</th></tr>
+<tr><td>C made 4 times bigger</td><td>? kHz</td></tr>
+<tr><td>C made 4 times smaller</td><td>? kHz</td></tr>
+<tr><td>L made 9 times bigger</td><td>? kHz</td></tr>
+<tr><td>L and C both made 4 times bigger</td><td>? kHz</td></tr>
+</table></div></li>
+<li><b>Draw the swing of energy.</b> Draw four small pictures of a capacitor joined to a coil: capacitor full; capacitor empty with current flowing; capacitor full the other way round; capacitor empty with current flowing back. Under each one write where the energy is, and draw the matching position of a playground swing.</li>
+<li><b>Explain it.</b> Tell a family member how a radio picks one station out of hundreds. Use a swing as your example and the words “resonance” and “tuned circuit”.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> You should count about 30 swings in 30 seconds with 25 cm and about 15 with 100 cm. A string 4 times longer halves the rate. It is the same pattern as a tuned circuit: 4 times the capacitance (or inductance) halves the frequency.</p>
+<p><b>2.</b> 500 kHz. 2,000 kHz. About 333 kHz (1,000 ÷ 3). 250 kHz, because L × C is 16 times bigger and √16 = 4.</p>
+<p><b>3.</b> Capacitor full: energy in the electric field, swing at the top on one side. Capacitor empty, current flowing: energy in the coil’s magnetic field, swing at the bottom moving fast. Capacitor full the other way: electric field again, swing at the top on the other side. Capacitor empty, current flowing back: magnetic field, swing at the bottom moving the other way.</p>
+<p><b>4.</b> A good explanation: every station pushes on the tuned circuit at its own rate, but the circuit only builds up a big swing for the one station that matches its natural frequency. Changing the capacitor changes that frequency, like changing the length of a swing’s ropes.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>An <b>inductor</b> is a coil. It stores energy in its magnetic field and resists changes in current. Its unit is the henry (H).</li>
+<li>Capacitors pass fast signals and block steady ones. Inductors do the opposite.</li>
+<li>Joined together, a coil and a capacitor swing energy back and forth at one <b>natural frequency</b>.</li>
+<li><b>Resonance:</b> a tuned circuit responds strongly only to a signal near its natural frequency. That is how a radio picks one station.</li>
+<li>Bigger L or bigger C gives a lower frequency. Four times bigger halves it.</li>
+<li>An AM <b>loopstick</b> is both the antenna and the tuning coil. A modern radio chip tunes it with a built-in capacitor.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, fmt = Relay.fmt, NS = 'http://www.w3.org/2000/svg';
+  function mk(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+
+  // ---------- lab 1: energy swinging between capacitor and coil ----------
+  var ph = 0, playing = false, last = 0, turns = 0;
+  function slosh() {
+    var a = 2 * Math.PI * ph / 100, q = Math.cos(a), i = Math.sin(a), th = 35 * Math.PI / 180 * q;
+    var sx = 450 + 118 * Math.sin(th), sy = 34 + 118 * Math.cos(th);
+    $('lc-top').textContent = q >= 0 ? '+ + +' : '− − −';
+    $('lc-bot').textContent = q >= 0 ? '− − −' : '+ + +';
+    $('lc-top').setAttribute('opacity', Math.abs(q).toFixed(2));
+    $('lc-bot').setAttribute('opacity', Math.abs(q).toFixed(2));
+    $('lc-arrow').setAttribute('transform', 'translate(162 60) scale(' + (i >= 0 ? 1 : -1) + ' 1)');
+    $('lc-arrow').setAttribute('opacity', Math.abs(i).toFixed(2));
+    $('lc-field').setAttribute('opacity', Math.abs(i).toFixed(2));
+    $('lc-rope').setAttribute('d', 'M450 34L' + sx.toFixed(1) + ' ' + sy.toFixed(1));
+    $('lc-seat').setAttribute('cx', sx.toFixed(1)); $('lc-seat').setAttribute('cy', sy.toFixed(1));
+    $('lc-ecap').setAttribute('width', (210 * q * q).toFixed(1));
+    $('lc-ecoil').setAttribute('width', (210 * i * i).toFixed(1));
+    $('lc-pho').textContent = Math.round(ph) + '% of one full swing';
+    var p = ph, s;
+    if (p < 3 || p > 97) s = 'The capacitor is full. No current flows yet. All the energy is in the capacitor. The swing is at the top of its arc, standing still for an instant.';
+    else if (p < 22) s = 'The capacitor empties through the coil. The current grows slowly, because the coil fights the change. The magnetic field builds up. The swing is falling and speeding up.';
+    else if (p <= 28) s = 'The capacitor is empty, and the current is at its biggest. All the energy is now in the coil’s magnetic field. The swing is at the bottom, moving fastest.';
+    else if (p < 47) s = 'The coil will not let the current stop suddenly. It keeps pushing charge onto the far plate, so the capacitor charges the other way round. The swing is climbing the far side.';
+    else if (p <= 53) s = 'The capacitor is full again, but with + and − swapped. The current has stopped. The swing is at the top on the far side.';
+    else if (p < 72) s = 'The capacitor empties again, and this time the current flows backward. The swing is coming back down.';
+    else if (p <= 78) s = 'Empty capacitor, biggest current, flowing backward. All the energy is in the coil again. The swing is at the bottom, moving back.';
+    else s = 'The coil keeps the backward current going and refills the capacitor the original way round. The swing climbs back to where it started.';
+    $('lc-stage').textContent = s;
+  }
+  function frame(t) {
+    if (!playing) return;
+    if (last) { ph += (t - last) / 80; if (ph >= 100) { ph -= 100; turns++; } }
+    last = t;
+    if (turns >= 4) { playing = false; ph = 0; $('lc-play').textContent = 'Play'; }
+    $('lc-ph').value = Math.round(ph); slosh();
+    if (playing) requestAnimationFrame(frame);
+  }
+  $('lc-play').onclick = function () {
+    playing = !playing; last = 0; turns = 0;
+    $('lc-play').textContent = playing ? 'Pause' : 'Play';
+    if (playing) requestAnimationFrame(frame);
+  };
+  $('lc-ph').oninput = function () { playing = false; $('lc-play').textContent = 'Play'; ph = Number($('lc-ph').value); slosh(); };
+  slosh();
+
+  // ---------- lab 2: pushing a swing ----------
+  var Q = 6, tk = $('lc-sticks'), v;
+  function SX(rate) { return 300 + 270 * (rate - 10) / 50; }
+  for (v = 10; v <= 60; v += 10) {
+    mk(tk, 'path', { d: 'M' + SX(v) + ' 210V218', stroke: '#193649', 'stroke-width': 3 });
+    mk(tk, 'text', { x: SX(v), y: 232, 'font-size': 15, fill: '#173a43', 'text-anchor': 'middle' }, v);
+  }
+  function amp(r) { return Math.min(1, 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / Q, 2)) / Q); }
+  function swing() {
+    var nat = Number($('lc-nat').value), push = Number($('lc-push').value), len = nat === 40 ? 95 : nat === 30 ? 135 : 175;
+    var a = amp(push / nat), th = Math.max(2, 55 * a) * Math.PI / 180, d = '', r, x;
+    for (r = 10; r <= 60; r += 0.25) d += (d ? 'L' : 'M') + SX(r).toFixed(1) + ' ' + (210 - 160 * amp(r / nat)).toFixed(1);
+    $('lc-scurve').setAttribute('d', d);
+    $('lc-snat').setAttribute('d', 'M' + SX(nat) + ' 60V210');
+    $('lc-snatt').setAttribute('x', SX(nat) + (nat > 30 ? -20 : 20)); $('lc-snatt').setAttribute('text-anchor', nat > 30 ? 'end' : 'start');
+    $('lc-sdot').setAttribute('cx', SX(push)); $('lc-sdot').setAttribute('cy', (210 - 160 * a).toFixed(1));
+    var x1 = 130 - len * Math.sin(th), x2 = 130 + len * Math.sin(th), y = 26 + len * Math.cos(th);
+    $('lc-sr1').setAttribute('d', 'M130 26L' + x1.toFixed(1) + ' ' + y.toFixed(1));
+    $('lc-sr2').setAttribute('d', 'M130 26L' + x2.toFixed(1) + ' ' + y.toFixed(1));
+    $('lc-ss1').setAttribute('cx', x1.toFixed(1)); $('lc-ss1').setAttribute('cy', y.toFixed(1));
+    $('lc-ss2').setAttribute('cx', x2.toFixed(1)); $('lc-ss2').setAttribute('cy', y.toFixed(1));
+    $('lc-sarc').setAttribute('d', 'M' + x1.toFixed(1) + ' ' + y.toFixed(1) + 'A' + len + ' ' + len + ' 0 0 0 ' + x2.toFixed(1) + ' ' + y.toFixed(1));
+    $('lc-pusho').textContent = push + ' a minute';
+    var pct = Math.round(100 * a), how = 'The swing reaches ' + pct + '% of its full height. ';
+    $('lc-sw').textContent = how + (Math.abs(push - nat) <= 1
+      ? 'Your pushes match the swing’s own rate of ' + nat + ' a minute. Every push arrives at the right moment and they all add up. This is resonance.'
+      : push < nat ? 'Your pushes are slower than the swing’s own rate of ' + nat + ' a minute. Some pushes help and some get in the way.'
+      : 'Your pushes are faster than the swing’s own rate of ' + nat + ' a minute. Many of them arrive at the wrong moment and work against the swing.');
+  }
+  $('lc-nat').onchange = $('lc-push').oninput = swing;
+  swing();
+
+  // ---------- lab 3: LC tuning ----------
+  var ST = [[620, 'Farm and Weather'], [810, 'City News'], [1070, 'Sports Talk'], [1130, 'Lake Radio'], [1340, 'Hometown Oldies'], [1590, 'Valley Gospel']];
+  function DX(f) { return 40 + 520 * (f - 500) / 1250; }
+  var dt = $('lc-dticks'), ds = $('lc-dst'), posts = [];
+  for (v = 600; v <= 1700; v += 100) {
+    mk(dt, 'path', { d: 'M' + DX(v).toFixed(1) + ' 210V' + (v % 200 ? 218 : 224), stroke: '#193649', 'stroke-width': 3 });
+    if (v % 200 === 0) mk(dt, 'text', { x: DX(v).toFixed(1), y: 240, 'font-size': 15, fill: '#173a43', 'text-anchor': 'middle' }, fmt(v, 0));
+  }
+  ST.forEach(function (s) {
+    mk(ds, 'rect', { x: (DX(s[0]) - 5).toFixed(1), y: 60, width: 10, height: 148, fill: '#dfe6e9' });
+    posts.push(mk(ds, 'rect', { x: (DX(s[0]) - 5).toFixed(1), y: 208, width: 10, height: 0, fill: '#00a27e' }));
+  });
+  function tune() {
+    var L = Number($('lc-l').value), C = Number($('lc-c').value), q = Number($('lc-q').value);
+    var root = Math.sqrt(L * C), f0 = 159155 / root, d = '', x, f, r;
+    function resp(f) { var k = 2 * q * (f - f0) / f0; return 1 / Math.sqrt(1 + k * k); }
+    for (x = 40; x <= 560; x += 1) { f = 500 + 1250 * (x - 40) / 520; d += (x > 40 ? 'L' : 'M') + x + ' ' + (208 - 148 * resp(f)).toFixed(1); }
+    $('lc-curve').setAttribute('d', d);
+    $('lc-lo').textContent = L + ' µH'; $('lc-co').textContent = C + ' pF';
+    $('lc-f').textContent = 'Resonant frequency: ' + fmt(f0, 0) + ' kHz';
+    $('lc-calc').textContent = 'L × C = ' + L + ' × ' + C + ' = ' + fmt(L * C, 0) + '.  √' + fmt(L * C, 0) + ' = ' + fmt(root, 1) + '.  f = 159,155 ÷ ' + fmt(root, 1) + ' = ' + fmt(f0, 0) + ' kHz';
+    var got = ST.map(function (s, n) {
+      r = resp(s[0]);
+      posts[n].setAttribute('y', (208 - 148 * r).toFixed(1)); posts[n].setAttribute('height', (148 * r).toFixed(1));
+      return { n: s[1], f: s[0], r: r };
+    }).sort(function (a, b) { return b.r - a.r; });
+    var msg;
+    if (f0 < 530 || f0 > 1700) msg = 'This is outside the AM band (530 to 1,700 kHz).';
+    else if (got[0].r < 0.5) msg = 'No station is close to ' + fmt(f0, 0) + ' kHz, so you hear mostly hiss.';
+    else {
+      msg = 'You hear ' + got[0].n + ' (' + fmt(got[0].f, 0) + ' kHz) at ' + Math.round(100 * got[0].r) + '% strength.';
+      if (got[1].r >= 0.3) msg += ' But ' + got[1].n + ' (' + fmt(got[1].f, 0) + ' kHz) is leaking in at ' + Math.round(100 * got[1].r) + '%. Two stations at once!';
+    }
+    $('lc-heard').textContent = msg;
+  }
+  $('lc-l').oninput = $('lc-c').oninput = tune; $('lc-q').onchange = tune;
+  tune();
+})();
+</script>
+</body>
+</html>

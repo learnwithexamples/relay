@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch tour 2: buttons, tuning and the screen • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.f4-mon{background:#103b42;color:#e7f5f1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;padding:.8em 1em;border-radius:8px;height:13.5em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:.6em 0}
+#f4-oled{background:#000;border:6px solid #193649;border-radius:8px;max-width:100%}
+#f4-oled text{font-family:ui-monospace,Menlo,Consolas,monospace;fill:#fff}
+.f4-keys button{min-width:7.2em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.f4-keys button.f4-down{background:#00564d;transform:translateY(2px)}
+.f4-keys button.f4-held{background:#bb4c13}
+</style>
+</head>
+<body data-lesson="f4">
+<main>
+<h1>Sketch tour 2: buttons, tuning and the screen</h1>
+
+<p class="hook">The radio has four buttons, and a button can only say one thing: “I am pressed” or “I am not”. Yet with those four buttons you can step up, step down, search up, search down, change band and change volume. That is six commands from four yes-or-no signals. Where do the extra commands come from?</p>
+
+<div class="goals"><ul>
+<li>trace <code>check()</code> to see how one button gives two different commands, a tap and a hold</li>
+<li>follow <code>step()</code>, <code>seek()</code>, <code>nextBand()</code> and <code>louder()</code>, and predict the variables after each</li>
+<li>work out exactly what <code>show()</code> prints and draws for any frequency</li>
+<li>explain what <code>loop()</code> does on every pass, and why it pauses for 20 ms</li>
+<li>spot what goes wrong when one line is changed</li>
+</ul></div>
+
+<p>In <a href="f03-tour-setup.html">Tour 1</a> the radio found its chips and tuned to its first frequency. Now it is running <code>loop()</code>, round and round, about fifty times a second. This tour covers everything that happens there. As before, remember that this sketch has not yet been compiled or tested on real hardware. The tour explains what each line is meant to do.</p>
+
+<h2>1 · check(): tap or hold?</h2>
+<p>The answer to the opening puzzle is <b>time</b>. A button cannot say more than pressed or not pressed, but the program can notice <em>how long</em> it stays pressed. A short press is a <b>tap</b>. A press of 0.6 seconds or more is a <b>hold</b>.</p>
+<p>You first met this function in <a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>. Here it is again, ready to be used on the real buttons.</p>
+<pre><code><span class="c">// 0 = nothing happened, 1 = short tap (on release), 2 = held down for HOLD_MS</span>
+int check(Key &amp;k) {
+  bool now = !digitalRead(k.pin);       <span class="c">// pull-up: LOW means pressed</span>
+  int event = 0;
+  if (now &amp;&amp; !k.down) { k.since = millis(); k.held = false; }
+  if (now &amp;&amp; k.down &amp;&amp; !k.held &amp;&amp; millis() - k.since &gt;= HOLD_MS) { k.held = true; event = 2; }
+  if (!now &amp;&amp; k.down &amp;&amp; !k.held) event = 1;
+  k.down = now;
+  return event;
+}</code></pre>
+<p>The function is given one <code>Key</code> box. The <code>&amp;</code> in <code>Key &amp;k</code> makes <code>k</code> a reference, so the function works on the real box (<code>keyUp</code>, say) and not on a copy. That matters, because the box must remember things from one call to the next.</p>
+<ul>
+<li><b><code>bool now = !digitalRead(k.pin);</code></b> reads the pin. With a pull-up, a pressed button reads LOW, which counts as <code>false</code>. The <code>!</code> flips it, so <code>now</code> is <code>true</code> when the button is pressed (<a href="../../learn/p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors</a>).</li>
+<li><b>First <code>if</code>: “just pressed”.</b> Pressed now, but not last time. Write down the time in <code>k.since</code>, using <code>millis()</code>, the number of milliseconds since the ESP32 started. Clear <code>k.held</code>.</li>
+<li><b>Second <code>if</code>: “held long enough”.</b> Pressed now, pressed last time, not yet counted as a hold, and at least <code>HOLD_MS</code> (600) milliseconds have passed. Mark it as held and report event 2. Because <code>k.held</code> is now <code>true</code>, this can only happen once per press.</li>
+<li><b>Third <code>if</code>: “just released after a short press”.</b> Not pressed now, pressed last time, and never counted as a hold. Report event 1. So a tap acts when you let go, not when you press.</li>
+<li><b><code>k.down = now;</code></b> remembers this reading for next time.</li>
+<li><b><code>return event;</code></b> hands back 0, 1 or 2.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 660 250" width="660" role="img" aria-label="Two timelines. In the first the button is pressed for 100 milliseconds and event 1 is reported at the moment of release. In the second the button is pressed for 1000 milliseconds, event 2 is reported 600 milliseconds after the press, and nothing is reported at release.">
+<g font-size="15" fill="#173a43">
+<text x="10" y="24" font-weight="bold">A tap: pressed for 100 ms</text>
+<text x="10" y="144" font-weight="bold">A hold: pressed for 1,000 ms</text>
+<text x="10" y="58">HIGH</text><text x="10" y="96">LOW</text><text x="10" y="178">HIGH</text><text x="10" y="216">LOW</text>
+</g>
+<g fill="none" stroke="#193649" stroke-width="4"><path d="M60 52H140V92H190V52H640"/><path d="M60 172H140V212H540V172H640"/></g>
+<g stroke="#9caeb7" stroke-width="2" stroke-dasharray="4 5"><path d="M380 150V232"/></g>
+<g fill="#00a27e"><circle cx="190" cy="52" r="8"/></g><g fill="#bb4c13"><circle cx="380" cy="212" r="8"/></g>
+<g font-size="15" fill="#173a43">
+<text x="204" y="80" fill="#00564d" font-weight="bold">event 1 at release</text>
+<text x="392" y="200" fill="#bb4c13" font-weight="bold">event 2</text><text x="392" y="240">600 ms after pressing</text>
+<text x="552" y="200">release:</text><text x="552" y="240">no event</text>
+<text x="120" y="118">press</text><text x="120" y="240">press</text>
+</g>
+</svg>
+<figcaption>The pin voltage for a tap and for a hold. The line is HIGH when the button is released and LOW while it is pressed.</figcaption>
+</figure>
+
+<h3>Trace a tap, then a hold</h3>
+<p>The loop calls <code>check()</code> every 20 ms. Suppose you press TUNE UP when <code>millis()</code> is 5,000 and let go 100 ms later.</p>
+<div class="scroll"><table>
+<tr><th>millis()</th><th>now</th><th>k.down before</th><th>Which <code>if</code> runs</th><th>k.since</th><th>k.held</th><th>event</th></tr>
+<tr><td>4,980</td><td>false</td><td>false</td><td>none</td><td>0</td><td>false</td><td>0</td></tr>
+<tr><td>5,000</td><td>true</td><td>false</td><td>first: just pressed</td><td>5,000</td><td>false</td><td>0</td></tr>
+<tr><td>5,020 to 5,080</td><td>true</td><td>true</td><td>none (only 20 to 80 ms have passed)</td><td>5,000</td><td>false</td><td>0</td></tr>
+<tr><td>5,100</td><td>false</td><td>true</td><td>third: released after a short press</td><td>5,000</td><td>false</td><td><b>1</b></td></tr>
+</table></div>
+<p>Now press at 8,000 and keep holding for a whole second.</p>
+<div class="scroll"><table>
+<tr><th>millis()</th><th>now</th><th>k.down before</th><th>Which <code>if</code> runs</th><th>k.since</th><th>k.held</th><th>event</th></tr>
+<tr><td>8,000</td><td>true</td><td>false</td><td>first: just pressed</td><td>8,000</td><td>false</td><td>0</td></tr>
+<tr><td>8,020 to 8,580</td><td>true</td><td>true</td><td>none (less than 600 ms)</td><td>8,000</td><td>false</td><td>0</td></tr>
+<tr><td>8,600</td><td>true</td><td>true</td><td>second: 8,600 − 8,000 = 600, which is ≥ 600</td><td>8,000</td><td>true</td><td><b>2</b></td></tr>
+<tr><td>8,620 to 8,980</td><td>true</td><td>true</td><td>none (already held)</td><td>8,000</td><td>true</td><td>0</td></tr>
+<tr><td>9,000</td><td>false</td><td>true</td><td>none (third needs <code>!k.held</code>)</td><td>8,000</td><td>true</td><td>0</td></tr>
+</table></div>
+<p>One press gives exactly one event: a 1 or a 2, never both.</p>
+
+<div class="q" data-answer="30"><p>Quick check. The loop looks at the button once every 20 ms. About how many looks happen during the 600 ms you must hold a button before the search starts?</p>
+<p class="hint">How many 20s fit into 600?</p>
+<p class="why">600 ÷ 20 = 30 looks. On each of them the second <code>if</code> does the subtraction again and finds it is not yet 600.</p></div>
+
+<h2>2 · Four small actions</h2>
+<p>Each thing the radio can do has its own short function.</p>
+<pre><code>void step(bool up) { if (up) radio.frequencyUp(); else radio.frequencyDown(); }
+void seek(bool up) {
+  Serial.println(up ? "Searching up..." : "Searching down...");
+  if (up) radio.seekStationUp(); else radio.seekStationDown();
+}</code></pre>
+<ul>
+<li><b><code>step(up)</code></b> moves one channel. The library’s <code>frequencyUp()</code> adds one step (0.2 MHz on FM, 10 kHz on AM) and sends the new frequency to the chip. At the top of the band it wraps round to the bottom, and <code>frequencyDown()</code> wraps the other way.</li>
+<li><b><code>seek(up)</code></b> first prints a message. The part <code>up ? "Searching up..." : "Searching down..."</code> is the <b>ternary</b> operator from the libraries lesson: if <code>up</code> is true use the first text, otherwise the second. Then it sends the chip its seek command. The chip does the searching itself: it steps along the band, measures each channel and stops on the first one that is strong and clear enough (<a href="../../learn/t04-receiver-chips.html">Inside a receiver</a> covered RSSI, SNR and seek). If it finds nothing, it ends up back where it started.</li>
+</ul>
+<p>Notice what the sketch does <em>not</em> do. It never works out the new frequency itself. It asks the chip to move, and later asks the chip where it ended up.</p>
+
+<pre><code>void nextBand() {
+  bands[band].now = radio.getFrequency();
+  band = 1 - band;
+  useBand();
+}</code></pre>
+<ul>
+<li><b>Line 1</b> asks the chip for its current frequency and saves it in the table row of the band you are leaving. That is how each band remembers where you were.</li>
+<li><b>Line 2</b> is a neat trick. If <code>band</code> is 0, then 1 − 0 = 1. If <code>band</code> is 1, then 1 − 1 = 0. So <code>band = 1 - band</code> flips between 0 and 1 every time, with no <code>if</code>.</li>
+<li><b>Line 3</b> calls <code>useBand()</code> from <a href="f03-tour-setup.html">Tour 1</a>, which sends the new band’s limits and its remembered frequency to the chip.</li>
+</ul>
+
+<pre><code>void louder() {
+  volume = volume + VOL_STEP &gt; VOL_MAX ? VOL_STEP : volume + VOL_STEP;   <span class="c">// wraps round to quiet</span>
+  radio.setVolume(volume);
+}</code></pre>
+<p>There is only one volume button, so it cannot go both up and down. Instead it goes up, and when it runs out of room it <b>wraps round</b> to quiet and starts again. Read the long line in three parts:</p>
+<ul>
+<li>The question: <code>volume + VOL_STEP &gt; VOL_MAX</code>. Would adding 7 take us past 63?</li>
+<li>If yes: the new volume is <code>VOL_STEP</code>, which is 7.</li>
+<li>If no: the new volume is <code>volume + VOL_STEP</code>.</li>
+</ul>
+
+<div class="example">
+<p><b>The volume starts at 35. Trace it through six presses of VOL.</b></p>
+<ol>
+<li>35 + 7 = 42. Is 42 &gt; 63? No. Volume becomes 42.</li>
+<li>42 + 7 = 49. No. Volume becomes 49.</li>
+<li>49 + 7 = 56. No. Volume becomes 56.</li>
+<li>56 + 7 = 63. Is 63 &gt; 63? No, they are equal. Volume becomes 63, the maximum.</li>
+<li>63 + 7 = 70. Is 70 &gt; 63? Yes. Volume becomes 7.</li>
+<li>7 + 7 = 14. No. Volume becomes 14.</li>
+</ol>
+<p>So the sequence is 35 → 42 → 49 → 56 → 63 → 7 → 14 → 21 → 28 → 35, and round again. The volume never reaches 0, so one button can never leave you with a silent radio and no idea why.</p>
+</div>
+
+<div class="q" data-answer="0"><p>Quick check. The radio is on AM, so <code>band</code> is 1. You tap BAND three times. What is <code>band</code> afterward?</p>
+<p class="hint">Apply <code>band = 1 - band</code> three times, starting from 1.</p>
+<p class="why">1 → 0 → 1 → 0. After an odd number of taps you are on the other band, so the answer is 0, FM.</p></div>
+
+<h2>3 · show(): ask the chip, then write it out</h2>
+<p><code>show()</code> is the reporter. It has two halves. The first half collects the facts and prints them on the Serial Monitor.</p>
+<pre><code>void show() {
+  Band &amp;b = bands[band];
+  b.now = radio.getFrequency();
+  radio.getCurrentReceivedSignalQuality();
+  int rssi = radio.getCurrentRSSI();    <span class="c">// signal strength in dBµV</span>
+  int snr = radio.getCurrentSNR();      <span class="c">// how far the station stands above the noise, in dB</span>
+  char text[16];
+  if (band == 0) snprintf(text, sizeof text, "%u.%u MHz", b.now / 100, (b.now % 100) / 10);
+  else snprintf(text, sizeof text, "%u kHz", b.now);
+  Serial.printf("%s %s rssi=%d snr=%d volume=%u\n", b.name, text, rssi, snr, volume);
+  if (!hasScreen) return;</code></pre>
+<ul>
+<li><b><code>b.now = radio.getFrequency();</code></b> asks the chip, over I²C, what frequency it is on, and stores the answer in the table. This is how the sketch learns where a search stopped.</li>
+<li><b><code>radio.getCurrentReceivedSignalQuality();</code></b> asks the chip to report on the signal. The next two lines pick two numbers out of that report: <b>RSSI</b>, the strength of the signal at the antenna pin, and <b>SNR</b>, how far the station stands above the background noise. Bigger is better for both.</li>
+<li><b><code>char text[16];</code></b> makes an array of 16 characters: room for a short piece of text.</li>
+<li><b><code>snprintf(…)</code></b> works like <code>printf</code>, but writes into that array and not onto the monitor. <code>sizeof text</code> tells it the array has 16 places so it can never write past the end. Each <code>%u</code> is a slot for a whole number that is never negative.</li>
+<li><b><code>Serial.printf(…)</code></b> prints the status line. <code>%s</code> is a slot for text, <code>%d</code> for a whole number. A finished line looks like <code>FM 99.1 MHz rssi=42 snr=18 volume=35</code>.</li>
+<li><b><code>if (!hasScreen) return;</code></b> leaves the function early if there is no screen. Nothing below this line runs.</li>
+</ul>
+
+<h3>Turning 9910 into “99.1”</h3>
+<p>In Tour 1 you divided 9910 by 100 on a calculator and got 99.1. The sketch cannot do that, because <code>b.now</code> is a whole-number type and whole-number division throws away everything after the decimal point (<a href="../../learn/c02-variables.html">Variables, types and constants</a>). So it builds the text from two whole numbers with a dot between them.</p>
+<ul>
+<li><b>Before the dot:</b> <code>b.now / 100</code>. For 9910 that is 99, the whole megahertz.</li>
+<li><b>After the dot:</b> <code>(b.now % 100) / 10</code>. The <code>%</code> sign between two numbers is the <b>remainder</b> operator: what is left over after dividing. 9910 ÷ 100 is 99 remainder 10, so <code>9910 % 100</code> is 10. Then 10 / 10 = 1, the tenths digit.</li>
+</ul>
+<span class="math">9910 → 9910 / 100 = 99 &nbsp;&nbsp; (9910 % 100) / 10 = 10 / 10 = 1 &nbsp;&nbsp; → “99.1 MHz”</span>
+<p>Watch out for the two different jobs of the percent sign. Inside the quotes, <code>%u</code> marks a slot. Between two numbers, <code>%</code> means remainder.</p>
+
+<section class="lab"><small class="tag">Calculator · format the frequency</small>
+<label>Band <select id="f4-fband"><option value="0">FM</option><option value="1">AM</option></select></label>
+<label>b.now <input type="number" id="f4-fnow" value="9910" min="0" max="65535" step="10" aria-label="The value of b.now"></label>
+<p id="f4-f1" class="readout"></p>
+<p id="f4-f2" class="readout"></p>
+<p id="f4-f3" class="readout"></p>
+<p id="f4-f4"></p>
+</section>
+
+<div class="q" data-text="104.7 mhz|104.7|104.7mhz"><p>Quick check. On FM, <code>b.now</code> is 10470. What text does <code>snprintf</code> write?</p>
+<p class="hint">Before the dot: 10470 / 100 with the decimals thrown away. After the dot: the remainder, divided by 10.</p>
+<p class="why">10470 / 100 = 104. 10470 % 100 = 70, and 70 / 10 = 7. The text is “104.7 MHz”.</p></div>
+
+<h2>4 · show(): drawing the screen</h2>
+<pre><code>  screen.clearDisplay();
+  screen.setTextColor(SSD1306_WHITE);
+  screen.setTextSize(1);
+  screen.setCursor(0, 0);
+  screen.printf("%s   vol %u", b.name, volume);
+  screen.setTextSize(2);
+  screen.setCursor(0, 18);
+  screen.print(text);
+  screen.setTextSize(1);
+  screen.setCursor(0, 44);
+  screen.printf("signal %d  snr %d", rssi, snr);
+  screen.fillRect(0, 56, constrain(rssi, 0, 64) * 2, 8, SSD1306_WHITE);
+  screen.display();
+}</code></pre>
+<p>The screen is a grid of dots, 128 across and 64 down. Positions are given as (x, y), counted from the <b>top left</b> corner: x goes right, y goes <em>down</em>. That is upside down compared with graphs in maths class.</p>
+<figure>
+<svg viewBox="0 0 660 290" width="660" role="img" aria-label="The layout of the 128 by 64 screen. A small text line at y equals 0 shows the band and volume. A large text line at y equals 18 shows the frequency. A small text line at y equals 44 shows signal and SNR. A bar 8 dots high starts at y equals 56.">
+<rect x="130" y="20" width="512" height="256" fill="#103b42" stroke="#193649" stroke-width="4"/>
+<g fill="none" stroke="#ffc36a" stroke-width="2" stroke-dasharray="5 4"><rect x="130" y="20" width="264" height="32"/><rect x="130" y="92" width="384" height="64"/><rect x="130" y="196" width="408" height="32"/></g>
+<rect x="130" y="244" width="336" height="32" fill="#fff"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" fill="#fff"><text x="134" y="46" font-size="30" textLength="256" lengthAdjust="spacingAndGlyphs">FM   vol 35</text><text x="134" y="146" font-size="62" textLength="376" lengthAdjust="spacingAndGlyphs">99.1 MHz</text><text x="134" y="222" font-size="30" textLength="400" lengthAdjust="spacingAndGlyphs">signal 42  snr 18</text></g>
+<g font-size="15" fill="#173a43" text-anchor="end"><text x="122" y="40">y = 0, size 1</text><text x="122" y="128">y = 18, size 2</text><text x="122" y="216">y = 44, size 1</text><text x="122" y="264">y = 56, bar</text></g>
+<g font-size="15" fill="#173a43"><text x="130" y="14">x = 0</text><text x="642" y="14" text-anchor="end">x = 127</text></g>
+</svg>
+<figcaption>What the sketch draws for 99.1 MHz with rssi 42. Each screen dot is drawn four times bigger here. The dashed boxes show the space each line of text takes.</figcaption>
+</figure>
+<ul>
+<li><b><code>clearDisplay()</code></b> wipes the picture. The picture lives in the ESP32’s memory first, not on the screen.</li>
+<li><b><code>setTextSize(1)</code></b> chooses small letters. Each takes a space 6 dots wide and 8 dots high. Size 2 doubles both: 12 wide and 16 high.</li>
+<li><b><code>setCursor(0, 0)</code></b> puts the <b>cursor</b>, the place where the next letter will go, at the top left.</li>
+<li><b><code>screen.printf(…)</code></b> writes into the picture, with the same slots as <code>Serial.printf</code>. The top line reads, for example, <code>FM   vol 35</code>.</li>
+<li><b>The middle block</b> switches to size 2, moves to (0, 18) and writes the frequency text that was built earlier.</li>
+<li><b>The third line</b>, at y = 44, shows the two signal numbers.</li>
+<li><b><code>fillRect(0, 56, width, 8, SSD1306_WHITE)</code></b> draws a solid bar starting at x = 0, y = 56, 8 dots high. Its width is <code>constrain(rssi, 0, 64) * 2</code>. The function <code>constrain</code> forces a number to stay inside a range: anything below 0 becomes 0, anything above 64 becomes 64. Doubling gives a width from 0 to 128 dots, so the bar can never be wider than the screen.</li>
+<li><b><code>display()</code></b> sends the finished picture over I²C to the screen. Nothing you drew is visible until this line runs.</li>
+</ul>
+
+<div class="example">
+<p><b>How wide is the signal bar when rssi is 42? And when it is 90?</b></p>
+<ol>
+<li>rssi = 42: <code>constrain(42, 0, 64)</code> is 42, because 42 is already inside the range. Width = 42 × 2 = 84 dots.</li>
+<li>rssi = 90: <code>constrain(90, 0, 64)</code> is 64, the upper limit. Width = 64 × 2 = 128 dots, the full screen.</li>
+<li>Without <code>constrain</code>, 90 × 2 = 180 dots would be asked for on a 128-dot screen.</li>
+</ol>
+</div>
+
+<h2>5 · loop(): the whole radio in 18 lines</h2>
+<pre><code>void loop() {
+  bool changed = false;
+  int e;
+  if ((e = check(keyUp)))   { if (e == 1) step(true);  else seek(true);  changed = true; }
+  if ((e = check(keyDown))) { if (e == 1) step(false); else seek(false); changed = true; }
+  if (check(keyBand) == 1)  { nextBand(); changed = true; }
+  if (check(keyVol) == 1)   { louder();   changed = true; }
+  switch (Serial.read()) {              <span class="c">// the same controls from the Serial Monitor</span>
+    case 'u': step(true);  changed = true; break;
+    case 'd': step(false); changed = true; break;
+    case 'U': seek(true);  changed = true; break;
+    case 'D': seek(false); changed = true; break;
+    case 'b': nextBand();  changed = true; break;
+    case 'v': louder();    changed = true; break;
+  }
+  if (changed || millis() - lastReport &gt;= 1000) { lastReport = millis(); show(); }
+  delay(20);                            <span class="c">// checking keys 50 times a second also hides contact bounce</span>
+}</code></pre>
+<p>Every pass through <code>loop()</code> does the same five jobs.</p>
+<ol class="steps">
+<li><b>Start with <code>changed = false</code>.</b> This flag will record whether anything happened on this pass.</li>
+<li><b>Check the two tuning keys.</b> The line <code>if ((e = check(keyUp)))</code> does two things at once. The single <code>=</code> stores the result of <code>check</code> in <code>e</code>. Then the <code>if</code> tests that value: in C++, 0 counts as false and any other number counts as true. The extra pair of brackets tells the compiler “yes, I really mean <code>=</code> here, not <code>==</code>”. Inside, a 1 means step and anything else (it can only be 2) means search.</li>
+<li><b>Check BAND and VOL.</b> These only act on a tap, event 1. If you hold one of them, <code>check</code> returns 2 once, the comparison <code>== 1</code> is false, and nothing happens.</li>
+<li><b>Check the Serial Monitor.</b> <code>Serial.read()</code> hands back one typed character, or −1 if nothing is waiting. The <code>switch</code> jumps to the matching <code>case</code> and runs until <code>break</code>. If no case matches, it does nothing. Lower-case <code>u</code> and <code>d</code> step. Capital <code>U</code> and <code>D</code> search. This lets you test the radio before the buttons are even wired.</li>
+<li><b>Report if needed.</b> The <code>||</code> means “or”. Call <code>show()</code> if something changed, or if at least 1,000 ms have passed since the last report. Either way, note the time in <code>lastReport</code>. So the screen updates at once when you press something, and once a second otherwise, which keeps the signal readings fresh.</li>
+</ol>
+<p>Then <code>delay(20)</code> pauses for 20 ms before the next pass. That makes the loop run about 1,000 ÷ 20 = 50 times a second. In other words, the sketch <b>samples</b> the buttons 50 times a second. That is far faster than a finger, so no press is missed.</p>
+<p>The pause has a useful side effect. When a button’s metal contacts close, they bounce for a few milliseconds, flickering between open and closed (<a href="../../learn/p01-buttons-pullups.html">Buttons and pull-ups</a>). Because the sketch only looks every 20 ms, it almost always sees just “open” on one look and “closed” on the next, and never notices the flicker in between. Sampling slowly is a simple kind of <b>debouncing</b>.</p>
+<p>After a search, the frequency shown may lag for a moment while the chip is still hunting. The once-a-second report asks the chip again, so the display catches up by itself.</p>
+
+<div class="q"><p>Quick check. You hold the BAND button down for two whole seconds, then let go. What happens?</p>
+<ul class="choices">
+<li data-say="Look at the comparison in the BAND line: it only accepts event 1.">The band changes after 0.6 seconds</li>
+<li data-say="A press gives one event only. This press already gave event 2, so the release gives 0.">The band changes when you let go</li>
+<li data-ok>Nothing</li>
+</ul>
+<p class="why">After 600 ms <code>check(keyBand)</code> returns 2, and <code>2 == 1</code> is false. On release it returns 0, because the press was already marked as held. A long press on BAND or VOL is ignored.</p></div>
+
+<h2>6 · Try the whole thing</h2>
+<p>This is a model of the radio’s front panel. It runs the same logic as the sketch, over a band of <b>made-up stations</b>. Plug it in, then tap and hold the buttons. With a keyboard, move to a button with Tab and use the space bar: a short press is a tap, a long press is a hold. Predict each result before you try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · front panel</small>
+<button type="button" id="f4-power">Plug in USB</button>
+<p></p>
+<svg id="f4-oled" viewBox="0 0 128 64" width="384" role="img" aria-label="The radio's screen">
+<g id="f4-pic" style="display:none">
+<text id="f4-l1" x="0" y="8" font-size="10"></text>
+<text id="f4-l2" x="0" y="33" font-size="20"></text>
+<text id="f4-l3" x="0" y="52" font-size="10"></text>
+<rect id="f4-bar" x="0" y="56" width="0" height="8" fill="#fff"/>
+</g>
+</svg>
+<p class="f4-keys">
+<button type="button" id="f4-kdown">TUNE DOWN</button>
+<button type="button" id="f4-kup">TUNE UP</button>
+<button type="button" id="f4-kband">BAND</button>
+<button type="button" id="f4-kvol">VOL</button>
+</p>
+<p id="f4-event" class="readout" aria-live="polite"></p>
+<p id="f4-spk"></p>
+<p id="f4-vars" class="readout"></p>
+<p><b>Serial Monitor, 115200 baud</b></p>
+<div class="f4-mon" id="f4-mon" role="log"></div>
+<label>Type keys to send <input type="text" id="f4-in" maxlength="12" size="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Characters to send to the sketch"></label>
+<button type="button" id="f4-send">Send</button>
+<p><small>Letters the sketch understands: u d (step), U D (search), b (band), v (volume). The stations, rssi and snr values here are invented. On the real radio a search takes a moment. Here it is instant.</small></p>
+<details><summary>Things to try</summary>
+<ul>
+<li>Tap TUNE UP five times. By how much does the frequency change in total?</li>
+<li>Hold TUNE UP until the button changes color. Where does the search stop? What happens to the signal bar?</li>
+<li>Find a station on FM, switch to AM, find one there, and switch back. Did FM remember?</li>
+<li>Tap VOL until the volume wraps. Does it match the trace in section 2?</li>
+<li>Keep searching up past the top of the band. What happens at 107.9 MHz?</li>
+<li>Unplug and plug in again. What has the radio forgotten, and why?</li>
+</ul>
+</details>
+</section>
+
+<p>That last experiment shows something the sketch does not do. The frequencies and the volume live in ordinary variables, in the ESP32’s working memory. When the power goes, they are lost, and the radio starts again from the values written in the sketch. Saving them would be a good improvement for later.</p>
+
+<dl class="vocab">
+<dt>Tap</dt><dd>A short press, shorter than <code>HOLD_MS</code>. The sketch acts on it at the moment you let go.</dd>
+<dt>Hold</dt><dd>A press that lasts at least <code>HOLD_MS</code> (600 ms). The sketch acts on it while the button is still down.</dd>
+<dt>Event</dt><dd>Something that happened and needs a response. Here, the number 1 or 2 returned by <code>check()</code>.</dd>
+<dt>Remainder operator (%)</dt><dd>Gives what is left over after whole-number division. 9910 % 100 is 10.</dd>
+<dt>snprintf</dt><dd>A function that builds text from a pattern with slots and stores it in a character array.</dd>
+<dt>Cursor</dt><dd>The position on the screen, given as (x, y) from the top left, where the next text will be written.</dd>
+<dt>Wrap round</dt><dd>To jump from one end of a range back to the other, like the volume going from 63 to 7.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Trace on paper. For each question, write the variables down and change them line by line, the way the tables above do.</p>
+<section class="practice">
+
+<div class="q"><p>You press TUNE DOWN for a quarter of a second and let go. What does <code>loop()</code> call? <span class="level">warm-up</span></p>
+<ul class="choices"><li data-say="true means up. This is the DOWN key.">step(true)</li><li data-ok>step(false)</li><li data-say="250 ms is less than HOLD_MS, so this is a tap, not a hold.">seek(false)</li></ul>
+<p class="why">250 ms is shorter than 600 ms, so <code>check(keyDown)</code> returns 1 on release, and the line calls <code>step(false)</code>.</p></div>
+
+<div class="q" data-answer="49"><p>The volume is 42. You tap VOL once. What is the volume now? <span class="level">warm-up</span></p>
+<p class="hint">Add <code>VOL_STEP</code>, then ask whether the result is more than <code>VOL_MAX</code>.</p>
+<p class="why">42 + 7 = 49. 49 is not more than 63, so the volume becomes 49.</p></div>
+
+<div class="q" data-answer="50" data-unit="dots"><p>The chip reports rssi = 25. How wide is the signal bar? <span class="level">warm-up</span></p>
+<p class="hint">Is 25 inside the range 0 to 64? Then double it.</p>
+<p class="why"><code>constrain(25, 0, 64)</code> is 25. 25 × 2 = 50 dots.</p></div>
+
+<div class="q" data-answer="14"><p>The volume is 56. You tap VOL three times. What is the volume now?</p>
+<p class="hint">Do one tap at a time. One of them goes past 63.</p>
+<p class="why">56 → 63 (63 is not more than 63). 63 → 70 would be too much, so 7. 7 → 14.</p></div>
+
+<div class="q" data-text="87.9 mhz|87.9|87.9mhz"><p>On FM, <code>b.now</code> is 8790. What text is shown in big letters on the screen?</p>
+<p class="hint">8790 / 100 without the decimals, then a dot, then (8790 % 100) / 10.</p>
+<p class="why">8790 / 100 = 87. 8790 % 100 = 90, and 90 / 10 = 9. The screen shows “87.9 MHz”.</p></div>
+
+<div class="q"><p>The radio is on AM at 780 kHz with rssi 27, snr 9 and volume 21. Which line does the Serial Monitor print?</p>
+<ul class="choices"><li data-say="On AM the else branch runs, and its pattern is “%u kHz” with no dot.">AM 7.8 MHz rssi=27 snr=9 volume=21</li><li data-ok>AM 780 kHz rssi=27 snr=9 volume=21</li><li data-say="The pattern prints the band name first, and writes volume= in full.">780 kHz AM rssi=27 snr=9 vol=21</li></ul>
+<p class="why">With <code>band</code> equal to 1 the text is built by <code>"%u kHz"</code>, giving “780 kHz”. Then the pattern <code>"%s %s rssi=%d snr=%d volume=%u"</code> is filled in from left to right.</p></div>
+
+<div class="q" data-answer="108" data-unit="dots"><p>At text size 2 each character takes 12 dots of width. How many dots wide is the text “107.9 MHz”? Count the dot and the space as characters.</p>
+<p class="hint">Count the characters first: 1, 0, 7, dot, 9, space, M, H, z.</p>
+<p class="why">Nine characters × 12 dots = 108 dots. The screen is 128 dots wide, so the longest FM frequency just fits. That is why size 2 was chosen and not size 3.</p></div>
+
+<div class="q" data-answer="10010"><p>The radio is on FM at 99.1 MHz. You tap TUNE UP five times. What number does <code>b.now</code> hold after the next <code>show()</code>?</p>
+<p class="hint">99.1 MHz is stored as 9910. Each FM step adds 20.</p>
+<p class="why">5 × 20 = 100. 9910 + 100 = 10010, which is displayed as “100.1 MHz”.</p></div>
+
+<div class="q"><p>You are on FM at 104.7 MHz. You tap BAND, tap TUNE UP twice on AM, then tap BAND again. What FM frequency comes back?</p>
+<ul class="choices"><li data-say="That is the value written in the sketch. It is only used when the radio first starts.">99.1 MHz</li><li data-ok>104.7 MHz</li><li data-say="The two taps changed the AM frequency. The FM row was not touched while you were on AM.">105.1 MHz</li></ul>
+<p class="why"><code>nextBand()</code> saved 10470 into <code>bands[0].now</code> before leaving FM. Tuning on AM only changes the AM row. Coming back, <code>useBand()</code> tunes to the saved 10470.</p></div>
+
+<div class="q"><p>Find the bug. Someone types <code>band = 1 + band;</code> in <code>nextBand()</code> by mistake. Starting on FM, what goes wrong on the <em>second</em> tap of BAND? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="After the first tap band is 1. After the second it is 2, not 0.">Nothing. It still flips between 0 and 1.</li><li data-ok><code>band</code> becomes 2, and <code>bands[2]</code> does not exist, so the sketch reads whatever happens to be in memory after the table</li><li data-say="The compiler cannot know what value band will have while the program runs, so it does not complain.">The sketch will not compile</li></ul>
+<p class="why">0 + 1 = 1 works by luck. Then 1 + 1 = 2. The array has only rows 0 and 1. C++ does not stop you reading past the end of an array. It just hands over nonsense, and the radio would be told to use a nonsense band.</p></div>
+
+<div class="q"><p>Find the bug. In the <code>switch</code>, someone deletes the <code>break</code> at the end of the <code>case 'u'</code> line. Without a <code>break</code>, C++ carries straight on into the next case. What happens when you type u? <span class="level stretch">stretch</span></p>
+<ul class="choices"><li data-say="It does step up, but then it runs the next line as well.">The radio steps up one channel, as before</li><li data-ok>The radio steps up, then straight back down, and ends on the frequency where it started</li><li data-say="Only the case 'd' line still has a break, so the run stops there.">The radio runs every case down to the end</li></ul>
+<p class="why">After <code>step(true)</code> there is no <code>break</code>, so the code “falls through” into <code>case 'd'</code> and runs <code>step(false)</code> too. That line’s <code>break</code> then ends the switch. Up one, down one: no change, apart from a refreshed display.</p></div>
+
+<div class="q" data-text="100.0 mhz|100.0|100.0mhz"><p>Suppose a different band table used 50 kHz steps, so that <code>b.now</code> could be 10005, meaning 100.05 MHz. What text would this sketch show for it? <span class="level stretch">stretch</span></p>
+<p class="hint">10005 % 100 is 5. What is 5 / 10 in whole-number division?</p>
+<p class="why">10005 / 100 = 100. 10005 % 100 = 5, and 5 / 10 = 0 in whole numbers. The screen would show “100.0 MHz”, hiding the last digit. The format only works for steps of 0.1 MHz or more, which is all this radio uses.</p></div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>All of these are paper exercises. They are exactly what a programmer does before trusting a piece of code.</p>
+<ol>
+<li><b>Trace a hold on paper.</b> Draw the trace table for <code>check(keyDown)</code> with the button pressed at millis() = 12,340 and released at 13,100. Show a row for the press, a row for the pass where event 2 is returned (work out its time) and a row for the release.</li>
+<li><b>Full volume cycle.</b> Starting from 35, write out the volume after each of ten taps of VOL. How many taps does it take to get back to 35? Then say what would happen if <code>VOL_STEP</code> were changed to 10 (start from 35 again and write the first eight values).</li>
+<li><b>Draw the screen.</b> On squared paper, draw a rectangle 128 squares wide and 64 high (or 64 by 32, with each square standing for 2 dots). Sketch what the screen shows for AM, 1240 kHz, volume 14, rssi 30, snr 11. Mark the y value where each line starts and make the bar the right width.</li>
+<li><b>Format by hand.</b> For each value of <code>b.now</code> on FM, write the two sums and the final text: 8910, 9230, 10790, 10000.</li>
+<li><b>Explain the wait.</b> In three or four sentences, explain to a family member why the radio waits until you let go before acting on a tap. What would go wrong if it acted the instant the button went down?</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Press at 12,340: first <code>if</code> runs, since = 12,340, held = false, event 0. The first pass where millis() − 12,340 ≥ 600 is at 12,940: second <code>if</code> runs, held = true, event 2. Release at 13,100: no <code>if</code> runs because held is true, event 0.</p>
+<p><b>2.</b> 42, 49, 56, 63, 7, 14, 21, 28, 35, 42. Nine taps bring it back to 35. With a step of 10: 45, 55, then 65 is more than 63 so 10, then 20, 30, 40, 50, 60. From then on it cycles through 10, 20, 30, 40, 50, 60 and never returns to 35.</p>
+<p><b>3.</b> Top line at y = 0: “AM   vol 14”. Big text at y = 18: “1240 kHz” (8 characters × 12 = 96 dots wide). Small line at y = 44: “signal 30  snr 11”. Bar from y = 56 to the bottom, 30 × 2 = 60 dots wide.</p>
+<p><b>4.</b> 8910: 89 and 10 / 10 = 1 → “89.1 MHz”. 9230: 92 and 30 / 10 = 3 → “92.3 MHz”. 10790: 107 and 90 / 10 = 9 → “107.9 MHz”. 10000: 100 and 0 / 10 = 0 → “100.0 MHz”.</p>
+<p><b>5.</b> A good answer: at the moment a button goes down, the radio cannot yet know whether it will be a tap or a hold. If it stepped at once, every search would begin with an unwanted step. Waiting for the release, or for 600 ms to pass, means each press gives exactly one action.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><code>check()</code> turns a button and a clock into three answers: 0 nothing, 1 tap (reported on release), 2 hold (reported after 600 ms). One press gives one event.</li>
+<li>Tuning keys step on a tap and search on a hold. BAND and VOL act on taps only.</li>
+<li><code>band = 1 - band</code> flips between FM and AM, and each band’s frequency is saved in the table before leaving it.</li>
+<li><code>louder()</code> adds 7 and wraps from 63 back to 7, so one button covers every volume.</li>
+<li><code>show()</code> asks the chip for its frequency and signal quality, builds the text with <code>/</code> and <code>%</code>, prints a status line and draws the screen. The bar is <code>constrain(rssi, 0, 64) * 2</code> dots wide.</li>
+<li><code>loop()</code> checks four keys and the Serial Monitor, reports on any change or once a second, then waits 20 ms. Sampling 50 times a second also hides contact bounce.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ----- format calculator -----
+  function calc() {
+    var fm = $('f4-fband').value === '0', raw = $('f4-fnow').value, n = Math.floor(Number(raw));
+    if (raw === '' || !isFinite(n) || n < 0 || n > 65535) {
+      $('f4-f1').textContent = 'Type a whole number from 0 to 65535.'; $('f4-f2').textContent = $('f4-f3').textContent = $('f4-f4').textContent = ''; return;
+    }
+    if (!fm) {
+      $('f4-f1').textContent = 'band is 1, so the else branch runs: "%u kHz"';
+      $('f4-f2').textContent = 'b.now = ' + n + '  (already in kHz, no arithmetic needed)';
+      $('f4-f3').textContent = 'text = "' + n + ' kHz"';
+      $('f4-f4').textContent = ''; return;
+    }
+    var whole = Math.floor(n / 100), rem = n % 100, tenth = Math.floor(rem / 10);
+    $('f4-f1').textContent = 'b.now / 100 = ' + n + ' / 100 = ' + whole + '   (the decimals are thrown away)';
+    $('f4-f2').textContent = '(b.now % 100) / 10 = ' + rem + ' / 10 = ' + tenth + '   (' + n + ' ÷ 100 is ' + whole + ' remainder ' + rem + ')';
+    $('f4-f3').textContent = 'text = "' + whole + '.' + tenth + ' MHz"';
+    $('f4-f4').textContent = rem % 10 === 0 ? 'True frequency: ' + (n / 100).toFixed(2) + ' MHz. The text matches.'
+      : 'True frequency: ' + (n / 100).toFixed(2) + ' MHz. The text drops the last digit, because ' + rem + ' / 10 loses its remainder.';
+  }
+  $('f4-fband').onchange = function () { $('f4-fnow').value = $('f4-fband').value === '0' ? 9910 : 1010; calc(); };
+  $('f4-fnow').oninput = calc;
+  calc();
+
+  // ----- virtual front panel (same logic as Tuner.ino) -----
+  var HOLD_MS = 600, VOL_MAX = 63, VOL_STEP = 7;
+  var ST = [
+    { 8910: [41, 21, 'a pop song'], 9230: [33, 14, 'a news reader'], 9470: [52, 30, 'classical music'], 9790: [28, 10, 'a sports report, a little noisy'], 10130: [46, 24, 'rock music'], 10370: [36, 17, 'a talk show'], 10650: [30, 12, 'jazz, a little noisy'] },
+    { 610: [34, 15, 'a talk show'], 780: [27, 9, 'news, with some crackle'], 1010: [40, 20, 'old songs'], 1240: [30, 11, 'a sports commentary'], 1530: [24, 8, 'faint music with whistles'] }
+  ];
+  var bands, band, volume, chip, on = false, tick = null, log = [];
+  var keys = {
+    up: { el: $('f4-kup'), name: 'keyUp' }, down: { el: $('f4-kdown'), name: 'keyDown' },
+    band: { el: $('f4-kband'), name: 'keyBand' }, vol: { el: $('f4-kvol'), name: 'keyVol' }
+  };
+  function print(s) { log.push(s); if (log.length > 60) log.shift(); $('f4-mon').textContent = log.join('\n'); $('f4-mon').scrollTop = $('f4-mon').scrollHeight; }
+  function signal() {
+    var s = ST[band][chip], j = Math.floor(Math.random() * 3) - 1;
+    return s ? { rssi: s[0] + j, snr: s[1] + j, what: s[2] } : { rssi: 11 + j, snr: Math.max(0, 1 + j), what: null };
+  }
+  function setText(id, s, w) { var t = $(id); t.textContent = s; t.setAttribute('textLength', s.length * w); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  function useBand() { chip = bands[band].now; }                        // radio.setFM / setAM tune to b.now
+  function show() {
+    var b = bands[band];
+    b.now = chip;                                                       // b.now = radio.getFrequency();
+    var q = signal();
+    var text = band === 0 ? Math.floor(b.now / 100) + '.' + Math.floor((b.now % 100) / 10) + ' MHz' : b.now + ' kHz';
+    print(b.name + ' ' + text + ' rssi=' + q.rssi + ' snr=' + q.snr + ' volume=' + volume);
+    setText('f4-l1', b.name + '   vol ' + volume, 6);
+    setText('f4-l2', text, 12);
+    setText('f4-l3', 'signal ' + q.rssi + '  snr ' + q.snr, 6);
+    $('f4-bar').setAttribute('width', Math.max(0, Math.min(64, q.rssi)) * 2);
+    var loud = volume <= 14 ? 'very quietly' : volume <= 28 ? 'quietly' : volume <= 42 ? 'at a medium level' : volume <= 56 ? 'loudly' : 'very loudly';
+    $('f4-spk').textContent = 'Speaker: ' + (q.what ? q.what + ', ' + loud : 'hiss, ' + loud + '. No station here.');
+    $('f4-vars').textContent = 'band = ' + band + '   bands[0].now = ' + bands[0].now + '   bands[1].now = ' + bands[1].now + '   volume = ' + volume;
+    restart();
+  }
+  function restart() { clearInterval(tick); tick = setInterval(function () { if (on && !document.hidden) show(); }, 1000); }
+  function step(up) {
+    var b = bands[band];
+    if (up) chip = chip >= b.high ? b.low : chip + b.step; else chip = chip <= b.low ? b.high : chip - b.step;
+  }
+  function seek(up) {
+    print(up ? 'Searching up...' : 'Searching down...');
+    var b = bands[band], start = chip;
+    do { step(up); } while (!ST[band][chip] && chip !== start);
+  }
+  function nextBand() { bands[band].now = chip; band = 1 - band; useBand(); }
+  function louder() { volume = volume + VOL_STEP > VOL_MAX ? VOL_STEP : volume + VOL_STEP; }
+  function act(which, e) {                                              // the four key lines of loop()
+    var changed = false, k = keys[which], word = e === 1 ? '1 (tap)' : '2 (hold)', did;
+    if (which === 'up' || which === 'down') {
+      var up = which === 'up';
+      if (e === 1) { step(up); did = 'step(' + up + ')'; } else { seek(up); did = 'seek(' + up + ')'; }
+      changed = true;
+    } else if (e === 1) { if (which === 'band') { nextBand(); did = 'nextBand()'; } else { louder(); did = 'louder()'; } changed = true; }
+    $('f4-event').textContent = 'check(' + k.name + ') returned ' + word + (did ? ' → ' + did : '. This key only acts on 1, so nothing happens.');
+    if (changed) show();
+  }
+  function press(which) {
+    var k = keys[which];
+    if (!on) { $('f4-event').textContent = 'The radio has no power. Plug in USB first.'; return; }
+    if (k.down) return;
+    k.down = true; k.held = false; k.el.classList.add('f4-down');
+    k.timer = setTimeout(function () { k.held = true; k.el.classList.add('f4-held'); act(which, 2); }, HOLD_MS);
+  }
+  function release(which) {
+    var k = keys[which];
+    if (!k.down) return;
+    clearTimeout(k.timer); k.down = false; k.el.classList.remove('f4-down', 'f4-held');
+    if (!on) return;
+    if (!k.held) act(which, 1);
+    else $('f4-event').textContent = 'check(' + k.name + ') returned 0 on release: this press already counted as a hold.';
+  }
+  Object.keys(keys).forEach(function (which) {
+    var el = keys[which].el;
+    el.onpointerdown = function (e) { try { el.setPointerCapture(e.pointerId); } catch (x) {} press(which); };
+    el.onpointerup = el.onpointercancel = el.onlostpointercapture = el.onblur = function () { release(which); };
+    el.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(which); } };
+    el.onkeyup = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(which); } };
+    el.oncontextmenu = function (e) { e.preventDefault(); };
+  });
+  function send() {
+    var s = $('f4-in').value; $('f4-in').value = '';
+    if (!on) { $('f4-event').textContent = 'The radio has no power. Plug in USB first.'; return; }
+    s.split('').forEach(function (c) {                                  // the switch in loop(), one character per pass
+      var changed = true;
+      switch (c) {
+        case 'u': step(true); break;
+        case 'd': step(false); break;
+        case 'U': seek(true); break;
+        case 'D': seek(false); break;
+        case 'b': nextBand(); break;
+        case 'v': louder(); break;
+        default: changed = false;
+      }
+      $('f4-event').textContent = changed ? 'Serial.read() returned \'' + c + '\'.' : 'Serial.read() returned \'' + c + '\'. No case matches, so nothing happens.';
+      if (changed) show();
+    });
+  }
+  $('f4-send').onclick = send;
+  $('f4-in').onkeydown = function (e) { if (e.key === 'Enter') send(); };
+  function power() {
+    on = !on;
+    $('f4-power').textContent = on ? 'Unplug USB' : 'Plug in USB';
+    $('f4-pic').style.display = on ? '' : 'none';
+    clearInterval(tick); tick = null; log = [];
+    if (!on) {
+      Object.keys(keys).forEach(function (w) { clearTimeout(keys[w].timer); keys[w].down = false; keys[w].el.classList.remove('f4-down', 'f4-held'); });
+      $('f4-mon').textContent = ''; $('f4-spk').textContent = 'Speaker: silent. No power.';
+      $('f4-vars').textContent = ''; $('f4-event').textContent = 'Power is off. Everything held in variables is forgotten.';
+      return;
+    }
+    bands = [{ name: 'FM', low: 8790, high: 10790, now: 9910, step: 20 }, { name: 'AM', low: 530, high: 1700, now: 1010, step: 10 }];
+    band = 0; volume = 35;                                              // setup()
+    print('Radio chip found at I2C address 0x11');
+    useBand();
+    print('READY - keys: u d = step, U D = search, b = band, v = volume');
+    $('f4-event').textContent = 'setup() has finished. loop() is running.';
+    show();
+  }
+  $('f4-power').onclick = power;
+  $('f4-spk').textContent = 'Speaker: silent. No power.';
+  $('f4-event').textContent = 'Plug in USB to start.';
+})();
+</script>
+</body>
+</html>

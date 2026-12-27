@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I²C: two wires, many chips • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.i2c-devs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.i2c-devs div{flex:1 1 130px;border:2px solid #9caeb7;border-radius:8px;padding:6px 9px;background:#f4f7f6;line-height:1.3}
+.i2c-devs div.listen{background:#fff3e4;border-color:#df8537}
+.i2c-devs div.me{background:#d5f0e6;border-color:#00796b}
+.i2c-devs small{display:block}
+.i2c-bits td,.i2c-bits th{text-align:center;font-variant-numeric:tabular-nums}
+.i2c-bits td.lo{background:#fff3e4;font-weight:750}
+.lab input.i2c-hex{width:3.4em;text-transform:uppercase}
+</style>
+</head>
+<body data-lesson="t5">
+<main>
+<h1>I²C: two wires, many chips</h1>
+
+<p class="hook">A microcontroller may have to talk to a screen, a radio chip, a clock and four sensors. If each one needed its own set of wires, the pins would run out fast. Yet all of them can share the same two wires, and each chip still hears only the messages meant for it. How?</p>
+
+<div class="goals"><ul>
+<li>explain what a bus is and name the two I²C wires, SDA and SCL</li>
+<li>convert a 7-bit chip address between hex, decimal and binary</li>
+<li>explain why I²C lines need pull-up resistors</li>
+<li>follow one I²C message step by step: start, address, ACK, data, stop</li>
+<li>work out what “chip not found” means and what to check</li>
+</ul></div>
+
+<h2>1 · A bus: one pair of wires for everybody</h2>
+<p>In <a href="d05-clocks-i2s.html">the lesson on clocks and data</a> you saw one chip send bits to one other chip, with a clock wire to say “now”. That is fine for two chips. With many chips it gets messy, because every extra chip needs extra pins.</p>
+<p>A <b>bus</b> is a set of wires shared by many chips. Think of a street. Every house is on the same street, and each has its own house number. The mail carrier walks one street, not a private road to each door.</p>
+<p>The most common bus for small chips is called <b>I²C</b>, said “eye squared see” (some people say “eye two see”). The name is short for Inter-Integrated Circuit, which just means “between chips”. It was invented at Philips in 1982 and is now in almost every gadget. It has only two signal wires:</p>
+<ul>
+<li><b>SDA</b>, serial data. The bits travel on this wire, one after another, in both directions.</li>
+<li><b>SCL</b>, serial clock. Its ticks say when to read each bit.</li>
+</ul>
+<p>The chips must also share <b>GND</b>. A voltage is always measured between two points (<a href="e03-voltage.html">voltage lesson</a>), so HIGH and LOW only mean something if every chip measures from the same zero.</p>
+
+<figure>
+<svg viewBox="0 0 680 250" width="680" role="img" aria-label="An ESP32 controller and three target chips all connected to the same two lines, SDA and SCL, each line with a pull-up resistor to 3.3 volts">
+<path d="M150 28H420" stroke="#bb4c13" stroke-width="3"/><text x="428" y="33" font-size="16" fill="#bb4c13" font-weight="bold">3V3</text>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M190 28v10l-7 4 14 8-14 8 14 8-14 8 7 4v12M250 28v10l-7 4 14 8-14 8 14 8-14 8 7 4v52"/></g>
+<path d="M130 90H650" stroke="#00796b" stroke-width="5"/><path d="M130 130H650" stroke="#df8537" stroke-width="5"/>
+<g font-size="16" font-weight="bold"><text x="655" y="84" fill="#00564d" text-anchor="end">SDA</text><text x="655" y="124" fill="#bb4c13" text-anchor="end">SCL</text></g>
+<rect x="14" y="66" width="116" height="90" rx="8" fill="#e7f5f1" stroke="#00796b" stroke-width="3"/>
+<g fill="#fff" stroke="#193649" stroke-width="3"><rect x="300" y="178" width="100" height="60" rx="8"/><rect x="420" y="178" width="100" height="60" rx="8"/><rect x="540" y="178" width="100" height="60" rx="8"/></g>
+<g stroke="#00796b" stroke-width="4"><path d="M330 90v88M450 90v88M570 90v88"/></g>
+<g stroke="#df8537" stroke-width="4"><path d="M370 130v48M490 130v48M610 130v48"/></g>
+<g fill="#193649"><circle cx="190" cy="90" r="5"/><circle cx="250" cy="130" r="5"/><circle cx="330" cy="90" r="5"/><circle cx="450" cy="90" r="5"/><circle cx="570" cy="90" r="5"/><circle cx="370" cy="130" r="5"/><circle cx="490" cy="130" r="5"/><circle cx="610" cy="130" r="5"/></g>
+<g font-size="16" fill="#193649" text-anchor="middle" font-weight="bold"><text x="72" y="100">ESP32</text><text x="350" y="204">Screen</text><text x="470" y="204">Radio chip</text><text x="590" y="204">Sensor</text></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="72" y="122">controller</text><text x="72" y="142">GPIO21, 22</text><text x="350" y="226">0x3C</text><text x="470" y="226">0x11</text><text x="590" y="226">0x48</text><text x="150" y="60">pull-up</text><text x="290" y="60">pull-up</text></g>
+</svg>
+<figcaption>An I²C bus. Every chip connects to the same SDA line and the same SCL line. The shared GND wire is not drawn. The numbers under the chips are their addresses.</figcaption>
+</figure>
+
+<p>One chip is in charge. It is the <b>controller</b>, and it makes the clock and starts every conversation. All the others are <b>targets</b>. A target never speaks unless the controller speaks to it first. (Older documents call them “master” and “slave”.)</p>
+
+<div class="q" data-text="SCL|serial clock|the clock|clock">
+<p>Quick check. Which I²C wire carries the ticks that say when to read a bit? Type its short name.</p>
+<p class="hint">One wire is “serial data”, the other is “serial clock”.</p>
+<p class="why">SCL is the clock line. SDA carries the data bits.</p>
+</div>
+
+<h2>2 · Every chip has an address</h2>
+<p>If every chip hears every message, how does a chip know a message is for it? Each target has a number called its <b>address</b>, set at the factory. The controller begins every message with the address it wants. Only the chip with that address answers. The others stay quiet.</p>
+<p>An I²C address is <b>7 bits</b> long. From <a href="d01-bits-binary.html">the binary lesson</a>, 7 bits give 2⁷ = 128 patterns, numbered 0 to 127. A few of them are kept for special jobs, which leaves 112 for ordinary chips.</p>
+<p>Addresses are nearly always written in hex, with <b>0x</b> in front, as you learned in <a href="d02-bytes-numbers.html">the bytes lesson</a>. Here are three real ones:</p>
+<div class="scroll"><table>
+<tr><th>Chip</th><th>Hex</th><th>Decimal</th><th>7-bit binary</th></tr>
+<tr><td>SSD1306 OLED screen</td><td>0x3C</td><td>3 × 16 + 12 = 60</td><td>011 1100</td></tr>
+<tr><td>Si4732 radio chip (one setting)</td><td>0x11</td><td>1 × 16 + 1 = 17</td><td>001 0001</td></tr>
+<tr><td>Si4732 radio chip (other setting)</td><td>0x63</td><td>6 × 16 + 3 = 99</td><td>110 0011</td></tr>
+</table></div>
+
+<div class="example">
+<p><b>Write the address 0x3C as 7 bits.</b></p>
+<ol>
+<li>Swap each hex digit for its four bits. 3 is 0011. C is twelve, which is 1100.</li>
+<li>Put them together: 0011 1100. That is 8 bits.</li>
+<li>An address has only 7 bits, and it is never bigger than 127, so the first bit is always 0. Drop it: <b>011 1100</b>.</li>
+</ol>
+</div>
+
+<p>On the wire, the 7 address bits are followed by one more bit, the <b>read/write bit</b>. A 0 means “I am going to write to you”. A 1 means “I want to read from you”. Address plus read/write bit make exactly one byte.</p>
+
+<section class="lab"><small class="tag">Tool · address helper</small>
+<svg viewBox="0 0 680 150" width="680" role="img" aria-label="Eight boxes showing the seven address bits and the read/write bit of an I²C address byte">
+<g id="i2c-abox"></g>
+<g font-size="15" fill="#173a43" text-anchor="middle"><text x="290" y="140">7 address bits, biggest place value first</text><text x="610" y="140">read/write</text></g>
+</svg>
+<label>Address <input id="i2c-a" type="range" min="0" max="127" value="60"> <output id="i2c-ao"></output></label>
+<label>Direction <select id="i2c-rw"><option value="0">write (0)</option><option value="1">read (1)</option></select></label>
+<p id="i2c-asay" class="readout"></p>
+<p id="i2c-aknown"></p>
+</section>
+
+<p>Slide to 60 and check the table above. Then find 17 and 99. Notice the last line: the whole byte on the wire is the address doubled, plus the read/write bit. That is why some screens have “0x78” printed on the back. It is the same chip as 0x3C, written with the write bit stuck on the end (60 × 2 = 120 = 0x78).</p>
+
+<h2>3 · Pull-ups: anyone can pull LOW, nobody pushes HIGH</h2>
+<p>Sharing a wire is risky. Suppose one chip connects the wire to 3.3 V at the same moment another chip connects it to GND. That is a short circuit through two chips.</p>
+<p>I²C avoids this with a simple rule. <b>No chip is ever allowed to push a line HIGH.</b> Each chip has just a switch from the line to GND. It can close the switch, pulling the line LOW, or open it and let go. This kind of output is called <b>open-drain</b>. (The “drain” is the name of the transistor leg that does the switching.)</p>
+<p>So what makes the line HIGH? A <b>pull-up resistor</b> from the line to 3.3 V, just like the one on a button pin in <a href="p01-buttons-pullups.html">the pull-up lesson</a>. When every chip lets go, the resistor gently pulls the line up to HIGH. When any chip closes its switch, the line goes LOW, and only a small, safe current flows through the resistor.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · one shared line</small>
+<svg viewBox="0 0 680 230" width="680" role="img" aria-label="One bus line with a pull-up resistor to 3.3 volts and three chips, each with a switch from the line to ground">
+<path d="M40 24H200" stroke="#bb4c13" stroke-width="3"/><text x="208" y="29" font-size="16" fill="#bb4c13" font-weight="bold">3V3</text>
+<path d="M110 24v12l-8 5 16 9-16 9 16 9-16 9 8 5v12" stroke="#193649" stroke-width="3" fill="none"/>
+<text x="126" y="64" font-size="15" fill="#173a43">4.7 kΩ pull-up</text>
+<path id="i2c-line" d="M40 94H650" stroke="#00a27e" stroke-width="6"/>
+<text id="i2c-lstate" x="650" y="82" font-size="18" font-weight="bold" text-anchor="end" fill="#00564d"></text>
+<g stroke="#193649" stroke-width="3" fill="none"><path d="M260 94v34M430 94v34M600 94v34M260 168v30M430 168v30M600 168v30M244 198h32M414 198h32M584 198h32M251 205h18M421 205h18M591 205h18"/>
+<path id="i2c-sw0" d="M260 128l22 34"/><path id="i2c-sw1" d="M430 128l22 34"/><path id="i2c-sw2" d="M600 128l22 34"/></g>
+<g fill="#193649"><circle cx="110" cy="94" r="5"/><circle cx="260" cy="94" r="5"/><circle cx="430" cy="94" r="5"/><circle cx="600" cy="94" r="5"/><circle cx="260" cy="128" r="4"/><circle cx="430" cy="128" r="4"/><circle cx="600" cy="128" r="4"/><circle cx="260" cy="168" r="4"/><circle cx="430" cy="168" r="4"/><circle cx="600" cy="168" r="4"/></g>
+<g font-size="16" fill="#193649" font-weight="bold" text-anchor="end"><text x="240" y="152">Chip A</text><text x="410" y="152">Chip B</text><text x="580" y="152">Chip C</text></g>
+<g font-size="15" fill="#173a43" text-anchor="end"><text x="238" y="216">GND</text><text x="408" y="216">GND</text><text x="578" y="216">GND</text></g>
+</svg>
+<button type="button" id="i2c-p0" aria-pressed="false">Chip A: pull LOW</button> <button type="button" id="i2c-p1" aria-pressed="false">Chip B: pull LOW</button> <button type="button" id="i2c-p2" aria-pressed="false">Chip C: pull LOW</button>
+<p id="i2c-lsay" class="readout"></p>
+</section>
+
+<p>Try every combination. The line is HIGH only when <em>all</em> the chips let go. Two chips pulling LOW together do no harm at all: the line is simply LOW. There is no combination that makes a short circuit.</p>
+
+<div class="example">
+<p><b>How much current flows when a chip pulls a line LOW through a 4.7 kΩ pull-up to 3.3 V?</b></p>
+<ol>
+<li>The full 3.3 V is across the resistor. 4.7 kΩ = 4,700 Ω.</li>
+<li>Ohm’s law: I = V ÷ R = 3.3 ÷ 4,700 = 0.0007 A.</li>
+<li>That is 0.7 mA. Tiny, and safe for any chip.</li>
+</ol>
+</div>
+
+<p>Without pull-ups, a line that everyone has let go of would float, and no message could get through. The ESP32’s built-in pull-ups (roughly 45 kΩ) are rather weak for this job. A wire acts like a very small capacitor, and it has to charge up through the resistor each time the line goes HIGH (<a href="e08-capacitors.html">capacitor lesson</a>). A smaller resistor charges it faster. That is why I²C buses normally use resistors of a few kilohms, and why many modules have them already soldered on.</p>
+
+<div class="q">
+<p>Quick check. Chip A is pulling SDA LOW. Chips B and C have let go. What is the line?</p>
+<ul class="choices">
+<li data-say="Two chips letting go cannot beat one chip that connects the line to GND.">HIGH, because two chips beat one</li>
+<li data-ok>LOW</li>
+<li data-say="There is no in-between. One closed switch to GND takes the whole line to 0 V.">Halfway, about 1.65 V</li>
+</ul>
+<p class="why">Any one chip pulling LOW wins. The line is HIGH only when everybody lets go.</p>
+</div>
+
+<h2>4 · One message, step by step</h2>
+<p>An I²C conversation is called a <b>transaction</b>. It always has the same shape.</p>
+<ol>
+<li><b>Idle.</b> Nobody is pulling. Both lines are HIGH.</li>
+<li><b>Start.</b> The controller pulls SDA LOW while SCL is still HIGH. This is a special signal. Every target wakes up and listens.</li>
+<li><b>Address.</b> The controller sends 7 address bits, biggest place value first. It changes SDA only while SCL is LOW. The targets read SDA each time SCL goes HIGH.</li>
+<li><b>Read/write bit.</b> 0 for write, 1 for read.</li>
+<li><b>ACK.</b> On the ninth tick the controller lets go of SDA. The target that recognized its address pulls SDA LOW. This is an <b>acknowledge</b>, or <b>ACK</b>: “I am here.”</li>
+<li><b>Data.</b> One byte, 8 bits, then another ACK on the ninth tick. This repeats for as many bytes as needed.</li>
+<li><b>Stop.</b> The controller lets SDA rise while SCL is HIGH. The bus is free again.</li>
+</ol>
+<p>Run a transaction yourself. Three targets are on this bus: a screen at 0x3C, a radio chip at 0x11 and a temperature sensor at 0x48.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · I²C bus simulator</small>
+<label>Send to address 0x<input type="text" class="i2c-hex" id="i2c-adr" value="3C" maxlength="2" autocomplete="off" aria-label="Address in hex"></label>
+<label>Data byte 0x<input type="text" class="i2c-hex" id="i2c-dat" value="A5" maxlength="2" autocomplete="off" aria-label="Data byte in hex"></label><br>
+<button type="button" id="i2c-step">Next step ▶</button> <button type="button" id="i2c-run" class="ghost">Run to the end</button> <button type="button" id="i2c-reset" class="ghost">Start again</button>
+<div class="i2c-devs" id="i2c-devs"></div>
+<svg viewBox="0 0 700 232" width="700" role="img" aria-label="Timing diagram of the SCL and SDA lines during the transaction so far">
+<g id="i2c-shade"></g>
+<g font-size="16" font-weight="bold"><text x="4" y="50" fill="#bb4c13">SCL</text><text x="4" y="130" fill="#00564d">SDA</text></g>
+<path id="i2c-scl" d="" fill="none" stroke="#df8537" stroke-width="3" stroke-linejoin="round"/>
+<path id="i2c-sda" d="" fill="none" stroke="#00796b" stroke-width="4" stroke-linejoin="round"/>
+<g id="i2c-labs" font-size="15" fill="#173a43" text-anchor="middle"></g>
+</svg>
+<p id="i2c-say" class="readout"></p>
+<p><small>Type any hex address from 00 to 7F. Try 3C, 11 and 48, then try an address nobody has, such as 3D. The shaded ticks are the ones where a target, not the controller, controls SDA. This message is a write.</small></p>
+</section>
+
+<p>For a <b>read</b>, the first byte is the same except that the read/write bit is 1. After the ACK the roles swap: the target puts the data bits on SDA, and the controller gives the ACK.</p>
+
+<h3>When nobody answers</h3>
+<p>Send to 0x3D in the simulator. On the ninth tick the controller lets go of SDA and nobody pulls it LOW, so the pull-up keeps it HIGH. That is a “not acknowledge”, or <b>NACK</b>. The controller now knows that no chip is listening at that address. The program can print “chip not found” instead of waiting forever.</p>
+<p>A NACK on a real bus usually has a boring cause. The chip has no power. SDA and SCL are swapped. A wire is loose. The address in the program is wrong. Or the pull-up resistors are missing.</p>
+<p>This gives a neat trick. A program can try every address in turn and note which ones get an ACK. It is called an <b>I²C scanner</b>, and it is the first thing engineers run when a new chip will not talk. Here is the idea as a sketch. It uses the <code>Wire</code> library, which is the Arduino code for I²C (<a href="c05-libraries-objects.html">libraries lesson</a>). We have not yet run this exact sketch on real hardware.</p>
+<pre><code>#include &lt;Wire.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);                    <span class="c">// SDA on GPIO21, SCL on GPIO22</span>
+  for (int a = 1; a &lt; 127; a++) {        <span class="c">// try every address in turn</span>
+    Wire.beginTransmission(a);           <span class="c">// start + address + write bit</span>
+<span class="hl">    if (Wire.endTransmission() == 0) {   // 0 means a chip sent an ACK</span>
+      Serial.print("Found a chip at 0x");
+      Serial.println(a, HEX);            <span class="c">// print the address in hex</span>
+    }
+  }
+  Serial.println("Scan finished.");
+}
+
+void loop() {}
+</code></pre>
+
+<div class="q">
+<p>Quick check. During a scan, what happens on the ninth clock tick at an address no chip has?</p>
+<ul class="choices">
+<li data-say="LOW on the ninth tick is an ACK. Somebody would have to pull it LOW.">SDA goes LOW</li>
+<li data-ok>SDA stays HIGH</li>
+<li data-say="The clock is made by the controller and keeps ticking whoever is listening.">SCL stops ticking</li>
+</ul>
+<p class="why">Nobody pulls SDA LOW, so the pull-up resistor holds it HIGH. That is a NACK, and the scanner moves on to the next address.</p>
+</div>
+
+<h2>5 · How fast is it?</h2>
+<p>The controller picks the clock speed. The two common speeds are <b>100 kHz</b> (standard) and <b>400 kHz</b> (fast). At 100 kHz there are 100,000 ticks each second, so one tick lasts 1 ÷ 100,000 s. That is 10 millionths of a second, or 10 <b>microseconds</b> (µs).</p>
+<p>Each byte needs 9 ticks: 8 bits and the ACK.</p>
+<div class="example">
+<p><b>How long does one byte take at 100 kHz? How long does a short message take, with an address byte and one data byte?</b></p>
+<ol>
+<li>One tick = 10 µs.</li>
+<li>One byte = 9 ticks = 9 × 10 = 90 µs.</li>
+<li>Two bytes = 18 ticks = 180 µs, plus a little for the start and stop. About a fifth of a thousandth of a second.</li>
+</ol>
+</div>
+<p>That is plenty fast for commands such as “tune to 99.1 MHz” or “volume 35”. It is slow for big jobs. A 128 × 64 pixel screen has 8,192 pixels, one bit each, so a full picture is 1,024 bytes. At 9 ticks a byte that is 9,216 ticks, or about 92 thousandths of a second at 100 kHz. I²C is a bus for short messages, not for streams.</p>
+
+<h2>6 · Clashes, and a name that is easy to mix up</h2>
+<h3>Two chips with the same address</h3>
+<p>Addresses are set by the chip’s maker, so two chips of the same kind have the same address. Put both on one bus and both will answer. When the controller writes, both obey. When it reads, both try to send at once, and any chip sending a 0 pulls the line LOW over a chip sending a 1. The controller gets a scrambled byte.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · two chips, same address</small>
+<p>The controller reads one byte from address 0x3C.</p>
+<label>Chip A address <select id="i2c-ca"><option>0x3C</option><option>0x3D</option></select></label>
+<label>Chip B address <select id="i2c-cb"><option>0x3C</option><option>0x3D</option></select></label>
+<div class="scroll"><table class="i2c-bits"><tbody id="i2c-clash"></tbody></table></div>
+<p id="i2c-csay" class="readout"></p>
+<p><small>Chip A wants to send 0xA5 and chip B wants to send 0xC6. On each bit, the line is 1 only if every chip that is answering lets it be 1.</small></p>
+</section>
+
+<p>The fixes: many chips have a pin or a solder pad that selects a second address (that is why the radio chip can be 0x11 <em>or</em> 0x63, and why many small screens can be 0x3C or 0x3D). Or you put one chip on a separate bus, on two other pins.</p>
+
+<h3>I²C is not I²S</h3>
+<p>In <a href="d05-clocks-i2s.html">the digital unit</a> you met I²S. The names differ by one letter. The jobs are completely different.</p>
+<div class="scroll"><table>
+<tr><th></th><th>I²C</th><th>I²S</th></tr>
+<tr><td>Made for</td><td>short commands and small readings</td><td>a non-stop stream of sound samples</td></tr>
+<tr><td>Signal wires</td><td>2: SDA, SCL</td><td>3: bit clock, word select, data</td></tr>
+<tr><td>Chips on the wires</td><td>many, each with an address</td><td>normally one sender and one receiver, no addresses</td></tr>
+<tr><td>Direction</td><td>both ways on one data wire</td><td>one way on the data wire</td></tr>
+<tr><td>Checks that someone is listening</td><td>yes, the ACK</td><td>no</td></tr>
+<tr><td>Typical clock</td><td>100,000 or 400,000 ticks/s</td><td>about 1,000,000 ticks/s or more, never pausing</td></tr>
+<tr><td>Pull-up resistors</td><td>needed</td><td>not used</td></tr>
+</table></div>
+
+<div class="relay" data-project="fm-radio">
+<p>Your radio has one I²C bus with two targets on it. The ESP32 is the controller.</p>
+<ul>
+<li><b>Wires.</b> The Si4732 radio chip’s SDA and the OLED screen’s SDA both go to <b>GPIO21</b>. Both SCL pins go to <b>GPIO22</b>. These are the ESP32’s usual I²C pins. All grounds are joined.</li>
+<li><b>Addresses.</b> The screen is at <b>0x3C</b>. The radio chip is at <b>0x11 or 0x63</b>, depending on how your module has wired a pin called SEN. The sketch tries both and prints, for example, <code>Radio chip found at I2C address 0x11</code>.</li>
+<li><b>What travels on the bus.</b> To the radio chip: commands such as “FM, 99.1 MHz”, “seek up” and “volume 35”, and requests for RSSI and SNR. To the screen: the picture, a byte at a time. The <em>sound</em> never goes on the bus. It leaves the radio chip as an analog voltage, which is the next lesson.</li>
+<li><b>When it fails.</b> A NACK from the screen makes the sketch print <code>No screen found at address 0x3C. Carrying on without it.</code> A NACK from the radio chip prints <code>No Si473x radio chip answered. Check 3V3, GND, SDA, SCL and RST.</code> The radio chip also stays silent while its RST pin is held LOW, which is why RST is in that list. For the same reason, a bare scanner sketch like the one above may list only the screen, unless it first sets GPIO27 HIGH to let the radio chip out of reset.</li>
+<li><b>Pull-ups.</b> Most OLED modules already carry pull-up resistors for both lines. If the radio chip is not found and the wiring is right, one fix to try is a 4.7 kΩ resistor from SDA to 3V3 and another from SCL to 3V3. Never use 5 V here. Both chips are 3.3 V parts.</li>
+</ul>
+</div>
+
+<div class="relay">
+<p>The walkie-talkie has no I²C at all. Its microphone and amplifier each have their own <b>I²S</b> link to the ESP32, because sound samples must flow without a pause and there is only one chip at each end. There are no addresses and no ACK. If the microphone were unplugged, the ESP32 would not notice. It would just read zeros.</p>
+<p>One pin shows the difference nicely. In the walkie-talkie, GPIO22 is the amplifier’s I²S data wire. In the radio, the same GPIO22 is the I²C clock. A pin has no fixed job. The program decides.</p>
+</div>
+
+<dl class="vocab">
+<dt>Bus</dt><dd>A set of wires shared by many chips.</dd>
+<dt>I²C</dt><dd>A two-wire bus for short messages between chips. Short for Inter-Integrated Circuit.</dd>
+<dt>SDA</dt><dd>Serial data: the I²C wire that carries the bits.</dd>
+<dt>SCL</dt><dd>Serial clock: the I²C wire whose ticks say when to read a bit.</dd>
+<dt>Controller</dt><dd>The chip that makes the clock and starts every message.</dd>
+<dt>Target</dt><dd>A chip that waits to be spoken to and answers only to its own address.</dd>
+<dt>Address</dt><dd>A 7-bit number, 0 to 127, that names one target on the bus.</dd>
+<dt>Read/write bit</dt><dd>The bit after the address. 0 means the controller will write, 1 means it wants to read.</dd>
+<dt>Open-drain</dt><dd>An output that can only pull a line LOW or let go. It never pushes the line HIGH.</dd>
+<dt>Transaction</dt><dd>One complete I²C message, from start to stop.</dd>
+<dt>Start and stop</dt><dd>The two special signals that open and close a transaction. SDA changes while SCL is HIGH.</dd>
+<dt>ACK</dt><dd>Acknowledge. The receiver pulls SDA LOW on the ninth tick to say “got it”.</dd>
+<dt>NACK</dt><dd>Not acknowledge. SDA stays HIGH on the ninth tick. Nobody answered.</dd>
+<dt>Microsecond (µs)</dt><dd>One millionth of a second.</dd>
+<dt>I²C scanner</dt><dd>A short program that tries every address and lists the ones that answer.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for the conversions. The hex table in the <a href="d02-bytes-numbers.html">bytes lesson</a> is fair game if you need it.</p>
+<section class="practice">
+
+<div class="q" data-answer="2" data-unit="wires">
+<p>Not counting GND and power, how many wires does an I²C bus need to connect eight chips to one controller? <span class="level">warm-up</span></p>
+<p class="hint">It is a bus. Adding chips does not add wires.</p>
+<p class="why">Two: SDA and SCL. All eight chips hang on the same pair.</p>
+</div>
+
+<div class="q" data-answer="128">
+<p>An I²C address has 7 bits. How many different bit patterns is that? <span class="level">warm-up</span></p>
+<p class="hint">2⁷. Keep doubling: 2, 4, 8, 16 …</p>
+<p class="why">2 × 2 × 2 × 2 × 2 × 2 × 2 = 128, numbered 0 to 127.</p>
+</div>
+
+<div class="q">
+<p>Which chip makes the ticks on SCL? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>The controller</li>
+<li data-say="A target only listens to the clock. It answers on SDA.">Whichever target is being addressed</li>
+<li data-say="A resistor cannot make ticks. It only pulls the line HIGH when everyone lets go.">The pull-up resistor</li>
+</ul>
+<p class="why">The controller makes the clock and starts every transaction.</p>
+</div>
+
+<div class="q" data-answer="99">
+<p>The radio chip may be at address 0x63. What is that in decimal?</p>
+<p class="hint">The first hex digit counts sixteens. The second counts ones.</p>
+<p class="why">6 × 16 + 3 = 96 + 3 = 99.</p>
+</div>
+
+<div class="q" data-text="0010001|001 0001">
+<p>Write the address 0x11 as 7 bits.</p>
+<p class="hint">Each hex digit is four bits, which gives eight. Then drop the first bit, which is always 0.</p>
+<p class="why">1 is 0001, so 0x11 is 0001 0001. Dropping the leading 0 leaves 001 0001.</p>
+</div>
+
+<div class="q" data-answer="0.33" data-unit="mA" data-tol="0.01">
+<p>An I²C line has a 10 kΩ pull-up resistor to 3.3 V. A chip pulls the line LOW. How much current flows through the resistor, in milliamps?</p>
+<p class="hint">10 kΩ = 10,000 Ω. I = V ÷ R, then multiply by 1,000 for milliamps.</p>
+<p class="why">3.3 ÷ 10,000 = 0.00033 A = 0.33 mA.</p>
+</div>
+
+<div class="q" data-answer="22.5" data-unit="µs" data-tol="0.1">
+<p>At 400 kHz, one clock tick lasts 2.5 µs. How long does one byte with its ACK take?</p>
+<p class="hint">A byte and its ACK need 9 ticks.</p>
+<p class="why">9 × 2.5 = 22.5 µs.</p>
+</div>
+
+<div class="q">
+<p>You build a circuit and the sketch says the radio chip was not found. The screen works. Which cause is <em>least</em> likely?</p>
+<ul class="choices">
+<li data-say="No power means no answer. This is a very likely cause.">The radio chip’s 3V3 wire is loose</li>
+<li data-ok>The ESP32’s SDA and SCL pins are swapped in the sketch</li>
+<li data-say="A chip held in reset cannot answer. This is a likely cause.">The radio chip’s RST wire is in the wrong hole</li>
+</ul>
+<p class="why">The screen is on the same two bus wires and it answers. So the bus itself, and the pins the ESP32 uses for it, must be working. The fault is something that belongs only to the radio chip: its power, ground, reset, or its own SDA and SCL jumpers.</p>
+</div>
+
+<div class="q" data-answer="27" data-unit="ticks">
+<p>A controller sends the address byte and then two data bytes in one transaction. How many clock ticks is that, counting the ACK ticks but not the start and stop? <span class="level stretch">stretch</span></p>
+<p class="hint">Three bytes. Each needs 8 ticks plus one for the ACK.</p>
+<p class="why">3 × 9 = 27 ticks. At 100 kHz that takes 27 × 10 = 270 µs.</p>
+</div>
+
+<div class="q" data-answer="120">
+<p>The screen’s address is 0x3C, which is 60. The controller wants to <em>write</em> to it. What is the value of the whole first byte on the wire (7 address bits followed by the read/write bit), in decimal? <span class="level stretch">stretch</span></p>
+<p class="hint">Adding a bit on the right-hand end of a binary number doubles it. Then add the read/write bit: 0 for write.</p>
+<p class="why">60 × 2 + 0 = 120. In binary that is 0111 1000, which is 0x78.</p>
+</div>
+
+<div class="q" data-answer="92" data-unit="ms" data-tol="1">
+<p>A full screen picture is 1,024 bytes. Each byte needs 9 ticks. At 100,000 ticks per second, how many milliseconds does the picture take to send? (1 ms is one thousandth of a second. Ignore the address bytes.) <span class="level stretch">stretch</span></p>
+<p class="hint">First find the number of ticks. Divide by 100,000 to get seconds. Multiply by 1,000 to get milliseconds.</p>
+<p class="why">1,024 × 9 = 9,216 ticks. 9,216 ÷ 100,000 = 0.09216 s, which is about 92 ms.</p>
+</div>
+
+<div class="q">
+<p>You want two identical screens on one ESP32. Both are fixed at 0x3C. What is the best plan? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Both would answer every message. They would always show the same picture, and reads would be scrambled.">Put both on GPIO21 and GPIO22 and hope</li>
+<li data-ok>Give the second screen its own bus on two other pins, or change its address with its address pad if it has one</li>
+<li data-say="Pull-ups do not change a chip’s address.">Add stronger pull-up resistors</li>
+</ul>
+<p class="why">Two targets on one bus must have different addresses. Either change one address or use two separate buses.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Address table.</b> Copy and complete.
+<div class="scroll"><table>
+<tr><th>Hex</th><th>Decimal</th><th>7-bit binary</th></tr>
+<tr><td>0x3C</td><td>?</td><td>?</td></tr>
+<tr><td>0x48</td><td>?</td><td>?</td></tr>
+<tr><td>?</td><td>99</td><td>?</td></tr>
+<tr><td>?</td><td>?</td><td>001 0001</td></tr>
+</table></div></li>
+<li><b>Draw a transaction.</b> On squared paper, draw SCL and SDA for a controller writing the data byte 0x0F to the chip at address 0x11. Mark the start, the 7 address bits, the write bit, both ACKs, the 8 data bits and the stop. Shade the ticks where the target controls SDA.</li>
+<li><b>Family bus.</b> Give each person a card with a 7-bit address in binary. You are the controller. Say “start”, then read out seven bits slowly, one at a time. Everyone checks their card bit by bit and sits down the moment a bit does not match. Whoever is still standing at the end says “ACK”. Then call an address nobody has. What do you hear? Write down what that silence is called.</li>
+<li><b>Count the wires.</b> A gadget has one controller and six chips. (a) If each chip had its own private clock wire and data wire, how many signal wires would there be? (b) How many with I²C? (c) What must every I²C chip have that the private-wire chips would not need?</li>
+<li><b>Explain it.</b> Tell a family member why two chips pulling an I²C line LOW at the same time causes no damage. Use the words open-drain and pull-up.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> 0x3C = 60 = 011 1100. 0x48 = 4 × 16 + 8 = 72 = 100 1000. 99 = 0x63 = 110 0011. 001 0001 = 17 = 0x11.</p>
+<p><b>2.</b> After the start, the SDA levels on the 18 ticks are: address 0 0 1 0 0 0 1, write bit 0, ACK 0 (shaded, the target pulls LOW), data 0 0 0 0 1 1 1 1, ACK 0 (shaded), then stop. SDA changes only while SCL is LOW, except at the start (SDA falls while SCL is HIGH) and the stop (SDA rises while SCL is HIGH).</p>
+<p><b>3.</b> With an address nobody has, everybody has sat down and nobody says ACK. That silence is a NACK. Real targets compare the address bit by bit just as your family did.</p>
+<p><b>4.</b> (a) 6 × 2 = 12 wires. (b) 2 wires. (c) An address, so that it knows which messages are for it. The bus also needs pull-up resistors.</p>
+<p><b>5.</b> A good answer: an open-drain chip can only connect the line to GND or let go. It can never connect the line to 3.3 V. So there is no way for one chip to push HIGH while another pulls LOW. The only path from 3.3 V is through the pull-up resistor, which limits the current to under a milliamp.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>I²C</b> is a bus: many chips share two wires, <b>SDA</b> (data) and <b>SCL</b> (clock), plus GND.</li>
+<li>The <b>controller</b> makes the clock and starts every message. Each <b>target</b> has a 7-bit <b>address</b>, usually written in hex.</li>
+<li>Chips can only pull the lines LOW. <b>Pull-up resistors</b> make them HIGH, so chips can never fight.</li>
+<li>A transaction is: start, 7 address bits + read/write bit, ACK, data bytes each with an ACK, stop.</li>
+<li>No ACK is a <b>NACK</b>: chip not found. Check power, ground, the two bus wires, the address and the pull-ups.</li>
+<li>I²C carries short commands. <b>I²S</b> carries a stream of sound. Do not mix them up.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function bits(n, len) { var s = n.toString(2); while (s.length < len) s = '0' + s; return s; }
+  function hex(n) { var s = n.toString(16).toUpperCase(); return '0x' + (s.length < 2 ? '0' : '') + s; }
+
+  // ---------- address helper ----------
+  var known = { 60: 'the usual address of an SSD1306 OLED screen', 61: 'the second address many OLED screens can be set to',
+    17: 'one of the two addresses of the Si4732 radio chip', 99: 'the other address of the Si4732 radio chip' };
+  var place = [64, 32, 16, 8, 4, 2, 1];
+  function drawAddr() {
+    var a = Number($('i2c-a').value), rw = Number($('i2c-rw').value), b = bits(a, 7), g = $('i2c-abox'), sum = [];
+    g.textContent = '';
+    for (var i = 0; i < 8; i++) {
+      var x = 30 + 74 * i + (i === 7 ? 44 : 0), v = i < 7 ? b[i] : String(rw), one = v === '1';
+      g.appendChild(svg('rect', { x: x, y: 34, width: 62, height: 62, rx: 8, fill: i === 7 ? '#fff3e4' : one ? '#00796b' : '#e7f5f1', stroke: i === 7 ? '#df8537' : '#00796b', 'stroke-width': 3 }));
+      g.appendChild(svg('text', { x: x + 31, y: 77, 'font-size': 34, 'font-weight': 'bold', 'text-anchor': 'middle', fill: i < 7 && one ? '#fff' : '#193649' }, v));
+      g.appendChild(svg('text', { x: x + 31, y: 24, 'font-size': 15, 'text-anchor': 'middle', fill: '#173a43' }, i < 7 ? place[i] : 'R/W'));
+      if (i < 7 && one) sum.push(place[i]);
+    }
+    var byte = a * 2 + rw;
+    $('i2c-ao').textContent = a + ' = ' + hex(a);
+    $('i2c-asay').textContent = 'Address ' + a + ' = ' + (sum.length ? sum.join(' + ') : '0') + ' = ' + hex(a) + ' = ' + b.slice(0, 3) + ' ' + b.slice(3) +
+      '.  Byte on the wire: ' + a + ' × 2 + ' + rw + ' = ' + byte + ' = ' + hex(byte) + '.';
+    $('i2c-aknown').textContent = known[a] ? 'This is ' + known[a] + '.'
+      : (a < 8 || a > 119) ? 'This address is one of the few kept for special jobs. Ordinary chips do not use it.' : '';
+  }
+  $('i2c-a').oninput = $('i2c-rw').onchange = drawAddr;
+  drawAddr();
+
+  // ---------- shared line ----------
+  var pull = [false, false, false];
+  function drawLine() {
+    var names = [];
+    pull.forEach(function (p, i) {
+      var x = [260, 430, 600][i];
+      $(['i2c-sw0', 'i2c-sw1', 'i2c-sw2'][i]).setAttribute('d', p ? 'M' + x + ' 128v40' : 'M' + x + ' 128l22 34');
+      var b = $(['i2c-p0', 'i2c-p1', 'i2c-p2'][i]), n = 'ABC'[i];
+      b.textContent = 'Chip ' + n + (p ? ': let go' : ': pull LOW'); b.setAttribute('aria-pressed', p ? 'true' : 'false');
+      b.className = p ? '' : 'ghost';
+      if (p) names.push(n);
+    });
+    var low = names.length > 0;
+    $('i2c-line').setAttribute('stroke', low ? '#9caeb7' : '#00a27e');
+    $('i2c-lstate').textContent = low ? 'LOW · 0 V' : 'HIGH · 3.3 V';
+    $('i2c-lstate').setAttribute('fill', low ? '#bb4c13' : '#00564d');
+    $('i2c-lsay').textContent = low
+      ? 'Chip' + (names.length > 1 ? 's ' : ' ') + (names.length > 2 ? 'A, B and C' : names.join(' and ')) + (names.length > 1 ? ' connect' : ' connects') + ' the line to GND, so it is LOW. Current through the pull-up: 3.3 V ÷ 4,700 Ω = 0.7 mA. It is the same however many chips pull.'
+      : 'Every chip has let go. No current flows, so the pull-up resistor holds the line at 3.3 V: HIGH.';
+  }
+  [0, 1, 2].forEach(function (i) { $(['i2c-p0', 'i2c-p1', 'i2c-p2'][i]).onclick = function () { pull[i] = !pull[i]; drawLine(); }; });
+  drawLine();
+
+  // ---------- bus simulator ----------
+  var devs = [{ n: 'Screen', a: 0x3C }, { n: 'Radio chip', a: 0x11 }, { n: 'Temperature sensor', a: 0x48 }];
+  var cols = [], pos = 1, addr = 0x3C, data = 0xA5, bad = '';
+  var X0 = 44, W = 29.5, SH = 30, SL = 62, DH = 104, DL = 142;
+  devs.forEach(function () { $('i2c-devs').appendChild(document.createElement('div')); });
+  function readHex(id, max) {
+    var t = $(id).value.trim();
+    return /^[0-9a-fA-F]{1,2}$/.test(t) && parseInt(t, 16) <= max ? parseInt(t, 16) : -1;
+  }
+  function plan() {
+    var a = readHex('i2c-adr', 127), d = readHex('i2c-dat', 255);
+    bad = a < 0 ? 'An address needs one or two hex digits, from 00 to 7F.' : d < 0 ? 'A data byte needs one or two hex digits, from 00 to FF.' : '';
+    if (bad) { cols = [{ t: 'idle', lab: '' }]; pos = 1; return; }
+    addr = a; data = d;
+    var who = devs.filter(function (x) { return x.a === addr; })[0], ab = bits(addr, 7), db = bits(data, 8), i;
+    cols = [{ t: 'idle', lab: 'idle', say: 'Idle. Nobody is pulling, so the pull-up resistors hold SDA and SCL HIGH.' },
+      { t: 'start', lab: 'S', say: 'START. The controller pulls SDA LOW while SCL is still HIGH. Every target wakes up and listens.' }];
+    for (i = 0; i < 7; i++) cols.push({ t: 'bit', v: Number(ab[i]), lab: 'A' + (6 - i), say: 'Address bit A' + (6 - i) + ' = ' + ab[i] + '. The controller sets SDA while SCL is LOW. The targets read it when SCL goes HIGH. Address so far: ' + ab.slice(0, i + 1) });
+    cols.push({ t: 'bit', v: 0, lab: 'W', say: 'Read/write bit = 0. That means write: the controller is going to send data. The full address was ' + ab + ' = ' + hex(addr) + '.' });
+    if (who) {
+      cols.push({ t: 'bit', v: 0, lab: 'ACK', ack: 1, say: 'Ninth tick. The controller lets go of SDA. The ' + who.n.toLowerCase() + ' recognized ' + hex(addr) + ' and pulls SDA LOW. ACK: “I am here.”' });
+      for (i = 0; i < 8; i++) cols.push({ t: 'bit', v: Number(db[i]), lab: 'D' + (7 - i), say: 'Data bit D' + (7 - i) + ' = ' + db[i] + '. Byte so far: ' + db.slice(0, i + 1) });
+      cols.push({ t: 'bit', v: 0, lab: 'ACK', ack: 1, say: 'Ninth tick again. The ' + who.n.toLowerCase() + ' pulls SDA LOW: byte ' + hex(data) + ' received.' });
+      cols.push({ t: 'stop', lab: 'P', say: 'STOP. SDA rises while SCL is HIGH. The bus is free again. The whole message used 18 clock ticks.' });
+    } else {
+      cols.push({ t: 'bit', v: 1, lab: 'NACK', ack: 1, say: 'Ninth tick. The controller lets go of SDA, but no chip has address ' + hex(addr) + ', so nobody pulls it LOW. It stays HIGH. NACK: chip not found.' });
+      cols.push({ t: 'stop', lab: 'P', say: 'STOP. The controller gives up and frees the bus. The program can now report that no chip answered at ' + hex(addr) + '.' });
+    }
+    cols.push({ t: 'idle', lab: '', say: '' });
+    pos = 1;
+  }
+  function drawBus() {
+    var x = X0, scl = 'M' + x + ' ' + SH, sda = 'M' + x + ' ' + DH, labs = $('i2c-labs'), shade = $('i2c-shade');
+    var end = cols.length > 1 && pos >= cols.length - 1;
+    labs.textContent = ''; shade.textContent = '';
+    cols.slice(0, end ? cols.length : pos).forEach(function (c) {
+      var x1 = x + W, y = c.v ? DH : DL;
+      if (c.ack) shade.appendChild(svg('rect', { x: x, y: 14, width: W, height: 146, fill: c.v ? '#fbe5dc' : '#d5f0e6' }));
+      if (c.t === 'idle') { scl += 'H' + x1; sda += 'H' + x1; }
+      if (c.t === 'start') { scl += 'H' + x1 + 'V' + SL; sda += 'H' + (x + W / 2) + 'V' + DL + 'H' + x1; }
+      if (c.t === 'bit') { scl += 'H' + (x + W / 2) + 'V' + SH + 'H' + x1 + 'V' + SL; sda += 'H' + (x + 3) + 'V' + y + 'H' + x1; }
+      if (c.t === 'stop') { scl += 'H' + (x + W / 3) + 'V' + SH + 'H' + x1; sda += 'H' + (x + 3) + 'V' + DL + 'H' + (x + 2 * W / 3) + 'V' + DH + 'H' + x1; }
+      if (c.lab) labs.appendChild(svg('text', { x: x + W / 2, y: c.ack || c.lab.length > 3 ? 204 : 184, 'font-weight': c.ack ? 'bold' : 'normal' }, c.lab));
+      if (c.t === 'bit' && !c.ack) labs.appendChild(svg('text', { x: x + W / 2, y: 224, 'font-weight': 'bold', fill: '#00564d' }, c.v));
+      x = x1;
+    });
+    $('i2c-scl').setAttribute('d', scl); $('i2c-sda').setAttribute('d', sda);
+    $('i2c-say').textContent = bad || (end ? cols[cols.length - 2].say : cols[pos - 1].say);
+    $('i2c-step').disabled = $('i2c-run').disabled = !!bad || end;
+    // what each target is doing
+    var ackAt = 10, started = pos >= 2 && !bad;
+    devs.forEach(function (d, i) {
+      var box = $('i2c-devs').children[i], mine = d.a === addr, cls = '', txt = 'asleep';
+      if (started && pos <= ackAt) { cls = 'listen'; txt = 'listening to the address…'; }
+      if (started && pos > ackAt) {
+        if (mine) { cls = 'me'; txt = pos >= cols.length - 1 ? 'got byte ' + hex(data) : 'that is my address! ACK'; }
+        else txt = 'not my address, ignoring';
+      }
+      box.className = cls;
+      box.innerHTML = '<b>' + d.n + '</b> ' + hex(d.a) + '<small>' + txt + '</small>';
+    });
+  }
+  $('i2c-step').onclick = function () { pos++; drawBus(); };
+  $('i2c-run').onclick = function () { pos = cols.length - 1; drawBus(); };
+  $('i2c-reset').onclick = function () { plan(); drawBus(); };
+  $('i2c-adr').oninput = $('i2c-dat').oninput = function () { plan(); drawBus(); };
+  plan(); drawBus();
+
+  // ---------- clash demo ----------
+  var A = 0xA5, B = 0xC6;
+  function drawClash() {
+    var a = $('i2c-ca').value === '0x3C', b = $('i2c-cb').value === '0x3C', line = (a ? A : 255) & (b ? B : 255);
+    function row(name, on, val, isLine) {
+      var s = bits(val, 8), cells = '';
+      for (var i = 0; i < 8; i++) cells += '<td' + (isLine && a && b && A.toString(2)[i] !== B.toString(2)[i] ? ' class="lo"' : '') + '>' + (on ? s[i] : '·') + '</td>';
+      return '<tr><th>' + name + '</th>' + cells + '<td>' + (on ? hex(val) : 'silent') + '</td></tr>';
+    }
+    $('i2c-clash').innerHTML = row('Chip A sends', a, A) + row('Chip B sends', b, B) + row('Controller reads', a || b, line, true);
+    $('i2c-csay').textContent = a && b ? 'Both chips answer at once. Wherever they disagree (shaded), the 0 wins. The controller reads ' + hex(line) + ', which neither chip sent.'
+      : a ? 'Only chip A answers. The controller reads ' + hex(A) + ' correctly.'
+      : b ? 'Only chip B answers. The controller reads ' + hex(B) + ' correctly.'
+      : 'Neither chip is at 0x3C. Nobody sends an ACK: the controller sees a NACK.';
+  }
+  $('i2c-ca').onchange = $('i2c-cb').onchange = drawClash;
+  drawClash();
+})();
+</script>
+</body>
+</html>

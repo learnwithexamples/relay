@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demodulation: getting the sound back out • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="t3">
+<main>
+<h1>Demodulation: getting the sound back out</h1>
+
+<p class="hook">About a hundred years ago, children built radios from a coil of wire, a small crystal and an earphone. No battery. Nothing plugged into the wall. They still heard music. Where did the power come from, and how can so few parts turn a radio wave back into sound?</p>
+
+<div class="goals"><ul>
+<li>explain why a radio wave cannot drive an earphone until it has been demodulated</li>
+<li>describe the three steps of an AM detector: diode, smoothing capacitor, coupling capacitor</li>
+<li>say what a crystal set is and what it needs to work</li>
+<li>explain how an FM receiver turns frequency changes into voltage changes</li>
+<li>explain why a limiter makes FM resist noise</li>
+</ul></div>
+
+<h2>1 · The sound is hiding in the wave</h2>
+<p>In <a href="r04-modulation.html">the lesson on modulation</a> you saw how a station writes sound onto a carrier. In AM, the sound changes the carrier’s amplitude. In FM, it changes the carrier’s frequency. The reverse job, getting the sound back out, is called <b>demodulation</b>. The circuit that does it is called a <b>detector</b>.</p>
+<p>In <a href="t02-inductors-resonance.html">the last lesson</a> a tuned circuit picked one station out of the crowd. What comes out of that tuned circuit is a small voltage swinging up and down about a million times a second (for AM), growing and shrinking in step with the sound.</p>
+<p>Why not just connect an earphone to it? Two reasons.</p>
+<ul>
+<li><b>It is far too fast.</b> In <a href="s05-speakers.html">Unit 3</a> you saw that a speaker or earphone works by moving a little cone or plate back and forth. Nothing that you can hear with can move a million times a second.</li>
+<li><b>It averages to nothing.</b> The wave pushes up exactly as much as it pushes down. The earphone feels the average, and the average of equal ups and downs is zero. That stays true whether the wave is tall or short.</li>
+</ul>
+<p>The sound is not in the wave’s wiggles. It is in the wave’s outline. In an AM signal, the line you could draw along the tops of the carrier peaks is called the <b>envelope</b>, and the envelope has the shape of the sound. An AM detector has one job: follow the envelope and ignore the carrier. It does it in three steps.</p>
+
+<div class="q">
+<p>Quick check. An AM wave is connected straight to an earphone, with no detector. What do you hear?</p>
+<ul class="choices">
+<li data-say="The earphone cannot follow the carrier, and the ups and downs cancel.">The station, but quietly</li>
+<li data-ok>Nothing. The fast ups and downs cancel out</li>
+<li data-say="A million hertz is about 50 times higher than the highest sound a person can hear.">A very high whistle at the carrier frequency</li>
+</ul>
+<p class="why">The wave’s average is zero however tall it is, so the earphone gets no push in either direction.</p>
+</div>
+
+<h2>2 · Step one: a diode keeps one half</h2>
+<p>Build the detector one part at a time in this experiment. Start with everything switched off, then tick <b>Diode</b>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · AM detector</small>
+<svg viewBox="0 0 600 330" width="600" role="img" aria-label="Two graphs. The top one is an AM wave from the tuned circuit. The bottom one is the output of the detector you build.">
+<text x="20" y="16" font-size="16" fill="#173a43">From the tuned circuit: an AM wave (dashed line = the sound)</text>
+<path id="dm-in" fill="none" stroke="#9caeb7" stroke-width="1.5" d=""/>
+<path id="dm-env" fill="none" stroke="#bb4c13" stroke-width="2.5" stroke-dasharray="7 5" d=""/>
+<text x="20" y="166" font-size="16" fill="#173a43">After your detector</text>
+<path d="M20 250H580" stroke="#9caeb7" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="584" y="255" font-size="15" fill="#173a43">0</text>
+<path id="dm-out" fill="none" stroke="#00796b" stroke-width="2" stroke-linejoin="round" d=""/>
+</svg>
+<label><input type="checkbox" id="dm-d"> Diode</label>
+<label>Smoothing capacitor <select id="dm-c"><option value="0">None</option><option value="1">Too small</option><option value="2">About right</option><option value="3">Too big</option></select></label>
+<label><input type="checkbox" id="dm-k"> Coupling capacitor</label>
+<p id="dm-read" class="readout"></p>
+<p><small>To let you see the carrier, this picture has only 80 carrier waves across the screen. In a real AM radio there would be hundreds of carrier waves for every wiggle of the sound, so the leftover bumps would be far smaller.</small></p>
+</section>
+
+<p>In <a href="p03-transistors.html">the lesson on semiconductors</a> you met the diode, a one-way street for current. Put a diode in the path and only the upward halves of the wave get through. The downward halves are blocked. Cutting a wave down to one direction like this is called <b>rectifying</b> it.</p>
+<p>Look at what that did. The ups no longer have downs to cancel them. The average is not zero any more. Better still, where the carrier is tall the average is high, and where the carrier is short the average is low. The average now rises and falls with the sound.</p>
+
+<h2>3 · Step two: a small capacitor smooths away the carrier</h2>
+<p>The rectified wave is still a row of fast bumps. Now set the smoothing capacitor to <b>About right</b>.</p>
+<p>In <a href="e08-capacitors.html">the capacitor lesson</a> you saw a capacitor act as a bucket that fills quickly and drains slowly through a resistor. Here, each carrier peak tops the bucket up through the diode. Between peaks the diode is shut, and the capacitor drains slowly through the earphone. If the drain is slow compared with the carrier, the voltage hardly drops before the next peak arrives. The output rides along the tops of the peaks. It traces the envelope.</p>
+<p>Now try the other sizes, because the size matters in both directions.</p>
+<ul>
+<li><b>Too small:</b> the bucket empties between one carrier peak and the next. The bumps are still there.</li>
+<li><b>Too big:</b> the bucket drains so slowly that when the sound falls quickly, the output cannot fall with it. The dips of the sound are sliced off. The music is distorted.</li>
+</ul>
+<div class="example">
+<p><b>How long should the capacitor hold its charge? The carrier is 1,000 kHz and the highest sound is 5 kHz.</b></p>
+<ol>
+<li>In <a href="s02-pitch-loudness.html">Unit 3</a> you learned that the time for one wave is 1 ÷ frequency. For the carrier: 1 ÷ 1,000,000 = 0.000001 s, which is 1 µs (one microsecond).</li>
+<li>For the fastest sound: 1 ÷ 5,000 = 0.0002 s, which is 200 µs.</li>
+<li>The capacitor must hold for much longer than 1 µs, and let go much sooner than 200 µs.</li>
+<li>Something around 20 µs does both: 20 times longer than a carrier wave, and 10 times shorter than the fastest sound wave.</li>
+</ol>
+<p>The designer sets that time by choosing the capacitor and the resistance it drains through. It is the time constant, R × C, from the capacitor lesson.</p>
+</div>
+
+<div class="q">
+<p>Quick check. A home-made AM radio sounds rough. On a test instrument, the detector output follows the envelope on the way up but cannot follow it on the way down. Which part is the wrong size?</p>
+<ul class="choices">
+<li data-say="Too small would leave fast carrier bumps. This fault is about being too slow.">The smoothing capacitor is too small</li>
+<li data-ok>The smoothing capacitor is too big</li>
+<li data-say="The diode is working, because the output rises with the envelope.">The diode is missing</li>
+</ul>
+<p class="why">A capacitor that is too big drains too slowly, so the output hangs in the air when the sound drops.</p>
+</div>
+
+<h2>4 · Step three: a coupling capacitor removes the steady level</h2>
+<p>Look at the output with the diode in and the capacitor about right. It has the shape of the sound, but the whole thing sits above zero. It is the sound wave <em>plus</em> a steady voltage.</p>
+<p>That steady part carries no sound. Fed to an amplifier, it would only upset it. Fed to a speaker, it would only warm the coil. So the last step is to pass the signal through one more capacitor, placed in series this time. You know from the last lesson what a capacitor does: it blocks anything steady and lets wiggles through. A capacitor used this way is called a <b>coupling capacitor</b>. Tick <b>Coupling capacitor</b> and watch the output drop down to swing evenly around zero.</p>
+<p>That is the whole detector: <b>diode, smoothing capacitor, coupling capacitor</b>. What comes out is a small copy of the sound that left the studio, ready for an <a href="p05-amplifiers.html">amplifier</a>.</p>
+
+<h2>5 · The crystal set: a radio with no battery</h2>
+<p>Now you can understand the radio from the top of the page. It is called a <b>crystal set</b>, and it has only four parts.</p>
+<figure>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="Schematic of a crystal set: an antenna and ground, a coil and variable capacitor forming a tuned circuit, a diode, a small capacitor and an earphone">
+<g fill="none" stroke="#193649" stroke-width="4" stroke-linejoin="round">
+<path d="M70 8V90M70 32L52 10M70 32L88 10"/>
+<path d="M70 90H270M294 90H500M70 200H500"/>
+<path d="M140 90V104a10 10 0 0 1 0 20a10 10 0 0 1 0 20a10 10 0 0 1 0 20a10 10 0 0 1 0 20V200"/>
+<path d="M210 90V137M188 137H232M188 153H232M210 153V200"/>
+<path d="M294 74V106"/>
+<path d="M380 90V137M358 137H402M358 153H402M380 153V200"/>
+<path d="M500 90V122M500 168V200"/><rect x="478" y="122" width="44" height="46" rx="8" fill="#e7f5f1"/>
+<path d="M70 200V220M50 220H90M57 229H83M64 238H76"/>
+</g>
+<path d="M270 74V106L294 90Z" fill="#193649"/>
+<path d="M184 170L238 120M238 120l-12 3M238 120l-4 12" fill="none" stroke="#bb4c13" stroke-width="3"/>
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="124" y="26">Antenna</text><text x="175" y="72">Tuned circuit</text><text x="282" y="62">Diode</text><text x="388" y="72">Small capacitor</text><text x="500" y="72">Earphone</text><text x="128" y="236">Ground</text></g>
+</svg>
+<figcaption>A crystal set. The antenna catches every station. The tuned circuit picks one. The diode rectifies it. The small capacitor smooths it, and the earphone turns it into sound.</figcaption>
+</figure>
+<p>There is no battery anywhere. Every bit of energy that moves the earphone was sent out by the station’s transmitter, crossed the air as a radio wave and was caught by the antenna. The radio is <em>powered by the radio wave itself</em>.</p>
+<p>The name comes from the first diodes. They were a small lump of a shiny mineral crystal touched by a fine wire, which people called a “cat’s whisker”.</p>
+<p>It is fair to say what a crystal set needs, because adverts for kits often do not:</p>
+<ul>
+<li><b>A long antenna.</b> Usually 15 m or more of wire, strung up high outdoors, to gather enough energy.</li>
+<li><b>A ground connection.</b> A wire to a metal stake in damp earth, to complete the path.</li>
+<li><b>A strong AM station nearby.</b> The power arriving at the antenna is tiny, far less than a thousandth of a watt.</li>
+<li><b>A very sensitive earphone,</b> of a special kind that needs almost no current. Ordinary earbuds will not do.</li>
+<li><b>A special diode.</b> You learned that a silicon diode needs about 0.7 V before it conducts. An antenna signal is much smaller than that. Crystal sets use diodes of other materials that start to conduct at a much lower voltage.</li>
+</ul>
+<p>Even then the sound is faint, and with no amplifier there is no way to turn it up. Every radio that came later added amplifiers before and after the detector, so that a short antenna and a loudspeaker were enough.</p>
+<div class="warn"><p>A long outdoor wire is a real hazard. It must never be anywhere near power lines, and must never be used or left connected when a thunderstorm is possible. Never connect any radio wire to a wall socket. This lesson does not ask you to build a crystal set. If you ever want to, do it with an adult and a proper kit.</p></div>
+
+<h2>6 · FM: turning frequency into voltage</h2>
+<p>An FM wave has the same height all the time. Its envelope is a flat line. Put it through the AM detector you just built and you get a steady voltage and no sound at all. The sound is in the <em>frequency</em>: the carrier speeds up a little when the sound wave is high and slows down a little when it is low.</p>
+<p>So an FM detector needs a different trick: <b>turn changes in frequency into changes in voltage.</b> Once that is done, the rest is easy.</p>
+<p>You already own a part that responds differently to different frequencies: the tuned circuit. Its response is a hill. Tune it a little to one side of the station, so the station sits halfway up the slope. Now when the station’s frequency rises, it climbs the hill and the voltage across the circuit gets bigger. When the frequency falls, it slides down and the voltage gets smaller. The frequency wiggle has become a height wiggle. The FM has been turned into AM, and an ordinary envelope detector can finish the job. This is called <b>slope detection</b>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · FM slope detector</small>
+<svg viewBox="0 0 600 330" width="600" role="img" aria-label="A hill-shaped response curve of a tuned circuit with a dot that slides along it as the station's frequency changes, and a graph of the output over time">
+<rect id="dm-sband" x="235" y="40" width="130" height="132" fill="#e7f5f1"/>
+<path d="M40 172H560" stroke="#193649" stroke-width="3"/>
+<path d="M300 40V172" stroke="#9caeb7" stroke-width="2" stroke-dasharray="5 5"/>
+<path id="dm-scurve" fill="none" stroke="#df8537" stroke-width="4" d=""/>
+<path id="dm-sdrop" stroke="#bb4c13" stroke-width="2" stroke-dasharray="3 4" d=""/>
+<circle id="dm-sdot" r="8" fill="#bb4c13"/>
+<rect x="570" y="42" width="16" height="130" fill="#fff" stroke="#9caeb7"/><rect id="dm-sbar" x="570" y="100" width="16" height="72" fill="#00796b"/>
+<g font-size="15" fill="#173a43"><text x="300" y="190" text-anchor="middle">station’s center frequency</text><text x="46" y="190">lower</text><text x="554" y="190" text-anchor="end">higher</text><text x="588" y="34" text-anchor="end">output</text><text x="44" y="34" fill="#bb4c13">tuned circuit’s response</text></g>
+<text x="40" y="222" font-size="15" fill="#173a43">Over time: sound sent (dashed) and detector output (solid)</text>
+<path id="dm-ssnd" fill="none" stroke="#9caeb7" stroke-width="2.5" stroke-dasharray="7 5" d=""/>
+<path id="dm-sout" fill="none" stroke="#00796b" stroke-width="3" d=""/>
+<path id="dm-snow" stroke="#bb4c13" stroke-width="2" d=""/>
+</svg>
+<label>Tuned circuit is set <select id="dm-stune"><option value="120">A little to one side (station on the slope)</option><option value="0">Dead center (station on the peak)</option></select></label><br>
+<label>Time <input id="dm-st" type="range" min="0" max="100" step="1" value="12" style="width:min(100%,300px)"></label>
+<p id="dm-sread" class="readout"></p>
+<p><small>The pale band shows how far the station’s frequency swings: 75 kHz each way.</small></p>
+</section>
+
+<p>Slide the time and watch the dot ride up and down the slope. Then switch the tuned circuit to dead center. On the peak, the output falls whether the frequency goes up or down, so the output wiggles twice for each wiggle of the sound. That is a badly distorted copy.</p>
+<p>Even on the slope the copy is not perfect, because the side of the hill is curved and not a straight ramp. Slope detection is the simplest picture of FM demodulation, not the best method. Real FM receivers use cleverer circuits built on the same idea. Modern radio chips do it with arithmetic: they turn the signal into numbers and <em>calculate</em> how fast the wave is advancing at each moment.</p>
+
+<div class="q">
+<p>Quick check. A slope detector has the station on the rising side of the hill. The sound wave goes high, so the station’s frequency goes up. What does the detector’s output do?</p>
+<ul class="choices">
+<li data-ok>It goes up</li>
+<li data-say="On the rising side, a higher frequency is nearer the peak, not farther from it.">It goes down</li>
+<li data-say="That would be true on a flat part of the curve. On the slope, every change in frequency changes the output.">It stays the same</li>
+</ul>
+<p class="why">Higher frequency moves the station up the slope, toward the peak, so the tuned circuit answers more strongly.</p>
+</div>
+
+<h2>7 · The limiter: why FM shrugs off noise</h2>
+<p>In <a href="t01-broadcast-bands.html">the lesson on broadcast bands</a> you read that noise mainly changes a wave’s amplitude, and that FM receivers ignore amplitude. Here is how they do it.</p>
+<p>Before the detector, an FM receiver amplifies the signal so much that it <b>clips</b>. In <a href="p05-amplifiers.html">the amplifier lesson</a> clipping was a fault: the tops of the wave are sliced off flat. Here it is done on purpose. Every wave comes out exactly the same height, whatever height it went in. A circuit that does this is called a <b>limiter</b>.</p>
+<p>For AM that would be a disaster, because it would erase the sound. For FM it costs nothing. The sound is in <em>when</em> the wave crosses zero, and slicing off the tops does not move those moments. But a noise spike, which made the wave taller for an instant, is sliced off with everything else.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · noise on AM and FM</small>
+<svg viewBox="0 0 600 380" width="600" role="img" aria-label="Four graphs: an AM signal and the sound an AM radio gets from it, and an FM signal and the sound an FM radio gets from it, with optional noise spikes">
+<g font-size="15" fill="#173a43"><text x="20" y="14">AM signal arriving</text><text x="20" y="104">AM radio: sound out</text><text id="dm-nlab" x="20" y="194">FM signal after the limiter</text><text x="20" y="288">FM radio: sound out</text></g>
+<path id="dm-n1" fill="none" stroke="#5d6b73" stroke-width="1.5" d=""/>
+<path id="dm-n2" fill="none" stroke="#bb4c13" stroke-width="3" d=""/>
+<path id="dm-n3" fill="none" stroke="#5d6b73" stroke-width="1.5" d=""/>
+<path id="dm-n4" fill="none" stroke="#00796b" stroke-width="3" d=""/>
+</svg>
+<label><input type="checkbox" id="dm-nz"> Add noise spikes</label>
+<label><input type="checkbox" id="dm-lim" checked> FM limiter</label>
+<p id="dm-nread" class="readout"></p>
+<p><small>This is a simplified picture, not an exact simulation. Both stations are sending the same slow tone.</small></p>
+</section>
+
+<p>FM’s protection has a limit of its own. If the station is so weak that the noise is as big as the signal, the noise starts to shift the zero crossings too, and the sound breaks up into hiss. But above that point FM stays remarkably clean.</p>
+
+<h3>An aside: how FM carries stereo</h3>
+<p>A stereo FM station must still work on a radio with one speaker. So it does not send “left” and “right”. It sends three things stacked up inside its wide channel:</p>
+<ul>
+<li>the <b>sum</b>, left + right, as ordinary sound up to 15 kHz. A one-speaker radio plays just this.</li>
+<li>a quiet, steady tone at 19 kHz called the <b>pilot tone</b>. It is a flag that says “this program is in stereo”. It sits above the 15 kHz top of the music, so it does not get mixed up with it.</li>
+<li>the <b>difference</b>, left − right, shifted up in frequency to sit around 38 kHz, exactly twice the pilot.</li>
+</ul>
+<p>A stereo receiver spots the pilot, moves the difference back down, and then does two small sums. Sum plus difference gives twice the left. Sum minus difference gives twice the right.</p>
+
+<div class="relay" data-project="fm-radio">
+<p>You will not find a detector diode in the radio project. Its Si4732 radio chip is a whole receiver, and it demodulates with arithmetic.</p>
+<ul>
+<li><b>Demodulation by maths.</b> The chip turns the incoming signal into numbers. For AM it calculates the envelope. For FM it calculates how the frequency is changing. Arithmetic can simply leave the wave’s height out of the FM sum, which does the limiter’s job.</li>
+<li><b>Back to a voltage.</b> The chip then turns the answer back into an audio voltage on its LOUT and ROUT pins. That audio rides on top of a steady level, just like the detector output in the experiment.</li>
+<li><b>Your coupling capacitor.</b> The 4.7 µF capacitor between LOUT and the amplifier’s L input is step three of this lesson. It blocks the steady level and passes the audio. It is an electrolytic, so its + leg goes toward the radio chip.</li>
+<li><b>One speaker.</b> Only the left output is wired to the amplifier, so this build does not play stereo.</li>
+<li><b>The snr number.</b> The screen and the Serial Monitor show <code>snr</code>, the signal-to-noise ratio: how far the station stands above the noise. When it is low, expect hiss on FM and crackle on AM.</li>
+</ul>
+<p>The radio has not been bench-tested yet. When you build it, comparing AM and FM while someone switches a lamp on and off nearby is a good first experiment.</p>
+</div>
+
+<dl class="vocab">
+<dt>Demodulation</dt><dd>Getting the original sound back out of a modulated carrier.</dd>
+<dt>Detector</dt><dd>The circuit in a receiver that does the demodulation.</dd>
+<dt>Envelope</dt><dd>The outline along the tops of a carrier’s peaks. In AM it has the shape of the sound.</dd>
+<dt>Rectify</dt><dd>To let through only one direction of a back-and-forth signal, usually with a diode.</dd>
+<dt>Envelope detector</dt><dd>A diode and a small capacitor that together follow the envelope of an AM wave.</dd>
+<dt>Coupling capacitor</dt><dd>A capacitor in series with a signal that blocks the steady level and passes the wiggles.</dd>
+<dt>Crystal set</dt><dd>The simplest AM radio: antenna, tuned circuit, diode and earphone, powered only by the radio wave.</dd>
+<dt>Slope detection</dt><dd>Demodulating FM by putting the station on the sloping side of a tuned circuit’s response.</dd>
+<dt>Limiter</dt><dd>A circuit that clips every wave to the same height, removing amplitude changes.</dd>
+<dt>Pilot tone</dt><dd>A steady 19 kHz tone that tells an FM receiver the program is in stereo.</dd>
+<dt>Signal-to-noise ratio (SNR)</dt><dd>How much stronger the wanted signal is than the noise.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper for your working. A calculator is fine. A hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which part of an AM detector does the rectifying? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-ok>The diode</li>
+<li data-say="The smoothing capacitor comes after rectifying. It fills in the gaps between peaks.">The smoothing capacitor</li>
+<li data-say="The coupling capacitor removes the steady level at the very end.">The coupling capacitor</li>
+</ul>
+<p class="why">A diode passes current one way only, so it keeps one half of the wave and blocks the other.</p>
+</div>
+
+<div class="q" data-text="envelope|the envelope|envelop">
+<p>What is the name for the outline along the tops of an AM carrier’s peaks? One word. <span class="level">warm-up</span></p>
+<p class="hint">Look back at section 1. The word is in bold there.</p>
+<p class="why">The envelope. In AM, the envelope has the shape of the sound.</p>
+</div>
+
+<div class="q">
+<p>Put the three steps of an AM detector in the right order. <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Smoothing before rectifying would just average the ups and downs to zero.">Smooth, rectify, remove the steady level</li>
+<li data-ok>Rectify, smooth, remove the steady level</li>
+<li data-say="The steady level only appears after rectifying, so it cannot be removed first.">Remove the steady level, rectify, smooth</li>
+</ul>
+<p class="why">Diode first (rectify), then the small capacitor (smooth), then the coupling capacitor (remove the steady level).</p>
+</div>
+
+<div class="q" data-answer="500">
+<p>An AM station’s carrier is 1,000 kHz. It is sending a pure tone of 2 kHz. How many carrier waves fit into one wave of the tone?</p>
+<p class="hint">How many times faster is the carrier than the tone?</p>
+<p class="why">1,000 ÷ 2 = 500 carrier waves for each wave of sound. That is why a real detector’s output looks much smoother than the one in the experiment.</p>
+</div>
+
+<div class="q" data-answer="250" data-unit="µs">
+<p>The highest sound an AM station sends is 4 kHz. How long does one wave of that sound last, in microseconds?</p>
+<p class="hint">Time for one wave = 1 ÷ frequency in Hz. Then 1 s = 1,000,000 µs.</p>
+<p class="why">1 ÷ 4,000 = 0.00025 s = 250 µs. The smoothing capacitor must let go much faster than this.</p>
+</div>
+
+<div class="q">
+<p>A detector’s output shows the shape of the sound, but with fast, fuzzy bumps at the carrier frequency all along it. What is the most likely cause?</p>
+<ul class="choices">
+<li data-ok>The smoothing capacitor is too small</li>
+<li data-say="Too big gives a smooth output that cannot follow the sound downward.">The smoothing capacitor is too big</li>
+<li data-say="The coupling capacitor only shifts the whole signal down to zero. It does not add or remove bumps.">The coupling capacitor is missing</li>
+</ul>
+<p class="why">A capacitor that is too small empties between carrier peaks, so the carrier bumps are still there.</p>
+</div>
+
+<div class="q" data-answer="0.3" data-unit="V" data-tol="0.005">
+<p>A detector’s output is a steady tone that swings evenly between 0.1 V and 0.5 V. What steady level will a coupling capacitor remove?</p>
+<p class="hint">The steady level is the middle of the swing. Add the two ends and halve.</p>
+<p class="why">(0.1 + 0.5) ÷ 2 = 0.3 V. After the coupling capacitor the tone swings between −0.2 V and +0.2 V.</p>
+</div>
+
+<div class="q">
+<p>A crystal set plays a station with no battery. Where does the energy that moves the earphone come from?</p>
+<ul class="choices">
+<li data-say="A crystal diode makes no energy. It only lets current through one way.">From the crystal</li>
+<li data-ok>From the station’s transmitter, carried by the radio wave</li>
+<li data-say="The ground wire completes the circuit. It is not a source of energy.">From the ground connection</li>
+</ul>
+<p class="why">The antenna collects a tiny part of the energy the transmitter sent out. That is why a crystal set needs a long antenna and a strong station.</p>
+</div>
+
+<div class="q" data-answer="100" data-unit="mV">
+<p>On its slope, a slope detector’s output rises by 2 mV for every 1 kHz rise in frequency. A loud sound pushes an FM station’s frequency up by 50 kHz. By how much does the output rise? <span class="level stretch">stretch</span></p>
+<p class="hint">2 mV for each kilohertz, and there are 50 of them.</p>
+<p class="why">2 × 50 = 100 mV. Frequency change has become voltage change.</p>
+</div>
+
+<div class="q">
+<p>A friend builds a crystal set but puts the diode in backward. What happens? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The diode still passes one half of the wave. Think about which half, and whether that matters.">Nothing gets through, so it is silent</li>
+<li data-ok>It still works. The diode keeps the other half of the wave, which has the same envelope</li>
+<li data-say="A diode cannot amplify. It only blocks one direction.">It gets louder</li>
+</ul>
+<p class="why">The AM wave is the same shape above and below zero. Keeping the lower half gives the same sound, just upside down, and your ears cannot tell the difference.</p>
+</div>
+
+<div class="q" data-answer="7">
+<p>A stereo receiver gets these two numbers at one instant: sum (left + right) = 10 and difference (left − right) = 4. What is the left signal? <span class="level stretch">stretch</span></p>
+<p class="hint">Add the sum and the difference. What do you get twice of?</p>
+<p class="why">10 + 4 = 14, which is twice the left, so left = 7. (And 10 − 4 = 6 is twice the right, so right = 3. Check: 7 + 3 = 10 and 7 − 3 = 4.)</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these in your notebook, away from the screen.</p>
+<ol>
+<li><b>Draw the detector at work.</b> Draw four small graphs, one under the other: an AM wave; the same wave after the diode; after the smoothing capacitor; after the coupling capacitor. Mark the zero line on each one.</li>
+<li><b>Timing table.</b> Copy and complete. Then for each row, suggest a hold time for the smoothing capacitor that is at least 10 times longer than one carrier wave and at least 10 times shorter than one sound wave.
+<div class="scroll"><table>
+<tr><th>Carrier</th><th>Time for one carrier wave</th><th>Highest sound</th><th>Time for one sound wave</th></tr>
+<tr><td>1,000 kHz</td><td>? µs</td><td>5 kHz</td><td>? µs</td></tr>
+<tr><td>500 kHz</td><td>? µs</td><td>4 kHz</td><td>? µs</td></tr>
+</table></div></li>
+<li><b>Stereo sums.</b> Work out left and right for each pair: (a) sum 12, difference 2. (b) sum 8, difference 0. (c) sum 6, difference −4. What does (b) tell you about the sound at that instant?</li>
+<li><b>Noise hunt.</b> With an adult, tune a radio with an AM band to a quiet spot between stations. Switch a lamp on and off nearby. Hold the radio near a phone charger or an LED lamp. Write down which things make clicks or buzzes. Repeat on FM. If you have no such radio, write what you predict and why.</li>
+<li><b>Explain it.</b> Tell a family member how a crystal set can work with no battery, and why almost nobody listens to one today.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> Graph 1 swings equally above and below zero, tall then short. Graph 2 has only the top halves. Graph 3 is a smooth line along the tops, all above zero. Graph 4 is the same smooth shape, moved down so that it swings evenly around zero.</p>
+<p><b>2.</b> Row 1: 1 ÷ 1,000,000 s = 1 µs and 1 ÷ 5,000 s = 200 µs. Any hold time from 10 µs to 20 µs fits. Row 2: 1 ÷ 500,000 s = 2 µs and 1 ÷ 4,000 s = 250 µs. Any hold time from 20 µs to 25 µs fits.</p>
+<p><b>3.</b> (a) left 7, right 5. (b) left 4, right 4: both sides are the same, so at that instant the sound is the same in both speakers. (c) left 1, right 5.</p>
+<p><b>4.</b> Most people find that switches, chargers, LED lamps and computers make clicks and buzzes on AM, and little or nothing on FM. Noise changes amplitude, and FM ignores amplitude.</p>
+<p><b>5.</b> A good explanation: the antenna collects a tiny bit of the energy the station sent out, and that is enough to move a very sensitive earphone. But it needs a long antenna, a ground and a strong station, and it cannot be made louder, so radios with amplifiers replaced it.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A raw radio wave makes no sound: it is too fast, and its ups and downs cancel.</li>
+<li><b>AM detector:</b> a diode rectifies, a small capacitor smooths to leave the <b>envelope</b>, a coupling capacitor removes the steady level.</li>
+<li>The smoothing capacitor must hold longer than a carrier wave but let go faster than the sound changes.</li>
+<li>A <b>crystal set</b> is a tuned circuit, a diode and an earphone, powered only by the radio wave. It needs a long antenna and a strong station.</li>
+<li><b>FM detector:</b> turn frequency changes into voltage changes, for example on the slope of a tuned circuit.</li>
+<li>A <b>limiter</b> clips every wave to the same height. FM loses nothing, and amplitude noise disappears.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, TAU = 2 * Math.PI;
+
+  // ---------- lab 1: AM detector ----------
+  var N = 2240, CYC = 80, s1 = [], env = [], i, u, m;
+  for (i = 0; i <= N; i++) {
+    u = i / N; m = 0.5 * Math.sin(TAU * 2 * u) + 0.15 * Math.sin(TAU * 4 * u + 0.6);
+    env[i] = (1 + m) / 1.65; s1[i] = env[i] * Math.sin(TAU * CYC * u);
+  }
+  (function () {
+    var a = '', e = '';
+    for (i = 0; i <= N; i++) {
+      a += (i ? 'L' : 'M') + (20 + i / 4) + ' ' + (80 - 52 * s1[i]).toFixed(1);
+      if (i % 8 === 0) e += (i ? 'L' : 'M') + (20 + i / 4) + ' ' + (80 - 52 * env[i]).toFixed(1);
+    }
+    $('dm-in').setAttribute('d', a); $('dm-env').setAttribute('d', e);
+  })();
+  function detector() {
+    var diode = $('dm-d').checked, cap = Number($('dm-c').value), cpl = $('dm-k').checked;
+    var k = [0, Math.exp(-1 / 8), Math.exp(-1 / 224), Math.exp(-1 / 4000)][cap], out = [], v = diode && cap ? env[0] : 0, sum = 0, d = '', msg;
+    for (i = 0; i <= N; i++) {
+      if (!diode) v = s1[i] * [1, 0.5, 0.06, 0.02][cap];
+      else { var r = Math.max(0, s1[i]); v = cap ? Math.max(r, v * k) : r; }
+      out[i] = v; sum += v;
+    }
+    var mean = cpl ? sum / (N + 1) : 0;
+    for (i = 0; i <= N; i++) d += (i ? 'L' : 'M') + (20 + i / 4) + ' ' + (250 - 62 * (out[i] - mean)).toFixed(1);
+    $('dm-out').setAttribute('d', d);
+    if (!diode) msg = cap
+      ? 'No diode: the capacitor just soaks up the fast wave. The ups and downs still cancel, so no sound comes out.'
+      : 'No diode: the wave swings up and down equally. Its average is zero, and an earphone cannot follow a million swings a second. You hear nothing.';
+    else if (cap === 0) msg = 'Rectified: the bottom halves are gone. The average is no longer zero, and it rises and falls with the sound. But the fast carrier bumps are all still there.';
+    else if (cap === 1) msg = 'Too small: the capacitor empties between one carrier peak and the next, so the output is still very bumpy.';
+    else if (cap === 2) msg = 'About right: the capacitor holds the voltage from one carrier peak to the next, but can still fall when the sound falls. The output follows the envelope.';
+    else msg = 'Too big: the capacitor drains so slowly that the output cannot follow the sound down. The dips are sliced off, so the sound is distorted.';
+    if (cpl) msg += diode && cap ? ' The coupling capacitor has removed the steady level, so the output is now centered on zero.' : ' The coupling capacitor has nothing useful to do yet.';
+    $('dm-read').textContent = msg;
+  }
+  $('dm-d').onchange = $('dm-c').onchange = $('dm-k').onchange = detector;
+  detector();
+
+  // ---------- lab 2: FM slope detector ----------
+  function SX(off) { return 300 + off * 260 / 300; }           // kHz away from the station's center -> x
+  function slope() {
+    var f0 = Number($('dm-stune').value), t = Number($('dm-st').value) / 100, d = '', x, off, a = '', b = '';
+    function resp(o) { var k = (o - f0) / 120; return 1 / Math.sqrt(1 + k * k); }
+    function RY(r) { return 172 - 126 * r; }
+    for (x = 40; x <= 560; x += 2) { off = (x - 300) * 300 / 260; d += (x > 40 ? 'L' : 'M') + x + ' ' + RY(resp(off)).toFixed(1); }
+    $('dm-scurve').setAttribute('d', d);
+    var lo = resp(-75), hi = resp(75), top = f0 ? Math.max(lo, hi) : 1, bot = Math.min(lo, hi), mid = (top + bot) / 2, half = (top - bot) / 2;
+    for (x = 40; x <= 560; x += 2) {
+      var tt = (x - 40) / 520, snd = Math.sin(TAU * 2 * tt), o = resp(75 * snd);
+      a += (x > 40 ? 'L' : 'M') + x + ' ' + (275 - 36 * snd).toFixed(1);
+      b += (x > 40 ? 'L' : 'M') + x + ' ' + (275 - 36 * (o - mid) / half).toFixed(1);
+    }
+    $('dm-ssnd').setAttribute('d', a); $('dm-sout').setAttribute('d', b);
+    var now = Math.sin(TAU * 2 * t), dev = 75 * now, r = resp(dev), nx = 40 + 520 * t;
+    $('dm-sdot').setAttribute('cx', SX(dev).toFixed(1)); $('dm-sdot').setAttribute('cy', RY(r).toFixed(1));
+    $('dm-sdrop').setAttribute('d', 'M' + SX(dev).toFixed(1) + ' ' + RY(r).toFixed(1) + 'H570');
+    $('dm-sbar').setAttribute('y', RY(r).toFixed(1)); $('dm-sbar').setAttribute('height', (172 - RY(r)).toFixed(1));
+    $('dm-snow').setAttribute('d', 'M' + nx.toFixed(1) + ' 232V318');
+    var k = Math.round(Math.abs(dev));
+    var where = k === 0 ? 'The sound wave is at its middle, so the station is exactly on its center frequency.'
+      : 'The sound wave is ' + (dev > 0 ? 'high' : 'low') + ', so the station is ' + k + ' kHz ' + (dev > 0 ? 'above' : 'below') + ' its center frequency.';
+    $('dm-sread').textContent = where + ' Output: ' + Math.round(100 * r) + '% of the peak. ' + (f0
+      ? 'On the slope, higher frequency gives more output and lower frequency gives less. The output copies the sound.'
+      : 'On the peak, the output drops whichever way the frequency moves. The output no longer copies the sound.');
+  }
+  $('dm-stune').onchange = $('dm-st').oninput = slope;
+  slope();
+
+  // ---------- lab 3: noise on AM and FM ----------
+  var M = 1120, SPIKES = [0.18, 0.46, 0.77];
+  function noise() {
+    var on = $('dm-nz').checked, lim = $('dm-lim').checked, p1 = '', p2 = '', p3 = '', p4 = '', th = 0, j, x;
+    function cl(v, a) { return Math.max(-a, Math.min(a, v)); }
+    for (j = 0; j <= M; j++) {
+      var uu = j / M, a = Math.sin(TAU * 2 * uu), B = 0;
+      if (on) SPIKES.forEach(function (c) { B += 0.9 * Math.exp(-Math.pow((uu - c) / 0.008, 2)); });
+      var E = (1 + 0.5 * a) / 1.5, ta = TAU * 50 * uu;
+      var am = E * Math.sin(ta) + B * Math.sin(ta + 1.2);
+      var amOut = (Math.sqrt(E * E + B * B + 2 * E * B * Math.cos(1.2)) - 2 / 3) * 3;
+      th += TAU * (40 + 14 * a) / M;
+      var fm = Math.sin(th) + B * Math.sin(th + 1.2);
+      var fmShow = lim ? cl(3 * fm, 1) * 0.8 : fm;
+      var fmOut = lim ? a + 0.12 * B : a + 1.6 * B;
+      x = 20 + j / 2;
+      p1 += (j ? 'L' : 'M') + x + ' ' + (56 - 20 * am).toFixed(1);
+      p2 += (j ? 'L' : 'M') + x + ' ' + (146 - 20 * cl(amOut, 1.75)).toFixed(1);
+      p3 += (j ? 'L' : 'M') + x + ' ' + (236 - 20 * fmShow).toFixed(1);
+      p4 += (j ? 'L' : 'M') + x + ' ' + (332 - 20 * cl(fmOut, 1.75)).toFixed(1);
+    }
+    $('dm-n1').setAttribute('d', p1); $('dm-n2').setAttribute('d', p2); $('dm-n3').setAttribute('d', p3); $('dm-n4').setAttribute('d', p4);
+    $('dm-nlab').textContent = lim ? 'FM signal after the limiter' : 'FM signal arriving (no limiter)';
+    $('dm-nread').textContent = !on
+      ? 'No noise: both radios give a clean copy of the tone.' + (lim ? ' Notice that the limiter has clipped the FM wave to flat tops, and the sound is not harmed.' : '')
+      : lim ? 'Each spike makes the waves taller for a moment. The AM detector follows the outline, so every spike comes out as a loud click. The FM limiter clips every wave to the same height, so the spikes are gone before the detector sees them. Only a tiny trace is left, because noise also nudges the timing of the wave a little.'
+      : 'Without the limiter, a simple FM detector such as a slope detector reacts to height as well as frequency, so the spikes get through as clicks. The limiter is what keeps FM quiet.';
+  }
+  $('dm-nz').onchange = $('dm-lim').onchange = noise;
+  noise();
+})();
+</script>
+</body>
+</html>

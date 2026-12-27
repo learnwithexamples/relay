@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload the sketch • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.up-log{background:#103b42;color:#e7f5f1;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:8px;padding:12px 14px;min-height:8.5em;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.up-log b{color:#ffc36a}
+</style>
+</head>
+<body data-lesson="b4">
+<main>
+<h1>Upload the sketch</h1>
+
+<p class="hook">Your two radios are wired, but right now they are just parts joined by wires. They do not know what a microphone is, or what a packet is. The instructions are sitting on your computer as 116 lines of text. How do you pour a text file into a chip the size of a fingernail?</p>
+
+<div class="goals"><ul>
+<li>explain what “verify” and “upload” do to your sketch</li>
+<li>set up Arduino IDE 2 with exactly the right ESP32 tools (core version 2.0.17)</li>
+<li>upload the same sketch to radio A and radio B, and rescue a stuck upload with the BOOT and EN buttons</li>
+<li>open the serial monitor at 115200 baud and find the word READY</li>
+<li>work out what is wrong when the computer cannot see your board</li>
+</ul></div>
+
+<div class="warn"><p>Before you plug anything in: you should have done the meter checks at the end of <a href="w07-wiring.html">the wiring lesson</a>. If a board ever gets hot or smells unusual, <b>unplug it immediately</b> and have an adult inspect it. Unplug the USB cable before you change any wire.</p></div>
+
+<h2>1 · From text to a running chip</h2>
+<p>In <a href="../../learn/c01-what-is-a-program.html">Unit 6</a> you learned that a <b>sketch</b> is a program written as text that people can read. The ESP32 cannot read text. Its processor only understands <b>machine code</b>: long lists of numbers, where each number is one tiny instruction such as “add these two values”.</p>
+<p>So the journey has two parts.</p>
+<ul>
+<li><b>Compile.</b> A program on your computer called the <b>compiler</b> translates the sketch into machine code. It also checks your spelling and grammar. If a semicolon is missing, it stops and tells you the line. In Arduino IDE the button for this is called <b>Verify</b>.</li>
+<li><b>Upload.</b> The computer sends the machine code down the USB cable. A small chip on the board (on the recommended board it is called a CH340C) turns USB messages into a simple two-wire stream of bits called <b>serial</b>. The ESP32 catches those bits and stores them in its <b>flash memory</b>. In <a href="../../learn/p04-chips-esp32.html">the ESP32 lesson</a> you saw that flash keeps its contents when the power is off. That is why a programmed radio works later from a power bank with no computer nearby.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 700 250" width="700" role="img" aria-label="The sketch is compiled into machine code on the computer, sent through the USB cable and the USB-to-serial chip, and stored in the ESP32's flash memory">
+<rect x="10" y="20" width="330" height="210" rx="12" fill="#e7f5f1" stroke="#9caeb7" stroke-width="2"/>
+<text x="26" y="46" font-size="17" font-weight="bold" fill="#173a43">Your computer</text>
+<rect x="28" y="70" width="120" height="80" rx="8" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="88" y="100" font-size="16" text-anchor="middle" fill="#173a43">Relay.ino</text>
+<text x="88" y="124" font-size="15" text-anchor="middle" fill="#173a43">text you read</text>
+<path d="M150 110H196" stroke="#00796b" stroke-width="4"/><path d="M196 110l-12 -8v16z" fill="#00796b"/>
+<rect x="200" y="70" width="124" height="80" rx="8" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="262" y="100" font-size="16" text-anchor="middle" fill="#173a43">machine code</text>
+<text x="262" y="124" font-size="15" text-anchor="middle" fill="#173a43">1011 0010 …</text>
+<text x="174" y="180" font-size="16" text-anchor="middle" fill="#00564d" font-weight="bold">1 Verify = compile</text>
+<text x="174" y="204" font-size="15" text-anchor="middle" fill="#173a43">the compiler translates</text>
+<path d="M326 110H400" stroke="#df8537" stroke-width="5"/><path d="M400 110l-12 -8v16z" fill="#df8537"/>
+<text x="372" y="92" font-size="15" text-anchor="middle" fill="#173a43">USB</text>
+<rect x="392" y="20" width="298" height="210" rx="12" fill="#fff3e4" stroke="#9caeb7" stroke-width="2"/>
+<text x="408" y="46" font-size="17" font-weight="bold" fill="#173a43">ESP32 board</text>
+<rect x="408" y="76" width="104" height="68" rx="8" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="460" y="104" font-size="15" text-anchor="middle" fill="#173a43">USB-to-serial</text>
+<text x="460" y="126" font-size="15" text-anchor="middle" fill="#173a43">chip</text>
+<path d="M514 110H556" stroke="#df8537" stroke-width="5"/><path d="M556 110l-12 -8v16z" fill="#df8537"/>
+<rect x="560" y="76" width="116" height="68" rx="8" fill="#fff" stroke="#193649" stroke-width="3"/>
+<text x="618" y="104" font-size="15" text-anchor="middle" fill="#173a43">ESP32</text>
+<text x="618" y="126" font-size="15" text-anchor="middle" fill="#173a43">flash memory</text>
+<text x="541" y="180" font-size="16" text-anchor="middle" fill="#bb4c13" font-weight="bold">2 Upload = send and store</text>
+<text x="541" y="204" font-size="15" text-anchor="middle" fill="#173a43">stays when power is off</text>
+</svg>
+<figcaption>Verify translates the sketch. Upload verifies first, then sends the result down the cable into the chip’s flash memory.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. You click Verify and it finishes with no errors. What has changed inside the ESP32?</p>
+<ul class="choices">
+<li data-say="Verify only translates on the computer. Nothing travels down the cable.">The new program is now in its flash memory</li>
+<li data-ok>Nothing yet. Verify only happens on the computer</li>
+<li data-say="Verify never erases anything on the board.">Its old program has been erased</li>
+</ul>
+<p class="why">Verify is the compile step. It proves the sketch can be translated. Only Upload sends the machine code to the board.</p>
+</div>
+
+<h2>2 · Get the tools ready (once per computer)</h2>
+<p>You need a computer (Windows, Mac or Linux) and an internet connection. The internet is needed <b>only for installing the tools</b>. After that, uploading works offline, and the finished radios never use the internet at all.</p>
+
+<ol class="steps">
+<li><b>Install Arduino IDE 2.</b> Download it from <a href="https://www.arduino.cc/en/software/">arduino.cc/en/software</a> and install it with an adult. <b>IDE</b> means “integrated development environment”. That is a long name for one app that holds a text editor, the compiler and the upload button.</li>
+<li><b>Get the sketch.</b> Download <a href="Firmware.zip">Firmware.zip</a> and unzip it. Inside is a folder called <code>Relay</code> holding one file, <code>Relay.ino</code>. Open <code>Relay.ino</code> in Arduino IDE 2 (File → Open). Keep the file inside its <code>Relay</code> folder. Arduino wants a sketch to live in a folder with the same name.</li>
+<li><b>Tell the IDE where to find ESP32 tools.</b> Arduino IDE knows about Arduino boards, but the ESP32 is made by a company called Espressif. Open Settings (on a Mac) or File → Preferences (on Windows and Linux). Find the box named <b>Additional Boards Manager URLs</b> and add this address on its own line:<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code><br>Copy it exactly. One wrong letter and the next step finds nothing.</li>
+<li><b>Install the ESP32 core, version 2.0.17.</b> Open Boards Manager (the circuit-board icon at the left edge, or Tools → Board → Boards Manager). Search for <code>esp32</code>. Pick <b>esp32 by Espressif Systems</b>. In the version list choose <b>2.0.17</b>, then click Install. It is a big download, so give it a few minutes.</li>
+</ol>
+
+<h3>Why exactly 2.0.17?</h3>
+<p>A <b>core</b> is the set of ready-made code that teaches Arduino IDE how to talk to one family of chips. Functions the sketch calls, such as <code>i2s_read</code> and <code>esp_now_send</code>, live in the core, not in <code>Relay.ino</code>.</p>
+<p>Cores change over time. The Relay sketch uses the ESP-NOW callback and the I²S functions the way version 2.0.17 defines them. The newer 3.x cores changed those functions, so <b>avoid 3.x for this sketch</b>. It is like a recipe written for one model of oven. The recipe is fine. It just names buttons that a newer oven does not have.</p>
+<p>You do not need to install any extra libraries. Everything the sketch includes comes with the core.</p>
+
+<div class="q">
+<p>Quick check. A friend installs the newest 3.x ESP32 core and the sketch will not compile. What is the best fix?</p>
+<ul class="choices">
+<li data-say="The sketch is fine. It was written for a different version of the core.">Rewrite random lines until the errors go away</li>
+<li data-ok>Open Boards Manager and switch the esp32 core to version 2.0.17</li>
+<li data-say="The board has nothing to do with compiling. Compiling happens on the computer.">Buy a different ESP32 board</li>
+</ul>
+<p class="why">The sketch calls functions as version 2.0.17 defines them. Boards Manager lets you pick an exact version from a list.</p>
+</div>
+
+<h2>3 · Upload to radio A</h2>
+<ol class="steps">
+<li><b>Plug in A.</b> Connect radio A to the computer with a USB <b>data</b> cable. (Section 5 explains why some cables cannot carry data.) Keep the speaker away from your ears.</li>
+<li><b>Choose the board.</b> Tools → Board → ESP32 Arduino → <b>ESP32 Dev Module</b>. On some computers the sub-menu is simply called “esp32”.</li>
+<li><b>Choose the port.</b> Tools → Port, then select the port that appeared when you plugged the board in. A <b>port</b> is the computer’s name for one connection. The name looks different on each kind of computer. Not sure which one is your board? Unplug it, look at the list, plug it back in and see which name returns.</li>
+<li><b>Set the upload speed.</b> Tools → Upload Speed → <b>115200</b>.</li>
+<li><b>Verify, then Upload.</b> Click Verify (the tick) and wait for it to finish without errors. Then click Upload (the arrow). The first compile is slow. Watch the black output panel at the bottom.</li>
+<li><b>If it is stuck at “Connecting…”,</b> hold the board’s <b>BOOT</b> button until the output says it is writing, then release it.</li>
+<li><b>Start the new program.</b> When the upload has finished, make sure BOOT is released, then tap <b>EN</b> once.</li>
+</ol>
+
+<h3>What BOOT and EN really do</h3>
+<p>In <a href="../../learn/p04-chips-esp32.html">the ESP32 lesson</a> you met the board’s two buttons. <b>EN</b> is the reset button. Tapping it makes the chip start again from the very beginning, like switching it off and on.</p>
+<p>Each time the ESP32 starts, the first thing it does is look at the pin called GPIO0. That is the pin the BOOT button connects to ground. You know this trick from <a href="../../learn/p01-buttons-pullups.html">the pull-up lesson</a>: not pressed reads HIGH, pressed reads LOW.</p>
+<ul>
+<li>GPIO0 <b>HIGH</b> at start-up (BOOT not pressed): run the program stored in flash.</li>
+<li>GPIO0 <b>LOW</b> at start-up (BOOT held): do not run it. Wait quietly for a new program to arrive over USB. This waiting state is called <b>download mode</b>.</li>
+</ul>
+<p>Normally the computer presses these two “buttons” for you electrically through the USB chip. On some boards that automatic trick does not work every time. Then you do it by hand: holding BOOT while the upload begins puts the chip in download mode.</p>
+<p>Once the sketch is running, the chip no longer cares about GPIO0 for starting up, so the sketch is free to use the very same button as the talk button. That is why the rule is: <b>hold BOOT to talk only after start-up</b>. If you hold BOOT and tap EN, you get download mode and silence.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · BOOT, EN and the upload</small>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="An ESP32 board with its EN and BOOT buttons and a label showing what the chip is doing">
+<rect x="20" y="20" width="560" height="150" rx="14" fill="#103b42"/>
+<rect x="0" y="72" width="46" height="46" rx="6" fill="#9caeb7" stroke="#193649" stroke-width="3"/>
+<text x="23" y="140" font-size="15" text-anchor="middle" fill="#e7f5f1">USB</text>
+<rect x="70" y="36" width="50" height="34" rx="6" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<circle cx="95" cy="53" r="9" fill="#193649"/>
+<text x="130" y="59" font-size="16" fill="#e7f5f1">EN</text>
+<rect id="up-bootbtn" x="70" y="120" width="50" height="34" rx="6" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<circle id="up-bootdot" cx="95" cy="137" r="9" fill="#193649"/>
+<text x="130" y="143" font-size="16" fill="#e7f5f1">BOOT</text>
+<rect id="up-chip" x="230" y="44" width="230" height="102" rx="8" fill="#e7f5f1" stroke="#9caeb7" stroke-width="3"/>
+<text x="345" y="72" font-size="16" text-anchor="middle" fill="#173a43">ESP32 is…</text>
+<text id="up-state" x="345" y="104" font-size="19" font-weight="bold" text-anchor="middle" fill="#00564d"></text>
+<text id="up-state2" x="345" y="130" font-size="15" text-anchor="middle" fill="#173a43"></text>
+<path d="M480 50h20v12h-20v12h20v12h-20v12h20v12h-20v12h20v12h-20" fill="none" stroke="#ffc36a" stroke-width="4"/>
+<text x="530" y="165" font-size="15" text-anchor="middle" fill="#e7f5f1">antenna</text>
+</svg>
+<label><input type="checkbox" id="up-hold"> Hold BOOT down</label>
+<label>This board’s automatic upload trick <select id="up-auto"><option value="1">works</option><option value="0">does not work</option></select></label><br>
+<button type="button" id="up-en">Tap EN</button>
+<button type="button" id="up-go">Click Upload in the IDE</button>
+<button type="button" id="up-clear" class="ghost">Start over</button>
+<div class="up-log" id="up-log" aria-live="polite"></div>
+<p><small>This is a model of what the real board does. The real messages are longer. Try this: set the trick to “does not work”, click Upload and watch it fail. Then find the button order that gets the sketch running.</small></p>
+</section>
+
+<div class="q">
+<p>Quick check. The upload finished, but you were still holding BOOT when you tapped EN. What will the board do?</p>
+<ul class="choices">
+<li data-say="It would, if GPIO0 were HIGH at start-up. Holding BOOT makes it LOW.">Run the new sketch and print READY</li>
+<li data-ok>Sit in download mode, waiting for another program</li>
+<li data-say="Nothing is erased. The sketch is safe in flash. It just is not being run.">Erase the sketch</li>
+</ul>
+<p class="why">At every start the chip reads GPIO0. LOW means “wait for a download”. Release BOOT, tap EN again, and the sketch runs.</p>
+</div>
+
+<h2>4 · Listen to the board: the serial monitor</h2>
+<p>The same USB cable that carried the program in can carry text back out. In the sketch, <code>Serial.begin(115200)</code> opens that channel, and <code>Serial.println(…)</code> sends a line of text. The window that shows it is the <b>serial monitor</b> (Tools → Serial Monitor).</p>
+
+<ol class="steps">
+<li>Open the serial monitor. In its speed menu choose <b>115200 baud</b>.</li>
+<li>With BOOT released, tap <b>EN</b>. Look for this line:<br><code>READY - release BOOT to listen. Send b for a short speaker test.</code></li>
+<li>After READY, a new status line appears every second, something like <code>peak=96 tx=0 rx=0 errors=0 queueDrops=0</code>. Your numbers will be different. You will learn to read every part of it in <a href="w09-test-troubleshoot.html">the next lesson</a>.</li>
+<li><b>Repeat everything in section 3 and this section with radio B.</b> Unplug A, plug in B, pick its port (it may have a different name), upload, and look for READY.</li>
+</ol>
+
+<p>Both radios get exactly the same sketch. Both use channel 1 and the same GROUP number. No passwords, no MAC addresses and no phone pairing are needed.</p>
+
+<h3>What does “baud” mean?</h3>
+<p>Serial sends one bit at a time down a single wire, as you saw in <a href="../../learn/d05-clocks-i2s.html">the clocks and I²S lesson</a>. But this kind of serial has <em>no clock wire</em>. Instead, both ends agree beforehand how long each bit lasts. <b>Baud</b> is the number of signal steps per second. For this simple kind of serial, each step is one bit, so 115200 baud means 115,200 bits each second.</p>
+<p>Each character (a letter, digit or space) is sent as 10 bits: one start bit to say “here comes a character”, 8 data bits (one byte, as in <a href="../../learn/d02-bytes-numbers.html">the bytes lesson</a>) and one stop bit.</p>
+
+<div class="example">
+<p><b>How many characters per second can the board send at 115200 baud?</b></p>
+<ol>
+<li>Bits per second: 115,200.</li>
+<li>Bits per character: 1 start + 8 data + 1 stop = 10.</li>
+<li>Characters per second = 115,200 ÷ 10 = 11,520.</li>
+<li>Check it is sensible: the status line is only a few dozen characters, once a second. There is plenty of room.</li>
+</ol>
+</div>
+
+<p>If the monitor is set to a different speed from the board, it slices the stream into bits at the wrong moments. The bits are all there, but they are read in the wrong places, so you see nonsense characters. Try it.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · matching the baud rate</small>
+<p>The board always sends at 115200 baud, because the sketch says <code>Serial.begin(115200)</code>.</p>
+<label>Serial monitor speed <select id="up-baud"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option></select> baud</label>
+<div class="up-log" id="up-mon" aria-live="polite"></div>
+<p class="readout" id="up-baudsay"></p>
+<p><small>The nonsense shown here is made up to give the idea. Real mismatched text looks different each time, but it is just as unreadable.</small></p>
+</section>
+
+<h2>5 · No serial port?</h2>
+<p>Sometimes the Port menu is empty or grey, and the computer acts as if nothing is plugged in. Work through this list in order. Each item is quick.</p>
+
+<figure>
+<svg viewBox="0 0 640 210" width="640" role="img" aria-label="Inside a USB data cable there are four wires: two for power and two for data. A charge-only cable has only the two power wires.">
+<text x="20" y="28" font-size="17" font-weight="bold" fill="#173a43">Data cable: 4 wires</text>
+<rect x="20" y="40" width="270" height="120" rx="60" fill="#e7f5f1" stroke="#193649" stroke-width="3"/>
+<path d="M50 66H260" stroke="#bb4c13" stroke-width="6"/><path d="M50 90H260" stroke="#00a27e" stroke-width="6"/><path d="M50 112H260" stroke="#00796b" stroke-width="6"/><path d="M50 136H260" stroke="#193649" stroke-width="6"/>
+<g font-size="15" fill="#173a43"><text x="20" y="184">red 5 V · two data wires · black GND</text></g>
+<text x="350" y="28" font-size="17" font-weight="bold" fill="#173a43">Charge-only cable: 2 wires</text>
+<rect x="350" y="40" width="270" height="120" rx="60" fill="#fff3e4" stroke="#193649" stroke-width="3"/>
+<path d="M380 66H590" stroke="#bb4c13" stroke-width="6"/><path d="M380 136H590" stroke="#193649" stroke-width="6"/>
+<path d="M380 90H590M380 112H590" stroke="#9caeb7" stroke-width="3" stroke-dasharray="6 8"/>
+<text x="350" y="184" font-size="15" fill="#173a43">power only · the board lights up but is invisible</text>
+</svg>
+<figcaption>Both cables power the board. Only the data cable lets the computer talk to it. From the outside they can look identical.</figcaption>
+</figure>
+
+<ol class="steps">
+<li><b>Try a known data cable.</b> Many cables sold with lamps, fans and power banks are charge-only. They have the two power wires from <a href="../../learn/e02-circuits.html">the loop lesson</a> but no data wires. A cable you have used to move photos from a phone is a known data cable.</li>
+<li><b>Try another USB port</b> on the computer.</li>
+<li><b>Install the driver if required.</b> A <b>driver</b> is a small piece of software that teaches the computer how to talk to one kind of chip. The recommended board uses a CH340C USB chip. On a Mac that needs it, use the <a href="https://www.wch-ic.com/downloads/CH341SER_MAC_ZIP.html">CH340 Mac driver from WCH</a>, the company that makes the chip. Ask an adult to install it.</li>
+<li><b>Close other serial programs.</b> Only one program can use a port at a time. A second Arduino window with its serial monitor open, or any other serial app, can hold the port so the upload cannot have it.</li>
+</ol>
+
+<div class="warn"><p>If a board gets hot or smells unusual, unplug it immediately and have an adult inspect it. Do not plug it in again “just to see”. A warm chip is normal. Too hot to keep a finger on is not.</p></div>
+
+<div class="relay">
+<p>Nothing in <code>Relay.ino</code> says “I am radio A” or “I am radio B”. That is on purpose.</p>
+<ul>
+<li>Each radio <b>broadcasts</b> to everyone on channel 1, so it never needs to know its partner’s address. You met broadcasting in <a href="../../learn/r07-packets-espnow.html">the packets lesson</a>.</li>
+<li>Each radio keeps only packets that are the right size and carry the right GROUP tag, <code>0x524C9037</code>. Because both got the same sketch, their tags match.</li>
+<li>So “pairing” your radios is simply uploading the same file twice. The price of that simplicity is that the link is public and unencrypted, as you learned in <a href="../../learn/r08-taking-turns.html">taking turns, delay and privacy</a>.</li>
+</ul>
+<p>If you later change a constant such as GROUP (see <a href="w06-tinker.html">tinker with the code</a>), you must upload the changed sketch to <b>both</b> radios, or they will ignore each other.</p>
+</div>
+
+<dl class="vocab">
+<dt>Compile (verify)</dt><dd>To translate a sketch from text into machine code, checking it for mistakes on the way.</dd>
+<dt>Machine code</dt><dd>The numbers a processor actually follows, one tiny instruction at a time.</dd>
+<dt>Upload</dt><dd>To send the machine code down the USB cable and store it in the chip’s flash memory.</dd>
+<dt>IDE</dt><dd>One app that holds the editor, the compiler and the upload tools.</dd>
+<dt>Core</dt><dd>The ready-made code and tools that let Arduino IDE work with one family of chips. This project needs esp32 core 2.0.17.</dd>
+<dt>Port</dt><dd>The computer’s name for the connection to one plugged-in board.</dd>
+<dt>Download mode</dt><dd>The state where the ESP32 waits for a new program instead of running the stored one. It starts when GPIO0 (BOOT) is LOW at start-up.</dd>
+<dt>Serial monitor</dt><dd>The window that shows text the board sends back over USB.</dd>
+<dt>Baud</dt><dd>Signal steps per second on a serial line. Here, 115200 baud means 115,200 bits per second.</dd>
+<dt>Driver</dt><dd>Software that teaches a computer how to talk to one kind of chip.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These questions are about why each step is done. If you get stuck, a hint appears after your first try.</p>
+<section class="practice">
+
+<div class="q">
+<p>Put these in the order they happen: (1) machine code is stored in flash, (2) the compiler translates the sketch, (3) the sketch prints READY. <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The chip cannot store machine code that has not been made yet.">1, 2, 3</li>
+<li data-ok>2, 1, 3</li>
+<li data-say="READY is printed by the sketch itself, so the sketch must already be in the chip.">3, 2, 1</li>
+</ul>
+<p class="why">Compile first, then upload into flash, then the chip restarts and runs the sketch, which prints READY in setup().</p>
+</div>
+
+<div class="q" data-text="115200|115,200|115200 baud">
+<p>Which baud setting must the serial monitor use for this sketch? <span class="level">warm-up</span></p>
+<p class="hint">Look at the number inside Serial.begin( ) in the sketch.</p>
+<p class="why">The sketch says Serial.begin(115200), so the monitor must also be set to 115200 baud.</p>
+</div>
+
+<div class="q">
+<p>The serial monitor shows a stream of strange symbols instead of words. What is the most likely cause? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="A broken microphone changes the peak number, not the letters.">The microphone is wired wrong</li>
+<li data-ok>The monitor’s baud setting does not match the sketch</li>
+<li data-say="A charge-only cable would show no port at all, not strange symbols.">The cable is charge-only</li>
+</ul>
+<p class="why">With the wrong baud rate the monitor cuts the stream into bits at the wrong moments, so every character comes out wrong.</p>
+</div>
+
+<div class="q" data-answer="500" data-unit="bits">
+<p>The board sends a line that is 50 characters long. Each character takes 10 bits on the wire. How many bits is that?</p>
+<p class="hint">Characters × bits per character.</p>
+<p class="why">50 × 10 = 500 bits.</p>
+</div>
+
+<div class="q" data-answer="960" data-unit="characters per second">
+<p>An old gadget uses 9600 baud, with 10 bits per character. How many characters can it send each second?</p>
+<p class="hint">Bits per second ÷ bits per character.</p>
+<p class="why">9,600 ÷ 10 = 960 characters per second. At 115200 baud your board manages 11,520, which is 12 times faster.</p>
+</div>
+
+<div class="q">
+<p>The upload output shows “Connecting…” followed by more and more dots. What should you try first?</p>
+<ul class="choices">
+<li data-say="The speed is fine. The chip is not in download mode.">Change the baud rate of the serial monitor</li>
+<li data-ok>Hold BOOT until writing starts, then release</li>
+<li data-say="EN restarts the chip into the old program unless BOOT is held.">Tap EN again and again</li>
+</ul>
+<p class="why">Holding BOOT keeps GPIO0 LOW, so when the chip restarts it goes into download mode and answers the computer.</p>
+</div>
+
+<div class="q">
+<p>The board’s power light is on, but no new entry appears in the Port menu on any USB port. Which cause fits best?</p>
+<ul class="choices">
+<li data-ok>A charge-only cable: power wires but no data wires</li>
+<li data-say="The sketch is not involved yet. The computer cannot even see the board.">A missing semicolon in the sketch</li>
+<li data-say="The wrong core version causes compile errors, not a missing port.">The wrong core version</li>
+</ul>
+<p class="why">The light proves the two power wires work. A port only appears when the two data wires connect the computer to the board’s USB chip. A missing driver is the next thing to check.</p>
+</div>
+
+<div class="q">
+<p>Why does the finished radio still work after you unplug it from the computer and run it from a power bank?</p>
+<ul class="choices">
+<li data-say="The power bank only supplies 5 V. It holds no program.">The power bank stores a copy of the sketch</li>
+<li data-ok>The machine code is stored in flash memory, which keeps its contents without power</li>
+<li data-say="The radios never use the internet.">It downloads the sketch again over Wi-Fi</li>
+</ul>
+<p class="why">Flash memory does not forget when the power goes off. Each time the board gets power it starts, finds GPIO0 HIGH and runs the stored program.</p>
+</div>
+
+<div class="q">
+<p>You change GAIN_MIC from 8 to 4 in the sketch and click only Verify. Then you test radio A. What will you notice?</p>
+<ul class="choices">
+<li data-say="Verify never sends anything to the board.">A is quieter, because the gain halved</li>
+<li data-ok>No change. The board still holds the old machine code</li>
+<li data-say="Verify does not touch the board at all.">A stops working until you upload</li>
+</ul>
+<p class="why">A change in the text does nothing until you upload. And to keep the pair identical you would upload to B too.</p>
+</div>
+
+<div class="q" data-answer="6" data-unit="seconds">
+<p>A compiled program is 691,200 bits long. Pretend every one of those bits travels at exactly 115,200 bits per second with nothing extra added. How long does the upload take? <span class="level stretch">stretch</span></p>
+<p class="hint">Time = bits ÷ bits per second.</p>
+<p class="why">691,200 ÷ 115,200 = 6 seconds. A real upload adds start and stop bits and checking, so it takes longer. That is also why a faster upload speed setting saves time.</p>
+</div>
+
+<div class="q">
+<p>You uploaded a sketch with a new GROUP number to radio A only. Radio B still has the old sketch. A’s tx counter climbs when you talk. What does B do? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="B checks the GROUP tag in every packet. It no longer matches.">Plays A’s voice as normal</li>
+<li data-ok>Receives the radio packets but throws them away, so its rx counter does not rise</li>
+<li data-say="The channel is still 1 on both, so the radio packets do arrive.">Cannot detect A’s packets at all</li>
+</ul>
+<p class="why">The packets still arrive on channel 1, but onVoice() keeps a packet only if its group equals GROUP. Mismatched tags mean silence. Always upload to both.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>This homework is the real thing. Do it at the workbench with an adult nearby, and keep notes in your notebook.</p>
+<ol>
+<li><b>Set up the computer.</b> Install Arduino IDE 2, add the Boards Manager address and install esp32 core 2.0.17. In your notebook write the date, the IDE version (shown in its About box) and the core version you installed.</li>
+<li><b>Upload to A and B.</b> For each radio, write down: the port name, whether you needed the BOOT trick, and the last few lines the output panel printed when the upload finished.</li>
+<li><b>Find READY.</b> For each radio, open the serial monitor at 115200 baud, tap EN, and copy the READY line and the first status line into your notebook exactly as printed.</li>
+<li><b>Break it on purpose.</b> Set the monitor to 9600 baud and tap EN. Describe what you see. Set it back to 115200. Then hold BOOT, tap EN, and release BOOT. Does READY appear? Tap EN once more with BOOT released. Explain both results in one sentence each.</li>
+<li><b>Teach it.</b> Draw the picture from section 1 from memory and use it to explain to a family member what “upload” means.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> The core version must read 2.0.17. If it shows a 3.x number, change it in Boards Manager.</p>
+<p><b>2.</b> A and B often get different port names. Needing the BOOT trick on one board and not the other is normal.</p>
+<p><b>3.</b> The READY line is <code>READY - release BOOT to listen. Send b for a short speaker test.</code> The status line has five parts: peak, tx, rx, errors and queueDrops. Just after a reset, tx and rx are 0.</p>
+<p><b>4.</b> At 9600 baud you see nonsense, because the monitor reads the bits at the wrong moments. With BOOT held during the tap on EN, GPIO0 is LOW at start-up, so the chip enters download mode and the sketch does not run, so no READY. With BOOT released, GPIO0 is HIGH, the sketch runs and prints READY.</p>
+<p><b>5.</b> A good drawing shows: sketch text → compiler → machine code → USB cable → USB-to-serial chip → flash memory.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li><b>Verify</b> compiles the sketch into machine code on the computer. <b>Upload</b> also sends it into the ESP32’s flash memory.</li>
+<li>Use Arduino IDE 2 with <b>esp32 by Espressif Systems, version 2.0.17</b>, board <b>ESP32 Dev Module</b>, upload speed and serial monitor both <b>115200</b>.</li>
+<li>Stuck at “Connecting…”? Hold <b>BOOT</b> until writing starts. Afterwards release BOOT and tap <b>EN</b>.</li>
+<li>BOOT held at start-up means download mode. BOOT pressed after start-up means talk.</li>
+<li>No port? Try a data cable, another port, the CH340 driver, and close other serial programs.</li>
+<li>The same sketch goes on both radios. Change one, change both.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ----- BOOT / EN / upload model -----
+  var programmed = false, state = 'old', lines = [];
+  function say(t) { lines.push(t); if (lines.length > 9) lines.shift(); $('up-log').innerHTML = lines.join('\n'); }
+  function held() { return $('up-hold').checked; }
+  function show() {
+    var h = held();
+    $('up-bootdot').setAttribute('cy', h ? 139 : 137);
+    $('up-bootdot').setAttribute('fill', h ? '#df8537' : '#193649');
+    $('up-bootbtn').setAttribute('fill', h ? '#ffc36a' : '#fff3e4');
+    var t = { old: ['running an old program', 'whatever was on the chip before'],
+              run: ['running Relay.ino', h ? 'BOOT pressed = talk button' : 'listening'],
+              dl: ['in download mode', 'waiting for a new program'] }[state];
+    $('up-state').textContent = t[0];
+    $('up-state2').textContent = t[1];
+    $('up-state').setAttribute('fill', state === 'dl' ? '#bb4c13' : '#00564d');
+    $('up-chip').setAttribute('fill', state === 'dl' ? '#fff3e4' : '#e7f5f1');
+  }
+  function start() {          // what the chip does each time it starts
+    if (held()) { state = 'dl'; say('<b>board:</b> GPIO0 is LOW at start-up. Waiting for download.'); }
+    else if (programmed) { state = 'run'; say('<b>board:</b> READY - release BOOT to listen. Send b for a short speaker test.'); }
+    else { state = 'old'; say('<b>board:</b> GPIO0 is HIGH at start-up. Running the old program.'); }
+  }
+  $('up-en').onclick = function () { say('You tap EN. The chip restarts.'); start(); show(); };
+  $('up-go').onclick = function () {
+    var auto = $('up-auto').value === '1';
+    say('IDE: Connecting.....');
+    if (auto || held() || state === 'dl') {
+      if (auto) say('IDE: (pulls GPIO0 LOW and resets the chip for you)');
+      state = 'dl'; programmed = true;
+      say('IDE: Writing… 100%. Done uploading.');
+      if (auto && !held()) { say('IDE: (resets the chip again)'); start(); }
+      else say('The chip is still in download mode. Release BOOT, then tap EN.');
+    } else {
+      say('IDE: ......_____....._____ Failed to connect. The chip never entered download mode.');
+      say('Tip: hold BOOT, then click Upload again.');
+    }
+    show();
+  };
+  $('up-hold').onchange = function () {
+    if (state === 'run') say(held() ? '<b>board:</b> TALK' : '<b>board:</b> LISTEN');
+    show();
+  };
+  $('up-clear').onclick = function () { programmed = false; state = 'old'; lines = []; $('up-hold').checked = false; $('up-auto').value = '1'; say('A fresh board is plugged in. BOOT is not pressed.'); show(); };
+  say('A fresh board is plugged in. BOOT is not pressed.'); show();
+
+  // ----- baud mismatch model -----
+  var good = 'READY - release BOOT to listen. Send b for a short speaker test.\npeak=96 tx=0 rx=0 errors=0 queueDrops=0\npeak=104 tx=0 rx=0 errors=0 queueDrops=0';
+  var junk = '⸮▒x?␀ÿ⸮f~▯æ`⸮x␀▒þ?⸮';
+  function garble(n, seed) {
+    var out = '';
+    for (var i = 0; i < n; i++) { seed = (seed * 37 + 11) % 101; out += junk.charAt(seed % junk.length); }
+    return out;
+  }
+  function baud() {
+    var b = Number($('up-baud').value);
+    if (b === 115200) {
+      $('up-mon').textContent = good;
+      $('up-baudsay').textContent = 'Match. The monitor reads each bit for 1 ÷ 115,200 of a second, exactly as long as the board sends it.';
+    } else {
+      // A slower monitor sees fewer characters, a faster one sees more.
+      $('up-mon').textContent = garble(Math.max(6, Math.round(140 * b / 115200)), b % 97);
+      $('up-baudsay').textContent = b < 115200
+        ? 'Mismatch. The monitor expects each bit to last ' + Relay.fmt(115200 / b, 1) + ' times longer than it really does, so it blends several real bits into one.'
+        : 'Mismatch. The monitor expects bits ' + Relay.fmt(b / 115200, 1) + ' times shorter than they really are, so it reads each real bit more than once.';
+    }
+  }
+  $('up-baud').onchange = baud; baud();
+})();
+</script>
+</body>
+</html>

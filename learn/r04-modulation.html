@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modulation: writing a message on a wave • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.mo-pick button{background:#e0efeb;color:#00564d}
+.mo-pick button[aria-pressed=true]{background:#00564d;color:#fff}
+#mo-bits,#mo-guess{width:130px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
+</style>
+</head>
+<body data-lesson="r4">
+<main>
+<h1>Modulation: writing a message on a wave</h1>
+
+<p class="hook">Your walkie-talkie’s antenna sends out a wave that wiggles 2,412,000,000 times each second. Every wiggle is exactly like the one before. But a wave that never changes says nothing at all, just as a steady hum tells you nothing. So where, in that wave, is your voice?</p>
+
+<div class="goals"><ul>
+<li>explain what a carrier wave is and why a radio needs one</li>
+<li>name the three things about a wave that can be changed: amplitude, frequency and phase</li>
+<li>recognize AM, FM and the main kinds of digital keying from a picture of the wave</li>
+<li>work out how many bits one symbol can carry</li>
+<li>compare the radio’s bit rate on air with the 256,000 bits each second your voice needs</li>
+</ul></div>
+
+<h2>1 · Why a radio needs a carrier</h2>
+<p>Your voice makes electrical wiggles of a few hundred to a few thousand hertz. Why not feed those straight into an antenna and send them as a radio wave? Work out the antenna and you will see.</p>
+
+<div class="q" data-answer="300" data-unit="km">
+<p>Quick check. A voice signal has a frequency of 1,000 Hz. If you sent it directly as a radio wave, how long would one wave be, in kilometers? Use c = 300,000,000 m/s.</p>
+<p class="hint">λ = c ÷ f gives meters. Then divide by 1,000 to get kilometers.</p>
+<p class="why">λ = 300,000,000 ÷ 1,000 = 300,000 m = 300 km. A quarter-wave antenna for that would be 75 km tall.</p>
+</div>
+
+<p>An antenna 75 km tall will not fit in your hand. There is a second problem too. Everybody’s voice uses the same frequencies, so every radio in town would be talking on top of every other.</p>
+<p>The answer is to let a high-frequency wave do the traveling. It suits a small antenna, and each radio can pick a different frequency. This wave is called the <b>carrier</b>, because it carries the message.</p>
+<p>A plain carrier is like a blank sheet of paper. It gets there, but it says nothing. To send a message you have to <em>change</em> the carrier in some way that the receiver can notice. Changing a carrier so that it holds a message is called <b>modulation</b>. Reading the message back out at the other end is <b>demodulation</b>.</p>
+<p>Think of a flashlight on a dark night. Held steady, it only says “I am here”. Blink it in a pattern and you can spell out words. The light is the carrier. The blinking is the modulation.</p>
+
+<h2>2 · Three things you can change</h2>
+<p>A steady wave has only three things about it that can be changed.</p>
+<ul>
+<li>Its <b>amplitude</b>: how tall the wave is. You met this in <a href="s02-pitch-loudness.html">the lesson on pitch and loudness</a>.</li>
+<li>Its <b>frequency</b>: how many wiggles it makes each second.</li>
+<li>Its <b>phase</b>: where in its cycle the wave is at a given moment.</li>
+</ul>
+<p>Phase is the new idea. Picture two kids on swings, swinging at exactly the same rate. If they go forward together, they are <em>in phase</em>. If one is forward whenever the other is back, they are half a cycle apart, which is as far out of phase as they can get. Same amplitude, same frequency, different timing. A wave that suddenly jumps by half a cycle looks as if it has flipped upside down.</p>
+
+<figure>
+<svg viewBox="0 0 600 190" width="600" role="img" aria-label="Three short waves. In the first the height changes halfway along. In the second the wiggles get closer together. In the third the wave flips upside down.">
+<g fill="none" stroke="#00a27e" stroke-width="4">
+<path d="M20 90q10 -40 20 0t20 0t20 0t20 0q10 -110 20 0t20 0t20 0t20 0"/>
+<path d="M220 90q10 -70 20 0t20 0t20 0t20 0q5 -70 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/>
+<path d="M420 90q10 -70 20 0t20 0t20 0t20 0q10 70 20 0t20 0t20 0t20 0"/>
+</g>
+<path d="M100 20V150M300 20V150M500 20V150" stroke="#bb4c13" stroke-width="2" stroke-dasharray="5 5"/>
+<g font-size="17" font-weight="bold" fill="#00564d" text-anchor="middle"><text x="100" y="175">Amplitude</text><text x="300" y="175">Frequency</text><text x="500" y="175">Phase</text></g>
+</svg>
+<figcaption>The same carrier changed in three ways at the dashed line. Left: it gets taller. Middle: it wiggles faster. Right: it jumps half a cycle, so it goes down where it would have gone up.</figcaption>
+</figure>
+
+<div class="q">
+<p>Quick check. A wave keeps the same height and the same number of wiggles each second, but at one moment it suddenly flips upside down. What changed?</p>
+<ul class="choices">
+<li data-say="The height is the same before and after.">Its amplitude</li>
+<li data-say="It still makes the same number of wiggles each second.">Its frequency</li>
+<li data-ok>Its phase</li>
+</ul>
+<p class="why">Phase is the timing of the wave within its cycle. A flip is a jump of half a cycle.</p>
+</div>
+
+<h2>3 · AM and FM: carrying a smooth sound wave</h2>
+<p>The oldest way to send sound is to let the sound wave itself push the carrier around. You have seen the two famous ways written on every radio.</p>
+<ul>
+<li><b>AM</b> stands for <b>amplitude modulation</b>. The carrier gets taller when the sound wave is high and shorter when it is low. Its frequency stays fixed.</li>
+<li><b>FM</b> stands for <b>frequency modulation</b>. The carrier wiggles a little faster when the sound wave is high and a little slower when it is low. Its height stays fixed.</li>
+</ul>
+
+<section class="lab"><small class="tag">Virtual experiment · AM and FM</small>
+<svg viewBox="0 0 600 310" width="600" role="img" aria-label="Three traces: a slow sound wave, a fast plain carrier, and the carrier after modulation">
+<path d="M20 55H580M20 135H580M20 240H580" stroke="#d5dfda" stroke-width="2"/>
+<path id="mo-amsg" d="" fill="none" stroke="#df8537" stroke-width="4"/>
+<path id="mo-acar" d="" fill="none" stroke="#9caeb7" stroke-width="2.5"/>
+<path id="mo-aenv" d="" fill="none" stroke="#df8537" stroke-width="2.5" stroke-dasharray="6 5"/>
+<path id="mo-aout" d="" fill="none" stroke="#00a27e" stroke-width="2.5" stroke-linejoin="round"/>
+<g font-size="16" fill="#173a43"><text x="20" y="18" fill="#bb4c13" font-weight="bold">Sound wave (the message)</text><text x="20" y="108">Plain carrier</text><text x="20" y="178" fill="#00564d" font-weight="bold" id="mo-aname"></text></g>
+</svg>
+<div class="mo-pick"><button type="button" id="mo-am" aria-pressed="true">AM</button><button type="button" id="mo-fm" aria-pressed="false">FM</button></div>
+<label>Pitch of the sound <input id="mo-ap" type="range" min="1" max="4" step="0.5" value="2"> <output id="mo-apo"></output></label>
+<label>Strength of modulation <input id="mo-ad" type="range" min="0" max="100" step="10" value="70"> <output id="mo-ado"></output></label>
+<p id="mo-aread" class="readout"></p>
+<p><small>To keep the picture readable, the carrier here wiggles only about 14 times for each wiggle of the sound. In a real FM station it wiggles about 100,000 times for each wiggle of a 1,000 Hz note.</small></p>
+</section>
+
+<p>Set the strength to 0 and you get the plain carrier back: no message. Raise it and look for the sound wave’s shape. In AM you can see it in the outline of the carrier. In FM you see it in the bunching, tight where the sound wave is high and loose where it is low.</p>
+<p>FM usually sounds cleaner than AM. Lightning, motors and switches all make bursts of radio noise that add to a wave’s height. An AM receiver reads height, so it hears the noise as crackle. An FM receiver ignores height and only tracks frequency.</p>
+
+<h2>4 · Keying: sending bits</h2>
+<p>Your walkie-talkie does not send a smooth sound wave. In <a href="d03-sampling.html">Unit 4</a> it turned your voice into numbers, and the numbers into bits. So its radio only has to send two things: 0 and 1.</p>
+<p>The radio gives each bit its own short time slot. In each slot it puts the carrier into one of two states. Switching a carrier between a few fixed states like this is called <b>keying</b>, after the telegraph key that operators once tapped to send Morse code. There is one kind of keying for each of the three things you can change.</p>
+<div class="scroll"><table>
+<tr><th>Name</th><th>What changes</th><th>A 1 looks like</th><th>A 0 looks like</th><th>Used by</th></tr>
+<tr><td><b>On-off keying</b></td><td>Amplitude, all the way</td><td>Wave on</td><td>No wave</td><td>Garage door remotes, car key fobs</td></tr>
+<tr><td><b>Amplitude keying</b></td><td>Amplitude</td><td>Tall wave</td><td>Short wave</td><td>Some simple data links</td></tr>
+<tr><td><b>Frequency keying</b></td><td>Frequency</td><td>Faster wiggle</td><td>Slower wiggle</td><td>Bluetooth, many toy radios</td></tr>
+<tr><td><b>Phase keying</b></td><td>Phase</td><td>Flipped wave</td><td>Normal wave</td><td>Wi-Fi, in its simplest mode</td></tr>
+</table></div>
+<p>Type your own bits below and switch between the four kinds.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · modulation lab</small>
+<label>Your bits (up to 8) <input id="mo-bits" type="text" inputmode="numeric" maxlength="8" value="10110" autocomplete="off"></label>
+<label>Waves in each slot <input id="mo-cyc" type="range" min="2" max="5" step="1" value="3"> <output id="mo-cyco"></output></label>
+<div class="mo-pick" id="mo-kinds"></div>
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="The bit pattern drawn as boxes, and below it the carrier wave after keying, with one time slot per bit">
+<g id="mo-slots"></g>
+<path d="M20 160H580" stroke="#d5dfda" stroke-width="2"/>
+<path id="mo-out" d="" fill="none" stroke="#00a27e" stroke-width="3" stroke-linejoin="round"/>
+<text x="20" y="242" font-size="15" fill="#3d5a66">time →</text>
+</svg>
+<p id="mo-say" class="readout"></p>
+<p><button type="button" id="mo-myst">Give me a mystery wave</button> <button type="button" id="mo-own" class="ghost" hidden>Back to my own bits</button></p>
+<p id="mo-gline" hidden><label>What bits is it sending? <input id="mo-guess" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label> <button type="button" id="mo-check">Check</button> <span id="mo-gfb" class="readout" aria-live="polite"></span></p>
+</section>
+
+<p>Things to try:</p>
+<ul>
+<li>Type <b>0000</b> and use on-off keying. What does the receiver see? What else could cause that?</li>
+<li>Type <b>1111</b> and use phase keying. Where are the slot boundaries? Now try <b>1010</b>.</li>
+<li>Press <b>Give me a mystery wave</b> and decode it. Try it with each kind of keying. You are now doing the receiver’s job.</li>
+</ul>
+<details><summary>Compare with what we found</summary>
+<p>With on-off keying, a run of zeros is just silence. The receiver cannot tell that from a transmitter that is switched off or too far away. That is one reason better radios prefer frequency or phase keying, where the wave is always present.</p>
+<p>With phase keying, <b>1111</b> looks like one smooth, unbroken wave. Nothing marks where one slot ends and the next begins. The receiver has to keep time very accurately to count the bits. You met this problem in <a href="d05-clocks-i2s.html">the lesson on clocks</a>, where a separate clock wire solved it. A radio has no clock wire, so every packet begins with a known pattern that lets the receiver set its timing.</p></details>
+
+<h2>5 · More than one bit at a time</h2>
+<p>The state the carrier is in during one time slot is called a <b>symbol</b>. So far each symbol had two possible states, so each carried one bit. But nothing limits you to two.</p>
+<p>Suppose the phase can sit at four positions in the cycle, a quarter of a cycle apart, not just two. Four states is enough to label with two bits: 00, 01, 10 and 11. Now every symbol carries <em>two</em> bits, and the data goes twice as fast without sending symbols any quicker.</p>
+<p>It is the rule from <a href="d01-bits-binary.html">the lesson on binary</a> used backward. There, n bits gave 2ⁿ patterns. Here, a symbol with 2ⁿ possible states carries n bits.</p>
+<div class="scroll"><table>
+<tr><th>Possible states of one symbol</th><th>Bits each symbol carries</th><th>Because</th></tr>
+<tr><td>2</td><td>1</td><td>2¹ = 2</td></tr>
+<tr><td>4</td><td>2</td><td>2² = 4</td></tr>
+<tr><td>16</td><td>4</td><td>2⁴ = 16</td></tr>
+<tr><td>64</td><td>6</td><td>2⁶ = 64</td></tr>
+</table></div>
+<p>To get 16 or 64 states, fast Wi-Fi changes the phase <em>and</em> the amplitude together. There is a catch. The more states you squeeze in, the more alike they look, and the easier it is for noise to turn one into another. So the many-state modes only work with a strong, clean signal. When the signal is weak, a radio falls back to a few widely spaced states. It is slower but much harder to get wrong.</p>
+<p>This is an honest simplification. Real Wi-Fi also spreads its data over many carriers at once and adds extra checking bits so that it can repair mistakes. Those details are taught at university. The ideas underneath are the ones on this page.</p>
+
+<div class="q" data-answer="3" data-unit="bits">
+<p>Quick check. A radio uses a symbol with 8 possible states. How many bits does each symbol carry?</p>
+<p class="hint">Find n so that 2ⁿ = 8. Count how many times you multiply 2 by itself to reach 8.</p>
+<p class="why">2 × 2 × 2 = 8, so 2³ = 8. Each symbol carries 3 bits.</p>
+</div>
+
+<h2>6 · Is the radio fast enough for your voice?</h2>
+<p>The number of bits a radio sends each second while it is transmitting is its <b>bit rate</b> on air. Let us compare it with what your walkie-talkie needs.</p>
+<div class="example">
+<p><b>How many bits must your walkie-talkie send each second?</b></p>
+<ol>
+<li>From <a href="d06-data-rate.html">the lesson on data rate</a>: the sound alone is 16,000 samples × 16 bits = 256,000 bits each second.</li>
+<li>But the radio sends whole packets, and each packet also has the group tag and the sequence number. One packet is 248 bytes × 8 = 1,984 bits.</li>
+<li>About 133 packets leave each second: 133 × 1,984 = 263,872 bits each second. Call it 264,000.</li>
+</ol>
+</div>
+<p>ESP-NOW normally sends at Wi-Fi’s slowest and toughest setting: <b>1,000,000 bits each second</b>, written 1 Mbit/s, using phase keying. That is nearly four times what you need. So the radio does not transmit all the time. It sends a packet in a quick burst of about 2 milliseconds, then stays quiet for about 5.5 milliseconds until the next 120 samples are ready.</p>
+<p>At that rate each bit lasts one millionth of a second. In that time the carrier wiggles about 2,400 times. In the lab you drew 2 to 5 waves in each slot so you could see them. The real thing has thousands.</p>
+<p>One more thing to notice. Changing a wave quickly smears it out over a range of nearby frequencies. So a modulated signal is never one pure frequency. It takes up a slice of frequencies, and the faster the bits, the wider the slice. That is where <a href="r05-channels.html">the next lesson</a> begins.</p>
+
+<div class="relay">
+<p>Here is the whole trick, in your radio’s own numbers.</p>
+<ul>
+<li><b>Carrier.</b> 2,412,000,000 Hz, made inside the ESP32 chip and fed to the zig-zag antenna.</li>
+<li><b>Message.</b> The bits of each 248-byte packet: 4 bytes of group tag, 4 bytes of sequence number and 240 bytes of sound samples. That is 1,984 bits.</li>
+<li><b>Modulation.</b> The chip changes the carrier’s phase to stand for those bits, at about a million bits each second. You never write code for this. The Wi-Fi hardware does it when the sketch calls <code>esp_now_send</code>.</li>
+<li><b>Demodulation.</b> The other handset’s chip watches the phase of the incoming wave, turns it back into 1,984 bits, and hands them to the sketch.</li>
+<li>Your voice is not in the height of the wave or in its 2.4 GHz wiggle. It is in the <em>pattern of changes</em>.</li>
+</ul>
+</div>
+
+<dl class="vocab">
+<dt>Carrier</dt><dd>A steady high-frequency wave that is changed in order to carry a message.</dd>
+<dt>Modulation</dt><dd>Changing a carrier so that it holds a message.</dd>
+<dt>Demodulation</dt><dd>Reading the message back out of a modulated carrier.</dd>
+<dt>Amplitude</dt><dd>The height of a wave.</dd>
+<dt>Phase</dt><dd>Where a wave is in its cycle at a given moment. Its timing.</dd>
+<dt>AM (amplitude modulation)</dt><dd>The message changes the carrier’s height.</dd>
+<dt>FM (frequency modulation)</dt><dd>The message changes the carrier’s frequency.</dd>
+<dt>Keying</dt><dd>Switching a carrier between a few fixed states to send bits.</dd>
+<dt>On-off keying</dt><dd>Wave on for 1, no wave for 0.</dd>
+<dt>Frequency keying</dt><dd>One frequency for 1, another for 0.</dd>
+<dt>Phase keying</dt><dd>One phase for 1, another for 0.</dd>
+<dt>Symbol</dt><dd>The state of the carrier during one time slot. A symbol with 2ⁿ possible states carries n bits.</dd>
+<dt>Bit rate</dt><dd>The number of bits sent each second. 1 Mbit/s is one million bits each second.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Use paper and a calculator. Go back to the modulation lab whenever a picture would help.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which of these is the carrier in your walkie-talkie? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="That is the sound itself. It never leaves the handset as a radio wave.">The sound wave of your voice</li>
+<li data-ok>The 2,412,000,000 Hz wave made by the ESP32</li>
+<li data-say="That is the rate at which sound is measured, not a radio wave.">The 16,000 samples each second</li>
+</ul>
+<p class="why">The carrier is the steady high-frequency wave. The message, the bits of your voice, is written onto it by modulation.</p>
+</div>
+
+<div class="q">
+<p>In AM, which part of the carrier stays the same? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="AM stands for amplitude modulation. The amplitude is exactly what changes.">Its amplitude</li>
+<li data-ok>Its frequency</li>
+<li data-say="The height changes, so something does change.">Nothing changes at all</li>
+</ul>
+<p class="why">In AM the height follows the message and the frequency stays fixed. In FM it is the other way around.</p>
+</div>
+
+<div class="q" data-text="1101">
+<p>A garage remote uses on-off keying. In four time slots its wave is: on, on, off, on. Which four bits did it send? Type them with no spaces. <span class="level">warm-up</span></p>
+<p class="hint">Wave on means 1. No wave means 0.</p>
+<p class="why">On, on, off, on is 1, 1, 0, 1. So the bits are 1101.</p>
+</div>
+
+<div class="q">
+<p>You look at a keyed wave. In every slot it has the same height. Some slots hold 3 waves and others hold 6. Which kind of keying is it?</p>
+<ul class="choices">
+<li data-say="With on-off keying, some slots would be empty.">On-off keying</li>
+<li data-ok>Frequency keying</li>
+<li data-say="With phase keying, every slot would hold the same number of waves.">Phase keying</li>
+</ul>
+<p class="why">More waves in the same time means a higher frequency. Two different frequencies for 1 and 0 is frequency keying.</p>
+</div>
+
+<div class="q" data-answer="4" data-unit="bits">
+<p>A Wi-Fi mode uses symbols with 16 possible states. How many bits does each symbol carry?</p>
+<p class="hint">Find n so that 2ⁿ = 16.</p>
+<p class="why">2 × 2 × 2 × 2 = 16, so 2⁴ = 16. Each symbol carries 4 bits.</p>
+</div>
+
+<div class="q" data-answer="1984" data-unit="bits">
+<p>One of your walkie-talkie’s packets is 248 bytes. How many bits is that?</p>
+<p class="hint">One byte is 8 bits.</p>
+<p class="why">248 × 8 = 1,984 bits.</p>
+</div>
+
+<div class="q" data-answer="1.984|2" data-unit="ms">
+<p>The radio sends at 1,000,000 bits each second. How long does it take to send the 1,984 bits of one packet, in milliseconds?</p>
+<p class="hint">time = bits ÷ bits each second. That gives seconds. Multiply by 1,000 for milliseconds.</p>
+<p class="why">1,984 ÷ 1,000,000 = 0.001984 s = 1.984 ms, about 2 ms. (The real burst is a little longer, because Wi-Fi adds a start-up pattern and its own labels.)</p>
+</div>
+
+<div class="q" data-answer="2400" data-unit="wiggles">
+<p>A carrier wiggles 2,400,000,000 times each second. Each bit lasts one millionth of a second. How many times does the carrier wiggle during one bit?</p>
+<p class="hint">Divide the wiggles each second by the bits each second: 2,400,000,000 ÷ 1,000,000. Cross off six zeros from each.</p>
+<p class="why">2,400,000,000 ÷ 1,000,000 = 2,400 wiggles in each bit.</p>
+</div>
+
+<div class="q">
+<p>During a thunderstorm an AM radio crackles loudly, but an FM radio stays clear. Why?</p>
+<ul class="choices">
+<li data-say="Both kinds of station can be near or far. Distance is not the reason.">FM stations are always closer</li>
+<li data-ok>Lightning adds bursts to a wave’s height. AM receivers read height, FM receivers do not.</li>
+<li data-say="Lightning makes radio noise over a very wide range of frequencies, including FM’s.">Lightning only makes noise at AM frequencies</li>
+</ul>
+<p class="why">Noise mostly changes amplitude. An AM receiver cannot tell that change from the message. An FM receiver tracks only frequency, so it shrugs most of it off.</p>
+</div>
+
+<div class="q" data-answer="1500000" data-unit="bits each second">
+<p>A radio sends 250,000 symbols each second. Each symbol has 64 possible states. What is its bit rate? <span class="level stretch">stretch</span></p>
+<p class="hint">First find how many bits one symbol carries (2ⁿ = 64). Then multiply by the symbols each second.</p>
+<p class="why">2⁶ = 64, so each symbol carries 6 bits. 6 × 250,000 = 1,500,000 bits each second (1.5 Mbit/s).</p>
+</div>
+
+<div class="q" data-answer="26.6" data-unit="%" data-tol="0.7">
+<p>Your handset sends 133 packets each second. Each one takes about 2 ms on air. What percentage of each second is the radio actually transmitting? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the total milliseconds on air in one second: 133 × 2. One second is 1,000 ms. Then turn the fraction into a percentage.</p>
+<p class="why">133 × 2 = 266 ms on air out of 1,000 ms. 266 ÷ 1,000 = 0.266, which is 26.6%, roughly a quarter of the time. The rest of the time the air is free for others.</p>
+</div>
+
+<div class="q">
+<p>When two Wi-Fi devices move far apart, they switch from 64-state symbols to 2-state symbols. Why? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Fewer states means fewer bits in each symbol, so it is slower, not faster.">Two states send data faster</li>
+<li data-ok>With a weak signal, noise makes close-together states look alike. Two widely spaced states are easier to tell apart.</li>
+<li data-say="The carrier frequency does not change when the modulation changes.">Two-state symbols use a lower carrier frequency that travels farther</li>
+</ul>
+<p class="why">More states carry more bits but need a clean signal. A weak, noisy signal can only support a few clearly different states. Slow and right beats fast and wrong.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Do these away from the screen, in your notebook. Squared paper helps for the first one.</p>
+<ol>
+<li><b>Draw three keyings.</b> Rule five equal time slots across the page, three times. Write the bits 1 0 1 1 0 above each set. Then draw the keyed carrier by hand: first with on-off keying (2 waves in a slot for a 1), then frequency keying (4 waves for a 1, 2 waves for a 0), then phase keying (2 waves in every slot, starting upward for a 0 and downward for a 1).</li>
+<li><b>Flashlight radio.</b> With a partner and a flashlight, send one byte using on-off keying. Agree on a slot length of two seconds. Light on for the whole slot is 1, off is 0. Send 01000001 first, then 11110000, then a secret byte of your own. Your partner writes down what they receive. Which byte was hardest to get right, and why?</li>
+<li><b>States and bits.</b> Copy and finish the table: for symbols with 2, 4, 8, 16, 32, 64 and 256 possible states, how many bits does each symbol carry?</li>
+<li><b>AM against FM (with an adult).</b> On a car radio or a portable radio, find one AM station and one FM station. Listen to each for a minute. Write down which has more hiss and crackle, and what happens to each when the radio passes near power lines or when someone switches a light on and off nearby.</li>
+<li><b>Explain it.</b> Tell a family member why a walkie-talkie cannot simply turn your voice straight into a radio wave. Use the 75 km antenna.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> On-off: waves in slots 1, 3 and 4, flat lines in slots 2 and 5. Frequency: slots 1, 3 and 4 have 4 tight waves, slots 2 and 5 have 2 wide ones, all the same height. Phase: every slot has 2 waves of the same height, but slots 1, 3 and 4 begin by going down and slots 2 and 5 begin by going up. Compare with the modulation lab set to 10110.</p>
+<p><b>2.</b> 11110000 is usually hardest. Four identical slots in a row give no clue where each one starts, so it is easy to count three or five. That is the timing problem every real receiver has to solve. 01000001 is the letter A in the text code from Unit 4.</p>
+<p><b>3.</b> 2 → 1, 4 → 2, 8 → 3, 16 → 4, 32 → 5, 64 → 6, 256 → 8.</p>
+<p><b>4.</b> AM usually has more hiss, and crackles or buzzes near power lines and switches. FM mostly stays clean until the signal gets very weak, when it suddenly turns to rushing noise.</p>
+<p><b>5.</b> A good answer: a 1,000 Hz radio wave would be 300 km long, so even a quarter-wave antenna would be 75 km tall. A 2.4 GHz carrier needs only about 3 cm, and using carriers lets different radios choose different frequencies.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>carrier</b> is a steady high-frequency wave. On its own it carries no message.</li>
+<li><b>Modulation</b> changes the carrier’s <b>amplitude</b>, <b>frequency</b> or <b>phase</b> to hold a message. Demodulation reads it back.</li>
+<li><b>AM</b> and <b>FM</b> let a smooth sound wave change the carrier. <b>Keying</b> switches it between fixed states to send bits.</li>
+<li>A <b>symbol</b> with 2ⁿ possible states carries n bits. More states is faster but needs a cleaner signal.</li>
+<li>Your walkie-talkie needs about 264,000 bits each second. The radio sends at about 1,000,000, in short bursts.</li>
+<li>Your voice travels as a pattern of changes in the carrier, not as the carrier itself.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- lab 1: AM and FM ----------
+  var fm = false;
+  function analog() {
+    var p = Number($('mo-ap').value), m = Number($('mo-ad').value) / 100, FC = 28;
+    var a = '', c = '', o = '', e = '', ph = 0, x, u, s, y;
+    for (x = 0; x <= 560; x++) {
+      u = x / 560; s = Math.sin(2 * Math.PI * p * u);
+      a += (x ? 'L' : 'M') + (20 + x) + ' ' + (55 - 26 * s).toFixed(1);
+      c += (x ? 'L' : 'M') + (20 + x) + ' ' + (135 - 20 * Math.sin(2 * Math.PI * FC * u)).toFixed(1);
+      if (fm) {
+        y = 240 - 44 * Math.sin(ph); ph += 2 * Math.PI * FC * (1 + 0.6 * m * s) / 560;
+      } else {
+        y = 240 - 44 * (1 + m * s) / (1 + m) * Math.sin(2 * Math.PI * FC * u);
+        e += (x ? 'L' : 'M') + (20 + x) + ' ' + (240 - 44 * (1 + m * s) / (1 + m)).toFixed(1);
+      }
+      o += (x ? 'L' : 'M') + (20 + x) + ' ' + y.toFixed(1);
+    }
+    $('mo-amsg').setAttribute('d', a); $('mo-acar').setAttribute('d', c); $('mo-aout').setAttribute('d', o); $('mo-aenv').setAttribute('d', fm ? '' : e);
+    $('mo-aname').textContent = fm ? 'Carrier with FM' : 'Carrier with AM';
+    $('mo-am').setAttribute('aria-pressed', fm ? 'false' : 'true'); $('mo-fm').setAttribute('aria-pressed', fm ? 'true' : 'false');
+    $('mo-apo').textContent = p + (p === 1 ? ' wiggle' : ' wiggles') + ' across the screen';
+    $('mo-ado').textContent = Math.round(m * 100) + '%';
+    $('mo-aread').textContent = m === 0 ? 'Strength 0%: the carrier is unchanged, so it carries no message.'
+      : fm ? 'FM: the height never changes. The wiggles bunch together where the sound wave is high and spread out where it is low.'
+      : 'AM: the frequency never changes. The carrier’s outline (dashed) copies the shape of the sound wave.';
+  }
+  $('mo-am').onclick = function () { fm = false; analog(); };
+  $('mo-fm').onclick = function () { fm = true; analog(); };
+  $('mo-ap').oninput = $('mo-ad').oninput = analog;
+  analog();
+
+  // ---------- lab 2: keying ----------
+  var kinds = [
+    ['On-off', 'On-off keying: wave on = 1, no wave = 0. Simple, but silence could also mean the transmitter is off or out of range.'],
+    ['Amplitude (AM)', 'Amplitude keying, a digital kind of AM: tall wave = 1, short wave = 0. Anything that weakens the wave on its way could make a 1 look like a 0.'],
+    ['Frequency (FM)', 'Frequency keying, a digital kind of FM: fast wiggle = 1, slow wiggle = 0. Count the waves in each slot. The height never changes.'],
+    ['Phase', 'Phase keying: a 0 slot starts by going up, a 1 slot starts by going down, like the same wave flipped over. Height and frequency never change.']
+  ];
+  var kind = 0, kbtn = [], secret = '';
+  kinds.forEach(function (k, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0];
+    b.onclick = function () { kind = i; draw(); };
+    $('mo-kinds').appendChild(b); kbtn.push(b);
+  });
+  function clean(s) { return String(s).replace(/[^01]/g, '').slice(0, 8); }
+  function draw() {
+    var bits = secret || clean($('mo-bits').value), n = bits.length, cyc = Number($('mo-cyc').value), g = $('mo-slots'), d = '', k, x, w, t, A, f, ph, bit, r, tx, ln;
+    $('mo-cyco').textContent = cyc;
+    kbtn.forEach(function (b, i) { b.setAttribute('aria-pressed', i === kind ? 'true' : 'false'); });
+    while (g.firstChild) g.removeChild(g.firstChild);
+    if (!n) { $('mo-out').setAttribute('d', ''); $('mo-say').textContent = 'Type some bits, using only 0 and 1.'; return; }
+    w = 560 / n;
+    for (k = 0; k < n; k++) {
+      bit = bits.charAt(k) === '1';
+      r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', (20 + k * w).toFixed(1)); r.setAttribute('y', 12); r.setAttribute('width', w.toFixed(1)); r.setAttribute('height', 40);
+      r.setAttribute('fill', secret ? '#fff3e4' : bit ? '#e7f5f1' : '#fff'); r.setAttribute('stroke', '#193649'); r.setAttribute('stroke-width', 2);
+      g.appendChild(r);
+      tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', (20 + (k + 0.5) * w).toFixed(1)); tx.setAttribute('y', 40); tx.setAttribute('text-anchor', 'middle');
+      tx.setAttribute('font-size', 24); tx.setAttribute('font-weight', 'bold'); tx.setAttribute('fill', '#193649');
+      tx.textContent = secret ? '?' : bits.charAt(k);
+      g.appendChild(tx);
+      ln = document.createElementNS(NS, 'path');
+      ln.setAttribute('d', 'M' + (20 + k * w).toFixed(1) + ' 60V226'); ln.setAttribute('stroke', '#9caeb7'); ln.setAttribute('stroke-width', 2); ln.setAttribute('stroke-dasharray', '4 5');
+      g.appendChild(ln);
+      A = 1; f = cyc; ph = 0;
+      if (kind === 0) A = bit ? 1 : 0;
+      if (kind === 1) A = bit ? 1 : 0.4;
+      if (kind === 2) f = bit ? cyc * 2 : cyc;
+      if (kind === 3) ph = bit ? Math.PI : 0;
+      for (x = 0; x <= w; x += 0.5) {
+        t = x / w;
+        d += (d ? 'L' : 'M') + (20 + k * w + x).toFixed(1) + ' ' + (160 - 56 * A * Math.sin(2 * Math.PI * f * t + ph)).toFixed(1);
+      }
+    }
+    ln = document.createElementNS(NS, 'path');
+    ln.setAttribute('d', 'M580 60V226'); ln.setAttribute('stroke', '#9caeb7'); ln.setAttribute('stroke-width', 2); ln.setAttribute('stroke-dasharray', '4 5');
+    g.appendChild(ln);
+    $('mo-out').setAttribute('d', d);
+    $('mo-say').textContent = kinds[kind][1];
+  }
+  $('mo-bits').oninput = function () { var c = clean($('mo-bits').value); if (c !== $('mo-bits').value) $('mo-bits').value = c; draw(); };
+  $('mo-cyc').oninput = draw;
+  function mode(m) {
+    $('mo-own').hidden = !m; $('mo-gline').hidden = !m; $('mo-bits').disabled = m;
+    $('mo-myst').textContent = m ? 'Another mystery wave' : 'Give me a mystery wave';
+    $('mo-guess').value = ''; $('mo-gfb').textContent = '';
+  }
+  $('mo-myst').onclick = function () {
+    var s = '', i; do { s = ''; for (i = 0; i < 5; i++) s += Math.random() < 0.5 ? '0' : '1'; } while (s === '00000' || s === '11111' || s === secret);
+    secret = s; mode(true); draw(); $('mo-guess').focus();
+  };
+  $('mo-own').onclick = function () { secret = ''; mode(false); draw(); };
+  function check() {
+    var gss = clean($('mo-guess').value);
+    if (!secret) return;
+    if (gss.length !== secret.length) { $('mo-gfb').textContent = 'There are ' + secret.length + ' slots, so type ' + secret.length + ' bits.'; return; }
+    if (gss === secret) { var done = secret; secret = ''; $('mo-bits').value = done; mode(false); draw(); $('mo-say').textContent = '✓ Correct! The wave was sending ' + done + '. ' + kinds[kind][1]; }
+    else $('mo-gfb').textContent = 'Not yet. Look at each slot again, one at a time.';
+  }
+  $('mo-check').onclick = check;
+  $('mo-guess').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+  draw();
+})();
+</script>
+</body>
+</html>

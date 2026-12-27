@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: radio • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="r9">
+<main>
+<h1>Checkpoint: radio</h1>
+
+<p class="hook">Your voice can now leave one board as numbers, cross a room as an invisible wave and land on another board. Can you explain every step of that crossing, with the numbers? This checkpoint finds out.</p>
+
+<div class="goals"><ul>
+<li>check that the big ideas of Unit 5 have stuck</li>
+<li>combine ideas from different lessons in one problem</li>
+<li>find out which lessons, if any, are worth a second look before you start on the program</li>
+</ul></div>
+
+<h2>What you now know</h2>
+<p>There is no new teaching in this lesson. Read the list. If a line makes you think “wait, what was that?”, follow its link before you start the questions.</p>
+<ul>
+<li><a href="r01-invisible-waves.html"><b>Invisible waves.</b></a> Radio waves are electromagnetic waves, in the same family as microwaves, infrared, light, ultraviolet and X-rays. They need no air and all travel at the speed of light.</li>
+<li><a href="r02-frequency-wavelength.html"><b>Frequency and wavelength.</b></a> Wavelength = speed of light ÷ frequency. The speed of light is 300,000,000 m/s. At 2.4 GHz the wavelength is about 12.5 cm.</li>
+<li><a href="r03-antennas.html"><b>Antennas.</b></a> A current that wiggles back and forth in a conductor sends out a wave. A passing wave makes a tiny current in another conductor. Antenna size goes with wavelength, and hands, metal and batteries nearby spoil it.</li>
+<li><a href="r04-modulation.html"><b>Modulation.</b></a> A plain carrier wave says nothing. You write a message on it by changing its height (AM), its frequency (FM) or, for bits, by switching it between a few agreed states.</li>
+<li><a href="r05-channels.html"><b>Channels.</b></a> The 2.4 GHz band is cut into channels 5 MHz apart, starting with channel 1 at 2,412 MHz. Each Wi-Fi signal is about 20 MHz wide, so only channels 1, 6 and 11 stay clear of each other. Both handsets use channel 1.</li>
+<li><a href="r06-range.html"><b>Range.</b></a> Power spreads out by the inverse-square rule. Decibels count multiplications. Walls absorb, and reflections make strong spots and dead spots about 6 cm apart.</li>
+<li><a href="r07-packets-espnow.html"><b>Packets and ESP-NOW.</b></a> Each 248-byte packet is a group tag, a sequence number and 120 samples, broadcast to everyone with no router and no second try.</li>
+<li><a href="r08-taking-turns.html"><b>Taking turns, delay and privacy.</b></a> The link is half-duplex. Delay comes from filling packets and queues, not from the radio flight. Nothing is encrypted.</li>
+</ul>
+
+<h2>Checkpoint questions</h2>
+<p>There are 22 questions. Work on paper, and use a calculator if you like. Keep a tally of how many you get right <em>on your first try</em>. If you score 18 or more (about 80%), you are ready for the next unit. If you score less, that is useful news, not bad news: go back and redo the lesson for each group where you slipped, then try those questions again.</p>
+<p>Numbers you may need: speed of light = 300,000,000 m/s. 1 GHz = 1,000 MHz = 1,000,000,000 Hz. 1 s = 1,000 ms = 1,000,000 µs.</p>
+
+<section class="practice">
+
+<h3>Waves, frequency and wavelength (lessons 1 and 2)</h3>
+
+<div class="q">
+<p>Which of these is <em>not</em> an electromagnetic wave?</p>
+<ul class="choices">
+<li data-say="Visible light is an electromagnetic wave, in the middle of the spectrum.">Light from a lamp</li>
+<li data-say="X-rays are electromagnetic waves with a very high frequency.">X-rays at the dentist</li>
+<li data-ok>Sound from a drum</li>
+<li data-say="Wi-Fi uses radio waves, which are electromagnetic.">The signal from a Wi-Fi router</li>
+</ul>
+<p class="why">Sound is a vibration of air (or another material). The other three are all electromagnetic waves.</p>
+</div>
+
+<div class="q">
+<p>Astronauts outside a space station talk to each other by radio, even though there is no air between them. Why does that work?</p>
+<ul class="choices">
+<li data-say="There is no air out there to carry anything, and radio does not need it.">Their suits pump air between them to carry the signal</li>
+<li data-ok>Radio waves are changing electric and magnetic fields, which need no material to travel through</li>
+<li data-say="Radio waves are not sound. And sound cannot cross empty space at all.">Radio waves are a very high-pitched sound</li>
+</ul>
+<p class="why">Electromagnetic waves travel through empty space. Sound cannot, which is why the astronauts need radios at all.</p>
+</div>
+
+<div class="q" data-answer="3" data-unit="m">
+<p>A radio station broadcasts at 100 MHz, which is 100,000,000 Hz. What is its wavelength in meters?</p>
+<p class="hint">Wavelength = speed of light ÷ frequency. Both numbers have lots of zeros. Cancel them carefully.</p>
+<p class="why">300,000,000 ÷ 100,000,000 = 3 m.</p>
+</div>
+
+<div class="q" data-answer="12.5" data-unit="cm">
+<p>Your walkie-talkie works at about 2.4 GHz, which is 2,400,000,000 Hz. What is the wavelength in centimeters?</p>
+<p class="hint">Find the wavelength in meters first, then multiply by 100.</p>
+<p class="why">300,000,000 ÷ 2,400,000,000 = 0.125 m. Then 0.125 × 100 = 12.5 cm.</p>
+</div>
+
+<div class="q" data-answer="0.5" data-unit="µs">
+<p>How long does a radio wave take to travel 150 m? Answer in microseconds.</p>
+<p class="hint">Time = distance ÷ speed gives seconds. Multiply by 1,000,000 for microseconds.</p>
+<p class="why">150 ÷ 300,000,000 = 0.0000005 s. Times 1,000,000 gives 0.5 µs.</p>
+</div>
+
+<h3>Antennas and modulation (lessons 3 and 4)</h3>
+
+<div class="q" data-answer="3.1" data-tol="0.05" data-unit="cm">
+<p>A common antenna length is one quarter of the wavelength. For a 12.5 cm wave, how long is that? Answer in centimeters to one decimal place.</p>
+<p class="hint">Divide the wavelength by 4.</p>
+<p class="why">12.5 ÷ 4 = 3.125 cm, which is about 3.1 cm. That is why a 2.4 GHz antenna fits on the end of a small board.</p>
+</div>
+
+<div class="q">
+<p>The sound from your friend’s handset breaks up whenever they wrap their hand around the end of the board with the zig-zag copper pattern. What is the most likely reason?</p>
+<ul class="choices">
+<li data-say="The microphone is a separate part. The zig-zag pattern is not the microphone.">Their hand is blocking the microphone</li>
+<li data-ok>The zig-zag is the antenna, and a hand right next to it soaks up and disturbs the radio wave</li>
+<li data-say="A warm hand does not slow the processor. Think about what the zig-zag pattern is for.">Their hand is warming up the chip so it runs slowly</li>
+</ul>
+<p class="why">The zig-zag copper is the ESP32’s antenna. Hands, metal and batteries close to it weaken the signal, so packets get lost.</p>
+</div>
+
+<div class="q">
+<p>A transmitter keeps its carrier at one steady frequency and makes the waves taller and shorter to follow the music. What kind of modulation is that?</p>
+<ul class="choices">
+<li data-ok>AM (amplitude modulation)</li>
+<li data-say="In FM the height stays the same and the frequency changes.">FM (frequency modulation)</li>
+<li data-say="There is a carrier and it is being changed, so this is modulation.">No modulation at all</li>
+</ul>
+<p class="why">Amplitude means the height of the wave. Changing the height to carry the message is amplitude modulation.</p>
+</div>
+
+<h3>Channels (lesson 5)</h3>
+
+<div class="q" data-answer="2437" data-unit="MHz">
+<p>Wi-Fi channel 1 is centered on 2,412 MHz. Each channel number after that is 5 MHz higher. What is the center frequency of channel 6, in MHz?</p>
+<p class="hint">How many 5 MHz steps is it from channel 1 to channel 6? (Not 6.)</p>
+<p class="why">From channel 1 to channel 6 is 5 steps. 5 × 5 = 25 MHz. Then 2,412 + 25 = 2,437 MHz.</p>
+</div>
+
+<div class="q">
+<p>Three neighbors want their Wi-Fi routers to stay out of each other’s way on the 2.4 GHz band. Which set of channels should they choose?</p>
+<ul class="choices">
+<li data-say="These are only 5 MHz apart, but each signal is about 20 MHz wide. They overlap heavily.">1, 2 and 3</li>
+<li data-ok>1, 6 and 11</li>
+<li data-say="Channels 1 and 3 are only 10 MHz apart, which is less than the 20 MHz width of one signal.">1, 3 and 5</li>
+</ul>
+<p class="why">Channels 1, 6 and 11 are 25 MHz apart, more than the 20 MHz width of a signal, so they do not overlap.</p>
+</div>
+
+<div class="q">
+<p>By mistake, handset A is set to channel 1 and handset B to channel 6. The handsets are 1 m apart with nothing between them. What happens when A talks?</p>
+<ul class="choices">
+<li data-say="Being close does not help. B’s receiver is tuned to a different slice of frequencies.">B hears A clearly, because they are so close</li>
+<li data-ok>B hears nothing, because it is listening on a different channel</li>
+<li data-say="The sound is carried as numbers in packets. A different channel does not shift the pitch. The packets are simply not received.">B hears A, but at a higher pitch</li>
+</ul>
+<p class="why">Both radios must be on the same channel. Tuned to channel 6, B does not receive the packets A sends on channel 1.</p>
+</div>
+
+<h3>Range (lesson 6)</h3>
+
+<div class="q" data-answer="10" data-unit="units">
+<p>At 3 m from a transmitter a receiver catches 90 units of power. How many units does it catch at 9 m, in open space?</p>
+<p class="hint">How many times farther is 9 m than 3 m? Square that number, then divide.</p>
+<p class="why">9 ÷ 3 = 3 times farther. 3 × 3 = 9. Then 90 ÷ 9 = 10 units.</p>
+</div>
+
+<div class="q" data-answer="-35" data-unit="dBm">
+<p>Work out a signal budget. Start: +20 dBm. First meter: −40 dB. The handsets are 4 m apart, and each doubling of distance after the first meter costs 6 dB. One plasterboard wall costs 3 dB. What signal reaches the receiver? (The answer is negative. Type the minus sign.)</p>
+<p class="hint">From 1 m to 4 m is two doublings. Write each loss on its own line.</p>
+<p class="why">20 − 40 = −20. Two doublings cost 2 × 6 = 12 dB, giving −32. The wall takes 3 more: −35 dBm.</p>
+</div>
+
+<div class="q">
+<p>The link keeps dropping out in one exact spot on the sofa, but works on either side of it. What is the best explanation?</p>
+<ul class="choices">
+<li data-say="Moving a few centimeters hardly changes the distance. Something else changes quickly from place to place.">The sofa spot is too far from the other handset</li>
+<li data-ok>A reflected wave arrives half a wavelength late there and cancels the direct wave</li>
+<li data-say="Both handsets stay on channel 1 wherever you sit.">The channel changes when you sit there</li>
+</ul>
+<p class="why">That is a dead spot made by reflections. Strong spots and dead spots are only centimeters apart at 2.4 GHz, so moving about 6 cm can fix it.</p>
+</div>
+
+<h3>Packets and ESP-NOW (lesson 7)</h3>
+
+<div class="q" data-answer="6" data-unit="%">
+<p>After a test, handset A’s serial monitor shows tx=1000 and handset B’s shows rx=940. What percentage of the packets were lost?</p>
+<p class="hint">Lost = sent − received. Then lost ÷ sent × 100.</p>
+<p class="why">1,000 − 940 = 60 lost. 60 ÷ 1,000 = 0.06, which is 6%.</p>
+</div>
+
+<div class="q" data-answer="26" data-unit="">
+<p>Use the toy checksum from lesson 7: add all the numbers and keep the last two digits. A packet holds 25, 40 and 61. What check number is sent with it?</p>
+<p class="hint">Add the three numbers. The total is more than 100.</p>
+<p class="why">25 + 40 + 61 = 126. The last two digits are 26.</p>
+</div>
+
+<div class="q">
+<p>One of your voice packets is destroyed by a burst of interference. What happens next?</p>
+<ul class="choices">
+<li data-say="That happens when Wi-Fi sends to one address. A broadcast gets no “got it” reply, so nothing is re-sent.">The receiver asks for it again and the sender repeats it</li>
+<li data-ok>Nothing is re-sent. The listener gets a 7.5 ms gap, and the next packet’s sequence number shows one is missing.</li>
+<li data-say="One lost packet does not stop the others. Each packet is sent on its own.">The whole message stops until you release and press the button again</li>
+</ul>
+<p class="why">Broadcast packets are sent once. The sequence number jumps by 2 instead of 1, and the sketch prints “Sequence jump”.</p>
+</div>
+
+<h3>Taking turns, delay and privacy (lesson 8)</h3>
+
+<div class="q">
+<p>Why is the walkie-talkie called half-duplex?</p>
+<ul class="choices">
+<li data-say="That describes simplex. Either handset can send.">Only one of the two handsets is able to send</li>
+<li data-ok>Either handset can send, but only one direction works at a time</li>
+<li data-say="That describes full-duplex, like a phone call.">Both directions work at the same moment</li>
+</ul>
+<p class="why">While a handset’s talk button is held it sends and ignores incoming packets. When released, it listens. Both ways, one at a time.</p>
+</div>
+
+<div class="q">
+<p>Which statement about privacy on your walkie-talkie is true?</p>
+<ul class="choices">
+<li data-say="The tag is sent unscrambled in every packet. It filters. It does not lock.">The group tag stops strangers from listening</li>
+<li data-say="There is no pairing. The packets are broadcast to everyone in range on the channel.">Only the two handsets that were built together can hear each other</li>
+<li data-ok>Anyone nearby with a compatible receiver can listen, because the broadcast is not encrypted</li>
+</ul>
+<p class="why">The sound samples are sent as plain numbers to the “everyone” address. Without encryption, anyone in range with the right equipment can decode them.</p>
+</div>
+
+<h3>Putting it all together</h3>
+
+<div class="q" data-answer="2250" data-unit="km">
+<p>Filling one packet takes 7.5 ms, which is 0.0075 s. How far could a radio wave travel in that time? Answer in kilometers.</p>
+<p class="hint">Distance = speed × time gives meters. Then divide by 1,000 for kilometers.</p>
+<p class="why">300,000,000 × 0.0075 = 2,250,000 m. Divide by 1,000: 2,250 km. The radio wave could cross a large country in the time the handset spends filling one packet. That is why the flight time does not matter for delay.</p>
+</div>
+
+<div class="q" data-answer="150" data-unit="ms">
+<p>You say a 3-second message. The handset records 16,000 samples each second and puts 120 samples in each packet. On the way, 5% of the packets are lost. How many milliseconds of sound go missing in total?</p>
+<p class="hint">Step 1: samples in 3 s. Step 2: packets. Step 3: 5% of the packets. Step 4: each lost packet is 7.5 ms.</p>
+<p class="why">3 × 16,000 = 48,000 samples. 48,000 ÷ 120 = 400 packets. 5% of 400 = 400 × 0.05 = 20 lost. 20 × 7.5 = 150 ms missing.</p>
+</div>
+
+<div class="q">
+<p>Your friend is in the next room, about 8 m away. Their voice keeps cutting out. Which plan is the best first thing to try?</p>
+<ul class="choices">
+<li data-say="The microphone is not the problem. Louder speech still travels in packets, and it is the packets that are being lost.">Speak louder into the microphone</li>
+<li data-say="While your button is held, your handset ignores everything that arrives.">Hold your own talk button down while you listen</li>
+<li data-ok>Check that no hand or metal is near either antenna, then move one handset about a hand’s width and try again</li>
+<li data-say="Both handsets use the same sketch on channel 1. Changing only one would break the link completely.">Change the channel on your handset only</li>
+</ul>
+<p class="why">Cutting out means lost packets. The usual causes are a blocked antenna or a dead spot from reflections, and both are fixed by small changes in position.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Mini project: the journey of one packet</h2>
+<p>This is a bigger piece of homework than usual. Give it an hour or so, away from the screen. You will make three things to keep with your project notebook.</p>
+<ol>
+<li><b>Poster.</b> On a large sheet of paper, draw the journey of one packet of sound from handset A to handset B. Show at least these stages: the packet being filled, the antenna launching the wave, the wave spreading and passing through a wall, a reflection, the antenna catching the wave, the receiver’s checks, and the queue. Write at least eight real numbers on the poster, each with its unit. Some to choose from: 2.4 GHz, 12.5 cm, channel 1, 2,412 MHz, 100 mW, 20 dBm, 248 bytes, 120 samples, 7.5 ms, 133 packets per second, 300,000,000 m/s, 8 packets in the queue.</li>
+<li><b>Signal budget for your home.</b> Take the house map you drew for <a href="r06-range.html">lesson 6</a>. Choose your “good” spot and your “probably not” spot. Estimate each distance in meters by pacing it out (one big step is roughly 1 m). Count the walls. Then write a signal budget for each spot: start at +20 dBm, −40 dB for the first meter, −6 dB for each doubling of distance, and a loss for each wall (about 3 dB for a thin wall, about 8 dB for brick). Work out the margin above −90 dBm for each.</li>
+<li><b>Three-minute talk.</b> Use your poster to explain to a family member how a voice crosses the room with no wire. You must use these words correctly: wavelength, antenna, channel, packet, sequence number, half-duplex. Ask them for two questions at the end and write down the questions and your answers.</li>
+<li><b>Honest list.</b> Write three things about the radio link that you cannot know until you test the real handsets. Keep the list for when you build the walkie-talkie.</li>
+</ol>
+<details><summary>Check your mini project</summary>
+<p><b>1.</b> A good poster shows the stages in order, with arrows, and every number has a unit. Check your numbers against the list above. A great poster also marks where things can go wrong: a wall absorbing, a dead spot, a lost packet, a full queue.</p>
+<p><b>2.</b> Example: 6 m with one thin wall. From 1 m, two doublings reach 4 m and three reach 8 m, so 6 m costs between 12 and 18 dB. Call it 15 dB. Budget: 20 − 40 − 15 − 3 = −38 dBm. Margin: 90 − 38 = 52 dB. Your “probably not” spot should come out with a smaller margin. Remember that this is a best-case model. Real margins are smaller.</p>
+<p><b>3.</b> A good talk says: the antenna’s wiggling current launches a wave about 12.5 cm long; both radios listen on channel 1; the sound travels as numbered packets of 120 samples; the sequence number shows if one is lost; and only one person can talk at a time because a handset ignores packets while its button is held.</p>
+<p><b>4.</b> Good answers include: the real range in your home, how much packet loss each wall causes, where the dead spots are, how long the true delay is, and how clear the sound is. Nobody can promise these in advance. They have to be measured.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Radio is an electromagnetic wave. It needs no air and travels at 300,000,000 m/s.</li>
+<li>Wavelength = speed of light ÷ frequency. At 2.4 GHz that is about 12.5 cm, which sets the size of the antenna and the spacing of dead spots.</li>
+<li>Both handsets must share a channel, and the channel is shared with neighbors.</li>
+<li>Signal strength falls with distance × distance, and again at every wall. Add up losses in decibels.</li>
+<li>Voice travels as 248-byte broadcast packets with sequence numbers. Lost packets are never re-sent.</li>
+<li>The link is half-duplex, the delay comes from packets and queues, and nothing you say is private.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

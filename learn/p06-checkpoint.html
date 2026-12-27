@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint: the parts inside • Relay</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lesson="p6">
+<main>
+<h1>Checkpoint: the parts inside</h1>
+
+<p class="hook">Hold down an imaginary talk button. In the next thousandth of a second a resistor, a few million transistors, a clock, a switching amplifier and an electromagnet all do their jobs. Can you now say what each one is doing, and why?</p>
+
+<p>There is nothing new to learn on this page. It checks that the five lessons of Unit 2 have really stuck before you move on to sound. Work on paper, show your steps, and use a calculator if you like.</p>
+
+<h2>What you now know</h2>
+<ul>
+<li><b><a href="p01-buttons-pullups.html">Buttons, HIGH and LOW, and pull-up resistors.</a></b> A digital input reads only HIGH or LOW. A pin connected to nothing “floats” and reads nonsense. A pull-up resistor holds it HIGH until the button connects it to GND, so LOW means pressed. Real buttons bounce, and the program waits for two matching readings before it believes them.</li>
+<li><b><a href="p02-electromagnets.html">Magnets and electromagnets.</a></b> A current in a wire makes a magnetic field. Coiling the wire makes an electromagnet, and more turns or more current make it stronger. A coil carrying current near a magnet feels a force. A magnet moving near a coil makes a voltage.</li>
+<li><b><a href="p03-transistors.html">Semiconductors: diodes and transistors.</a></b> A diode lets current through one way only. An LED is a diode that glows. A transistor lets a small current control a big one, so it can be a switch or an amplifier. Switches can be combined to make logic such as AND and OR.</li>
+<li><b><a href="p04-chips-esp32.html">Chips and the ESP32 microcontroller.</a></b> A chip is a whole circuit on one piece of silicon. A microcontroller is a tiny computer: processor, flash memory, RAM and GPIO pins, kept in step by a clock. The dev board adds USB, a 3.3 V regulator, the EN and BOOT buttons and an antenna.</li>
+<li><b><a href="p05-amplifiers.html">Amplifiers: making a signal stronger.</a></b> Gain = output ÷ input. The power comes from the supply. Too much gain clips. A class-D amplifier only switches on and off, and the speaker follows the average: duty cycle × supply. A bridge output drives both speaker wires.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<p>There are 22 questions. Try each one properly before you look at a hint, and keep a tally on paper of the ones you get right on the <em>first</em> try. If you score 18 or more (about 80%), you are ready for Unit 3. If you miss two or more questions under one heading, go back and redo that lesson first. That is not failing. That is how engineers learn.</p>
+
+<section class="practice">
+
+<h3>Buttons and pull-ups</h3>
+
+<div class="q">
+<p>An input pin is connected to a button, but there is no pull-up resistor and the button is not pressed. What will the pin read?</p>
+<ul class="choices">
+<li data-say="Nothing is connecting the pin to 3.3 V, so it has no reason to stay HIGH.">Always HIGH</li>
+<li data-say="Nothing is connecting the pin to GND either, so it has no reason to stay LOW.">Always LOW</li>
+<li data-ok>It could be either, and it may flicker. The pin is floating.</li>
+</ul>
+<p class="why">A pin connected to nothing picks up stray electrical noise. A pull-up resistor fixes this by gently holding the pin HIGH.</p>
+</div>
+
+<div class="q" data-text="low|0|lo|low.">
+<p>The talk button connects GPIO0 to GND when you press it, and a pull-up resistor holds the pin at 3.3 V the rest of the time. While the button is held down, does the pin read HIGH or LOW? Type one word.</p>
+<p class="hint">Which voltage is the pin connected straight to while the button is closed?</p>
+<p class="why">LOW. The closed button joins the pin directly to GND (0 V). In this circuit LOW means “talk”.</p>
+</div>
+
+<div class="q" data-answer="0.1" data-tol="0.003" data-unit="mA">
+<p>A pull-up resistor of 33 kΩ connects a pin to 3.3 V. The button is pressed, so the full 3.3 V is across the resistor. What current flows through it, in milliamps?</p>
+<p class="hint">33 kΩ = 33,000 Ω. Use I = V ÷ R to get amps, then multiply by 1,000.</p>
+<p class="why">I = 3.3 ÷ 33,000 = 0.0001 A = 0.1 mA. A tiny current. The button sends a signal and wastes almost no power.</p>
+</div>
+
+<div class="q" data-answer="15" data-unit="ms">
+<p>The program checks the talk button once every 7.5 milliseconds. To ignore contact bounce, it changes mode only after two checks in a row agree. How many milliseconds do two checks take?</p>
+<p class="hint">Two lots of 7.5.</p>
+<p class="why">2 × 7.5 = 15 ms. A bouncing contact settles within a few milliseconds, and 15 ms is still far too short for you to notice a delay.</p>
+</div>
+
+<h3>Magnets and electromagnets</h3>
+
+<div class="q">
+<p>You have made an electromagnet by winding wire around an iron nail. Which change would make it <em>weaker</em>?</p>
+<ul class="choices">
+<li data-say="More turns add more magnetic field. That makes it stronger.">Winding on more turns of wire</li>
+<li data-say="More current makes a stronger field.">Sending more current through the coil</li>
+<li data-ok>Pulling out the iron nail and leaving a hollow coil</li>
+</ul>
+<p class="why">The iron core concentrates the magnetic field. Without it the same coil and current give a much weaker magnet.</p>
+</div>
+
+<div class="q">
+<p>A bar magnet lies perfectly still inside a coil of wire. A meter is connected across the coil. What does the meter show?</p>
+<ul class="choices">
+<li data-say="A magnet only makes a voltage in a coil while the magnetic field through the coil is changing.">A steady voltage for as long as the magnet is there</li>
+<li data-ok>Nothing. A voltage appears only while the magnet is moving.</li>
+<li data-say="Strength alone does not matter. Something has to be changing.">A voltage, but only if the magnet is strong</li>
+</ul>
+<p class="why">It takes a <em>changing</em> magnetic field to push charge around a coil. No movement, no voltage.</p>
+</div>
+
+<div class="q">
+<p>A speaker’s coil sits next to a permanent magnet. Current flows one way through the coil and the cone is pushed outward. What happens when the current is reversed?</p>
+<ul class="choices">
+<li data-say="Reversing the current swaps the coil’s north and south poles, so the force changes direction too.">The cone is pushed outward again</li>
+<li data-ok>The cone is pulled inward</li>
+<li data-say="There is still current and still a magnet, so there is still a force.">The cone does not move</li>
+</ul>
+<p class="why">Reversing the current flips the poles of the coil’s electromagnet, so the push becomes a pull. Back-and-forth current gives back-and-forth movement, and that is sound.</p>
+</div>
+
+<h3>Diodes, transistors and logic</h3>
+
+<div class="q">
+<p>You build a simple loop: battery, resistor and LED. The LED stays dark. You check and find the LED is in backwards. Why does that stop it lighting?</p>
+<ul class="choices">
+<li data-say="An LED put in backwards at a few volts is not damaged. It just blocks.">It has burned out</li>
+<li data-ok>An LED is a diode, and a diode lets current through in one direction only</li>
+<li data-say="The resistor limits the current the same amount in either direction.">The resistor only works one way round</li>
+</ul>
+<p class="why">A diode is a one-way valve for current. Turn the LED round and current can flow, so it lights.</p>
+</div>
+
+<div class="q" data-answer="20" data-unit="mA">
+<p>A transistor lets through 100 times as much current as flows into its base (the control pin). If 0.2 mA flows into the base, how much current can it let through its main path, in milliamps?</p>
+<p class="hint">Multiply the small current by 100.</p>
+<p class="why">0.2 × 100 = 20 mA. A small current controls a big one. That is the whole idea of a transistor.</p>
+</div>
+
+<div class="q" data-answer="1" data-tol="0.1">
+<p>Two switches, A and B, are wired in series with a lamp. The lamp lights only when A <b>and</b> B are both closed. There are four possible combinations of open and closed. In how many of them is the lamp lit?</p>
+<p class="hint">List them: both open, only A closed, only B closed, both closed.</p>
+<p class="why">Only 1: both closed. Switches in series make AND logic.</p>
+</div>
+
+<div class="q">
+<p>Your walkie-talkie talks if the BOOT button <b>or</b> the extra button is pressed. BOOT is not pressed. The extra button is pressed. Does the radio talk?</p>
+<ul class="choices">
+<li data-ok>Yes</li>
+<li data-say="That would be AND logic, where both must be pressed. OR needs only one.">No</li>
+</ul>
+<p class="why">OR is true when at least one input is true. Either button on its own is enough.</p>
+</div>
+
+<h3>Chips and the ESP32</h3>
+
+<div class="q">
+<p>You upload the program on Monday and unplug the board. On Friday you plug in a power bank and the radio works straight away. Which part kept the program all week?</p>
+<ul class="choices">
+<li data-say="RAM is wiped the moment the power goes off.">RAM</li>
+<li data-ok>Flash memory</li>
+<li data-say="The processor follows the program but does not store it.">The processor</li>
+</ul>
+<p class="why">Flash keeps its contents with no power. RAM is only working space.</p>
+</div>
+
+<div class="q" data-answer="240000" data-unit="ticks">
+<p>The ESP32’s clock ticks 240,000,000 times each second. How many ticks is that in one thousandth of a second?</p>
+<p class="hint">Divide by 1,000. That removes three zeros.</p>
+<p class="why">240,000,000 ÷ 1,000 = 240,000 ticks in a single millisecond.</p>
+</div>
+
+<div class="q">
+<p>GPIO22 carries the sound data from the ESP32 to the amplifier’s DIN pin. How must the ESP32 use GPIO22?</p>
+<ul class="choices">
+<li data-say="An input listens. Here the ESP32 is the one setting the voltage on the wire.">As an input</li>
+<li data-ok>As an output</li>
+<li data-say="Power travels on 3V3, 5V and GND. GPIO22 carries a signal.">As a power pin</li>
+</ul>
+<p class="why">The ESP32 sets the voltage and the amplifier reads it, so it is an output on the ESP32’s side.</p>
+</div>
+
+<div class="q">
+<p>Find the mistake. Someone’s wiring list says: “Amplifier VIN → 5V. Microphone VDD → 5V. All GNDs → GND.” Which line is wrong?</p>
+<ul class="choices">
+<li data-say="The amplifier is meant to run from 5 V. That line is right.">Amplifier VIN → 5V</li>
+<li data-ok>Microphone VDD → 5V</li>
+<li data-say="All grounds in one handset must be joined. That line is right.">All GNDs → GND</li>
+</ul>
+<p class="why">The microphone runs on 3.3 V only, from the 3V3 pin. The amplifier takes 5 V.</p>
+</div>
+
+<h3>Amplifiers</h3>
+
+<div class="q" data-answer="12">
+<p>A 0.25 V signal goes into an amplifier and a 3 V copy comes out. What is the gain?</p>
+<p class="hint">Gain = output ÷ input.</p>
+<p class="why">3 ÷ 0.25 = 12.</p>
+</div>
+
+<div class="q" data-answer="1.5" data-unit="V">
+<p>A class-D output switches between 0 V and 5 V. It is ON for 30% of each cycle. What is the average voltage?</p>
+<p class="hint">Average = duty cycle × supply. 30% = 0.30.</p>
+<p class="why">0.30 × 5 = 1.5 V.</p>
+</div>
+
+<div class="q" data-answer="32767" data-tol="0.5">
+<p>The microphone gives the number 4,500. The program multiplies by 8, and any result over 32,767 is replaced by 32,767. What number is sent?</p>
+<p class="hint">Find 4,500 × 8, then compare with 32,767.</p>
+<p class="why">4,500 × 8 = 36,000. That is over the limit, so 32,767 is sent. The sound has clipped.</p>
+</div>
+
+<div class="q">
+<p>Why must neither speaker wire be connected to GND on the MAX98357A?</p>
+<ul class="choices">
+<li data-say="Polarity only decides which way the cone moves first. It is not the reason.">Because the speaker would play backwards</li>
+<li data-ok>Because both OUT+ and OUT− are outputs that switch between 0 V and 5 V, and grounding one would short it</li>
+<li data-say="The speaker has no connection to 3.3 V at all.">Because GND is at 3.3 V</li>
+</ul>
+<p class="why">It is a bridge output. The chip drives both ends of the speaker so current can flow either way from a single 5 V supply.</p>
+</div>
+
+<h3>Putting it together</h3>
+
+<div class="q" data-answer="10" data-unit="mA">
+<p>You want to add a “talking” light. An output pin gives 3.3 V. It feeds an LED and a 130 Ω resistor in series. The LED keeps about 2 V for itself, which leaves 1.3 V across the resistor. What current flows, in milliamps?</p>
+<p class="hint">Use Ohm’s law on the resistor alone: I = 1.3 ÷ 130. Then change amps to milliamps.</p>
+<p class="why">I = 1.3 ÷ 130 = 0.01 A = 10 mA. In a series loop the same current flows through the LED, and 10 mA is safely under the pin’s limit of about 20 mA.</p>
+</div>
+
+<div class="q" data-answer="62.5" data-unit="times">
+<p>An ESP32 pin can safely give about 20 mA. At its loudest instant the speaker takes 1.25 A. How many times more current is that than the pin can give?</p>
+<p class="hint">Change 1.25 A into milliamps first, then divide by 20.</p>
+<p class="why">1.25 A = 1,250 mA. 1,250 ÷ 20 = 62.5 times. This is why the amplifier, fed from the 5 V supply, stands between the ESP32 and the speaker.</p>
+</div>
+
+<div class="q">
+<p>Your friend presses talk and speaks, and you hear them. Which list puts the parts of <em>your</em> listening handset in the order the signal passes through them?</p>
+<ul class="choices">
+<li data-say="The amplifier comes after the ESP32. It needs the ESP32’s numbers before it can do anything.">Antenna → amplifier → ESP32 → speaker coil</li>
+<li data-ok>Antenna → ESP32 → amplifier → speaker coil</li>
+<li data-say="The speaker coil is the very last step. It turns current into movement.">Speaker coil → amplifier → ESP32 → antenna</li>
+</ul>
+<p class="why">The antenna catches the radio wave. The ESP32’s radio and processor turn it back into sound numbers and send them out of its GPIO pins. The class-D amplifier turns the numbers into powerful pulses. The speaker coil, an electromagnet beside a permanent magnet, moves the cone.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Mini project: the parts inside my walkie-talkie</h2>
+<p>This is bigger than normal homework. Give it an hour or two, spread over a couple of days. You will make a poster and a one-page explanation, both on paper.</p>
+<ol>
+<li><b>Make the poster.</b> On a large sheet, draw one handset as a block diagram: talk button, microphone, ESP32 dev board, amplifier, speaker and power bank. Draw every wire between them and label each with its pin names at both ends (for example “GPIO22 → DIN”). Use one color for power wires, one for ground and one for signals. Put a small arrow on every signal wire to show which way the signal travels.</li>
+<li><b>Add five “how it works” bubbles.</b> Next to the right part of the poster, write two or three sentences for each of these: (a) why the button pin needs a pull-up, (b) how the speaker turns current into movement, (c) what a transistor does, (d) the difference between flash and RAM, (e) how fast on-off pulses can make a smooth sound.</li>
+<li><b>Fill in the numbers table.</b> Copy this table onto the poster and complete it. Show your working beside it.
+<div class="scroll"><table>
+<tr><th>Question</th><th>Your answer</th></tr>
+<tr><td>Current through a 45,000 Ω pull-up with 3.3 V across it, in mA (2 decimal places)</td><td>?</td></tr>
+<tr><td>Clock ticks between two sound measurements (240,000,000 ticks/s, 16,000 measurements/s)</td><td>?</td></tr>
+<tr><td>Average voltage of a 5 V output at 80% duty cycle</td><td>?</td></tr>
+<tr><td>Number sent when the microphone gives 3,000 (×8, limit 32,767)</td><td>?</td></tr>
+<tr><td>Current when 5 V is across the 4 Ω speaker</td><td>?</td></tr>
+</table></div></li>
+<li><b>Write the one-page story.</b> Title it “One push of the talk button”. In your own words, describe what happens from the moment your finger presses the button to the moment the cone in the other handset moves. Mention at least eight of these words: pull-up, LOW, input, output, processor, clock, RAM, transistor, gain, duty cycle, bridge, coil, magnet.</li>
+<li><b>Present it.</b> Explain your poster to a family member in under five minutes. Ask them to point at any part and say “why?”. Write down any question you could not answer, and find the answer in the lesson it belongs to.</li>
+</ol>
+<details><summary>Check your mini project</summary>
+<p><b>1.</b> Your poster should show these wires. Microphone: VDD → 3V3, GND → GND, SCK ← GPIO26, WS ← GPIO25, SD → GPIO33, L/R → GND. Amplifier: VIN ← 5V / VIN, GND → GND, BCLK ← GPIO14, LRC ← GPIO27, DIN ← GPIO22, OUT+ and OUT− to the speaker only. Button: between GPIO0 (or GPIO32) and GND. Power bank: into the USB port. The only signal that travels <em>into</em> the ESP32 from a module is the microphone’s SD. The button pins are inputs too.</p>
+<p><b>2.</b> Good bubbles say something like: (a) without a pull-up the pin floats and reads nonsense, so the resistor holds it HIGH until the button pulls it LOW; (b) current in the coil makes it an electromagnet, which is pushed and pulled by the permanent magnet, moving the cone; (c) a small current controls a big one, so it works as a switch or an amplifier; (d) flash keeps the program without power, RAM is fast working space that forgets; (e) the speaker is too slow to follow each pulse, so it follows the average, and the amplifier changes the pulse width to shape that average.</p>
+<p><b>3.</b> Pull-up: 3.3 ÷ 45,000 = 0.0000733 A ≈ 0.07 mA. Ticks: 240,000,000 ÷ 16,000 = 15,000. Average: 0.80 × 5 = 4 V. Number sent: 3,000 × 8 = 24,000 (under the limit, so not clipped). Speaker: 5 ÷ 4 = 1.25 A.</p>
+<p><b>4.</b> A good story has the steps in the right order: the button connects the pin to GND, the input reads LOW, the processor (kept in step by the clock) notices on two checks in a row, microphone numbers are held briefly in RAM, multiplied by 8 and sent by the radio; in the other handset the numbers go out of an output pin to the amplifier, whose transistors switch fully on and off with a changing duty cycle; the bridge output sends current both ways through the coil, and the coil beside its magnet moves the cone.</p>
+<p><b>5.</b> There is no wrong answer here. The questions you could not answer are the most useful thing you will find all week.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>pull-up</b> gives an input pin a definite HIGH. The button pulls it LOW, and LOW means talk.</li>
+<li><b>Current makes magnetism</b>, and a coil beside a magnet feels a force. That is how a speaker moves.</li>
+<li>A <b>transistor</b> lets a small current control a big one. Millions of them make a chip.</li>
+<li>The <b>ESP32</b> is a tiny computer with flash, RAM, a clock, GPIO pins and a radio.</li>
+<li>An <b>amplifier</b> shapes power from the supply. Class D does it with fast pulses: average = duty cycle × supply.</li>
+<li>Scored under 80% on the first try? Redo the lesson that tripped you up, then come back.</li>
+</ul></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
