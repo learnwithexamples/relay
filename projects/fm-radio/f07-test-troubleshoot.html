@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test and troubleshoot • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.f7-card{list-style:none;padding:0;margin:8px 0}
+.f7-card li{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;background:#fff}
+.f7-card li.pass{border-color:#7cc4ad;background:#f6fcfa}
+.f7-card li.fail{border-color:#d98a6d;background:#fff6f1}
+.f7-card li.next{border-color:var(--orange);box-shadow:0 0 0 2px #ffe7c2}
+.f7-card b.n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;text-align:center;line-height:26px;margin-right:6px}
+.f7-card .help{background:var(--peach);border-radius:8px;padding:8px 12px;margin-top:8px}
+.f7-box{background:var(--mint);border-radius:8px;padding:10px 14px;margin:10px 0}
+.f7-box.res{background:#fff3e4;border-left:5px solid var(--orange)}
+#f7-wz-trail{font-size:14.5px;color:var(--soft);padding-left:20px}
+#f7-rd-bar{height:16px;background:#0f2b33;border-radius:3px;width:256px;max-width:100%;overflow:hidden}
+#f7-rd-bar i{display:block;height:100%;background:#fff}
+#f7-wz-sym{max-width:100%}
+</style>
+</head>
+<body data-lesson="f7">
+<main>
+<h1>Test and troubleshoot</h1>
+
+<p class="hook">You plug in your new radio and it stays silent. Is it the antenna, the radio chip, a capacitor, the amplifier, the speaker, a button, or one of 26 wires? You could pull everything apart and start again. Or you could ask six questions in the right order and know the answer in ten minutes. Which questions, and why that order?</p>
+
+<div class="goals"><ul>
+<li>test the radio in six stages, each one proving a few more parts</li>
+<li>read the status line: what <code>rssi</code> and <code>snr</code> tell you about a station</li>
+<li>follow a symptom through yes-or-no checks to its likely cause</li>
+<li>explain each fault using the science from the tutorial, so you can fix faults this page never thought of</li>
+</ul></div>
+
+<p>You need the radio wired (<a href="f05-wiring.html">Wire it on a breadboard</a>) and the sketch uploaded (<a href="f06-upload.html">Install the libraries and upload</a>), still connected to the computer with the Serial Monitor open at 115200 baud.</p>
+
+<div class="warn"><p>Keep the speaker on the table, pointing away from everyone’s ears. The volume starts in the middle, and the VOL control only goes <em>up</em> until it wraps round to quiet. <b>Unplug the USB cable before you move any wire.</b> If anything gets warm or smells odd, unplug at once and get your adult.</p></div>
+
+<p><b>An honest start.</b> This radio was designed on paper. The sketch and the hardware have not been tested on a real bench yet. So the “expected” results below are what the design should do. If your radio does something else, that is a finding worth writing down, not proof that you failed.</p>
+
+<h2>1 · Two paths, six tests</h2>
+<p>Your radio is really two chains that meet at the radio chip.</p>
+<ul>
+<li>The <b>control path</b> carries orders. Your finger presses a button or a key. The ESP32 reads it and sends a command down the I²C bus to the radio chip. It also sends a picture to the screen.</li>
+<li>The <b>signal path</b> carries the program you listen to. A radio wave moves electrons in the antenna. The radio chip picks one station and turns it into an audio voltage. That passes through the coupling capacitor to the amplifier and out of the speaker.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 720 300" width="720" role="img" aria-label="The control path runs from the Serial Monitor and the four buttons into the ESP32, and from the ESP32 over the I²C bus to the screen and the radio chip. The signal path runs from the antennas through the radio chip, the 4.7 microfarad capacitor and the amplifier to the speaker. Numbers 1 to 6 mark what each test proves.">
+<g stroke="#193649" stroke-width="3" fill="#fff">
+<rect x="20" y="24" width="130" height="50" rx="8"/><rect x="20" y="104" width="130" height="50" rx="8"/>
+<rect x="230" y="24" width="140" height="50" rx="8" fill="#e7f5f1"/><rect x="470" y="24" width="130" height="50" rx="8"/>
+<rect x="20" y="210" width="130" height="50" rx="8"/><rect x="230" y="210" width="140" height="50" rx="8" fill="#fff3e4"/>
+<rect x="410" y="210" width="76" height="50" rx="8"/><rect x="518" y="210" width="86" height="50" rx="8"/><rect x="636" y="210" width="74" height="50" rx="8"/>
+</g>
+<g stroke="#067e75" stroke-width="4" fill="none"><path d="M150 49H230M150 129C200 129 190 62 230 62M370 49H470M300 74V210"/></g>
+<g stroke="#df8537" stroke-width="4" fill="none"><path d="M150 235H230M370 235H410M486 235H518M604 235H636"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<text x="85" y="45">Serial</text><text x="85" y="63">Monitor keys</text><text x="85" y="134">4 buttons</text>
+<text x="300" y="54" font-weight="bold">ESP32</text><text x="535" y="54">Screen</text>
+<text x="85" y="240">Antennas</text><text x="300" y="232" font-weight="bold">Radio chip</text><text x="300" y="250">Si4732</text>
+<text x="448" y="240">4.7 µF</text><text x="561" y="240">Amp</text><text x="673" y="240">Speaker</text>
+<text x="322" y="160" text-anchor="start">I²C bus</text>
+<text x="20" y="290" text-anchor="start" fill="#067e75" font-weight="bold">Teal: control path</text><text x="700" y="290" text-anchor="end" fill="#bb4c13" font-weight="bold">Orange: signal path</text>
+</g>
+<g font-size="15" font-weight="bold" text-anchor="middle">
+<g fill="#00564d"><circle cx="300" cy="120" r="13"/><circle cx="420" cy="49" r="13"/><circle cx="190" cy="49" r="13"/><circle cx="184" cy="108" r="13"/></g>
+<g fill="#bb4c13"><circle cx="620" cy="196" r="13"/><circle cx="190" cy="235" r="13"/></g>
+<g fill="#fff"><text x="300" y="125">1</text><text x="420" y="54">2</text><text x="190" y="54">3</text><text x="184" y="113">4</text><text x="620" y="201">5</text><text x="190" y="240">6</text></g>
+</g>
+</svg>
+<figcaption>Each numbered test proves the link it sits on, and everything before it.</figcaption>
+</figure>
+
+<p>The tests go in this order for a reason. Test 1 needs only the ESP32, the bus and the radio chip. Each later test adds a few parts to the ones already proven. So when a test fails, the fault is almost certainly in the <em>few parts that test added</em>. This is the same idea as building in stages, used again for testing.</p>
+
+<h2>2 · The test card</h2>
+<p>Do the tests in order. Do not skip ahead when one fails: use the wizard in section 4 to fix it first.</p>
+
+<div class="scroll"><table>
+<tr><th>#</th><th>Do this</th><th>Expected</th><th>What it proves</th></tr>
+<tr><td>1</td><td>Open the Serial Monitor at 115200. Tap EN on the ESP32.</td><td><code>Radio chip found at I2C address 0x11</code> (or <code>0x63</code>), then <code>READY</code>, then a status line every second.</td><td>The ESP32 runs the sketch. Power, ground, SDA, SCL and RST reach the radio chip, and it answers.</td></tr>
+<tr><td>2</td><td>Look at the screen.</td><td>A top line <code>FM   vol 35</code>, a large <code>99.1 MHz</code>, a line <code>signal … snr …</code> and a white bar along the bottom.</td><td>The screen’s four wires. Two chips are sharing one bus.</td></tr>
+<tr><td>3</td><td>In the Serial Monitor’s message box, send these one at a time: <code>u</code>, <code>d</code>, <code>v</code>, <code>b</code>, <code>b</code>, <code>U</code>, <code>D</code>.</td><td><code>u</code>: 99.3 MHz. <code>d</code>: back to 99.1. <code>v</code>: volume=42. <code>b</code>: <code>AM 1010 kHz</code>. <code>b</code>: back to FM where you left it. <code>U</code>: <code>Searching up...</code> then a new frequency. <code>D</code>: <code>Searching down...</code></td><td>Commands travel ESP32 → bus → radio chip, and the chip obeys. No buttons involved yet.</td></tr>
+<tr><td>4</td><td>Tap TUNE UP. Tap TUNE DOWN. Hold TUNE UP for a full second. Tap BAND twice. Tap VOL.</td><td>The same results as <code>u</code>, <code>d</code>, <code>U</code>, <code>b</code> <code>b</code>, <code>v</code>. A tap acts when you let go.</td><td>The four buttons, their wires and the internal pull-ups.</td></tr>
+<tr><td>5</td><td>On FM, hold TUNE UP to search. Listen. Search again a few times.</td><td>The search stops on a frequency with higher <code>rssi</code> and <code>snr</code>, and you hear a station from the speaker.</td><td>The whole signal path on FM: wire antenna, radio chip, capacitor, amplifier, speaker.</td></tr>
+<tr><td>6</td><td>Tap BAND for AM. Search. Slowly turn the loopstick flat on the table.</td><td>A station, or at least noise that changes as the loopstick turns.</td><td>The AM antenna and the AM side of the chip.</td></tr>
+</table></div>
+
+<p>Some notes so that normal behavior does not look like a fault.</p>
+<ul>
+<li><b>Capital letters matter.</b> <code>u</code> is one step. <code>U</code> is a search. To the sketch they are different characters, as you saw in <a href="f04-tour-loop.html">Sketch tour 2</a>.</li>
+<li><b>A search takes time.</b> The chip steps along the band, checking each channel. The status line may pause for several seconds. If the chip finds nothing it likes, it goes all the way round the band and ends where it began.</li>
+<li><b>No station at 99.1?</b> Then you hear hiss at start-up, possibly quite soft, because the chip turns the sound down when it finds no station. That is correct.</li>
+<li><b>VOL only goes up.</b> 35, 42, 49, 56, 63, and then it wraps to 7. To get quieter you pass through the loudest setting first.</li>
+<li><b>AM may be empty.</b> Some places have few AM stations left, and AM is often poor indoors in daytime. Test 6 passes if AM tunes and the noise reacts to the loopstick. You will explore why in <a href="f08-experiments.html">Experiments</a>.</li>
+</ul>
+
+<section class="lab"><small class="tag">Test card · keep score</small>
+<p>Mark each test as you do it. Your marks are saved on this device. A failed test tells you which symptom to pick in the wizard.</p>
+<ol class="f7-card" id="f7-card"></ol>
+<p class="readout" id="f7-card-say"></p>
+<button type="button" class="ghost" id="f7-card-reset">Clear the card</button>
+</section>
+
+<div class="q">
+<p>Quick check. Test 3 (keys) passes. Test 4 (buttons) fails: no button does anything. Where is the fault most likely to be?</p>
+<ul class="choices">
+<li data-say="Test 3 proved the radio chip obeys commands from the ESP32.">In the radio chip or its bus wires</li>
+<li data-ok>In the buttons or their wires to pins 32, 33, 25 and 26</li>
+<li data-say="The buttons do not use the amplifier at all.">In the amplifier</li>
+</ul>
+<p class="why">The keys and the buttons call the very same functions in the sketch. If keys work and buttons do not, everything after the ESP32 is fine. Only the button wiring is new in test 4.</p>
+</div>
+
+<h2>3 · Reading the status line</h2>
+<p>Once a second the sketch asks the radio chip how well it is receiving and prints the answer:</p>
+<pre><code>FM 99.1 MHz rssi=42 snr=18 volume=35</code></pre>
+<p>Two of those numbers are your instruments for everything that follows.</p>
+<h3>rssi: how strong?</h3>
+<p><b>RSSI</b> stands for received signal strength indicator. It tells you how big the signal is at the chip’s antenna pin, on whatever frequency you are tuned to. The unit is <b>dBµV</b>: decibels compared with one microvolt (a millionth of a volt).</p>
+<p>You met decibels in <a href="../../learn/r06-range.html">Range</a>: every +10 dB means 10 times the <em>power</em>. Here the chip is measuring <em>voltage</em>, and there is one thing to know. Ten times the voltage delivers 100 times the power, which is +20 dB. So for voltage:</p>
+<span class="math">every +20 dBµV = 10 times the voltage</span>
+<div class="scroll"><table>
+<tr><th>rssi</th><th>Voltage at the antenna pin</th></tr>
+<tr><td>0 dBµV</td><td>1 µV</td></tr>
+<tr><td>20 dBµV</td><td>10 µV</td></tr>
+<tr><td>40 dBµV</td><td>100 µV</td></tr>
+<tr><td>60 dBµV</td><td>1,000 µV = 1 mV</td></tr>
+</table></div>
+<p>Even a strong station is only about a thousandth of a volt. That is why the radio chip needs so much amplification inside, as you saw in <a href="../../learn/t04-receiver-chips.html">Inside a receiver</a>.</p>
+<h3>snr: how clean?</h3>
+<p><b>SNR</b> stands for signal-to-noise ratio. It compares the station with the hiss and crackle underneath it, in dB. An snr of 0 means the chip cannot tell a station from the noise. An snr of 10 dB means the station’s power is about 10 times the noise. 20 dB means about 100 times.</p>
+<p>The two numbers answer different questions. Strength alone is not enough: a loud buzz from a phone charger is “strong” too. <b>A station you can enjoy needs enough rssi and a good snr.</b> When they disagree, snr is the one that matches what your ears hear.</p>
+
+<section class="lab"><small class="tag">Status line reader</small>
+<p>Set the sliders to the two numbers from your own status line, or drag them to explore.</p>
+<label>rssi <input type="range" id="f7-rd-rssi" min="0" max="80" value="42"> <output id="f7-rd-rssio"></output></label>
+<label>snr <input type="range" id="f7-rd-snr" min="0" max="40" value="18"> <output id="f7-rd-snro"></output></label>
+<p>The bar the sketch would draw on the screen (128 pixels wide):</p>
+<div id="f7-rd-bar" role="img" aria-label="Signal bar"><i id="f7-rd-fill"></i></div>
+<p class="readout" id="f7-rd-calc"></p>
+<div class="f7-box" id="f7-rd-say" aria-live="polite"></div>
+<p><small>The words are a rough guide for thinking, not exact limits. Nobody has measured this build yet, and the chip uses its own internal limits when it searches. Your own log of stations will soon tell you what “good” looks like where you live.</small></p>
+</section>
+
+<div class="example">
+<p><b>The status line says <code>FM 101.3 MHz rssi=30 snr=2</code> and you hear mostly hiss. What voltage is rssi=30, and what do you try?</b></p>
+<ol>
+<li>30 dBµV is halfway between 20 dBµV (10 µV) and 40 dBµV (100 µV) on the decibel scale. That works out to about 32 µV. A modest signal.</li>
+<li>snr=2 means the station barely stands above the noise. Hiss is what a low snr sounds like.</li>
+<li>So either the station is weak here, or noise is high. Both are antenna-side problems, not amplifier problems, because the amplifier is passing on the hiss perfectly well.</li>
+<li>Try: stretch the FM wire out straight, move it away from the USB cable and computer, move toward a window. Watch snr while you do it. Keep the position where it is highest.</li>
+</ol>
+</div>
+
+<div class="q" data-answer="10">
+<p>Quick check. Station A shows rssi=45. Station B shows rssi=25. How many times bigger is A’s voltage at the antenna pin than B’s?</p>
+<p class="hint">Find the difference in dB. Every +20 dBµV is 10 times the voltage.</p>
+<p class="why">45 − 25 = 20 dB. A difference of 20 dB is 10 times the voltage.</p>
+</div>
+
+<h2>4 · The troubleshooting wizard</h2>
+<p>Pick the symptom that best matches what you see. Answer each check honestly: do the check, do not guess. The wizard gives the likely cause, a fix, and the lesson that explains why.</p>
+
+<section class="lab"><small class="tag">Troubleshooting wizard</small>
+<label>What is wrong? <select id="f7-wz-sym"></select></label>
+<p id="f7-wz-intro"></p>
+<ol id="f7-wz-trail"></ol>
+<div class="f7-box" id="f7-wz-q" aria-live="polite"></div>
+<p><button type="button" id="f7-wz-yes">Yes</button><button type="button" id="f7-wz-no">No</button><button type="button" class="ghost" id="f7-wz-again">Start this symptom again</button></p>
+<div class="f7-box res" id="f7-wz-res" aria-live="polite" hidden></div>
+</section>
+
+<h2>5 · How to think when the wizard runs out</h2>
+<p>No list can hold every fault. These four habits can find the ones it missed.</p>
+<ol>
+<li><b>Split the chain in half.</b> Find a point in the middle where you can test. If the first half is good, the fault is in the second half, and you have just halved your search. The Serial Monitor splits the control path: keys work but buttons do not. The trick below splits the signal path.</li>
+<li><b>Change one thing at a time.</b> Then test again. If you change three things and it starts working, you do not know which one mattered, and you may have added a new fault while fixing the old one. It is the fair test from <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>.</li>
+<li><b>Believe the meter, not your eyes.</b> A jumper can look perfect and be broken inside its plastic end. A wire can look like it is in row 21 and be in row 22. The continuity beep from <a href="../../learn/e10-measuring-safety.html">Measuring with a multimeter</a> does not get fooled.</li>
+<li><b>Write down what you tried.</b> With the result. A list of things ruled out is progress, even when nothing is fixed yet.</li>
+</ol>
+
+<div class="try">
+<p><b>The finger buzz test: split the signal path.</b> Keep the speaker away from ears. With USB <em>unplugged</em>, pull the jumper that goes to the amplifier’s <code>L</code> input out of the capacitor’s row, so its far end is free. Plug the USB back in. Now pinch the free metal end of that jumper between your fingers. If the amplifier, its power and the speaker are working, you should hear a soft hum or buzz, because your body picks up stray electrical fields from the room’s wiring and the amplifier makes them louder. At 5 V this is safe.</p>
+<p><b>Buzz:</b> everything from the amplifier input to the speaker works. Look upstream: the capacitor, the LOUT pin, the radio chip. <b>No buzz:</b> look downstream: amplifier power, ground, speaker wires. Unplug, then put the jumper back.</p>
+</div>
+
+<div class="q">
+<p>Quick check. A station shows rssi=48 snr=25 on the status line, but the speaker is silent. The finger buzz test gives a clear buzz. Which part is still a suspect?</p>
+<ul class="choices">
+<li data-say="The buzz came out of the speaker, so it works.">The speaker</li>
+<li data-say="The buzz was made louder by the amplifier, so it has power and works.">The amplifier’s 5 V supply</li>
+<li data-ok>The link from the radio chip’s LOUT through the 4.7 µF capacitor to the amplifier input</li>
+</ul>
+<p class="why">Good rssi and snr say the chip is receiving. The buzz says the amplifier and speaker work. What remains is the short path between them: the LOUT pin, the capacitor’s two rows and that jumper.</p>
+</div>
+
+<dl class="vocab">
+<dt>Control path</dt><dd>The route orders take: button or key, ESP32, I²C bus, radio chip and screen.</dd>
+<dt>Signal path</dt><dd>The route the program takes: antenna, radio chip, capacitor, amplifier, speaker.</dd>
+<dt>RSSI</dt><dd>Received signal strength indicator: how strong the signal is at the antenna pin.</dd>
+<dt>dBµV</dt><dd>Decibels compared with one microvolt. Every +20 dBµV is 10 times the voltage.</dd>
+<dt>SNR (signal-to-noise ratio)</dt><dd>How far a station stands above the background noise, in dB.</dd>
+<dt>Symptom</dt><dd>What you can see or hear going wrong. It is a clue, not yet the cause.</dd>
+<dt>Seek (search)</dt><dd>The radio chip stepping along the band by itself until it finds a station it judges good enough.</dd>
+<dt>Interference</dt><dd>Unwanted electrical noise picked up along with the station you want.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>Predict what the radio will do, and reason from symptoms to causes. Use the sketch facts you know.</p>
+<section class="practice">
+
+<div class="q">
+<p>Which test comes first on the card, and why? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="Sound needs every part of the radio to work at once. If it fails you learn almost nothing about where.">Listening for a station, because that is the point of a radio</li>
+<li data-ok>Reading the Serial Monitor, because it needs the fewest parts to be working</li>
+<li data-say="Buttons depend on the ESP32, the sketch and the radio chip already working.">Pressing the buttons, because they are easiest to reach</li>
+</ul>
+<p class="why">Start with the test that depends on the fewest things. Then each later test adds only a little, and a failure points at that little.</p>
+</div>
+
+<div class="q" data-answer="99.7" data-unit="MHz" data-tol="0.01">
+<p>The radio is on FM at 99.1 MHz with the default settings. You send <code>u</code> three times. What frequency does the status line show? <span class="level">warm-up</span></p>
+<p class="hint">Each FM step is 0.2 MHz.</p>
+<p class="why">99.1 + 0.2 + 0.2 + 0.2 = 99.7 MHz.</p>
+</div>
+
+<div class="q" data-answer="7">
+<p>The volume is 63. You tap VOL once. What is the new volume? <span class="level">warm-up</span></p>
+<p class="hint">63 + 7 is more than the maximum of 63. What does <code>louder()</code> do then?</p>
+<p class="why">63 + 7 = 70, which is greater than VOL_MAX (63), so the sketch sets the volume to VOL_STEP, which is 7. It wraps round to quiet.</p>
+</div>
+
+<div class="q" data-answer="970" data-unit="kHz">
+<p>The radio is on AM at 1010 kHz with the default settings. You tap TUNE DOWN four times. What frequency is shown?</p>
+<p class="hint">Each AM step is 10 kHz.</p>
+<p class="why">1010 − 4 × 10 = 970 kHz.</p>
+</div>
+
+<div class="q" data-answer="84" data-unit="pixels">
+<p>The sketch draws the signal bar with <code>constrain(rssi, 0, 64) * 2</code> pixels. How wide is the bar when rssi is 42?</p>
+<p class="hint">42 is between 0 and 64, so constrain leaves it alone. Then multiply.</p>
+<p class="why">42 × 2 = 84 pixels, out of the screen’s 128. Any rssi of 64 or more fills the whole width.</p>
+</div>
+
+<div class="q">
+<p>The Serial Monitor says <code>No Si473x radio chip answered</code>, and the screen shows “Radio chip not found”. What does the working screen prove?</p>
+<ul class="choices">
+<li data-say="The radio chip is the one thing that did not answer.">The radio chip is fine</li>
+<li data-ok>The ESP32, the sketch, the 3V3 rail, ground, and SDA and SCL as far as the screen are all working</li>
+<li data-say="The amplifier is not involved in finding chips on the bus.">The amplifier is working</li>
+</ul>
+<p class="why">The screen is on the same bus and the same supply. If it shows text, those shared things work. The fault must be in what only the radio chip uses: its own five wires, its solder joints, or the module.</p>
+</div>
+
+<div class="q">
+<p>On AM the status line reads <code>rssi=55 snr=0</code> and you hear a harsh buzz. The loopstick is lying next to an LED desk lamp. What is the best explanation?</p>
+<ul class="choices">
+<li data-say="A strong clean station would have a high snr.">A powerful AM station</li>
+<li data-ok>Strong electrical noise from the lamp, with no station standing above it</li>
+<li data-say="A broken antenna would give a low rssi, not a high one.">The loopstick is disconnected</li>
+</ul>
+<p class="why">High rssi says something strong is arriving. snr of 0 says it is not a clean station. The lamp’s electronics are a noise transmitter a few centimeters from your antenna.</p>
+</div>
+
+<div class="q" data-answer="100">
+<p>A station has snr=20 dB. About how many times greater is its power than the noise power? Remember: +10 dB is 10 times the power.</p>
+<p class="hint">20 dB is 10 dB twice. So multiply by 10 twice.</p>
+<p class="why">10 × 10 = 100 times the noise power.</p>
+</div>
+
+<div class="q">
+<p>A builder wires TUNE UP using two legs that are joined inside the button, so pin 32 is connected to GND all the time. Using what you know about <code>check()</code>, what happens after power-up? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="A tap is only reported on release, and this button is never released.">The radio steps up 0.2 MHz again and again forever</li>
+<li data-ok>About 0.6 seconds after starting, one search up begins. After that the button does nothing</li>
+<li data-say="The pin reads LOW, which the sketch treats as pressed. It is not ignored.">Nothing at all, ever</li>
+</ul>
+<p class="why">The sketch sees the button go down at start-up and stay down. After HOLD_MS (600 ms) it reports one “held” event, which starts a search. It never sees a release, so no more events come. A radio that searches by itself at switch-on is a clue to this fault.</p>
+</div>
+
+<div class="q">
+<p>The sound is fine at low volume, but at volume 56 and 63 the ESP32 restarts and the Serial Monitor shows start-up lines again. Which explanation fits the science? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The sketch has no such limit. And a software limit would not restart the board.">The sketch refuses volumes above 49</li>
+<li data-ok>Loud peaks make the amplifier draw so much current that the 5 V supply dips, and the ESP32 resets itself</li>
+<li data-say="A strong station does not use more supply current. Volume does.">The station is too strong for the radio chip</li>
+</ul>
+<p class="why">A 4 Ω speaker can demand over an amp at the peaks (I = V ÷ R). If the cable or source cannot supply that, the voltage sags. The 470 µF capacitor helps with short gulps. A better cable, a stronger source or a lower volume fixes the rest.</p>
+</div>
+
+<div class="q">
+<p>A friend’s radio does nothing, so they swap the radio module, replace three jumpers and re-upload the sketch, all at once. It works now. What is the problem with this method? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="It did get fixed. The trouble is what was learned.">Nothing. Fixed is fixed</li>
+<li data-ok>They do not know which change fixed it, so they have learned nothing for next time and may have thrown away a good module</li>
+<li data-say="Uploading again is harmless.">Uploading twice can damage the ESP32</li>
+</ul>
+<p class="why">Change one thing, test, write it down. It feels slower and is nearly always faster, and it tells you the real cause.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>Run the real tests and keep records. Every number goes in your notebook with its unit.</p>
+<ol>
+<li><b>Test card.</b> Do tests 1 to 6. For each write “pass” or exactly what happened instead. For any failure, write the symptom you chose in the wizard, the check that found the cause, and the fix.</li>
+<li><b>First station log.</b> Search up through the FM band. For the first five stations the search stops on, write the frequency, rssi and snr (watch for ten seconds and write the middle value), and three words about how it sounds.</li>
+<li><b>Strong versus clean.</b> On one station, write rssi and snr. Then bunch the FM wire up in your fist and write them again. Then stretch it out and hold it high. Which number changed more? Which matched what you heard?</li>
+<li><b>Buzz test.</b> With your adult, do the finger buzz test once even if your radio works, so you know what a healthy amplifier sounds like. Describe the sound.</li>
+<li><b>Fault game.</b> With USB unplugged each time, ask your adult to secretly pull out <em>one signal wire</em> (never a power or ground wire, and never the 470 µF capacitor). Plug in, find the fault using the test card and wizard, and time yourself. Good choices for the adult: the FM antenna wire, the jumper to the amplifier’s L input, the wire to one button, the RST wire.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A complete record has six lines, and every failure has a cause and a fix beside it. “Fails, don’t know why yet” is an honest entry too.</p>
+<p><b>2.</b> There are no right numbers: they depend on where you live. Stations that sound clean should have clearly higher snr than hissy ones.</p>
+<p><b>3.</b> Usually both numbers drop with the wire bunched up. snr is the one that tracks the hiss you hear.</p>
+<p><b>5.</b> FM antenna out: stations vanish, rssi low everywhere, everything else normal. Amplifier input jumper out: good rssi and snr but silence, and the finger test still buzzes. Button wire out: that one button dead, its key still works. RST out: possibly “No Si473x radio chip answered” at the next restart.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Test in order: <b>Serial, screen, keys, buttons, FM sound, AM</b>. Each test adds only a few parts to those already proven.</li>
+<li>The radio has a <b>control path</b> (orders over I²C) and a <b>signal path</b> (antenna to speaker). Decide which one a symptom belongs to.</li>
+<li><b>rssi</b> is strength in dBµV: +20 means 10 times the voltage. <b>snr</b> is cleanness in dB. Good listening needs both.</li>
+<li>Strong but dirty (high rssi, low snr) usually means <b>interference</b>, not a station.</li>
+<li><b>Split the chain, change one thing, trust the meter, write it down.</b></li>
+<li>This design is untested. An unexpected result is a discovery to record and report.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, T = '../../learn/';
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  // ---------- status line reader ----------
+  function reader() {
+    var r = Number($('f7-rd-rssi').value), s = Number($('f7-rd-snr').value);
+    $('f7-rd-rssio').textContent = r + ' dBµV'; $('f7-rd-snro').textContent = s + ' dB';
+    var px = Math.max(0, Math.min(64, r)) * 2, uv = Math.pow(10, r / 20), ratio = Math.pow(10, s / 10);
+    $('f7-rd-fill').style.width = (100 * px / 128) + '%';
+    $('f7-rd-calc').textContent = 'Bar: constrain(' + r + ', 0, 64) × 2 = ' + px + ' of 128 pixels. Voltage at the antenna pin: about ' +
+      (uv >= 1000 ? Relay.fmt(uv / 1000, 1) + ' mV' : Relay.fmt(uv, uv < 10 ? 1 : 0) + ' µV') + '. Station power is about ' + Relay.fmt(ratio, ratio < 10 ? 1 : 0) + ' times the noise power.';
+    var a, b;
+    if (r < 15) a = '<b>Strength: very weak.</b> Almost nothing is arriving on this frequency. Either it is empty, or the antenna is not doing its job.';
+    else if (r < 30) a = '<b>Strength: weak.</b> Something is there, but not much. A better antenna position may help.';
+    else if (r < 50) a = '<b>Strength: moderate.</b> Plenty for the chip to work with, if it is clean.';
+    else a = '<b>Strength: strong.</b> A nearby transmitter, or a nearby source of noise.';
+    if (s < 3) b = '<b>Cleanness: none.</b> The chip cannot pick a station out of the noise. Expect hiss, or silence if the chip mutes itself.';
+    else if (s < 10) b = '<b>Cleanness: poor.</b> A station is probably there, but with clear hiss or crackle.';
+    else if (s < 22) b = '<b>Cleanness: good.</b> This should be comfortable to listen to.';
+    else b = '<b>Cleanness: very good.</b> The station stands far above the noise.';
+    var c = '';
+    if (r >= 35 && s < 5) c = '<br><b>Strong but dirty.</b> Suspect interference: a charger, lamp, computer or the radio’s own amplifier close to the antenna. Or you are tuned between two stations. Move the antenna and watch snr.';
+    else if (r < 20 && s >= 12) c = '<br><b>Weak but clean.</b> A distant station in a quiet spot. It may fade in and out.';
+    else if (r < 15 && s < 3) c = '<br><b>Probably an empty frequency.</b> If every frequency looks like this, check the antenna connection.';
+    $('f7-rd-say').innerHTML = a + '<br>' + b + c;
+  }
+  $('f7-rd-rssi').oninput = $('f7-rd-snr').oninput = reader; reader();
+
+  // ---------- troubleshooting wizard ----------
+  var LK = {
+    e2: ['e02-circuits.html', 'The loop: batteries, wires and switches'], e5: ['e05-ohms-law.html', 'Resistance and Ohm’s law'],
+    e7: ['e07-power-energy.html', 'Power, energy and battery life'], e8: ['e08-capacitors.html', 'Capacitors: tiny charge buckets'],
+    e10: ['e10-measuring-safety.html', 'Measuring with a multimeter, and staying safe'], p1: ['p01-buttons-pullups.html', 'Buttons, HIGH and LOW, and pull-up resistors'],
+    p4: ['p04-chips-esp32.html', 'Chips and the ESP32 microcontroller'], p5: ['p05-amplifiers.html', 'Amplifiers: making a signal stronger'],
+    s5: ['s05-speakers.html', 'Speakers: electricity into sound'], r3: ['r03-antennas.html', 'Antennas: launching and catching waves'],
+    r5: ['r05-channels.html', 'Channels: sharing the air'], r6: ['r06-range.html', 'Range: distance, walls and reflections'],
+    t1: ['t01-broadcast-bands.html', 'Broadcast radio: the AM and FM bands'], t2: ['t02-inductors-resonance.html', 'Inductors and resonance'],
+    t4: ['t04-receiver-chips.html', 'Inside a receiver'], t5: ['t05-i2c.html', 'I²C: two wires, many chips'],
+    t6: ['t06-analog-audio.html', 'Analog audio: DACs, line level and volume'], c1: ['c01-what-is-a-program.html', 'What is a program?'],
+    b2: ['b02-soldering-safety.html', 'Soldering and workshop safety']
+  };
+  function R(cause, fix, lk) { return { cause: cause, fix: fix, lk: lk }; }
+  var UN = 'With USB unplugged and the meter on continuity: ';
+  var qPower = { q: UN + 'does it beep from the screen’s VCC pin to the ESP32 3V3 pin, AND from the screen’s GND pin to an ESP32 GND pin? Check the names printed on the screen, not the positions.', n: R('The screen has no power, or power the wrong way round. Screens from different sellers put VCC and GND in a different order.', 'Rewire by the printed names. If it was powered backwards, it may be damaged, but try it correctly first.', 'e2') };
+  var qBus = { q: UN + 'does it beep from the screen’s SDA pin to ESP32 pin 21, AND from SCL to pin 22?', n: R('A bus wire is missing, in the wrong row, or SDA and SCL are swapped. With clock and data crossed, the screen never recognizes its address.', 'Put SDA on 21 and SCL on 22. Check the row numbers with the meter rather than by eye.', 't5') };
+  var qVolt = { q: 'With USB plugged in and the meter on DC volts: is there about 3.3 V between the screen’s VCC and GND pins?', n: R('No supply at the module, even though the wires look right. A split power rail or a jumper broken inside its plastic end can do this.', 'Measure the 3V3 rail at both ends. Bridge a split rail. Swap the jumper for another.', 'e10') };
+  var qAddr = { q: 'Look at the seller’s description and at any address marking on the back of the screen. Is it set to address 0x3C (sometimes printed as 0x78)?', n: R('Some screens are set to the other possible address, 0x3D (sometimes printed as 0x7A). The sketch only calls 0x3C, so this screen never hears its name.', 'With an adult, change both places where 0x3C appears in setup() to 0x3D, upload, and test. Write the change in your notebook.', 't5') };
+  var qType = { q: 'Is your screen definitely an SSD1306 type, 0.96 inch, 128×64?', n: R('Some screens that look the same use a different driver chip (for example SH1106, common on 1.3 inch screens). Such a chip can answer at 0x3C, so no error is printed, but it does not understand the SSD1306 library’s picture data.', 'A different driver chip needs a different library. The easiest fix is the screen type listed on the parts page.', 't5') };
+  var screenEnd = 'The wiring checks out. Ask an adult to inspect the solder joints on the screen’s header pins. A dull, cracked or ball-shaped joint may not be connected. If you can borrow another screen, swap it in: that is the surest test. Meanwhile the radio is fully usable from the Serial Monitor.';
+  var SY = [
+    { name: 'Nothing at all appears in the Serial Monitor', intro: 'No text of any kind, even after tapping EN.', end: 'Power, port and speed are right and the board talks at start-up, so the sketch is probably not on the board. Upload it again and watch for “Hard resetting via RTS pin”. If the start-up lines repeat over and over, choose the symptom “The board restarts when the sound is loud” and start with its power checks.', lk: 'c1',
+      checks: [
+        { q: 'Is a small light on the ESP32 board lit?', n: R('The board has no power. Either the cable or socket is dead, or a short circuit on the breadboard is pulling the supply down.', 'Try another cable and USB socket. If the light comes on only when the ESP32’s rail jumpers are pulled out, you have a short: unplug and redo the final short-circuit check on the wiring page.', 'e10') },
+        { q: 'In the IDE, is the correct port ticked under Tools → Port, and is the Serial Monitor set to 115200 baud?', n: R('The monitor is listening to the wrong place or at the wrong speed.', 'Choose the port that appears when you plug the board in. Set 115200.', 'c1') },
+        { q: 'Tap EN once. Do a few technical start-up lines appear (they include “rst:”)?', n: R('The computer is not hearing the board at all. The cable may carry power only, or another program is holding the port.', 'Use a known data cable. Close other Arduino windows and serial programs. Unplug, wait, plug in again.', 'p4') }
+      ] },
+    { name: 'Serial says “No Si473x radio chip answered”', intro: 'The ESP32 called the radio chip at both of its possible addresses and got no reply. A chip stays silent if it has no power, cannot hear the bus, or is held in reset.', end: 'Every wire tests good. Ask an adult to inspect the solder joints on the radio module’s header pins, especially VCC, GND, SDA, SCL and RST. If the module was ever connected to 5 V it may be damaged. Swapping in another module is the surest test. Write down exactly what you checked: it is useful to whoever helps you.', lk: 'b2',
+      checks: [
+        { q: UN + 'does it beep from the radio module’s VCC pin to the ESP32 3V3 pin, AND from its GND pin to an ESP32 GND pin?', n: R('The chip has no power or no return path, so it cannot answer.', 'Fix the VCC wire (to the 3V3 rail, never the 5V rail) and the GND wire.', 'e2') },
+        { q: UN + 'does it beep from the module’s SDA pin to ESP32 pin 21, AND from its SCL pin to ESP32 pin 22?', n: R('A bus wire is open, in the wrong row, or SDA and SCL are swapped. Remember the radio chip reaches pins 21 and 22 through the screen’s rows.', 'Trace each wire with the meter, hop by hop: ESP32 pin to screen row, screen row to radio module pin.', 't5') },
+        { q: UN + 'does it beep from the module’s RST pin to ESP32 pin 27?', n: R('The sketch pulls RST LOW and then HIGH through pin 27 to restart the chip before calling it. Without that wire the chip may never start properly.', 'Connect RST to the pin labeled 27. Check the name on your module: RST, RESET or RSTB.', 't4') },
+        { q: 'With USB plugged in and the meter on DC volts: is there about 3.3 V between the module’s VCC and GND pins?', n: R('No supply at the module. Suspect a split rail or a bad jumper. If you read about 5 V, unplug immediately: VCC is on the wrong rail.', 'Measure the 3V3 rail at both ends and bridge a split rail. Swap the jumper.', 'e10') },
+        { q: 'Does the screen show “Radio chip not found”?', y: R('The screen works, so the ESP32, the sketch, the 3V3 rail and the bus as far as the screen are fine. The fault is in what only the radio chip uses.', 'Check the two jumpers from the screen’s SDA and SCL rows to the radio module, and the RST wire. Then ask an adult to inspect the module’s solder joints.', 't5') },
+        { q: 'I²C lines need pull-up resistors, and most screens include them. If your screen is missing or not answering, try this with an adult: USB unplugged, add one 4.7 kΩ resistor from SDA to the 3V3 rail and another from SCL to the 3V3 rail. Plug in and tap EN. Is the chip found now?', y: R('The bus had no pull-ups. Chips on an I²C bus only ever pull the wires LOW. Resistors are what pull them back HIGH, so without them the wires never carry clean bits.', 'Leave the two resistors in place.', 't5') }
+      ] },
+    { name: 'Serial says “No screen found at address 0x3C”', intro: 'Before starting the screen, the sketch calls address 0x3C on the bus. Nothing answered. The radio carries on without the screen.', end: screenEnd, lk: 'b2', checks: [qPower, qBus, qVolt, qAddr] },
+    { name: 'The screen is blank, with no “No screen found” message', intro: 'Something answered at 0x3C, so the sketch believes it has a screen, but nothing shows.', end: screenEnd, lk: 'b2',
+      checks: [
+        { q: 'Tap EN and read the Serial Monitor from the top. Is it true that there is NO line saying “No screen found”?', n: R('The message is there after all. The screen did not answer on the bus.', 'Choose the symptom “Serial says No screen found at address 0x3C” and follow its checks.', 't5') },
+        qType, qVolt,
+        { q: 'Is the screen’s clear protective film removed, and are you looking in normal room light (not bright sunlight)?', n: R('An OLED makes its own light, but it is faint in sunshine, and a scuffed film hides it.', 'Peel the film and shade the screen with your hand.', 'p4') }
+      ] },
+    { name: 'The buttons do nothing', intro: 'One or more buttons have no effect.', end: 'The buttons test good electrically and the keys work. Check that you are tapping and releasing: a tap acts when you let go. Then ask an adult to look at the sketch with you: has anything in the pin numbers on line 11 been changed?', lk: 'p1',
+      checks: [
+        { q: 'Do the Serial Monitor keys u, d, b and v work?', n: R('The buttons are not the problem. If keys do not work either, the sketch is not running loop() or the radio chip is not obeying.', 'Go back to tests 1 and 3 on the test card. If Serial says “No Si473x radio chip answered”, fix that: the sketch stops before it ever reads a button.', 'c1') },
+        { q: UN + 'put one probe on the ESP32 pin for the dead button (32, 33, 25 or 26) and the other on the GND rail. Does it beep while you hold the button down?', n: R('Pressing does not connect the pin to ground. The pin stays HIGH, so the sketch never sees a press.', 'Check both wires are in the same rows as the button’s legs, that the button is pushed fully in, and that the ESP32 end is on the right labeled pin.', 'p1') },
+        { q: 'Same probes. Is it silent when you let go of the button?', n: R('The pin is joined to ground all the time. You have used two legs that are connected inside the button. The sketch sees a button held down forever: a TUNE button causes one search just after start-up, and BAND or VOL do nothing.', 'Move one wire so the two wires are on diagonally opposite legs.', 'p1') },
+        { q: 'Is the dead button BAND or VOL, and are you holding it for more than about half a second?', y: R('BAND and VOL act only on a short tap. The sketch ignores a long hold on those two buttons.', 'Tap and release quickly. On the last page of this project you can give a long press of BAND a job of its own.', 'p1') }
+      ] },
+    { name: 'A button acts twice, or does the wrong thing', intro: 'One press gives two steps, a tap starts a search, or the frequency changes by itself.', end: 'If none of these fit, watch the Serial Monitor while pressing very slowly and write down exactly which lines appear. A precise description is the first step to an answer.', lk: 'p1',
+      checks: [
+        { q: 'Does a “tap” on a TUNE button sometimes start a search instead of one step?', y: R('You held the button for 0.6 seconds or more. The sketch counts that as a hold, and a hold means search.', 'Tap more briskly. If you prefer a longer limit, HOLD_MS is one of the tinkering experiments on the last page.', 'p1') },
+        { q: 'Does one clean press sometimes give two steps?', y: R('The contact is opening and closing more than once. Normal button bounce lasts a few thousandths of a second and the sketch’s 20 ms pause hides it. A loose jumper or a button not pushed fully into the board can flicker for much longer.', 'Unplug. Reseat the button and both its wires. Put the meter on continuity across the button and wiggle the wires: the beep should be steady.', 'p1') },
+        { q: 'Does the frequency, band or volume change when nobody is touching anything?', y: R('A button pin is being pulled LOW by something other than your finger. A bare wire end may be touching a neighbor, or the wire is on a different ESP32 pin from the one the sketch reads.', 'Unplug. Check each button wire is on its labeled pin (32, 33, 25, 26) and that no bare metal touches anything else.', 'p1') }
+      ] },
+    { name: 'Hiss only: no FM stations', intro: 'The radio tunes and searches but never lands on a station.', end: 'The antenna is right, the band plan is right, and the chip still finds nothing. Ask an adult which FM stations are strong where you live and step to one of those frequencies by hand. Try another room and a window. This design has not been bench-tested, so if a known strong local station gives no rise in rssi at all, write down what you see and report it.', lk: 'r6',
+      checks: [
+        { q: 'Is the 75 cm wire plugged into the row of the pin your module labels FM (or FMI, or ANT), and is it stretched out straight?', n: R('No antenna, or a poor one. The chip needs the wave to move electrons along a wire of about a quarter wavelength.', 'Seat the wire in the FM pin’s row. Stretch it out, up a wall or along a window frame.', 'r3') },
+        { q: 'Step slowly across the band with the u key, watching rssi. Does rssi rise clearly on some frequencies (ten or more above its lowest values)?', n: R('Nothing is reaching the chip on any frequency. That is the “rssi is low everywhere” symptom.', 'Choose that symptom in the list above and follow its checks.', 'r3') },
+        { q: 'Do you live outside North and South America?', y: R('The sketch starts with the band plan for the Americas: FM stations 0.2 MHz apart on odd tenths (99.1, 99.3 …). Elsewhere stations sit on other frequencies, so the radio steps right over them or lands beside them.', 'Use the region line for Europe, Africa and Asia. The last page of this project shows exactly how.', 't1') },
+        { q: 'On a frequency where rssi is high, is snr also good (roughly 10 or more) while you still hear only hiss or nothing?', y: R('The chip is receiving a clean station, so the antenna side is fine. The fault is in the audio path after the chip.', 'Choose the symptom “No sound at all” and follow its checks.', 't6') }
+      ] },
+    { name: 'rssi is low everywhere', intro: 'The signal number stays small on every frequency.', end: 'The antenna is connected and placed well, and signals are still weak. You may simply be far from transmitters or inside a building that blocks radio. Take the radio (on a power bank, with your adult) to a window on another side of the house and compare.', lk: 'r6',
+      checks: [
+        { q: UN + 'touch one probe to the bare copper at the far cut end of the FM wire and the other to the module’s FM pin. Does it beep?', n: R('The antenna is not connected to the chip. The wire may be broken inside, in the wrong row, or the stripped end is not gripped.', 'Strip a fresh 6 mm and seat it firmly in the FM pin’s row. Check you have the FM pin and not the AM pin.', 'r3') },
+        { q: 'Is the wire coiled up, lying on the table, or running along the USB cable or the computer?', y: R('A coiled quarter-wave wire is a poor antenna, and a computer is a noise source right beside it.', 'Stretch the wire straight and lead it up and away from the computer and cables.', 'r3') },
+        { q: 'Are you in a basement, or a room in the middle of a building with thick or metal-lined walls?', y: R('Walls absorb and reflect radio waves. Concrete with steel inside is especially good at it.', 'Move near a window, or to an upper floor.', 'r6') },
+        { q: 'Watch rssi and grip the insulated antenna wire in your fist. Does rssi change by several units?', n: R('Your body is a big conductor and should change what the antenna picks up. If the chip does not notice at all, the signal is not getting from the wire into the chip.', 'Check which pad on your module is really the FM antenna input using the seller’s pin drawing. Ask an adult to inspect that pin’s solder joint.', 'r3') },
+        { q: 'Is the problem on AM? ' + UN + 'does it beep between the module’s AM pin and GND (through the loopstick coil)? Answer Yes if your problem is only on FM.', n: R('The loopstick circuit is open. Its wire is hair-thin and coated in enamel. A lead may have snapped, or the bare tinned tip is not in the hole.', 'Reseat both leads gently. If a lead has broken, ask an adult to re-tin the end with a soldering iron.', 't2') }
+      ] },
+    { name: 'No sound at all', intro: 'The status line shows a station with decent rssi and snr, but the speaker is silent.', end: 'The audio path tests good piece by piece and is still silent. Write down the status line, your volume number and what the finger buzz test did, and report it. This sketch has not been run on real hardware yet, so the fault may not be yours.', lk: 't6',
+      checks: [
+        { q: 'Does the status line show a volume of 21 or more? (Send v to raise it.)', n: R('The chip’s own volume is set very low. The volume number controls how big the audio signal is when it leaves the radio chip.', 'Send v or tap VOL until it reads 35 or so.', 't6') },
+        { q: 'Do the finger buzz test from section 5. Do you hear a hum or buzz from the speaker?', n: R('The amplifier, its power or the speaker is not working. The radio chip is not the problem.', 'Unplug. Check the amplifier’s 5V and GND wires, then both speaker leads on L+ and L−. With power on, measure about 5 V between the amplifier’s power pads. If your amplifier board has a volume knob, turn it up.', 'p5') },
+        { q: 'Is one leg of the small 4.7 µF ceramic capacitor in the same row as the radio module’s LOUT pin, and its other leg in a different row shared only with the jumper to the amplifier’s L input?', n: R('The audio has no path from the radio chip to the amplifier. If both capacitor legs are in one row, the capacitor is bypassed. If a leg is in the wrong row, the path is open.', 'Unplug and refit the capacitor: one leg at LOUT, the other leg in its own row, and a jumper from that row to the amplifier’s L. It works either way round.', 't6') },
+        { q: 'Are you using matching channels: LOUT on the radio module, the L input on the amplifier, and the L+ and L− speaker pads?', n: R('The amplifier has two separate channels. A signal fed into the left input only comes out of the left speaker pads.', 'Use left for all three, or right for all three.', 'p5') },
+        { q: 'Is the amplifier’s input ground (the G pad between L and R) wired to the GND rail?', n: R('An audio signal is a voltage measured against ground. Without a shared ground the amplifier has nothing to measure it against.', 'Add the wire from the input ground pad to the GND rail.', 't6') }
+      ] },
+    { name: 'The sound is distorted', intro: 'Harsh, crackly or fuzzy sound on a station that should be clear.', end: 'If it is still distorted at low volume on a station with good snr, with a steady 5 V, try another speaker if you can borrow one, and report what you found.', lk: 'p5',
+      checks: [
+        { q: 'Send v until the volume wraps round to 7, then raise it to 21 or 28. Is the sound clean now?', y: R('The amplifier was being driven too hard and was clipping: the tops and bottoms of the wave were cut flat because the output cannot go beyond its supply.', 'Listen at a lower volume. On the last page you can change the starting volume in the sketch.', 'p5') },
+        { q: 'Is snr low (under about 10) on this station?', y: R('What you hear is noise mixed with a weak station, not distortion made by your radio.', 'Improve the antenna position, or pick a stronger station.', 'r6') },
+        { q: 'Do you live outside the Americas, and does the station’s real frequency end in an even digit (such as 98.0 or 101.4)?', y: R('With the Americas band plan the radio can only tune odd tenths, so it sits 0.1 MHz beside your station. An off-tune FM station sounds distorted.', 'Use the region line for Europe, Africa and Asia (see the last page).', 't1') },
+        { q: 'Does the speaker rattle or buzz against the table or its own wires on loud sounds?', y: R('That is a mechanical buzz from the speaker’s surroundings, not an electrical fault.', 'Hold the speaker by its rim or rest it on something soft. A simple box or tube behind it also improves the sound.', 's5') },
+        { q: 'With the meter on DC volts across the amplifier’s power pads while music plays: does the reading drop below about 4.3 V?', y: R('The supply is sagging under load. A thin or long USB cable has resistance, and the amplifier’s current makes voltage drop along it.', 'Use a short, good cable or a power bank rated 1 A or more. Check the 470 µF capacitor is fitted right beside the amplifier.', 'e8') }
+      ] },
+    { name: 'The sound is too quiet', intro: 'You can hear the station, but only faintly, even at a high volume number.', end: 'If none of these apply, compare with the finger buzz test: a strong buzz but faint radio audio points at the path between the radio chip and the amplifier.', lk: 't6',
+      checks: [
+        { q: 'Is the volume in the status line below 35?', y: R('The chip’s volume is simply set low.', 'Send v or tap VOL. Remember it wraps to 7 after 63.', 't6') },
+        { q: 'Does your amplifier board have its own volume knob?', y: R('Some PAM8403 boards include a knob that turns the signal down before it is amplified.', 'Turn the knob up a little at a time, speaker away from ears.', 'p5') },
+        { q: 'Is snr low (under about 8) on this station?', y: R('The radio chip turns its own sound down when a signal is weak, so that you hear less hiss.', 'Improve the antenna position or choose a stronger station, and the loudness should come back.', 't4') },
+        { q: 'Read the printing on the small ceramic capacitor. Is it marked 475 (which means 4.7 µF)?', n: R('A much smaller capacitor passes less of the audio, especially the low notes, so the sound is thin and quiet. For example “104” is only 0.1 µF.', 'Fit the 4.7 µF part.', 'e8') },
+        { q: 'Is your speaker the 4 Ω, 3 W type from the parts list?', n: R('A higher-resistance or very small speaker takes less current from the same voltage, so it makes less sound.', 'Use the listed speaker. Any speaker also sounds fuller when it is mounted in a box or against a board with a hole.', 's5') }
+      ] },
+    { name: 'AM has a buzz or a whine', intro: 'AM stations are buried under buzzing, whining or ticking.', end: 'AM indoors is hard for every radio. The band is full of electrical noise from modern electronics. Try after dark and near a window, running from a power bank. The Experiments page turns this into a proper investigation.', lk: 't1',
+      checks: [
+        { q: 'Watch snr and slowly move and turn the loopstick away from the amplifier, speaker wires, screen and ESP32. Does the noise change a lot?', y: R('The loopstick is picking up magnetic fields from your own radio’s electronics. The class-D amplifier and the ESP32 both switch currents very fast.', 'Leave the loopstick as far from them as its leads allow, turned to the quietest angle. Twist its two leads loosely together.', 't2') },
+        { q: 'Run the radio from a power bank instead of the computer (you lose the Serial Monitor, but the screen still shows snr). Is the noise lower?', y: R('Noise was arriving along the USB cable from the computer or its charger.', 'Use the power bank for AM listening.', 'r5') },
+        { q: 'Switch off nearby LED lamps, chargers, monitors and dimmers one at a time. Does the noise drop for one of them?', y: R('That device is a noise transmitter. Many power supplies switch on and off thousands of times a second, and that switching spills radio energy into the AM band.', 'Keep the radio away from it, or switch it off while you listen.', 'r5') },
+        { q: 'Is there a tick or blip about once every second?', y: R('Once a second the sketch reads the signal quality and redraws the whole screen. That burst of bus activity may be leaking into the antenna as a tick. This is a hypothesis, not a measured fact.', 'Test it: on the last page there is an experiment that changes how often the screen refreshes. If the tick rate follows your change, you have found the cause.', 't5') },
+        { q: 'Is the same whine there on FM stations too?', y: R('Noise that is there on both bands is probably getting into the audio wiring, not the antenna.', 'Unplug. Check the amplifier’s input ground wire. Route the audio jumper away from the speaker wires and the USB cable. Check the 470 µF capacitor.', 't6') }
+      ] },
+    { name: 'The board restarts when the sound is loud', intro: 'The sound cuts out, the screen flickers back to the start, or the Serial Monitor shows the start-up lines again.', end: 'If it still restarts at low volume with a good supply, unplug and redo the final short-circuit check on the wiring page.', lk: 'e7',
+      checks: [
+        { q: 'Is the 470 µF capacitor fitted across the 5V and GND rails right beside the amplifier’s power wires, with its stripe to GND? (Unplug before touching it.)', n: R('Without its reserve tank, the amplifier’s sudden gulps of current pull the 5 V line down, and the ESP32’s brownout detector restarts the chip.', 'Fit the capacitor the right way round. If it was in backwards, replace it with a new one.', 'e8') },
+        { q: 'Is the amplifier’s power wire on the 5V rail (not the 3V3 rail)?', n: R('The 3.3 V regulator on the ESP32 board is small. It cannot supply an audio amplifier as well as the ESP32, so its output collapses.', 'Move the amplifier’s supply wire to the 5V rail.', 'e7') },
+        { q: 'Are you using a long or thin USB cable, an unpowered hub, or a low-power USB socket?', y: R('Those cannot deliver the amp or so that loud peaks ask for. The voltage sags along the way.', 'Use a short, sturdy cable straight into the computer, or a power bank rated 1 A or more.', 'e7') },
+        { q: 'Does it stop restarting when you keep the volume at 35 or below?', y: R('At full volume a 4 Ω speaker asks for more current than your supply can give: I = V ÷ R is over 1 A at the peaks.', 'Listen at moderate volume. That is kinder to the speaker and to ears as well.', 'e5') }
+      ] }
+  ];
+  var sym = $('f7-wz-sym'), cur, at, trail = $('f7-wz-trail');
+  SY.forEach(function (s, i) { var o = el('option', '', null); o.value = i; o.textContent = s.name; sym.appendChild(o); });
+  function link(k) { return '<a href="' + T + LK[k][0] + '">' + LK[k][1] + '</a>'; }
+  function result(r, isEnd) {
+    $('f7-wz-q').hidden = true; $('f7-wz-yes').disabled = $('f7-wz-no').disabled = true;
+    var box = $('f7-wz-res'); box.hidden = false;
+    box.innerHTML = isEnd ? '<p><b>The quick checks are used up.</b> ' + r.end + '</p><p><b>Worth rereading:</b> ' + link(r.lk) + '</p>'
+      : '<p><b>Likely cause:</b> ' + r.cause + '</p><p><b>Fix:</b> ' + r.fix + '</p><p><b>The science:</b> ' + link(r.lk) + '</p><p><small>Unplug before changing any wire. After the fix, run the test again. If it still fails, start this symptom again and carry on from the next check.</small></p>';
+  }
+  function ask() {
+    if (at >= cur.checks.length) { result(cur, true); return; }
+    $('f7-wz-q').hidden = false; $('f7-wz-res').hidden = true; $('f7-wz-yes').disabled = $('f7-wz-no').disabled = false;
+    $('f7-wz-q').innerHTML = '<b>Check ' + (at + 1) + ' of ' + cur.checks.length + '.</b> ' + cur.checks[at].q;
+  }
+  function answer(a) {
+    var c = cur.checks[at], li = el('li', '', c.q + ' <b>' + (a === 'y' ? 'Yes' : 'No') + '</b>'); trail.appendChild(li);
+    if (c[a]) result(c[a], false); else { at++; ask(); }
+  }
+  function start() { cur = SY[Number(sym.value)]; at = 0; trail.innerHTML = ''; $('f7-wz-intro').textContent = cur.intro; ask(); }
+  sym.onchange = start; $('f7-wz-again').onclick = start;
+  $('f7-wz-yes').onclick = function () { answer('y'); }; $('f7-wz-no').onclick = function () { answer('n'); };
+  start();
+
+  // ---------- test card ----------
+  var TESTS = [
+    { t: 'Serial Monitor says the radio chip was found, then READY', f: [0, 1], tip: 'Nothing printed, or “No Si473x radio chip answered”.' },
+    { t: 'The screen shows band, volume, frequency and the signal bar', f: [2, 3], tip: 'Read the Serial Monitor from the top to see whether “No screen found” was printed.' },
+    { t: 'Keys u d v b U D all do their jobs', f: [1, 6], tip: 'If no key does anything, check that the status line is still printing. A search that never stops on anything is the “no FM stations” symptom.' },
+    { t: 'All four buttons do their jobs', f: [4, 5], tip: 'A button is dead, acts twice, or does the wrong thing.' },
+    { t: 'An FM station is heard from the speaker', f: [6, 7, 8, 9, 10, 12], tip: 'Decide first: is the status line showing a good station (then it is a sound problem), or not (then it is a reception problem)?' },
+    { t: 'AM tunes, and the noise or a station reacts to turning the loopstick', f: [7, 11], tip: 'AM is often weak indoors by day. No stations at all is not always a fault.' }
+  ];
+  var CK = 'relay.f7.card', mark = {};
+  try { mark = JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) {}
+  var card = $('f7-card');
+  function drawCard() {
+    card.innerHTML = '';
+    var next = -1, passed = 0;
+    TESTS.forEach(function (x, i) { if (mark[i] === 'p') passed++; else if (next < 0) next = i; });
+    TESTS.forEach(function (x, i) {
+      var li = el('li', (mark[i] === 'p' ? 'pass' : mark[i] === 'f' ? 'fail' : '') + (i === next ? ' next' : ''), '<b class="n">' + (i + 1) + '</b>' + x.t + '<br>');
+      var p = el('button', mark[i] === 'p' ? '' : 'ghost', 'Passed'), f = el('button', mark[i] === 'f' ? '' : 'ghost', 'Failed');
+      p.type = f.type = 'button'; p.setAttribute('aria-pressed', mark[i] === 'p'); f.setAttribute('aria-pressed', mark[i] === 'f');
+      p.onclick = function () { mark[i] = mark[i] === 'p' ? '' : 'p'; saveCard(); };
+      f.onclick = function () { mark[i] = mark[i] === 'f' ? '' : 'f'; saveCard(); };
+      li.appendChild(p); li.appendChild(f);
+      if (mark[i] === 'f') {
+        var h = el('div', 'help', x.tip + ' Open the wizard at: ');
+        x.f.forEach(function (s) {
+          var b = el('button', 'ghost', SY[s].name); b.type = 'button';
+          b.onclick = function () { sym.value = s; start(); sym.scrollIntoView({ block: 'center' }); sym.focus(); };
+          h.appendChild(b);
+        });
+        li.appendChild(h);
+      }
+      card.appendChild(li);
+    });
+    $('f7-card-say').textContent = passed === TESTS.length ? 'All six tests passed. You have a working radio. Go on to the experiments.'
+      : passed + ' of 6 passed. Next: test ' + (next + 1) + (mark[next] === 'f' ? ' (failed: fix it before going on).' : '.');
+  }
+  function saveCard() { try { localStorage.setItem(CK, JSON.stringify(mark)); } catch (e) {} drawCard(); }
+  $('f7-card-reset').onclick = function () { mark = {}; saveCard(); };
+  drawCard();
+})();
+</script>
+</body>
+</html>

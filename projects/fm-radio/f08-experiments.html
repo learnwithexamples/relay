@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiments: band survey, antennas and night-time AM • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.f8-t input{width:100%;min-width:62px;padding:5px 7px}
+.f8-t input.txt{min-width:130px}
+.f8-t td,.f8-t th{padding:5px 6px;vertical-align:middle}
+.f8-t td.fix{font-weight:650;white-space:nowrap}
+.f8-t td.calc{font-weight:750;color:var(--teal-d);white-space:nowrap}
+.f8-chart{margin-top:10px}
+.f8-key span{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 12px}
+</style>
+</head>
+<body data-lesson="f8">
+<main>
+<h1>Experiments: band survey, antennas and night-time AM</h1>
+
+<p class="hook">Your radio is not only a radio. With its <code>rssi</code> and <code>snr</code> numbers it is a measuring instrument for invisible waves. How many stations fill the air in your room? Does a longer antenna always catch more? Why do far-away AM stations appear after dark? And which gadget in your house is the noisiest? Nobody can tell you the answers for your home. You have to measure them.</p>
+
+<div class="goals"><ul>
+<li>plan a fair test: one thing changed, one thing measured, everything else held still</li>
+<li>take repeated readings and average them, because radio signals flicker</li>
+<li>run five investigations and record the results in tables and bar charts</li>
+<li>explain your results with the science of wavelength, antennas, the atmosphere and interference</li>
+</ul></div>
+
+<p>You need a radio that passes the test card in <a href="f07-test-troubleshoot.html">Test and troubleshoot</a>, your notebook, a tape measure, some spare insulated wire, and for the later experiments a USB power bank so the radio can leave the computer. On a power bank you read the numbers from the screen instead of the Serial Monitor.</p>
+
+<p><b>An honest warning before you start.</b> This radio design has not been bench-tested, and radio reception depends heavily on where you live. A city apartment and a farm will give completely different tables. Some places have very few AM stations left. So there are no “right” numbers on this page. A careful table that surprises you is worth more than a neat one that matches a guess. If an experiment gives nothing to measure where you live, write that down and say why you think so. That is a result.</p>
+
+<div class="warn"><p>Unplug the USB cable or power bank before you change any wire, including the antenna. Keep the antenna wire indoors and away from wall sockets and mains cables. In the noise hunt you bring the radio <em>near</em> household devices: never open them, never touch their plugs or bare metal, and never poke the antenna into anything. Keep the speaker away from ears.</p></div>
+
+<h2>1 · How to run a fair test with a radio</h2>
+<p>You met the <b>fair test</b> in <a href="../../learn/e05-ohms-law.html">Ohm’s law</a>: change one thing, keep everything else the same. Scientists have names for the three kinds of “thing”.</p>
+<ul>
+<li>The <b>independent variable</b> is the one thing you change on purpose. Example: the length of the antenna wire.</li>
+<li>The <b>dependent variable</b> is what you measure to see the effect. Here it is almost always <code>rssi</code> or <code>snr</code>.</li>
+<li>The <b>controlled variables</b> are everything you hold still so they cannot spoil the comparison: the station, the place, the time of day, where the wire runs, which lamps are on, even where you are standing.</li>
+</ul>
+<p>That last one matters more than you would think. Your body is a large bag of salty water, which conducts. Standing next to the antenna changes what it picks up. So for every reading: set things up, <b>step back a meter, wait five seconds, then read</b>.</p>
+
+<h3>Signals flicker, so read three times</h3>
+<p>Watch the status line for a minute. The numbers wander by a few units even when nothing moves. Reflections from people and cars change, as you saw in <a href="../../learn/r06-range.html">Range</a>, and the chip’s measurement has some jitter of its own. One reading could be a lucky high or an unlucky low. So take three readings a few seconds apart and use their <b>average</b> (also called the mean): add them up and divide by how many there are.</p>
+
+<div class="example">
+<p><b>Three rssi readings are 31, 35 and 33. What is the average?</b></p>
+<ol><li>Add: 31 + 35 + 33 = 99.</li><li>Divide by the number of readings: 99 ÷ 3 = 33.</li><li>Use 33 in your table. Also note the spread: the readings ranged from 31 to 35, which is 4 units.</li></ol>
+<p>The spread tells you how big a difference has to be before you believe it. If readings wander by 4 on their own, then a change of 2 between two antennas means nothing. A change of 12 means something.</p>
+</div>
+
+<div class="q" data-answer="27">
+<p>Quick check. Three readings of rssi are 24, 29 and 28. What is their average?</p>
+<p class="hint">Add all three, then divide by 3.</p>
+<p class="why">24 + 29 + 28 = 81, and 81 ÷ 3 = 27.</p>
+</div>
+
+<div class="q">
+<p>Quick check. You want to know whether a 75 cm wire beats a 20 cm wire. You test the 75 cm wire on 99.1 MHz by the window, and the 20 cm wire on 101.5 MHz on the desk. What is wrong?</p>
+<ul class="choices">
+<li data-say="Three readings each would help, but there is a bigger problem.">You only took one reading each</li>
+<li data-ok>Three things changed at once: the wire, the station and the place</li>
+<li data-say="rssi is a perfectly good thing to measure here.">rssi is the wrong thing to measure</li>
+</ul>
+<p class="why">If the results differ, you cannot tell whether the wire, the station or the window caused it. Only the wire length should change.</p>
+</div>
+
+<p>Every table below saves what you type on this device, and draws a bar chart as you go. Copy the finished tables into your notebook as well. A browser can lose its saved data.</p>
+
+<h2>2 · Experiment A: survey the FM band</h2>
+<p><b>Question:</b> which FM stations reach your room, and how strong and how clean is each one?</p>
+<p>You learned in <a href="../../learn/t01-broadcast-bands.html">Broadcast radio: the AM and FM bands</a> that the FM band is divided into channels, the same idea as in <a href="../../learn/r05-channels.html">Channels: sharing the air</a>. Now you will find out which channels are in use where you live.</p>
+<ol class="steps">
+<li><b>Fix the setup.</b> FM wire stretched out in one position that you will not move. Radio on the desk. Note the time and the place in your notebook.</li>
+<li><b>Go to the bottom of the band.</b> Hold TUNE DOWN (or send <code>D</code>) until the frequency stops falling and jumps to the top, then step back down so you start near 87.9 MHz.</li>
+<li><b>Search up.</b> Hold TUNE UP (or send <code>U</code>). Each time the search stops, step back, wait, and write the frequency, rssi and snr in the table. Add a few words: music, talk, hissy, clear.</li>
+<li><b>Repeat</b> until the frequency wraps round to the bottom again.</li>
+<li><b>Check the gaps.</b> The search only stops on stations the chip judges good enough. Step by hand (<code>u</code>) across one stretch the search skipped. Is there a weak station hiding there with a low snr? Add it.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · A · FM band survey</small>
+<div id="f8-a"></div>
+</section>
+
+<details><summary>Questions about your results (think first, then open)</summary>
+<p><b>1. Is your strongest station (highest rssi) also your cleanest (highest snr)?</b> Often yes, but not always. rssi counts everything arriving on that frequency, including noise and a second station on the same channel. snr only rewards a clean signal.</p>
+<p><b>2. Why are your stations at least 0.2 MHz apart (in the Americas)?</b> Each FM station needs room for its frequency to swing up and down with the sound, as you saw in <a href="../../learn/r04-modulation.html">Modulation</a>. Stations in the same area are spaced so their swings do not overlap.</p>
+<p><b>3. Why might a strong station on the map be weak in your room?</b> Distance spreads the power out, hills and buildings block it, and reflections inside the room can cancel at one spot and add at another (<a href="../../learn/r06-range.html">Range</a>).</p>
+<p><b>4. Did the search miss stations you found by hand?</b> The chip only stops when rssi and snr are above its own limits. Weak stations are real but below the bar.</p>
+</details>
+
+<h2>3 · Experiment B: antenna length and direction</h2>
+<p><b>Question:</b> how do the length and the direction of the FM wire change the signal?</p>
+<h3>Predict first</h3>
+<p>In <a href="../../learn/r03-antennas.html">Antennas</a> you learned that an antenna works best when its size fits the wave, and that a quarter of a wavelength is a good length for a simple wire. From <a href="../../learn/r02-frequency-wavelength.html">Frequency, wavelength and the speed of light</a>:</p>
+<span class="math">wavelength in meters = 300 ÷ frequency in MHz</span>
+<div class="example">
+<p><b>Your test station is at 95.5 MHz. What quarter-wave length does the theory suggest?</b></p>
+<ol><li>Wavelength = 300 ÷ 95.5 ≈ 3.14 m.</li><li>A quarter of that: 3.14 ÷ 4 ≈ 0.785 m, which is about 79 cm.</li><li>So of the four test wires, 75 cm is closest. The simple theory predicts 20 cm will be clearly worse. It does not say clearly what 150 cm will do, which is exactly why it is worth measuring.</li></ol>
+</div>
+<p>Write your own prediction in your notebook before you measure: which wire will give the highest average rssi, and which the lowest?</p>
+<ol class="steps">
+<li><b>Cut four wires</b> from the same reel: 20 cm, 40 cm, 75 cm and 150 cm. Strip 6 mm at one end of each.</li>
+<li><b>Choose one test station</b> of middling strength from your survey (not the very strongest: a very strong station may read high with any wire). Write down its frequency.</li>
+<li><b>Controlled variables.</b> Same station, same place, same time, each wire running in the same line away from the radio. For “horizontal”, tape the wire along the edge of the table. For “vertical”, tape it straight up a wall or a broom handle.</li>
+<li><b>For each row:</b> unplug, fit the wire, plug in, step to your test station (the radio restarts at 99.1 MHz), step back a meter, and take three rssi readings ten seconds apart, plus one snr reading.</li>
+<li><b>Do the 75 cm horizontal row again at the very end.</b> If it has drifted a lot from the first time, something else changed while you worked, and the whole set deserves a second run.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · B · antenna length and direction</small>
+<div id="f8-b"></div>
+</section>
+
+<details><summary>Questions about your results</summary>
+<p><b>1. Did rssi rise steadily with length, or peak near a quarter wavelength?</b> Either can happen. The quarter-wave idea assumes a wire working against a good ground with the receiver matched to it. A wire stuck in a breadboard is a rougher antenna, and often “more wire in the air” simply collects more signal. If your result disagrees with the simple prediction, your measurement is not wrong. The model was too simple for this setup.</p>
+<p><b>2. Did horizontal or vertical win?</b> A radio wave’s electric field points in a particular direction, and a wire picks up most when it lines up with that field. Different stations transmit with different field directions, and some send a mix. Reflections indoors also twist things. So the winner can differ from station to station.</p>
+<p><b>3. Was your smallest difference bigger than the spread of your three readings?</b> If not, you cannot claim a difference.</p>
+<p><b>4. Why not just use a 3 m wire?</b> Try it if you have room. Longer wires also pick up more noise, so watch snr and not only rssi.</p>
+</details>
+
+<h2>4 · Experiment C: AM by day, AM by night, and the loopstick’s null</h2>
+<h3>Why AM changes after dark</h3>
+<p>FM waves travel in nearly straight lines and fly off into space past the horizon. AM broadcast waves are much longer, hundreds of meters, and they behave differently. By day they hug the ground and fade out after tens or a few hundred kilometers. High above, sunlight creates a layer of electrically charged air, part of the <b>ionosphere</b>. In daytime its lowest part soaks up AM waves that travel upward. After sunset that absorbing layer fades away, and higher layers act like a mirror: they bend AM waves back down to the ground, sometimes more than a thousand kilometers away. This is called <b>skywave</b>.</p>
+
+<figure>
+<svg viewBox="0 0 700 250" width="700" role="img" aria-label="Two panels. By day an AM wave going up is absorbed by a low layer of the ionosphere, so only the ground wave reaches a nearby radio. By night the low layer is gone and a higher layer reflects the wave back down to a radio far away.">
+<rect x="10" y="10" width="330" height="200" rx="8" fill="#fff3e4"/><rect x="360" y="10" width="330" height="200" rx="8" fill="#103b42"/>
+<rect x="10" y="190" width="330" height="20" fill="#9caeb7"/><rect x="360" y="190" width="330" height="20" fill="#9caeb7"/>
+<path d="M30 80H320" stroke="#df8537" stroke-width="12" opacity=".6"/><path d="M30 40H320" stroke="#00a27e" stroke-width="6" opacity=".5"/><path d="M380 40H670" stroke="#00a27e" stroke-width="6"/>
+<path d="M60 190V150M410 190V150" stroke="#193649" stroke-width="5"/><path d="M410 190V150" stroke="#e7f5f1" stroke-width="5"/>
+<path d="M60 150L150 84" stroke="#bb4c13" stroke-width="4" stroke-dasharray="7 6" fill="none"/>
+<path d="M60 160C120 168 170 176 230 180" stroke="#bb4c13" stroke-width="4" fill="none"/>
+<path d="M410 150L530 44L650 180" stroke="#ffc36a" stroke-width="4" fill="none"/>
+<circle cx="240" cy="180" r="7" fill="#00796b"/><circle cx="654" cy="182" r="7" fill="#00a27e"/>
+<g font-size="15" fill="#173a43"><text x="20" y="232" font-weight="bold">Day</text><text x="70" y="232">low layer absorbs the upward wave</text><text x="170" y="112">absorbed here</text><text x="150" y="160">you: ground wave only</text></g>
+<g font-size="15" fill="#173a43"><text x="370" y="232" font-weight="bold">Night</text><text x="424" y="232">high layer reflects it far away</text></g>
+<g font-size="15" fill="#e7f5f1"><text x="560" y="66">reflected here</text><text x="500" y="176">you, far away</text><text x="424" y="176">station</text></g>
+<text x="20" y="140" font-size="15" fill="#173a43">station</text>
+</svg>
+<figcaption>A simplified picture, not to scale. The reflecting layers are roughly 100 to 300 km up.</figcaption>
+</figure>
+
+<h3>Part 1 · Day against night</h3>
+<ol class="steps">
+<li><b>In daylight,</b> around midday if you can, switch to AM and place the loopstick as far from the radio’s own electronics as its leads allow, near a window. Mark the exact spot and direction with tape.</li>
+<li><b>Search the whole AM band.</b> Write down every frequency where the search stops, with rssi and snr. Then step by hand across the band and add any weak stations you can hear.</li>
+<li><b>At least an hour after sunset,</b> put everything back on the tape marks and repeat. Fill in the night columns for the same frequencies, and add new rows for stations that were not there by day.</li>
+<li><b>Controlled variables:</b> same spot, same loopstick direction, same lamps and chargers on or off, same power source.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · C1 · AM day against night</small>
+<div id="f8-c1"></div>
+</section>
+
+<h3>Part 2 · The loopstick’s null</h3>
+<p>A ferrite rod antenna responds to the <em>magnetic</em> part of the radio wave. It picks up the most when the rod lies <b>sideways-on</b> to the station, at right angles to the line between you and the transmitter. When one <b>end of the rod points straight at the station</b>, the signal almost vanishes. That dead direction is called a <b>null</b>. There are two nulls, half a turn apart, because the rod has two ends.</p>
+
+<figure>
+<svg viewBox="0 0 640 220" width="640" role="img" aria-label="Seen from above. On the left the ferrite rod lies at right angles to the direction of the station and the signal is strongest. On the right the end of the rod points at the station and the signal is at its weakest, the null.">
+<g font-size="16" fill="#173a43" text-anchor="middle"><text x="160" y="24" font-weight="bold">Strongest</text><text x="480" y="24" font-weight="bold">Null</text></g>
+<g stroke="#bb4c13" stroke-width="3" fill="none"><path d="M30 60q12 -12 24 0t24 0t24 0t24 0"/><path d="M30 110q12 -12 24 0t24 0t24 0t24 0"/><path d="M30 160q12 -12 24 0t24 0t24 0t24 0"/><path d="M350 60q12 -12 24 0t24 0t24 0t24 0"/><path d="M350 110q12 -12 24 0t24 0t24 0t24 0"/><path d="M350 160q12 -12 24 0t24 0t24 0t24 0"/></g>
+<rect x="196" y="50" width="18" height="120" rx="6" fill="#9caeb7" stroke="#193649" stroke-width="2"/><path d="M192 90h26M192 100h26M192 110h26M192 120h26M192 130h26" stroke="#df8537" stroke-width="4"/>
+<rect x="470" y="101" width="120" height="18" rx="6" fill="#9caeb7" stroke="#193649" stroke-width="2"/><path d="M510 97v26M520 97v26M530 97v26M540 97v26M550 97v26" stroke="#df8537" stroke-width="4"/>
+<g font-size="15" fill="#173a43"><text x="30" y="200">waves arriving from the station →</text><text x="350" y="200">waves arriving from the station →</text><text x="226" y="60">rod side-on</text><text x="476" y="90">rod end-on</text></g>
+</svg>
+<figcaption>Looking down on the table. The station is far away to the left in both pictures.</figcaption>
+</figure>
+
+<ol class="steps">
+<li><b>Make a turntable.</b> Unplug. Fix the breadboard, loopstick and power bank on a tray or a big book so everything turns together and the loopstick keeps the same distance from the radio’s own electronics. Draw an arrow on the tray along the rod.</li>
+<li><b>Make a dial.</b> On a sheet of paper under the tray, mark directions every 30° like a clock face: 0°, 30°, 60° … 150°. (Half a turn is enough, because the rod’s two ends behave the same.)</li>
+<li><b>Pick one steady AM station</b> with a middling rssi, in daytime, when signals are steadier.</li>
+<li><b>Turn to each mark.</b> Step back, wait, and record rssi and snr. Near the lowest reading, try 10° steps to find the null more exactly, and note that angle.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · C2 · loopstick direction</small>
+<div id="f8-c2"></div>
+</section>
+
+<details><summary>Questions about your results</summary>
+<p><b>1. Which stations appeared only at night? How far away might they be?</b> If you can hear the station name or city, look up the distance with an adult. Signals from hundreds of kilometers away after dark are skywave.</p>
+<p><b>2. Did any daytime station get worse at night?</b> It can. At night distant stations on the same channel arrive too and interfere with your local one. Night skywave also fades in and out over seconds or minutes, because the reflecting layer is always moving.</p>
+<p><b>3. Does FM change at night the same way?</b> Try one FM station day and night. FM waves are so short that they normally pass straight through the ionosphere and are not reflected back, so there should be no big day-night change.</p>
+<p><b>4. Where does your null point?</b> When the reading is lowest, the rod’s arrow points along the line to the transmitter: either toward it or directly away. With a map, a compass and an adult, see whether a known transmitter site lies along that line. This is how radio direction finding works.</p>
+<p><b>5. Why is the null sharper than the peak?</b> Near the peak, turning the rod a little barely changes how much of the wave’s magnetic field passes through the coil. Near the null, the same small turn changes it a lot.</p>
+</details>
+
+<h2>5 · Experiment D: the noise hunt</h2>
+<p><b>Question:</b> which things around you transmit radio noise, and how fast does it fade with distance?</p>
+<p>Many modern devices contain a power supply that switches current on and off tens of thousands of times a second. Sharp switching makes radio energy across a wide range of frequencies, including the AM band. Nobody intended them to be transmitters, but your loopstick cannot tell the difference. This unwanted energy is <b>interference</b>.</p>
+<ol class="steps">
+<li><b>Set up.</b> Radio on a power bank, on AM. Step by hand to a frequency with <em>no station</em>: low snr and steady hiss.</li>
+<li><b>Baseline.</b> In the middle of the room, as far as you can get from anything electrical, record rssi. That is your quiet level.</li>
+<li><b>Approach each source.</b> Hold the tray so the loopstick is about 50 cm from the device, wait, and record rssi. Then about 5 cm from its outside case, and record again. Describe the sound: buzz, whine, ticking, rasp.</li>
+<li><b>Sources to try:</b> a phone charger while it is charging a phone, an LED lamp that is switched on, a computer or monitor, and the radio’s own amplifier and speaker wires (lay the loopstick next to them while it plays a station on low volume, then tune back to the empty frequency). Add two of your own: a microwave oven’s front while it runs, a TV, a dimmer switch, a game console.</li>
+<li><b>Controlled variables:</b> same empty frequency, same loopstick, and turn the tray at each spot for the loudest reading, so direction does not fool you.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · D · noise hunt</small>
+<div id="f8-d"></div>
+</section>
+
+<details><summary>Questions about your results</summary>
+<p><b>1. Which source was noisiest at 5 cm? Did the cheapest gadget win?</b> Well-designed devices include filters and shielding to keep their noise in. Cheap chargers and lamps often leave them out.</p>
+<p><b>2. How much did the reading drop from 5 cm to 50 cm?</b> Close to a small source, its magnetic field falls away even faster than the inverse-square rule from <a href="../../learn/r06-range.html">Range</a>. That is good news: a little distance removes a lot of noise. It is also why the wiring page put the loopstick far from the amplifier.</p>
+<p><b>3. A 20 dB drop in rssi means what?</b> One tenth of the voltage at the antenna pin.</p>
+<p><b>4. What does the radio’s own amplifier do?</b> It is a class-D amplifier (<a href="../../learn/p05-amplifiers.html">Amplifiers</a>), which works by switching fast. If your table shows it is a strong source, you have measured the reason for your own layout.</p>
+</details>
+
+<h2>6 · Experiment E: map your home</h2>
+<p><b>Question:</b> where in your home is reception best, for FM and for AM?</p>
+<ol class="steps">
+<li><b>Choose one FM station and one AM station,</b> each of middling strength. Write their frequencies.</li>
+<li><b>Choose six to ten places:</b> by a window, the middle of a room, the hallway, the basement if you have one, upstairs, next to the kitchen appliances. With your adult, also one spot just outside the door.</li>
+<li><b>At each place</b> put the tray down, keep the FM wire in the same shape (tape it to a stick), step back, and record rssi and snr for the FM station, then for the AM station.</li>
+<li><b>Controlled variables:</b> the two stations, the antenna shapes, the height above the floor (use a chair if there is no table), and the time: do it all in one session.</li>
+<li><b>Draw a floor plan</b> in your notebook and write the snr numbers on it. Shade the best areas.</li>
+</ol>
+
+<section class="lab"><small class="tag">Results · E · reception map</small>
+<div id="f8-e"></div>
+</section>
+
+<details><summary>Questions about your results</summary>
+<p><b>1. Were the best FM places also the best AM places?</b> Often not. FM cares about a clear path toward the transmitter and about reflections. AM cares more about being away from noise sources and from steel in the building, which shields magnetic fields.</p>
+<p><b>2. How much did one wall cost, in dB?</b> Compare a window spot with a spot one wall further in. A 10 dB drop in rssi means the voltage fell to about a third.</p>
+<p><b>3. Did moving the radio 1 m ever change FM a lot?</b> The FM wavelength is about 3 m. Reflections that add at one spot can cancel a meter or so away. That is multipath, from <a href="../../learn/r06-range.html">Range</a>.</p>
+<p><b>4. Where will you keep your radio?</b> You now have evidence for the answer.</p>
+</details>
+
+<dl class="vocab">
+<dt>Independent variable</dt><dd>The one thing you change on purpose in an experiment.</dd>
+<dt>Dependent variable</dt><dd>The thing you measure to see what the change did.</dd>
+<dt>Controlled variable</dt><dd>Something you keep the same so it cannot affect the result.</dd>
+<dt>Average (mean)</dt><dd>The sum of several readings divided by how many there are.</dd>
+<dt>Spread</dt><dd>The gap between the highest and lowest of your repeated readings.</dd>
+<dt>Ionosphere</dt><dd>Layers of electrically charged air high above the Earth, created by sunlight.</dd>
+<dt>Skywave</dt><dd>Radio waves bent back to the ground by the ionosphere, far from the transmitter.</dd>
+<dt>Null</dt><dd>A direction in which an antenna picks up almost nothing.</dd>
+<dt>Interference</dt><dd>Unwanted radio energy that gets in the way of the signal you want.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>These questions use the reasoning behind the experiments. A calculator is fine.</p>
+<section class="practice">
+
+<div class="q">
+<p>In Experiment B, what is the independent variable? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="rssi is what you measure. That makes it the dependent variable.">The rssi reading</li>
+<li data-ok>The antenna wire’s length and direction</li>
+<li data-say="The station is held the same for every row, so it is a controlled variable.">The test station</li>
+</ul>
+<p class="why">You change the wire on purpose, and measure what happens to rssi. Everything else is held still.</p>
+</div>
+
+<div class="q" data-answer="40">
+<p>Three rssi readings are 38, 43 and 39. What is the average? <span class="level">warm-up</span></p>
+<p class="hint">Add them and divide by 3.</p>
+<p class="why">38 + 43 + 39 = 120, and 120 ÷ 3 = 40.</p>
+</div>
+
+<div class="q">
+<p>Why do you step back a meter before reading the numbers? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="5 V on a breadboard is not a shock hazard. The reason is about the measurement.">For electrical safety</li>
+<li data-ok>Your body conducts, so standing close changes what the antenna picks up</li>
+<li data-say="The screen updates once a second wherever you stand.">To give the screen time to update</li>
+</ul>
+<p class="why">You are part of the radio’s surroundings. Standing in the same place, away from the antenna, for every reading makes “you” a controlled variable.</p>
+</div>
+
+<div class="q" data-answer="84" data-unit="cm" data-tol="1">
+<p>Your test station is at 89.3 MHz. What quarter-wave antenna length does the simple theory suggest, to the nearest centimeter?</p>
+<p class="hint">Wavelength in meters = 300 ÷ 89.3. Then divide by 4 and change to centimeters.</p>
+<p class="why">300 ÷ 89.3 ≈ 3.36 m. 3.36 ÷ 4 ≈ 0.84 m = 84 cm.</p>
+</div>
+
+<div class="q" data-answer="300" data-unit="m">
+<p>An AM station broadcasts at 1,000 kHz, which is 1 MHz. What is its wavelength in meters?</p>
+<p class="hint">Wavelength in meters = 300 ÷ frequency in MHz.</p>
+<p class="why">300 ÷ 1 = 300 m. A quarter-wave wire would be 75 m long. That is why AM radios use a small coil on a ferrite rod instead.</p>
+</div>
+
+<div class="q">
+<p>With the 40 cm wire your three readings were 30, 34 and 31. With the 75 cm wire they were 33, 31 and 34. What can you honestly conclude?</p>
+<ul class="choices">
+<li data-say="The averages are 31.7 and 32.7. That gap of 1 is smaller than the 3 or 4 units the readings wander by themselves.">The 75 cm wire is better</li>
+<li data-ok>No real difference was detected: the gap between the averages is smaller than the spread of the readings</li>
+<li data-say="Both sets look like ordinary flicker around the same value. Nothing suggests a fault.">The radio is faulty</li>
+</ul>
+<p class="why">A difference only counts if it is clearly bigger than the natural flicker. Here it is not. That is still a result: on this station, in this spot, these two lengths performed about the same.</p>
+</div>
+
+<div class="q">
+<p>At night you find an AM station from a city 900 km away that was silent at noon. Which explanation fits?</p>
+<ul class="choices">
+<li data-say="Stations may change power at night, but usually downward, and no ground wave reaches 900 km.">The station turns its power up at night</li>
+<li data-ok>After dark the absorbing layer fades and the ionosphere reflects the station’s waves back down far away</li>
+<li data-say="The radio chip works the same at any hour.">The radio chip is more sensitive in the dark</li>
+</ul>
+<p class="why">That is skywave. By day the upward-going wave is absorbed. By night it is reflected and lands hundreds of kilometers away.</p>
+</div>
+
+<div class="q">
+<p>You turn the loopstick tray and rssi falls to its lowest when the rod’s arrow points north-east. Where is the transmitter?</p>
+<ul class="choices">
+<li data-say="Side-on is the direction of the strongest signal, not the null.">To the north-west or south-east, side-on to the rod</li>
+<li data-ok>Along the rod’s line: to the north-east or the south-west</li>
+<li data-say="The null tells you a line, even if it cannot tell you which end.">It is impossible to say anything</li>
+</ul>
+<p class="why">The null happens when an end of the rod points at the station. The rod has two ends, so the station lies along that line in one direction or the other.</p>
+</div>
+
+<div class="q" data-answer="10">
+<p>In the noise hunt, rssi beside a charger is 52 dBµV, and 50 cm away it is 32 dBµV. How many times smaller is the noise voltage at 50 cm? <span class="level stretch">stretch</span></p>
+<p class="hint">Find the difference in dB. Every 20 dBµV is a factor of 10 in voltage.</p>
+<p class="why">52 − 32 = 20 dB, which is 10 times less voltage.</p>
+</div>
+
+<div class="q">
+<p>One antenna gives rssi 44 and snr 9. Another gives rssi 38 and snr 21 on the same station. Which is the better antenna position for listening, and why? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Its extra strength is mostly noise: the snr is much lower.">The first, because its signal is stronger</li>
+<li data-ok>The second, because the station stands much further above the noise</li>
+<li data-say="A 12 dB difference in snr is easy to hear.">Neither. They are the same</li>
+</ul>
+<p class="why">Your ears care about signal compared with noise. The first position collects more of everything, including interference. The second collects less noise.</p>
+</div>
+
+<div class="q">
+<p>A classmate in another town runs Experiment B and finds that 150 cm beats 75 cm. You found the opposite. What is the most scientific response? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="Two careful results that disagree usually mean the conditions differed, not that someone blundered.">One of you made a mistake</li>
+<li data-ok>Compare the conditions: station frequency, wire direction, room, nearby metal. Then each repeat the test</li>
+<li data-say="Averaging two different situations hides what is going on.">Average the two results and call that the truth</li>
+</ul>
+<p class="why">Results depend on conditions. Finding which condition explains the difference is how new knowledge gets made.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>The homework is the experiments themselves, written up like a scientist would. Spread them over several days. C needs one daytime and one night session.</p>
+<ol>
+<li><b>Experiment A.</b> Complete the band survey. In your notebook, copy the table, then write two sentences: how many stations you found, and which was cleanest.</li>
+<li><b>Experiment B.</b> Write your prediction <em>before</em> measuring. Complete the table. Draw the bar chart by hand. Write a conclusion that starts “My results show …” and says whether your prediction held.</li>
+<li><b>Experiment C.</b> Do both parts. List the stations heard only at night. Draw the loopstick on a compass sketch showing the null direction.</li>
+<li><b>Experiment D or E.</b> Do at least one of them. For D, rank the sources from noisiest to quietest. For E, draw the floor plan with snr numbers.</li>
+<li><b>Report.</b> Choose your most interesting experiment and write one page: question, method (with the controlled variables listed), results table, chart, conclusion, and one thing you would do differently next time. Explain it to a family member.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p>There is no answer key for your numbers, because nobody else has measured your home. Check the <em>method</em> instead:</p>
+<p><b>A.</b> Every row has a frequency, an rssi, an snr and a note. At least one stretch was stepped by hand.</p>
+<p><b>B.</b> A prediction is written and dated before the data. Three readings per row. The repeat of the 75 cm row at the end is close to the first.</p>
+<p><b>C.</b> Day and night sessions used the same spot and direction. The null is given as an angle, and you noted that it could point either way along the line.</p>
+<p><b>D / E.</b> One frequency throughout. Distances or places are written down so someone else could repeat it.</p>
+<p><b>Report.</b> A good conclusion mentions the size of the difference and compares it with the spread of the readings. A great one admits what could have gone wrong.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>A <b>fair test</b> changes one variable, measures one, and controls the rest, including where you stand.</li>
+<li>Radio readings flicker. Take <b>three and average</b>, and only believe differences bigger than the spread.</li>
+<li>Antenna theory (<b>quarter wavelength = 300 ÷ MHz ÷ 4</b>) gives a prediction. Your measurement decides whether it fits your setup.</li>
+<li>AM travels far at night by <b>skywave</b> off the ionosphere. FM does not.</li>
+<li>A loopstick has a <b>null</b> when its end points at the station, and it hears nearby electronics as <b>interference</b>.</li>
+<li>Results depend on where you live. An honest “nothing to measure here, and I think this is why” is a real result.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$, NS = 'http://www.w3.org/2000/svg';
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function num(v) { v = String(v == null ? '' : v).replace(',', '.').trim(); return v === '' || isNaN(Number(v)) ? null : Number(v); }
+
+  // One results table with an auto-drawn bar chart.
+  // cfg: id, key, cols [{k, label, type: 'fix' | 'num' | 'txt' | 'avg', of: [...]}], rows (fixed labels) or free (number of blank rows),
+  //      name(row) -> bar label, series [{k, label, color}], unit
+  function table(cfg) {
+    var host = $(cfg.id), KEY = 'relay.f8.' + cfg.key, rows;
+    try { rows = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    function blank() { return cfg.rows ? cfg.rows.map(function (r) { return { fix: r }; }) : Array.apply(null, Array(cfg.free)).map(function () { return {}; }); }
+    if (!rows || !rows.length) rows = blank();
+    function store() { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+    function val(row, c) {
+      if (c.type === 'avg') {
+        var xs = c.of.map(function (k) { return num(row[k]); }).filter(function (x) { return x != null; });
+        return xs.length ? xs.reduce(function (a, b) { return a + b; }, 0) / xs.length : null;
+      }
+      return c.type === 'num' ? num(row[c.k]) : row[c.k];
+    }
+    var wrap = el('div', 'scroll'), tb = el('table', 'f8-t'), chart = el('div', 'f8-chart'), keyP = el('p', 'f8-key'), calcCells = [];
+    wrap.appendChild(tb); host.appendChild(wrap);
+    function build() {
+      tb.innerHTML = ''; calcCells = [];
+      var tr = el('tr'); cfg.cols.forEach(function (c) { tr.appendChild(el('th', '', c.label)); }); tb.appendChild(tr);
+      rows.forEach(function (row, i) {
+        var r = el('tr'); calcCells[i] = [];
+        cfg.cols.forEach(function (c) {
+          var td = el('td');
+          if (c.type === 'fix') { td.className = 'fix'; td.textContent = row.fix || ''; if (!row.fix) { td.className = ''; td.appendChild(inp(row, c, i, true)); } }
+          else if (c.type === 'avg') { td.className = 'calc'; calcCells[i].push([td, c]); }
+          else td.appendChild(inp(row, c, i, c.type === 'txt'));
+          r.appendChild(td);
+        });
+        tb.appendChild(r);
+      });
+      draw();
+    }
+    function inp(row, c, i, isText) {
+      var e = el('input', isText ? 'txt' : ''); e.type = 'text'; e.setAttribute('inputmode', isText ? 'text' : 'decimal'); e.autocomplete = 'off';
+      e.setAttribute('aria-label', c.label + ', row ' + (i + 1)); e.value = row[c.k] == null ? '' : row[c.k];
+      e.oninput = function () { row[c.k] = e.value; store(); draw(); };
+      return e;
+    }
+    function draw() {
+      rows.forEach(function (row, i) { calcCells[i].forEach(function (p) { var v = val(row, p[1]); p[0].textContent = v == null ? '–' : Relay.fmt(v, 1); }); });
+      var colOf = {}; cfg.cols.forEach(function (c) { colOf[c.k] = c; });
+      var data = rows.map(function (row) {
+        return { name: cfg.name(row), v: cfg.series.map(function (s) { return val(row, colOf[s.k]); }) };
+      }).filter(function (d) { return d.name && d.v.some(function (x) { return x != null; }); });
+      if (cfg.sort) data.sort(function (a, b) { return (parseFloat(a.name) || 0) - (parseFloat(b.name) || 0); });
+      chart.innerHTML = '';
+      if (!data.length) { chart.appendChild(el('p', '', 'The bar chart appears here when you type your first numbers.')); return; }
+      var max = 10; data.forEach(function (d) { d.v.forEach(function (x) { if (x != null && x > max) max = x; }); });
+      max = Math.ceil(max / 20) * 20;
+      var ns = cfg.series.length, bh = 15, rowH = ns * bh + 12, left = 170, W = 640, H = data.length * rowH + 34;
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Bar chart of your results: ' + data.map(function (d) { return d.name + ' ' + d.v.map(function (x) { return x == null ? 'no value' : Relay.fmt(x, 1); }).join(' and '); }).join('; '));
+      function add(tag, at, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
+      for (var g = 0; g <= max; g += max / 4) {
+        var gx = left + (W - left - 50) * g / max;
+        add('path', { d: 'M' + gx + ' 4V' + (H - 26), stroke: '#d5dfda', 'stroke-width': 1 });
+        add('text', { x: gx, y: H - 8, 'font-size': 14, fill: '#3d5a66', 'text-anchor': 'middle' }, String(g));
+      }
+      data.forEach(function (d, i) {
+        var y = 6 + i * rowH;
+        add('text', { x: left - 8, y: y + ns * bh / 2 + 5, 'font-size': 15, fill: '#173a43', 'text-anchor': 'end' }, d.name.length > 20 ? d.name.slice(0, 19) + '…' : d.name);
+        d.v.forEach(function (x, j) {
+          if (x == null) return;
+          var w = Math.max(0, (W - left - 50) * x / max);
+          add('rect', { x: left, y: y + j * bh, width: w, height: bh - 3, rx: 3, fill: cfg.series[j].color });
+          add('text', { x: left + w + 5, y: y + j * bh + 11, 'font-size': 13, fill: '#173a43' }, Relay.fmt(x, 1));
+        });
+      });
+      chart.appendChild(svg);
+    }
+    cfg.series.forEach(function (s) { var sw = el('span'); sw.style.background = s.color; keyP.appendChild(sw); keyP.appendChild(document.createTextNode(s.label)); });
+    host.appendChild(keyP); host.appendChild(chart);
+    var addB = el('button', 'ghost', 'Add a row'), clr = el('button', 'ghost', 'Clear this table'); addB.type = clr.type = 'button';
+    addB.onclick = function () { rows.push({}); store(); build(); };
+    clr.onclick = function () { if (confirm('Erase everything typed in this table?')) { rows = blank(); store(); build(); } };
+    host.appendChild(addB); host.appendChild(clr);
+    build();
+  }
+  var TEAL = '#00796b', ORANGE = '#df8537';
+  table({ id: 'f8-a', key: 'a', free: 8, sort: true,
+    cols: [{ k: 'f', label: 'Frequency (MHz)', type: 'num' }, { k: 'r', label: 'rssi', type: 'num' }, { k: 's', label: 'snr', type: 'num' }, { k: 'n', label: 'What it sounds like', type: 'txt' }],
+    name: function (r) { return num(r.f) == null ? '' : String(num(r.f)) + ' MHz'; },
+    series: [{ k: 'r', label: 'rssi (dBµV)', color: TEAL }, { k: 's', label: 'snr (dB)', color: ORANGE }] });
+  table({ id: 'f8-b', key: 'b', rows: ['20 cm, horizontal', '40 cm, horizontal', '75 cm, horizontal', '150 cm, horizontal', '75 cm, vertical', '150 cm, vertical', '75 cm, horizontal (repeat)'],
+    cols: [{ k: 'fix', label: 'Wire', type: 'fix' }, { k: 'r1', label: 'rssi 1', type: 'num' }, { k: 'r2', label: 'rssi 2', type: 'num' }, { k: 'r3', label: 'rssi 3', type: 'num' }, { k: 'avg', label: 'Average rssi', type: 'avg', of: ['r1', 'r2', 'r3'] }, { k: 's', label: 'snr', type: 'num' }],
+    name: function (r) { return r.fix || r.fixv || ''; },
+    series: [{ k: 'avg', label: 'average rssi (dBµV)', color: TEAL }, { k: 's', label: 'snr (dB)', color: ORANGE }] });
+  table({ id: 'f8-c1', key: 'c1', free: 6, sort: true,
+    cols: [{ k: 'f', label: 'Frequency (kHz)', type: 'num' }, { k: 'dr', label: 'Day rssi', type: 'num' }, { k: 'ds', label: 'Day snr', type: 'num' }, { k: 'nr', label: 'Night rssi', type: 'num' }, { k: 'ns', label: 'Night snr', type: 'num' }, { k: 'n', label: 'Station name or city, if heard', type: 'txt' }],
+    name: function (r) { return num(r.f) == null ? '' : String(num(r.f)) + ' kHz'; },
+    series: [{ k: 'ds', label: 'day snr (dB)', color: ORANGE }, { k: 'ns', label: 'night snr (dB)', color: '#103b42' }] });
+  table({ id: 'f8-c2', key: 'c2', rows: ['0°', '30°', '60°', '90°', '120°', '150°'],
+    cols: [{ k: 'fix', label: 'Rod direction', type: 'fix' }, { k: 'r', label: 'rssi', type: 'num' }, { k: 's', label: 'snr', type: 'num' }],
+    name: function (r) { return r.fix || r.fixv || ''; },
+    series: [{ k: 'r', label: 'rssi (dBµV)', color: TEAL }, { k: 's', label: 'snr (dB)', color: ORANGE }] });
+  table({ id: 'f8-d', key: 'd', rows: ['Baseline (middle of room)', 'Phone charger, charging', 'LED lamp, switched on', 'Computer or monitor', 'Radio’s own amplifier'],
+    cols: [{ k: 'fix', label: 'Source', type: 'fix' }, { k: 'far', label: 'rssi at 50 cm', type: 'num' }, { k: 'near', label: 'rssi at 5 cm', type: 'num' }, { k: 'n', label: 'What the noise sounds like', type: 'txt' }],
+    name: function (r) { return r.fix || r.fixv || ''; },
+    series: [{ k: 'far', label: 'rssi at 50 cm', color: TEAL }, { k: 'near', label: 'rssi at 5 cm', color: ORANGE }] });
+  table({ id: 'f8-e', key: 'e', free: 6,
+    cols: [{ k: 'fixv', label: 'Place', type: 'txt' }, { k: 'fr', label: 'FM rssi', type: 'num' }, { k: 'fs', label: 'FM snr', type: 'num' }, { k: 'ar', label: 'AM rssi', type: 'num' }, { k: 'as', label: 'AM snr', type: 'num' }],
+    name: function (r) { return r.fixv || ''; },
+    series: [{ k: 'fs', label: 'FM snr (dB)', color: TEAL }, { k: 'as', label: 'AM snr (dB)', color: ORANGE }] });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinker with the code, and what next? • Relay</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+#f9-hold-btn{font-size:1.1em;padding:16px 26px;user-select:none;-webkit-user-select:none;touch-action:none}
+#f9-hold-btn.down{background:var(--orange)}
+.f9-screen{background:#0f2b33;color:#fff;border-radius:8px;padding:10px 14px;font:600 20px/1.4 ui-monospace,Menlo,Consolas,monospace;display:inline-block;min-width:230px;margin:8px 0}
+.f9-log{background:#0f2b33;color:#e6f3ef;border-radius:8px;padding:10px 14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:5.5em;white-space:pre-wrap;margin:8px 0}
+.f9-box{background:var(--mint);border-radius:8px;padding:10px 14px;margin:10px 0}
+.lab input[type=number]{width:90px}
+</style>
+</head>
+<body data-lesson="f9">
+<main>
+<h1>Tinker with the code, and what next?</h1>
+
+<p class="hook">Your radio holds a button for 0.6 seconds before it searches, steps the volume by 7, and wakes up on 99.1 MHz. Who decided that? Nobody special. They are numbers somebody typed, and you now know where they live. Change a number, upload, and the radio behaves differently. What would you change first, and can you say what will happen before you try it?</p>
+
+<div class="goals"><ul>
+<li>change one constant at a time in <code>Tuner.ino</code>, predicting the result before you test it</li>
+<li>set the radio up for your own region and your own favorite stations</li>
+<li>add a new feature: a long press of BAND that jumps to a favorite station</li>
+<li>describe the whole radio, signal path and control path, in your own words</li>
+<li>choose a sensible next project and know what it would take</li>
+</ul></div>
+
+<p>You need a working radio (it passes the card in <a href="f07-test-troubleshoot.html">Test and troubleshoot</a>) connected to the computer, with the Arduino IDE set up as in <a href="f06-upload.html">Install the libraries and upload</a>.</p>
+
+<p><b>The usual honest note.</b> The sketch and these changes were worked out carefully on paper, but they have not been compiled or run on real hardware yet. If a change that you typed exactly as shown will not compile, read the first error calmly, as you practiced. It may be a slip in typing. It may also be a mistake on this page, and then it deserves reporting.</p>
+
+<h2>1 · The rules of safe tinkering</h2>
+<p>Changing code cannot hurt the hardware in this project, as long as you leave the pin numbers alone. The worst case is a radio that behaves oddly until you upload the original again. Still, good tinkerers follow five rules, because the rules are what turn fiddling into learning.</p>
+<ol class="steps">
+<li><b>Keep the original safe.</b> In the IDE choose <b>File → Save As</b> and call your copy <code>Tuner_mine</code>. Work only in the copy. The original stays in <a href="Firmware.zip">Firmware.zip</a> if you ever need it.</li>
+<li><b>Change one thing.</b> One number, or one line. It is the fair test from <a href="f08-experiments.html">Experiments</a>, applied to code.</li>
+<li><b>Predict first, in writing.</b> Before you upload, write what you expect. A prediction you can check is how you find out whether you really understand the code.</li>
+<li><b>Test and record.</b> Upload, try it, and write what actually happened. If it differs from your prediction, that is the interesting part: work out why.</li>
+<li><b>Change it back</b> before the next experiment, unless you have decided to keep it. Then note that you kept it.</li>
+</ol>
+<p>Use a table like this in your notebook for every experiment on this page.</p>
+<div class="scroll"><table>
+<tr><th>What I changed</th><th>My prediction</th><th>What happened</th><th>Why</th></tr>
+<tr><td><code>HOLD_MS</code> 600 → 1500</td><td>I will have to hold much longer before it searches …</td><td></td><td></td></tr>
+</table></div>
+
+<div class="warn"><p>Leave the seven pin numbers on lines 10 and 11 alone, unless you also move the wires to match. Keep the speaker away from ears whenever you test a volume change. Unplug the USB cable before touching any wire.</p></div>
+
+<h2>2 · Experiment 1: how long is a “hold”?</h2>
+<pre><code><span class="hl">constexpr uint32_t HOLD_MS = 600;       <span class="c">// hold a tuning button this long to search</span></span></code></pre>
+<p>In <a href="f04-tour-loop.html">Sketch tour 2</a> you traced <code>check()</code>. It notes the time when a button goes down. If the button is still down <code>HOLD_MS</code> milliseconds later, it reports a hold (event 2). If the button comes up before that, it reports a tap (event 1). A <b>millisecond</b> is a thousandth of a second, so 600 ms is 0.6 seconds.</p>
+<p>Try the model first. It follows the same rules as <code>check()</code>.</p>
+
+<section class="lab"><small class="tag">Virtual experiment · tap or hold?</small>
+<label>HOLD_MS <input type="range" id="f9-hold-ms" min="200" max="2000" step="100" value="600"> <output id="f9-hold-mso"></output></label><br>
+<button type="button" id="f9-hold-btn">TUNE UP (press with mouse, finger, or the space bar)</button>
+<div><span class="f9-screen" id="f9-hold-scr"></span></div>
+<p class="readout" id="f9-hold-say">Press the button briefly, then press and keep it down.</p>
+<p><small>The pretend band has stations at 91.5, 94.7, 99.1, 101.3 and 105.9 MHz. A search jumps to the next one.</small></p>
+</section>
+
+<p>Now do it for real, one value at a time.</p>
+<div class="scroll"><table>
+<tr><th>Change</th><th>Predict</th><th>Then test</th></tr>
+<tr><td><code>HOLD_MS = 300</code></td><td>What happens to slow, careful taps?</td><td>Tap TUNE UP ten times at your normal speed. Count how many became searches.</td></tr>
+<tr><td><code>HOLD_MS = 1500</code></td><td>How does searching feel now?</td><td>Time how long you hold before <code>Searching up...</code> appears.</td></tr>
+</table></div>
+<details><summary>What the design should do</summary>
+<p>At 300 ms, any press longer than about a third of a second counts as a hold, so unhurried taps start searches by accident. At 1500 ms taps are safe, but you wait a second and a half for every search. The value 600 is a compromise. Choosing numbers like this is a real part of designing things people use.</p></details>
+
+<div class="q">
+<p>Quick check. With <code>HOLD_MS = 600</code>, you press TUNE UP and let go after 450 ms. What does the radio do?</p>
+<ul class="choices">
+<li data-ok>One step up, at the moment you let go</li>
+<li data-say="450 ms is shorter than 600 ms, so the hold never happened.">A search up, 450 ms after you pressed</li>
+<li data-say="A tap is reported on release. Nothing is ignored.">Nothing</li>
+</ul>
+<p class="why">The button came up before HOLD_MS had passed, so <code>check()</code> reports a tap when it sees the release, and a tap means one step.</p>
+</div>
+
+<h2>3 · Experiment 2: the volume step and the starting volume</h2>
+<pre><code>constexpr uint8_t VOL_MAX = 63, <span class="hl">VOL_STEP = 7</span>;
+...
+uint8_t <span class="hl">volume = 35</span>;
+...
+volume = volume + VOL_STEP &gt; VOL_MAX ? VOL_STEP : volume + VOL_STEP;   <span class="c">// wraps round to quiet</span></code></pre>
+<p>The radio chip accepts a volume from 0 to 63. Each tap of VOL adds <code>VOL_STEP</code>. If that would go past 63, the volume becomes <code>VOL_STEP</code> instead. In words: “if volume plus step is more than the maximum, start again at one step. Otherwise add the step.”</p>
+
+<div class="example">
+<p><b>With the original numbers, what volumes do you get from a fresh start?</b></p>
+<ol>
+<li>Start: 35.</li>
+<li>Tap: 35 + 7 = 42. Tap: 49. Tap: 56. Tap: 63.</li>
+<li>Tap: 63 + 7 = 70, which is more than 63, so the volume becomes 7.</li>
+<li>Then 14, 21, 28, 35, and round again. Nine different levels: 7, 14, 21, 28, 35, 42, 49, 56, 63.</li>
+</ol>
+<p>Notice that 63 is reached exactly, because 63 = 9 × 7. With other steps that does not always happen.</p>
+</div>
+
+<section class="lab"><small class="tag">Virtual experiment · the louder() function</small>
+<label>VOL_STEP <input type="number" id="f9-vol-step" min="1" max="30" value="7"></label>
+<label>Starting volume <input type="number" id="f9-vol-start" min="0" max="63" value="35"></label><br>
+<button type="button" id="f9-vol-tap">Tap VOL</button><button type="button" class="ghost" id="f9-vol-reset">Start again</button>
+<div><span class="f9-screen" id="f9-vol-scr"></span></div>
+<div class="f9-log" id="f9-vol-log" aria-live="polite"></div>
+<p class="readout" id="f9-vol-say"></p>
+</section>
+
+<div class="scroll"><table>
+<tr><th>Change</th><th>Predict</th><th>Then test</th></tr>
+<tr><td><code>VOL_STEP = 3</code></td><td>How many taps from the quietest level to the loudest? What is the loudest level?</td><td>Count taps while watching <code>volume=</code> in the Serial Monitor.</td></tr>
+<tr><td><code>VOL_STEP = 10</code></td><td>Write the first eight volumes after start-up. Is 63 ever reached?</td><td>Send <code>v</code> eight times and compare.</td></tr>
+<tr><td><code>volume = 21</code> (keep step 7)</td><td>How does the radio sound when it is switched on?</td><td>Restart with EN and listen.</td></tr>
+</table></div>
+<details><summary>What the design should do</summary>
+<p><b>Step 3:</b> levels 3, 6, 9 … 63. That is 21 levels, so 20 taps from quietest to loudest. Fine control, but a lot of pressing. <b>Step 10:</b> 45, 55, then 65 is too big so 10, then 20, 30, 40, 50. The levels are multiples of 10 and the loudest is 60, so 63 is never reached after the first lap. <b>Start at 21:</b> a quieter, safer switch-on. If your amplifier distorted at 35, this is a change worth keeping.</p></details>
+
+<div class="q" data-answer="10">
+<p>Quick check. <code>VOL_STEP</code> is 10 and the volume is 55. You tap VOL once. What is the new volume?</p>
+<p class="hint">55 + 10 = 65. Is that more than VOL_MAX?</p>
+<p class="why">65 is greater than 63, so the sketch sets the volume to VOL_STEP, which is 10.</p>
+</div>
+
+<h2>4 · Experiment 3: your stations and your region</h2>
+<pre><code>Band bands[2] = {
+  {"FM", 8790, 10790, <span class="hl">9910</span>, 20},        <span class="c">// 87.9 to 107.9 MHz in 0.2 MHz steps (Americas)</span>
+  {"AM", 530, 1700, <span class="hl">1010</span>, 10}           <span class="c">// 530 to 1700 kHz in 10 kHz steps (Americas)</span>
+};
+<span class="c">// Europe, Africa, Asia: use {"FM", 8750, 10800, 9910, 10} and {"AM", 531, 1602, 999, 9}</span></code></pre>
+<p>Each band is a <code>struct</code> with five fields: its name, its lowest frequency, its highest, the frequency to start on (<code>now</code>), and the step. You met structs in <a href="../../learn/c04-functions-arrays.html">Functions, arrays and structs</a>. Remember the units: <b>FM numbers count in steps of 10 kHz</b>, so 9910 means 99.10 MHz. <b>AM numbers are plain kHz.</b></p>
+
+<h3>The start frequencies</h3>
+<p>Change the highlighted numbers and the radio wakes up on your stations. To write an FM frequency in the sketch’s units, multiply the MHz by 100.</p>
+<span class="math">101.3 MHz × 100 = 10130</span>
+<p>There is one rule. The start frequency must be on the band’s <b>grid</b>: you must be able to reach it from <code>low</code> by adding whole steps. If it is off the grid, every step after it stays off the grid too, and the radio sits between channels all the way along the band.</p>
+<div class="example">
+<p><b>Is 10130 on the Americas FM grid? Is 10120?</b></p>
+<ol>
+<li>Distance from the bottom: 10130 − 8790 = 1340.</li>
+<li>Divide by the step: 1340 ÷ 20 = 67. A whole number, so 10130 is on the grid. It is channel number 67 counting from zero.</li>
+<li>For 10120: 10120 − 8790 = 1330, and 1330 ÷ 20 = 66.5. Not a whole number. 101.2 MHz is between two channels.</li>
+</ol>
+</div>
+
+<h3>The region line</h3>
+<p>Countries agreed on different channel plans, as you saw in <a href="../../learn/t01-broadcast-bands.html">Broadcast radio: the AM and FM bands</a>. In North and South America, FM stations sit on odd tenths of a MHz, 0.2 apart, and AM stations are 10 kHz apart. In Europe, Africa and most of Asia, FM stations can sit on any tenth, and AM stations are 9 kHz apart. If you live there, replace the two band lines with the values from the comment:</p>
+<pre><code>Band bands[2] = {
+  <span class="hl">{"FM", 8750, 10800, 9910, 10},</span>        <span class="c">// 87.5 to 108.0 MHz in 0.1 MHz steps</span>
+  <span class="hl">{"AM", 531, 1602, 999, 9}</span>             <span class="c">// 531 to 1602 kHz in 9 kHz steps</span>
+};</code></pre>
+<p>That is four changed numbers per line, so it bends the “one thing” rule. It still counts as one <em>idea</em>: the region. Change both lines together, and nothing else.</p>
+
+<section class="lab"><small class="tag">Calculator · is it on the grid?</small>
+<label>Band plan <select id="f9-grid-plan">
+<option value="8790,10790,20,fm">Americas FM</option>
+<option value="530,1700,10,am">Americas AM</option>
+<option value="8750,10800,10,fm">Europe, Africa, Asia FM</option>
+<option value="531,1602,9,am">Europe, Africa, Asia AM</option>
+</select></label>
+<label>Start value typed in the sketch <input type="number" id="f9-grid-now" value="9910"></label>
+<div class="f9-box" id="f9-grid-say" aria-live="polite"></div>
+</section>
+
+<div class="scroll"><table>
+<tr><th>Change</th><th>Predict</th><th>Then test</th></tr>
+<tr><td>FM <code>now</code> → your favorite local station</td><td>What will the first status line say?</td><td>Tap EN and read it.</td></tr>
+<tr><td>AM <code>now</code> → a local AM station</td><td>What appears after the first tap of BAND?</td><td>Tap BAND.</td></tr>
+<tr><td>Region line (only if you live outside the Americas)</td><td>How far does one tap of TUNE UP move now, on FM and on AM?</td><td>Tap and read. Then repeat your band survey: do more stations appear?</td></tr>
+</table></div>
+
+<div class="q" data-answer="9470">
+<p>Quick check. Your favorite station is 94.7 MHz. What number do you type for <code>now</code> in the FM line?</p>
+<p class="hint">FM values are in units of 10 kHz. Multiply the MHz by 100.</p>
+<p class="why">94.7 × 100 = 9470. Check the grid: 9470 − 8790 = 680, and 680 ÷ 20 = 34, a whole number.</p>
+</div>
+
+<h2>5 · Experiment 4: how often the radio reports</h2>
+<pre><code>if (changed || millis() - lastReport &gt;= <span class="hl">1000</span>) { lastReport = millis(); show(); }</code></pre>
+<p><code>millis()</code> gives the number of milliseconds since the ESP32 started. This line says: “if something changed, or at least 1000 ms have passed since the last report, report now.” Each call of <code>show()</code> asks the radio chip for its frequency and signal quality over the I²C bus, prints the status line, and redraws the whole screen.</p>
+<div class="scroll"><table>
+<tr><th>Change</th><th>Predict</th><th>Then test</th></tr>
+<tr><td><code>1000</code> → <code>250</code></td><td>How many status lines per second? Is that helpful or annoying?</td><td>Count lines in the Serial Monitor for ten seconds. Watch the signal bar while you move the antenna.</td></tr>
+<tr><td><code>1000</code> → <code>5000</code></td><td>What happens to the screen when a station fades? Do button presses still show at once?</td><td>Move the antenna and watch how long the bar takes to follow. Then tap TUNE UP.</td></tr>
+</table></div>
+<details><summary>What the design should do</summary>
+<p><b>250:</b> four lines a second, because 1000 ÷ 250 = 4. The bar follows the antenna quickly, which is great for experiments, but the Serial Monitor scrolls fast. <b>5000:</b> one line every five seconds, so the signal reading on the screen can be up to five seconds old. Button presses still show immediately, because of the <code>changed ||</code> part: “or” means either reason is enough.</p>
+<p>One more thing to listen for. If you noticed a faint tick once a second on AM, see whether the tick now comes four times a second, or once every five. If it follows your number, you have shown that the radio’s own bus activity leaks into its antenna. If it does not, the tick comes from somewhere else. Either way you have run a real test of an idea.</p></details>
+
+<h2>6 · Mini-project: a favorite-station button</h2>
+<p>Here is something the radio cannot do yet. In the original sketch a long press of BAND does nothing at all. Look at this line in <code>loop()</code>:</p>
+<pre><code>if (check(keyBand) == 1)  { nextBand(); changed = true; }</code></pre>
+<p><code>check()</code> can return 0, 1 or 2. This line only acts when the answer is exactly 1, a tap. A hold (2) is thrown away. You are going to give that spare event a job: <b>hold BAND to jump straight to your favorite FM station</b>.</p>
+<p>There are three small additions. Type them carefully. Capital letters, brackets and semicolons all matter, as you learned in <a href="../../learn/c01-what-is-a-program.html">What is a program?</a></p>
+
+<ol class="steps">
+<li><b>Add a constant</b> near the top, on a new line just under the <code>VOL_MAX</code> line. Use your own station in units of 10 kHz, and make sure it is on the grid.
+<pre><code>constexpr uint8_t VOL_MAX = 63, VOL_STEP = 7;
+<span class="hl">constexpr uint16_t FAVORITE = 9910;     <span class="c">// my favorite FM station: 9910 means 99.1 MHz</span></span></code></pre>
+A <code>uint16_t</code> holds whole numbers from 0 to 65,535 (see <a href="../../learn/c02-variables.html">Variables, types and constants</a>), which is plenty for 10790.</li>
+<li><b>Add a new function</b> just under the <code>louder()</code> function, before <code>setup()</code>.
+<pre><code><span class="hl">void favorite() {
+  if (band != 0) nextBand();            <span class="c">// on AM? swap to FM first</span>
+  radio.setFrequency(FAVORITE);         <span class="c">// then jump straight to the station</span>
+}</span></code></pre>
+<code>band</code> is 0 for FM and 1 for AM. <code>!=</code> means “is not equal to”. So the first line says: if we are not on FM, call <code>nextBand()</code>, which saves the AM frequency and switches the chip to FM. The second line asks the <code>radio</code> object to tune to the number in <code>FAVORITE</code>. It is one more function of the library object from <a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>.</li>
+<li><b>Replace the BAND line in <code>loop()</code></b> with one that listens for both events. It copies the pattern of the two lines above it.
+<pre><code>if ((e = check(keyDown))) { if (e == 1) step(false); else seek(false); changed = true; }
+<span class="hl">if ((e = check(keyBand))) { if (e == 1) nextBand();  else favorite();  changed = true; }</span>
+if (check(keyVol) == 1)   { louder();   changed = true; }</code></pre>
+Read it aloud: “Put the answer from <code>check</code> into <code>e</code>. If <code>e</code> is not zero, something happened. If it was a tap, swap bands. Otherwise it was a hold, so go to the favorite. Either way, mark that something changed so the screen updates.”</li>
+<li><b>Optional: a key for it too.</b> Add one line inside the <code>switch</code>, so you can test from the Serial Monitor.
+<pre><code>    case 'v': louder();    changed = true; break;
+<span class="hl">    case 'f': favorite();  changed = true; break;</span></code></pre></li>
+<li><b>Verify, then upload.</b> If Verify shows an error, look at the line it names and the line just above it, and compare them with this page character by character.</li>
+</ol>
+
+<h3>Predict, then test</h3>
+<div class="scroll"><table>
+<tr><th>Do this</th><th>Predict</th><th>What the design should do</th></tr>
+<tr><td>On FM, step a few channels away from your favorite. Hold BAND for a second.</td><td></td><td>After 0.6 s the frequency jumps to the favorite, while you are still holding. Nothing more happens when you let go.</td></tr>
+<tr><td>Tap BAND briefly.</td><td></td><td>It swaps to AM, exactly as before. The old feature still works.</td></tr>
+<tr><td>On AM, hold BAND.</td><td></td><td>It swaps to FM <em>and</em> lands on the favorite.</td></tr>
+<tr><td>Then tap BAND.</td><td></td><td>Back to AM, on the frequency you left.</td></tr>
+</table></div>
+<p>Why does nothing happen when you let go after a hold? Because <code>check()</code> remembers in <code>k.held</code> that it already reported the hold, and only reports a tap on release if no hold happened. One press gives one event. Testing that the <em>old</em> behavior still works after adding something new has a name: a <b>regression test</b>. Professionals do it after every change.</p>
+
+<details><summary>Stretch ideas, if that worked</summary>
+<ul>
+<li>Give a long press of VOL a job in the same way: jump straight to a quiet volume, by setting <code>volume = VOL_STEP;</code> and calling <code>radio.setVolume(volume);</code> inside a new function.</li>
+<li>Make a second constant <code>FAVORITE_AM</code> and change <code>favorite()</code> so that on AM it jumps to that one instead. You will need an <code>if</code> … <code>else</code>.</li>
+<li>Print a message when the favorite is used, with <code>Serial.println("Favorite!");</code>.</li>
+</ul></details>
+
+<h2>7 · The whole radio, in your words</h2>
+<p>At the start of this project the radio was a puzzle. Here is the complete story, using only ideas you have now studied. Try to tell it yourself before reading each line.</p>
+
+<figure>
+<svg viewBox="0 0 720 330" width="720" role="img" aria-label="Top row, the signal path: radio wave, antenna, radio chip, coupling capacitor, amplifier, speaker, sound. Bottom row, the control path: your finger, button, ESP32 running the sketch, I²C bus, going up to the radio chip and across to the screen.">
+<text x="20" y="24" font-size="16" font-weight="bold" fill="#bb4c13">Signal path: the program you hear</text>
+<g stroke="#193649" stroke-width="3" fill="#fff"><rect x="20" y="40" width="92" height="64" rx="8"/><rect x="134" y="40" width="92" height="64" rx="8"/><rect x="248" y="40" width="130" height="64" rx="8" fill="#fff3e4"/><rect x="400" y="40" width="80" height="64" rx="8"/><rect x="502" y="40" width="92" height="64" rx="8"/><rect x="616" y="40" width="88" height="64" rx="8"/></g>
+<g stroke="#df8537" stroke-width="4"><path d="M112 72H134M226 72H248M378 72H400M480 72H502M594 72H616"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<text x="66" y="66">Radio</text><text x="66" y="86">wave</text><text x="180" y="66">Antenna</text><text x="180" y="86">µV</text>
+<text x="313" y="62" font-weight="bold">Si4732</text><text x="313" y="80">tune, numbers,</text><text x="313" y="97">demodulate, DAC</text>
+<text x="440" y="66">4.7 µF</text><text x="440" y="86">capacitor</text><text x="548" y="66">Amplifier</text><text x="548" y="86">class D</text><text x="660" y="66">Speaker</text><text x="660" y="86">sound</text>
+</g>
+<text x="20" y="190" font-size="16" font-weight="bold" fill="#067e75">Control path: your orders</text>
+<g stroke="#193649" stroke-width="3" fill="#fff"><rect x="20" y="206" width="92" height="64" rx="8"/><rect x="134" y="206" width="92" height="64" rx="8"/><rect x="248" y="206" width="130" height="64" rx="8" fill="#e7f5f1"/><rect x="502" y="206" width="92" height="64" rx="8"/></g>
+<g stroke="#067e75" stroke-width="4" fill="none"><path d="M112 238H134M226 238H248M378 238H502M313 206V104"/></g>
+<g font-size="15" fill="#173a43" text-anchor="middle">
+<text x="66" y="232">Finger</text><text x="66" y="252">or key</text><text x="180" y="232">Button</text><text x="180" y="252">pin LOW</text>
+<text x="313" y="232" font-weight="bold">ESP32</text><text x="313" y="252">the sketch</text><text x="548" y="232">Screen</text><text x="548" y="252">0x3C</text>
+<text x="440" y="228">I²C bus</text><text x="322" y="160" text-anchor="start">I²C bus: commands down,</text><text x="322" y="178" text-anchor="start">rssi and snr back up</text>
+</g>
+<text x="20" y="312" font-size="15" fill="#173a43">Power: 5 V from USB for the amplifier. 3.3 V for the radio chip and screen. One shared ground.</text>
+</svg>
+<figcaption>Two paths that meet at the radio chip. The sound never passes through the ESP32.</figcaption>
+</figure>
+
+<h3>The signal path</h3>
+<ol>
+<li>A broadcast transmitter, perhaps many kilometers away, makes a <b>carrier wave</b> and changes it in step with the sound: its frequency for FM, its strength for AM (<a href="../../learn/r04-modulation.html">Modulation</a>).</li>
+<li>The wave crosses the air at the speed of light (<a href="../../learn/r01-invisible-waves.html">Invisible waves</a>) and pushes electrons back and forth in your <b>antenna</b>: the 75 cm wire for FM, the loopstick coil for AM (<a href="../../learn/r03-antennas.html">Antennas</a>). The result is a few millionths of a volt, mixed with every other station.</li>
+<li>Inside the <b>Si4732</b>, the signal is amplified, shifted down in frequency by mixing, and filtered so that only your chosen channel remains (<a href="../../learn/t02-inductors-resonance.html">Inductors and resonance</a>, <a href="../../learn/t04-receiver-chips.html">Inside a receiver</a>). It is turned into numbers, and arithmetic on those numbers recovers the sound: <b>demodulation</b> (<a href="../../learn/t03-demodulation.html">Demodulation</a>).</li>
+<li>A <b>DAC</b> in the chip turns the numbers back into a small audio voltage on LOUT. The volume setting scales it (<a href="../../learn/t06-analog-audio.html">Analog audio</a>).</li>
+<li>The <b>coupling capacitor</b> lets the wobbling audio through and blocks the steady voltage it sits on (<a href="../../learn/e08-capacitors.html">Capacitors</a>).</li>
+<li>The <b>class-D amplifier</b> makes a much more powerful copy, taking its power from the 5 V supply, with the 470 µF capacitor covering sudden gulps (<a href="../../learn/p05-amplifiers.html">Amplifiers</a>).</li>
+<li>The current flows through the <b>speaker’s</b> coil beside its magnet and pushes the cone, and the cone pushes the air (<a href="../../learn/s05-speakers.html">Speakers</a>). Sound reaches your ear.</li>
+</ol>
+<h3>The control path</h3>
+<ol>
+<li>Your finger closes a <b>button</b>, joining a pin to ground. The pull-up had been holding it HIGH, so it goes LOW (<a href="../../learn/p01-buttons-pullups.html">Buttons and pull-ups</a>).</li>
+<li>Fifty times a second the <b>sketch</b> on the ESP32 reads the pins and decides: tap or hold, which button (<a href="../../learn/c03-decisions-loops.html">Decisions and loops</a>).</li>
+<li>It calls a function of the <code>radio</code> <b>object</b>. The library turns that into bytes (<a href="../../learn/c05-libraries-objects.html">Libraries and objects</a>).</li>
+<li>The bytes travel on two wires, clock and data, to the chip whose <b>address</b> matches (<a href="../../learn/t05-i2c.html">I²C</a>). The radio chip retunes.</li>
+<li>The sketch asks the chip for its rssi and snr, prints them, and sends a fresh picture to the <b>screen</b> on the same two wires.</li>
+</ol>
+
+<h2>8 · What next?</h2>
+<p>Each of these builds on what you have. They are ordered roughly from easier to harder. None has been built and tested for this site, so treat them as starting points for your own research, with an adult.</p>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>What it involves</th><th>Honest difficulty</th></tr>
+<tr><td><b>A battery and a case</b></td><td>Run from a USB power bank and mount everything in a box. Use wood, cardboard or plastic, not metal, which would block radio waves. Keep the loopstick far from the amplifier, and let the FM wire hang outside. Mount the speaker behind a hole: it will sound much fuller (<a href="../../learn/s05-speakers.html">Speakers</a>).</td><td>Easy electrically, fiddly mechanically. Never open, cut or drill a power bank. Adult help for cutting and drilling.</td></tr>
+<tr><td><b>Log the signal strength</b></td><td>The status line is already data. Leave the radio on one AM station from late afternoon into the evening, copy the Serial Monitor text into a spreadsheet, and graph snr against time. Can you see sunset?</td><td>Easy. No new parts, and it gives a real graph of the ionosphere at work.</td></tr>
+<tr><td><b>Stereo</b></td><td>FM stations broadcast in stereo and the chip decodes it. You are using only LOUT and the amplifier’s left half. Add a second 4.7 µF ceramic capacitor from ROUT to the amplifier’s R input, and a second speaker on R+ and R−.</td><td>Easy wiring if your module brings out ROUT. Stereo only works on strong stations. More current, so a good power supply matters.</td></tr>
+<tr><td><b>Remember the last station</b></td><td>The ESP32 can store a few numbers in its flash memory so they survive switching off. The board package includes a library called Preferences for this.</td><td>Medium. About ten new lines of code, and a good next step in programming.</td></tr>
+<tr><td><b>Station names with RDS</b></td><td>Many FM stations send a slow stream of digital data alongside the sound: the station name, sometimes the song title. It is called RDS (RBDS in North America). The Si4732 can decode it, and the PU2CLR library has functions to read it. You would show the name on the screen.</td><td>Medium to hard. RDS needs a strong, clean signal, the text arrives slowly in pieces, and you will need to study the library’s examples.</td></tr>
+<tr><td><b>Headphones</b></td><td>The radio chip’s outputs are made to feed an amplifier, not to drive headphones directly, and the PAM8403’s speaker outputs are far too powerful for them. The right way is a small headphone amplifier module between the radio chip and a headphone socket.</td><td>Medium. Never connect headphones to the speaker outputs. Start every test at the lowest volume with the headphones off your ears.</td></tr>
+<tr><td><b>Shortwave listening</b></td><td>The Si4732 can also receive shortwave, roughly 2 to 26 MHz, where stations from other continents can be heard, mostly after dark. It needs different band numbers in the sketch and a long wire antenna, several meters, strung indoors.</td><td>Hard, and very rewarding. The antenna connection and band settings need care: read the library’s documentation first. Indoor wire only, away from mains wiring.</td></tr>
+</table></div>
+<p>If you built the walkie-talkie too, you have now made a radio that <em>transmits and receives digital packets</em> and a radio that <em>receives analog broadcasts</em>. The ideas are the same in both: waves, antennas, modulation, chips, and code that ties them together. That is most of what is inside every phone.</p>
+
+<dl class="vocab">
+<dt>Tinkering</dt><dd>Making small, deliberate changes to something that works, to learn how it behaves.</dd>
+<dt>Millisecond (ms)</dt><dd>One thousandth of a second.</dd>
+<dt>Grid (channel grid)</dt><dd>The set of frequencies you can reach from the bottom of a band by adding whole steps.</dd>
+<dt>Band plan</dt><dd>A region’s agreement on where a band starts and ends and how far apart its channels are.</dd>
+<dt>Preset</dt><dd>A stored station you can jump to with one press.</dd>
+<dt>Regression test</dt><dd>Checking that old features still work after you add or change something.</dd>
+<dt>RDS</dt><dd>Radio Data System: a slow stream of digital information, such as the station name, sent along with an FM broadcast.</dd>
+<dt>Shortwave</dt><dd>Radio frequencies between the AM and FM broadcast bands that can travel around the world by reflecting off the ionosphere.</dd>
+</dl>
+
+<h2>Practice</h2>
+<p>This is the final quiz for the whole radio project. It mixes hardware, radio science and code. If you solve fewer than about 8 in 10 on the first try, look back at the page each missed question came from.</p>
+<section class="practice">
+
+<div class="q">
+<p>In which part does the radio wave’s information become an audio voltage? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="The ESP32 only sends commands and reads numbers. The sound never passes through it.">The ESP32</li>
+<li data-ok>The Si4732 radio chip</li>
+<li data-say="The amplifier makes an existing audio signal more powerful. It cannot demodulate.">The PAM8403 amplifier</li>
+</ul>
+<p class="why">The Si4732 tunes, demodulates and converts back to analog audio on LOUT. Everything after it only makes the audio stronger.</p>
+</div>
+
+<div class="q">
+<p>Why must the radio chip and the screen never be connected to the 5V rail? <span class="level">warm-up</span></p>
+<ul class="choices">
+<li data-say="More voltage does not improve reception. It destroys the chip.">They would work, but pick up more noise</li>
+<li data-ok>They are 3.3 V parts, and a higher voltage can force damaging currents through their tiny transistors</li>
+<li data-say="The amplifier is on that rail, but sharing a rail does not cause a short circuit.">It would short-circuit the amplifier</li>
+</ul>
+<p class="why">Every chip has a maximum supply voltage. The Si4732 is built for about 3.3 V. That is why the 3V3 and 5V rails are kept apart.</p>
+</div>
+
+<div class="q" data-answer="103.5" data-unit="MHz" data-tol="0.01">
+<p>The FM line of the sketch has <code>now</code> set to 10350. What frequency does the radio start on, in MHz? <span class="level">warm-up</span></p>
+<p class="hint">FM values count in units of 10 kHz. Divide by 100 to get MHz.</p>
+<p class="why">10350 ÷ 100 = 103.5 MHz.</p>
+</div>
+
+<div class="q" data-answer="101">
+<p>With the Americas plan, FM runs from 8790 to 10790 in steps of 20. How many channels can the radio tune, counting both ends?</p>
+<p class="hint">Number of steps = (high − low) ÷ step. The number of channels is one more than the number of steps.</p>
+<p class="why">(10790 − 8790) ÷ 20 = 100 steps, so 101 channels.</p>
+</div>
+
+<div class="q">
+<p>The screen and the radio chip are both wired to pins 21 and 22. How does each know which messages are meant for it?</p>
+<ul class="choices">
+<li data-say="There is only one clock wire, and one speed, for everything on the bus.">They listen at different speeds</li>
+<li data-ok>Every message starts with an address: 0x3C for the screen, 0x11 or 0x63 for the radio chip</li>
+<li data-say="Both are connected all the time. Nothing switches the wires.">The ESP32 connects only one of them at a time</li>
+</ul>
+<p class="why">On an I²C bus every chip hears everything, but only the chip whose address was called answers.</p>
+</div>
+
+<div class="q">
+<p>What does the 4.7 µF ceramic capacitor between LOUT and the amplifier do?</p>
+<ul class="choices">
+<li data-say="That is the job of the 470 µF capacitor across the amplifier’s supply.">It stores energy for loud sounds</li>
+<li data-ok>It passes the changing audio and blocks the steady voltage the audio rides on</li>
+<li data-say="Tuning happens inside the radio chip, long before the audio output.">It tunes the radio to a station</li>
+</ul>
+<p class="why">It is a coupling capacitor. A capacitor lets changes through but not a steady level, so each chip keeps its own resting voltage.</p>
+</div>
+
+<div class="q" data-answer="1008" data-unit="kHz">
+<p>You switch to the Europe, Africa and Asia band lines. AM starts on 999 kHz. You tap TUNE UP once. What frequency is shown?</p>
+<p class="hint">Look at the step in <code>{"AM", 531, 1602, 999, 9}</code>.</p>
+<p class="why">The step is 9 kHz. 999 + 9 = 1008 kHz.</p>
+</div>
+
+<div class="q" data-answer="4">
+<p>You change the refresh number from 1000 to 250. With no buttons pressed, how many status lines appear each second?</p>
+<p class="hint">One second is 1000 ms. How many 250s fit?</p>
+<p class="why">1000 ÷ 250 = 4 lines per second.</p>
+</div>
+
+<div class="q">
+<p>On one frequency the status line shows rssi=50 and snr=1. Which statement is most likely true?</p>
+<ul class="choices">
+<li data-say="A good station would have a much higher snr.">A strong, clean station</li>
+<li data-ok>Something strong is arriving, but it is mostly noise or interference</li>
+<li data-say="With no antenna the rssi would be low.">The antenna has fallen off</li>
+</ul>
+<p class="why">rssi measures everything on that frequency. snr tells you whether a station stands out from the noise. High rssi with almost no snr points to interference.</p>
+</div>
+
+<div class="q" data-answer="60">
+<p>You set <code>VOL_STEP = 10</code> and leave the starting volume at 35. After the first lap, the volume cycles through the same levels again and again. What is the loudest level in that cycle? <span class="level stretch">stretch</span></p>
+<p class="hint">Follow it: 45, 55, then 65 is too big, so it becomes 10. Then keep adding 10 until the next wrap.</p>
+<p class="why">After wrapping to 10 the levels are 10, 20, 30, 40, 50, 60. Then 70 is more than 63, so back to 10. The loudest is 60.</p>
+</div>
+
+<div class="q">
+<p>Someone in the USA types 10120 as the FM start value. The sketch compiles. What goes wrong? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="10120 is between the low and high limits, so the chip accepts it.">The radio refuses to start</li>
+<li data-ok>The radio starts between two channels, and every 0.2 MHz step from there also lands between channels</li>
+<li data-say="The number is a frequency, not a volume.">The volume becomes too loud</li>
+</ul>
+<p class="why">10120 − 8790 = 1330, and 1330 ÷ 20 = 66.5, so it is off the grid. US stations are on odd tenths (101.1, 101.3). Starting at 101.2 and stepping by 0.2 gives 101.4, 101.6 … and never an odd tenth.</p>
+</div>
+
+<div class="q">
+<p>After the mini-project, you hold BAND for one second and release. Why does the radio jump to the favorite but <em>not</em> also swap bands when you let go? <span class="level stretch">stretch</span></p>
+<ul class="choices">
+<li data-say="The 20 ms delay hides contact bounce. It does not cancel events.">The <code>delay(20)</code> swallows the release</li>
+<li data-ok><code>check()</code> sets <code>k.held</code> when it reports the hold, and only reports a tap on release if <code>held</code> is false</li>
+<li data-say="favorite() does not change how the buttons are read.">Calling <code>favorite()</code> switches the BAND button off</li>
+</ul>
+<p class="why">The line <code>if (!now &amp;&amp; k.down &amp;&amp; !k.held) event = 1;</code> gives a tap only when the button comes up without a hold having been reported. So one press produces exactly one event.</p>
+</div>
+</section>
+
+<section class="homework">
+<h2>Homework</h2>
+<p>This is the last homework of the project. Take your time with it.</p>
+<ol>
+<li><b>Three experiments.</b> Do at least three of the tinkering experiments in sections 2 to 5. For each, fill in a predict-then-test row in your notebook, including the “why”.</li>
+<li><b>Make it yours.</b> Decide which changes to keep: start frequencies, start volume, region, hold time. Write your final values and one sentence of reasoning for each.</li>
+<li><b>Build the favorite button.</b> Add the mini-project code. Run the four tests in its table and record the results. If something did not compile, copy the first error line exactly and what fixed it.</li>
+<li><b>One-page poster.</b> Draw the whole radio from memory: signal path on top, control path below, power at the side. Label every part with one phrase saying what it does to the signal. Then compare with section 7.</li>
+<li><b>Teach it.</b> Use your poster to explain to a family member how a voice gets from a radio station into your room. Let them press the buttons. Write down the best question they asked, and your answer.</li>
+<li><b>Plan a next step.</b> Choose one idea from section 8. Write what parts or knowledge it needs, what could go wrong, and how you would test it in stages.</li>
+</ol>
+<details><summary>Check your homework</summary>
+<p><b>1.</b> A good row has a prediction specific enough to be wrong, such as “four lines per second” and not “it will be faster”.</p>
+<p><b>2.</b> Every kept start frequency should pass the grid check: (value − low) ÷ step is a whole number.</p>
+<p><b>3.</b> All four test rows should match the table, including the old tap-to-swap behavior.</p>
+<p><b>4.</b> A complete poster shows: wave, antenna, Si4732 (tune, demodulate, DAC), coupling capacitor, amplifier, speaker, and separately buttons, ESP32, I²C bus, screen, with 3.3 V, 5 V and ground marked.</p>
+<p><b>6.</b> A good plan names the first small test, not just the finished thing. For example, for stereo: “first check that ROUT has audio by moving the existing capacitor’s leg from LOUT to ROUT”.</p>
+</details>
+</section>
+
+<div class="key"><ul>
+<li>Tinker safely: <b>work in a copy, change one thing, predict, test, record, change back</b>.</li>
+<li>The radio’s behavior is set by a few named numbers: <code>HOLD_MS</code>, <code>VOL_STEP</code>, the start volume, the band lines and the refresh interval.</li>
+<li>FM values are in units of <b>10 kHz</b>, AM in <b>kHz</b>. A start frequency must be <b>on the grid</b>: low plus a whole number of steps.</li>
+<li>A new feature can be small: one constant, one function, one changed line. Then <b>test the old features too</b>.</li>
+<li>The <b>signal path</b> runs antenna → radio chip → capacitor → amplifier → speaker. The <b>control path</b> runs button → ESP32 → I²C → radio chip and screen.</li>
+<li>You can now read a schematic, wire it, load code, measure signals and reason about faults. Those skills carry to every next project.</li>
+</ul></div>
+</main>
+<script src="../../assets/course.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function () {
+  var $ = Relay.$;
+
+  // ---------- tap or hold ----------
+  var ST = [915, 947, 991, 1013, 1059], freq = 991, downAt = 0, held = false, timer = null, isDown = false;
+  function mhz(f) { return Math.floor(f / 10) + '.' + (f % 10) + ' MHz'; }
+  function scr() { $('f9-hold-scr').textContent = 'FM  ' + mhz(freq); $('f9-hold-mso').textContent = $('f9-hold-ms').value + ' ms'; }
+  function press() {
+    if (isDown) return; isDown = true; held = false; downAt = Date.now();
+    $('f9-hold-btn').classList.add('down');
+    $('f9-hold-say').textContent = 'Button down. check() has noted the time …';
+    timer = setTimeout(function () {
+      held = true;
+      var next = ST.filter(function (s) { return s > freq; })[0] || ST[0];
+      freq = next; scr();
+      $('f9-hold-say').textContent = 'Still down after ' + $('f9-hold-ms').value + ' ms: event 2, a HOLD. Searching up … stopped at ' + mhz(freq) + '. Letting go now will do nothing more.';
+    }, Number($('f9-hold-ms').value));
+  }
+  function release() {
+    if (!isDown) return; isDown = false; clearTimeout(timer);
+    $('f9-hold-btn').classList.remove('down');
+    var t = Date.now() - downAt;
+    if (!held) {
+      freq += 2; if (freq > 1079) freq = 879; scr();
+      $('f9-hold-say').textContent = 'Released after about ' + t + ' ms, which is less than ' + $('f9-hold-ms').value + ' ms: event 1, a TAP. One step up to ' + mhz(freq) + '.';
+    }
+  }
+  var hb = $('f9-hold-btn');
+  hb.addEventListener('pointerdown', function (e) { e.preventDefault(); hb.focus(); press(); });
+  hb.addEventListener('pointerup', release); hb.addEventListener('pointerleave', release); hb.addEventListener('pointercancel', release);
+  hb.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+  hb.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
+  hb.addEventListener('blur', release);
+  $('f9-hold-ms').oninput = scr; scr();
+
+  // ---------- louder() ----------
+  var vol, seen, lines;
+  function clampInt(id, lo, hi, d) { var v = Math.round(Number($(id).value)); if (isNaN(v)) v = d; return Math.max(lo, Math.min(hi, v)); }
+  function volReset() {
+    vol = clampInt('f9-vol-start', 0, 63, 35); seen = [vol]; lines = ['start: volume = ' + vol];
+    volDraw();
+  }
+  function volDraw() {
+    $('f9-vol-scr').textContent = 'vol ' + vol;
+    $('f9-vol-log').textContent = lines.slice(-6).join('\n');
+    var step = clampInt('f9-vol-step', 1, 30, 7), cyc = [], v;
+    for (v = step; v <= 63; v += step) cyc.push(v);
+    $('f9-vol-say').textContent = 'In the long run this step gives ' + cyc.length + ' level' + (cyc.length === 1 ? '' : 's') + ': ' + cyc.join(', ') + '. Loudest: ' + cyc[cyc.length - 1] + (cyc[cyc.length - 1] === 63 ? ' (the maximum).' : ' (63 is never reached again after the first lap).');
+  }
+  $('f9-vol-tap').onclick = function () {
+    var step = clampInt('f9-vol-step', 1, 30, 7), sum = vol + step;
+    if (sum > 63) { lines.push(vol + ' + ' + step + ' = ' + sum + '  > 63, so volume = VOL_STEP = ' + step); vol = step; }
+    else { lines.push(vol + ' + ' + step + ' = ' + sum + '  not > 63, so volume = ' + sum); vol = sum; }
+    volDraw();
+  };
+  $('f9-vol-reset').onclick = volReset;
+  $('f9-vol-step').oninput = volDraw; $('f9-vol-start').oninput = volReset;
+  volReset();
+
+  // ---------- grid ----------
+  function grid() {
+    var p = $('f9-grid-plan').value.split(','), low = Number(p[0]), high = Number(p[1]), step = Number(p[2]), fm = p[3] === 'fm';
+    var now = Math.round(Number($('f9-grid-now').value)), out;
+    function show(v) { return fm ? Math.floor(v / 100) + '.' + Math.floor((v % 100) / 10) + ' MHz' : v + ' kHz'; }
+    var chans = (high - low) / step + 1;
+    out = '<p>This plan runs from ' + low + ' to ' + high + ' in steps of ' + step + ': that is (' + high + ' − ' + low + ') ÷ ' + step + ' + 1 = <b>' + chans + ' channels</b>, from ' + show(low) + ' to ' + show(high) + '.</p>';
+    if (isNaN(now) || $('f9-grid-now').value === '') out += '<p>Type a start value.</p>';
+    else if (now < low || now > high) out += '<p><b>' + now + ' is outside the band.</b> It must be between ' + low + ' and ' + high + '.' + (fm && now < 200 ? ' Remember FM values are MHz × 100.' : '') + '</p>';
+    else {
+      var d = now - low, k = d / step;
+      out += '<p>' + now + ' − ' + low + ' = ' + d + ', and ' + d + ' ÷ ' + step + ' = ' + Relay.fmt(k, 2) + '.</p>';
+      if (d % step === 0) out += '<p><b>On the grid.</b> The radio will start on ' + show(now) + ', channel number ' + k + ' counting from zero.</p>';
+      else { var a = low + Math.floor(k) * step, b = a + step; out += '<p><b>Off the grid.</b> That is not a whole number of steps. The nearest channels are ' + a + ' (' + show(a) + ') and ' + b + ' (' + show(b) + ').</p>'; }
+    }
+    $('f9-grid-say').innerHTML = out;
+  }
+  $('f9-grid-plan').onchange = function () { var p = this.value.split(','); $('f9-grid-now').value = p[3] === 'fm' ? 9910 : (p[2] === '9' ? 999 : 1010); grid(); };
+  $('f9-grid-now').oninput = grid; grid();
+})();
+</script>
+</body>
+</html>

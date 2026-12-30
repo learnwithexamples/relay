@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-let pages = process.argv.slice(2);
+const MOBILE = process.argv.includes('--mobile');   // check layout at phone width (390 px) instead
+let pages = process.argv.slice(2).filter(a => a !== '--mobile');
 if (!pages.length) {
   globalThis.window = {}; createRequire(import.meta.url)(path.join(root, 'assets/course.js'));
   const C = globalThis.window.COURSE;
@@ -35,11 +36,18 @@ ws.onmessage = m => { const d = JSON.parse(m.data);
 };
 const send = (method, params = {}) => new Promise(r => { const my = ++id; pend.set(my, r); ws.send(JSON.stringify({id: my, method, params})); setTimeout(() => { if (pend.has(my)) { pend.delete(my); r({timeout: true}) } }, 20000) });
 await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
+if (MOBILE) await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 2, mobile: true});
 const ev = async e => { const r = await send('Runtime.evaluate', {expression: e, returnByValue: true, awaitPromise: true}); return r.result?.result?.value };
 let bad = 0;
 for (const p of pages) { errs = [];
   await send('Page.navigate', {url: 'file://' + path.join(root, p)}); await sleep(600);
   await ev('localStorage.clear()'); await send('Page.reload'); await sleep(900);
+  if (MOBILE) {
+    const w = await ev(`(()=>{const W=document.documentElement.clientWidth;const wide=[...document.querySelectorAll('main *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>W+2&&!e.closest('.scroll,pre,svg,.lab,table')}).slice(0,4).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''));return {sw:document.documentElement.scrollWidth,W,wide}})()`);
+    const ok = w && w.sw <= w.W + 2;
+    if (!ok) { bad++; console.log('✗ ' + p + '  page is ' + w.sw + 'px wide on a ' + w.W + 'px phone: ' + w.wide.join(' ')) } else console.log('✓ ' + p);
+    continue;
+  }
   const res = await ev(`(async()=>{const out={q:0,unsolved:[],wrongOK:[]};const sl=ms=>new Promise(r=>setTimeout(r,ms));
   const fire=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));
   for(const r of document.querySelectorAll('main input[type=range]')){for(const v of [r.min||0,r.max||100,(+r.min+ +r.max)/2]){r.value=v;fire(r,'input');fire(r,'change')}}
